@@ -258,14 +258,17 @@ function aufnMitschriftHtml(sp) {
       <span class="muted">${sp.laden && sp.laden.fehler ? esc(sp.laden.fehler) : `einmalig ca. ${sp.groesseMb} MB`}</span></div>`;
   }
   // „automatisch" nimmt die Zahl aus der App (Spieler + SL), sobald Figuren
-  // im Kampf-Panel stehen - dann steht sie gleich mit dran.
-  const auto = sp.personenApp ? `Leute: ${sp.personenApp} (laut App)` : "Leute: automatisch";
+  // im Kampf-Panel stehen - dann steht sie gleich mit dran. Gezählt wird
+  // intern mit SL; angezeigt „5 Spieler + SL" - „6 am Tisch" las Kalle
+  // (28.11.2026) als 6 Spieler und wusste nicht, ob der SL mitzählt.
+  const leute = (n) => `${n - 1} Spieler + SL`;
+  const auto = sp.personenApp ? `${leute(sp.personenApp)} (laut App)` : "Spieler: automatisch";
   const personen = [0, 2, 3, 4, 5, 6, 7, 8].map((n) =>
-    `<option value="${n}"${n === sp.personen ? " selected" : ""}>${n ? `${n} am Tisch` : auto}</option>`).join("");
+    `<option value="${n}"${n === sp.personen ? " selected" : ""}>${n ? leute(n) : auto}</option>`).join("");
   const begriffe = (sp.begriffe || []).length;
   return `<div class="aufn-mitschrift small">
     <label title="Grober Text schon während der Aufnahme. Nicht nötig: das genaue Transkript danach ist besser und kommt von selbst."><input type="checkbox" data-act="aufn-live-an"${sp.liveAn ? " checked" : ""}> Live mitschreiben</label>
-    <select data-act="aufn-personen" title="Leute am Tisch, SL mitgezählt. Automatisch: Spieler aus der App + SL, bis zu 2 Gäste mehr werden auch erkannt. Zahl wählen = höchstens so viele Sprecher." style="width:auto">${personen}</select>
+    <select data-act="aufn-personen" title="Automatisch: Spieler aus der App, bis zu 2 Gäste mehr werden auch erkannt." style="width:auto">${personen}</select>
     ${sp.genauerFehlt && !(sp.laden && !sp.laden.fehler) ? `<button class="ghost small" data-act="aufn-modelle" title="Modelle für das beste Ergebnis nach der Aufnahme: zweiter Erkenner (Canary, fest auf Deutsch) und das genauere Stimm-Modell (Sprecher besser auseinanderhalten). Einmalig, danach offline.">⬇ Genauer (${sp.groesseMb} MB)</button>` : ""}
     <button class="ghost small" data-act="aufn-begriffe" title="Orte, Schiffe, NSCs … – damit die Mitschrift sie richtig schreibt. Figuren, Gegner und Spieler aus der App sind automatisch dabei.">🏷 Namen${begriffe ? ` (${begriffe})` : ""}</button>
   </div>`;

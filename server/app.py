@@ -34,7 +34,7 @@ from . import kampf_import
 from . import update
 from .aufnahme import Aufnahmen, MAX_TRANSKRIPT
 from .sprache import Sprache
-from .namen import namen_aus_spiel
+from .namen import namen_aus_spiel, prompt_begriffe
 
 WEB_DIR = RESOURCE_DIR / "web"
 SICHERUNG_DIR = DATA_DIR / "sicherungen"   # automatische Sicherungen (stündlich)
@@ -613,7 +613,7 @@ sprache = Sprache(DATA_DIR / "modelle", aufnahmen)
 # Eigennamen fürs Verbessern der Mitschrift (server/namen.py) und wie viele
 # Leute am Tisch sitzen (Spieler-Figuren mit verschiedenen Spielern + SL).
 sprache.namen_quelle = lambda: namen_aus_spiel(game)
-aufnahmen.begriffe_quelle = sprache.begriffe
+aufnahmen.begriffe_quelle = lambda: prompt_begriffe(game, sprache.begriffe())
 aufnahmen.vorgeschichte_quelle = game.protokoll_vorher
 
 
