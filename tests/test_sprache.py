@@ -560,3 +560,12 @@ def test_feste_plaetze_nehmen_eres2net_wenn_sich_heute_alle_vorgestellt_haben(tm
     alt = list(v[100])
     SP.plaetze_sortieren(None, stuecke, tmp_path, {"SL": None, "Korgo": alt}, heute[:1])
     assert benutzt[-1] == SP.MODELLE["stimme"][1]
+
+
+def test_schleifen_des_erkenners_weg():
+    """Echter Abend 27.11.2026: bei Lärm hängt sich der Erkenner in Schleifen
+    auf („so ein langer, so ein langer, …" 40-mal) - einmal reicht."""
+    from server.sprache import text_sauber
+    assert text_sauber("Hier so ein langer, " + "so ein langer, " * 40) == "Hier so ein langer,"
+    assert text_sauber("Ja, ich glaub, " + "ich glaub, " * 30 + "ic") == "Ja, ich glaub, ic"
+    assert text_sauber("nein nein nein, das geht nicht") == "nein nein nein, das geht nicht"

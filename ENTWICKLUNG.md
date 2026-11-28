@@ -77,6 +77,28 @@ Details stehen in den einzelnen Abschnitten darunter.
   Schabernack dosiert und nur optisch – sie löst nie etwas aus (1.5.2, 1.5.3).
 - **Handy-Adresse** kürzer: `http://pnp.local:8000` (1.5.4).
 
+## Protokoll-Prompt für echte Tischaufnahmen (28.11.2026, nach 2.0.29)
+
+Kalle: „Prompt so bearbeiten, dass es tatsächlich Sinn macht – das Mikro
+versteht in der Runde nicht alles." Geprüft an 40 min vom echten Abend
+27.11. (Teil 2, ab 0:40): Essen/Arbeit-Gespräche, „Drogis eins" statt
+Gegnername, englische Fetzen, Erkenner-Schleifen („so ein langer" 40×).
+
+- `baue_prompt`: Abschnitt „ZUM TRANSKRIPT – SO LESEN": roter Faden zuerst,
+  Hörfehler über Klang + Zusammenhang auf Namen der Listen zurückführen,
+  SL-Beschreibungen am verlässlichsten, Unklares weglassen statt erfinden,
+  wörtliche Rede nur bei klaren Sätzen, Sprecher nur als Hinweis, Geld der
+  Runde (Funken … Fater, Lose).
+- Namensliste im Prompt (`namen.prompt_begriffe`): eigene SL-Liste + alles,
+  was die App kennt (Figuren, Gegner-Vorlagen, Bögen, letzte Protokolle) +
+  Namen aus Notizen/Steckbriefen. Vorher nur die SL-Liste. Prompt geht nur an
+  den SL, Gegner-Vorlagen dürfen also rein.
+- `text_sauber`: auch wiederholte Wendungen (2–5 Wörter, ≥3×) einmal.
+- Aufnahme-Panel: Sprecherzahl hieß „6 am Tisch" (SL mitgezählt) – Kalle
+  las das als 6 Spieler. Jetzt „5 Spieler + SL". Der SL stellt sich in der
+  Vorstellungsrunde schon selbst vor (erster Knopf „Spielleiter").
+- Probe: `/mnt/project-files/protokoll-prompt-2026-11-28/`.
+
 ## 2.0.29 (28.11.2026, PR #85): Sprecher am echten Abend – Sortier-Fix + neue Stimm-Modelle
 
 Kalle wollte wissen, welches Modell die Stimmen am besten erkennt. Gemessen am
