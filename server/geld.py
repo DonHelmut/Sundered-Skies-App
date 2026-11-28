@@ -10,11 +10,13 @@ Die Währung im Himmel nach der Barriere:
   der erste Entwurf falsch verstanden). Auch Lose werden nie umgerechnet.
 - **Geld** in Stufen je 100 (Kalle 28.11.2026): 100 Funken = 1 Splitter,
   100 Splitter = 1 Dreher, 100 Dreher = 1 Schicksal (100 Schicksal = 1 Fater,
-  aber der Stein bleibt ein Sammelstück). Gespeichert als EIN Betrag in
-  Funken unter dem alten Schlüssel „muenzen" (bis dahin hieß das Kleingeld
-  „Münzen" - Kalle: „die alten Münzen sind Funken"), also ohne Umbau der
-  Spielstände. Wer 5 Dreher bezahlt, bezahlt 50.000 Funken; Wechselgeld gibt
-  es so von selbst.
+  aber der Stein bleibt ein Sammelstück). JEDE STUFE FÜR SICH: wer 3 Splitter
+  hat, hat 3 Splitter - nichts wird von selbst zusammengelegt oder als
+  Wechselgeld zerlegt (Kalle, gleicher Tag, Korrektur an der ersten Fassung,
+  die alles als EINEN Betrag in Funken führte). Wechseln geht nur auf Wunsch
+  (``wechseln``). Alte Stände mit „muenzen" (Betrag in Funken; die alten
+  Münzen sind Funken) werden beim Lesen einmal in Stufen zerlegt - so, wie
+  sie bis dahin angezeigt wurden.
 
 Die App zählt, was jemand hat, und schreibt jede Buchung in einen Verlauf.
 
@@ -28,7 +30,8 @@ import time
 import uuid
 from typing import Any, Optional
 
-ARTEN = ("fater", "los", "muenzen")
+STUFEN = ("funken", "splitter", "dreher", "schicksal")   # klein -> groß, je 100
+ARTEN = ("fater", "los") + STUFEN
 LOS_NENNER_MAX = 10_000_000       # 1/10.000.000 – weit unter dem kleinsten Los (1/100.000)
 MAX_BESTAND = 1_000_000_000       # je Sorte bzw. je Los-Wert; schützt vor Tippfehlern ohne Ende
 MAX_FUNKEN = 10 ** 13             # 1.000 Schicksal; bleibt in JS eine genaue Zahl
@@ -54,7 +57,7 @@ def _ganz(x: Any, mn: int = 0, mx: int = MAX_BESTAND) -> Optional[int]:
 
 
 def _max(art: str) -> int:
-    return MAX_FUNKEN if art == "muenzen" else MAX_BESTAND
+    return MAX_BESTAND
 
 
 def los_schluessel(nenner: int, stufe: Optional[str] = None) -> str:
@@ -63,7 +66,16 @@ def los_schluessel(nenner: int, stufe: Optional[str] = None) -> str:
 
 
 def leerer_stand() -> dict:
-    return {"fater": 0, "lose": {}, "muenzen": 0}
+    return {"fater": 0, "lose": {}, **{st: 0 for st in STUFEN}}
+
+
+def zerlegen(funken: int) -> dict:
+    """Betrag in Funken -> {stufe: anzahl}, größte Stufe zuerst gefüllt."""
+    aus, rest = {}, max(0, int(funken))
+    for i in range(len(STUFEN) - 1, -1, -1):
+        w = 100 ** i
+        aus[STUFEN[i]], rest = divmod(rest, w)
+    return aus
 
 
 def stand(roh: Any) -> dict:
@@ -73,7 +85,12 @@ def stand(roh: Any) -> dict:
     if not isinstance(roh, dict):
         return s
     s["fater"] = _ganz(roh.get("fater")) or 0
-    s["muenzen"] = _ganz(roh.get("muenzen"), 0, MAX_FUNKEN) or 0
+    for st in STUFEN:
+        s[st] = _ganz(roh.get(st)) or 0
+    # Alter Stand (bis 2.0.29): ein Betrag in Funken. Einmal zerlegen.
+    alt = _ganz(roh.get("muenzen"), 0, MAX_FUNKEN) or 0
+    for st, n in zerlegen(alt).items():
+        s[st] = min(MAX_BESTAND, s[st] + n)
     lose = roh.get("lose")
     if isinstance(lose, dict):
         for k, v in lose.items():
@@ -89,7 +106,9 @@ def verlauf(roh: Any) -> list:
         return []
     aus = []
     for e in roh:
-        if not isinstance(e, dict) or e.get("art") not in ARTEN or _ganz(e.get("n"), -MAX_FUNKEN, MAX_FUNKEN) in (None, 0):
+        # „muenzen" = alte Buchung in Funken, „wechsel" = Umtausch (beides nur Anzeige).
+        if not isinstance(e, dict) or e.get("art") not in ARTEN + ("muenzen", "wechsel") \
+                or _ganz(e.get("n"), -MAX_FUNKEN, MAX_FUNKEN) in (None, 0):
             continue
         aus.append(e)
     return aus[-MAX_VERLAUF:]
@@ -110,8 +129,11 @@ def bestand(s: dict, art: str, los: Optional[str] = None) -> int:
 def posten(a: dict) -> Optional[tuple[str, Optional[str], int]]:
     """(art, los, anzahl) aus einer Aktion – oder None, wenn unbrauchbar.
     los = Schlüssel des Loses („1000", „10@dreher"), sonst None. Anzahl
-    immer > 0 (bei Geld in Funken); die Richtung sagt die Aktion selbst."""
+    immer > 0; die Richtung sagt die Aktion selbst. „muenzen" (altes Handy)
+    zählt als Funken."""
     art = a.get("art")
+    if art == "muenzen":
+        art = "funken"
     if art not in ARTEN:
         return None
     anzahl = _ganz(a.get("anzahl"), 1, _max(art))
@@ -159,6 +181,41 @@ def buchen(s: dict, liste: list, art: str, los: Optional[str], n: int,
             e["stufe"] = stufe
     liste.append(e)
     del liste[:-MAX_VERLAUF]
+
+
+def wechsel(a: dict) -> Optional[tuple[str, int, str, int, int]]:
+    """Umtausch auf Wunsch: (von, gib, nach, bekomm, anzahl) oder None.
+    ``anzahl`` zählt immer die GRÖSSERE Stufe: 1 Schicksal -> 100 Dreher wie
+    100 Dreher -> 1 Schicksal heißt beides anzahl 1. Fater und Lose wechselt
+    man nicht (Sammelstücke)."""
+    von, nach = a.get("von"), a.get("nach")
+    if von not in STUFEN or nach not in STUFEN or von == nach:
+        return None
+    anzahl = _ganz(a.get("anzahl"), 1, MAX_BESTAND)
+    if not anzahl:
+        return None
+    f = 100 ** abs(STUFEN.index(von) - STUFEN.index(nach))
+    gib, bekomm = (anzahl, anzahl * f) if STUFEN.index(von) > STUFEN.index(nach) else (anzahl * f, anzahl)
+    if gib > MAX_BESTAND or bekomm > MAX_BESTAND:
+        return None
+    return von, gib, nach, bekomm, anzahl
+
+
+def wechseln(s: dict, liste: list, a: dict, von_name: str, vonId: str = "") -> bool:
+    """Wechseln in EINEM Konto, alles oder nichts; eine Zeile im Verlauf."""
+    w = wechsel(a)
+    if w is None:
+        return False
+    von, gib, nach, bekomm, _ = w
+    if not (geht(s, von, None, -gib) and geht(s, nach, None, bekomm)):
+        return False
+    s[von] -= gib
+    s[nach] += bekomm
+    liste.append({"id": uuid.uuid4().hex[:10], "ts": int(time.time() * 1000), "art": "wechsel",
+                  "n": gib, "von": (von_name or "")[:60], "vonId": vonId or "", "wofuer": "Gewechselt",
+                  "aus": von, "nach": nach, "bekommen": bekomm})
+    del liste[:-MAX_VERLAUF]
+    return True
 
 
 def muenz_name(roh: Any) -> str:

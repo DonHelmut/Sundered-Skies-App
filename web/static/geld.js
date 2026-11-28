@@ -7,9 +7,12 @@
 //            damit. Kein Glücksspiel (der erste Entwurf hatte „Einlösen –
 //            Gewinn/Niete", Kalle: „das ist kein Gamble").
 //   Geld   – Stufen je 100 (Kalle 28.11.2026): Funken, Splitter, Dreher,
-//            Schicksal. Ein Betrag in Funken (Schlüssel „muenzen", die alten
-//            Münzen sind Funken); die App zerlegt ihn zur Anzeige und gibt so
-//            Wechselgeld von selbst (Variante B, screenshots/waehrung-stufen/).
+//            Schicksal. JEDE STUFE FÜR SICH (Kalle, gleicher Tag: „Splitter
+//            werden nicht automatisch zu Funken … aber man kann es so
+//            umrechnen") - die erste Fassung führte einen Betrag in Funken und
+//            gab Wechselgeld von selbst. Jetzt: ⇄ Wechseln auf Wunsch, beim
+//            Bezahlen als Angebot, wenn eine Stufe nicht reicht (W-A), und als
+//            eigene Wechselstube im Blatt (W-B), screenshots/geld-moment-2026-11-28/.
 //   Lose können auch auf eine Stufe lauten („1/10 Dreher"), Schlüssel
 //   „10@dreher". Fater und Lose werden nie umgerechnet - Sammelstücke.
 //
@@ -33,7 +36,6 @@ const LOS_WERT = { fater: 1e8, schicksal: 1e6, dreher: 1e4, splitter: 100 };
 App.geld = { konto: "ich", blatt: null, vlOffen: new Set(), stufe: "funken", losStufe: "fater" };
 
 function nennerText(n) { return n >= 1000 ? Number(n).toLocaleString("de-DE") : String(n); }
-function stufeFaktor(st) { return (GELD_STUFEN.find((x) => x[0] === st) || GELD_STUFEN[0])[2]; }
 function stufeName(st) { return (GELD_STUFEN.find((x) => x[0] === st) || LOS_STUFEN.find((x) => x[0] === st) || ["", ""])[1]; }
 // Betrag in Funken -> [[stufe, anzahl]], große Stufe zuerst, nur was da ist.
 function geldZerlegen(f) {
@@ -46,10 +48,21 @@ function geldZerlegen(f) {
   }
   return aus;
 }
-function geldText(f) {
-  const z = geldZerlegen(f);
-  return z.length ? z.map(([st, n]) => `${n.toLocaleString("de-DE")} ${stufeName(st)}`).join(" ") : "0 Funken";
+// Stand je Stufe: [[stufe, anzahl]], größte zuerst, nur was da ist.
+function geldStufen(stand) {
+  return [...GELD_STUFEN].reverse().map(([st]) => [st, (stand && stand[st]) || 0]).filter(([, n]) => n);
 }
+// Alles in Funken umgerechnet - NUR für die Optik (welche Münzen im Stapel).
+function geldWert(stand) { return GELD_STUFEN.reduce((s, [st, , w]) => s + ((stand && stand[st]) || 0) * w, 0); }
+function geldTextStand(stand) {
+  const z = geldStufen(stand);
+  return z.length ? z.map(([st, n]) => `${n.toLocaleString("de-DE")} ${stufeName(st)}`).join(" · ") : "0 Funken";
+}
+function geldSymboleStand(stand, px = 16) {
+  const z = geldStufen(stand);
+  return (z.length ? z : [["funken", 0]]).map(([st, n]) => `<span class="g-st">${n.toLocaleString("de-DE")}${stufeSvg(st, px)}</span>`).join("");
+}
+const istStufe = (art) => GELD_STUFEN.some(([st]) => st === art);
 // Mit Symbolen: „2 ◎ 14 ◆" (Verlauf, SL-Liste).
 function geldSymbole(f, px = 16) {
   const z = geldZerlegen(f);
@@ -114,8 +127,8 @@ function stufeSvg(st, px, stil = "") {
 <circle cx="16" cy="16" r="10.5" fill="none" stroke="${rand}" stroke-opacity=".5"/>${innen}</svg>`;
 }
 // Stapel fürs Geld: die Stufen, die man hat (höchstens drei, große vorn).
-function muenzStapel(px = 34, f = 0) {
-  const da = geldZerlegen(f).map(([st]) => st).slice(0, 3).reverse();
+function muenzStapel(px = 34, stand = null) {
+  const da = geldStufen(stand).map(([st]) => st).slice(0, 3).reverse();
   const st = da.length ? da : ["splitter", "dreher", "schicksal"];
   return `<span class="g-stapel">${st.map((x, i) => stufeSvg(x, px, `left:${4 + i * 7}px;top:${18 - i * 8}px`)).join("")}</span>`;
 }
@@ -136,7 +149,7 @@ function losFacher(werte) {
 }
 
 // --- Daten -----------------------------------------------------------------------
-function geldLeer() { return { stand: { fater: 0, lose: {}, muenzen: 0 }, verlauf: [] }; }
+function geldLeer() { return { stand: { fater: 0, lose: {}, funken: 0, splitter: 0, dreher: 0, schicksal: 0 }, verlauf: [] }; }
 function geldKonto(konto) {
   const s = App.state || {};
   if (konto === "gruppe") return s.gruppenkasse || geldLeer();
@@ -158,7 +171,9 @@ function loseKurz(stand) {
 function geldMenge(e) {   // „+2 [Los]", „−5 [Dreher]"
   const z = e.n > 0 ? "+" : "−";
   const n = Math.abs(e.n);
-  if (e.art === "muenzen") return `<span class="g-menge ${e.n > 0 ? "plus" : "minus"}">${z}${geldSymbole(n)}</span>`;
+  if (e.art === "muenzen") return `<span class="g-menge ${e.n > 0 ? "plus" : "minus"}">${z}${geldSymbole(n)}</span>`;   // alte Buchung in Funken
+  if (e.art === "wechsel") return `<span class="g-menge wechsel">${n.toLocaleString("de-DE")}${stufeSvg(e.aus, 16)}<i>→</i>${(e.bekommen || 0).toLocaleString("de-DE")}${stufeSvg(e.nach, 16)}</span>`;
+  if (istStufe(e.art)) return `<span class="g-menge ${e.n > 0 ? "plus" : "minus"}">${z}${n.toLocaleString("de-DE")} ${stufeSvg(e.art, 18)}</span>`;
   const sym = e.art === "fater" ? faterSvg(18) : losHtml(losKey(e.nenner, e.stufe), "klein");
   return `<span class="g-menge ${e.n > 0 ? "plus" : "minus"}">${z}${e.art === "los" && n === 1 ? "" : n}${e.art === "los" && n > 1 ? "×" : ""} ${sym}</span>`;
 }
@@ -206,13 +221,14 @@ function geldTruheHtml(stand, act, ziel, kasse = false) {
     ${zeile("fater", faterSvg(62), stand.fater || 0, "Fater", GELD_STEINTEXT)}
     ${zeile("los", losFacher(lose.map(([k]) => k)), zahl, zahl === 1 ? "Los" : "Lose", loseKurz(stand))}
     <button type="button" class="g-zeile g-geld" data-act="${act}" data-art="muenzen"${ziel ? ` data-ziel="${esc(ziel)}"` : ""}>
-      <span class="g-bild${stand.muenzen ? "" : " null"}">${muenzStapel(34, stand.muenzen)}</span><span class="g-txt"><span class="g-geld-chips">${geldChips(stand.muenzen)}</span></span><span class="g-pf" aria-hidden="true">›</span></button>
+      <span class="g-bild${geldWert(stand) ? "" : " null"}">${muenzStapel(34, stand)}</span><span class="g-txt"><span class="g-geld-chips">${geldChips(stand)}</span></span><span class="g-pf" aria-hidden="true">›</span></button>
+    ${act === "geld-auf" && geldStufen(stand).length ? `<button type="button" class="g-wechsel-link" data-act="geld-wechsel-auf">⇄ Wechseln</button>` : ""}
   </div>`;
 }
 
 // „2 ◎ Schicksal  14 ◆ Dreher …" - nur die Stufen, die man hat.
-function geldChips(f) {
-  const z = geldZerlegen(f);
+function geldChips(stand) {
+  const z = geldStufen(stand);
   return (z.length ? z : [["funken", 0]]).map(([st, n]) =>
     `<span>${stufeSvg(st, 22)}<b>${rollZahl(`gc-${App.geld.konto}-${st}`, n.toLocaleString("de-DE"))}</b> ${stufeName(st)}</span>`).join("");
 }
@@ -239,16 +255,73 @@ function geldSeiteHtml() {
 //   quelle beim Los: "eigen" (aus der Börse/Kasse), "neu" (Wert aus dem Raster,
 //   nur SL), "kasse" (Spieler, Gruppenkasse: Los in der Kasse)
 // SL: zusätzlich ziele (Set aus Charakter-IDs / "gruppe").
-function geldBlattAuf(art, ziel) {
-  App.geld.blatt = { art, betrag: "", anzahl: 1, nenner: null, quelle: null, wofuer: "" };
+function geldBlattAuf(art, ziel, modus) {
+  App.geld.blatt = { art, betrag: "", anzahl: 1, nenner: null, quelle: null, wofuer: "", modus: modus || "" };
+  if (modus === "wechseln") wechselVorschlag(App.geld.blatt);
   if (App.role === "gm") App.geld.blatt.ziele = new Set(ziel ? [ziel] : []);
   render();
 }
 function geldBlattZu() { App.geld.blatt = null; render(); }
 
-function geldMenge2(b) {   // ausgewählte Menge (Geld: in Funken)
-  if (b.art === "muenzen") return (parseInt(b.betrag, 10) || 0) * stufeFaktor(App.geld.stufe);
+function geldMenge2(b) {   // ausgewählte Menge (Geld: Anzahl der gewählten Stufe)
+  if (b.art === "muenzen") return parseInt(b.betrag, 10) || 0;
   return b.anzahl || 0;
+}
+// Welche Sorte bucht das Blatt? Geld = die gewählte Stufe.
+const blattArt = (b) => (b.art === "muenzen" ? App.geld.stufe : b.art);
+function blattKonto() { return App.geld.konto === "gruppe" ? "gruppe" : "ich"; }
+
+// --- Wechseln (auf Wunsch) ---------------------------------------------------------
+// anzahl zählt die GRÖSSERE Stufe (1 Schicksal ↔ 100 Dreher), wie der Server.
+const stufeNr = (st) => GELD_STUFEN.findIndex(([x]) => x === st);
+function wechselRechnung(von, nach, anzahl) {
+  const f = 100 ** Math.abs(stufeNr(von) - stufeNr(nach));
+  return stufeNr(von) > stufeNr(nach) ? { gib: anzahl, bekomm: anzahl * f } : { gib: anzahl * f, bekomm: anzahl };
+}
+function wechselMax(stand, von, nach) {
+  const f = 100 ** Math.abs(stufeNr(von) - stufeNr(nach));
+  const da = stand[von] || 0;
+  return stufeNr(von) > stufeNr(nach) ? da : Math.floor(da / f);
+}
+// Fehlt beim Bezahlen etwas von der gewählten Stufe: was wäre der kleinste
+// Wechsel, der reicht? Erst die nächstgrößere Stufe, die man hat; sonst aus
+// kleinerem Geld hochwechseln, wenn das genug ist.
+function wechselAngebot(stand, ziel, n) {
+  const fehlt = n - (stand[ziel] || 0);
+  if (fehlt <= 0) return null;
+  const nr = stufeNr(ziel);
+  for (let i = nr + 1; i < GELD_STUFEN.length; i++) {
+    const von = GELD_STUFEN[i][0], f = 100 ** (i - nr);
+    if (stand[von]) return { von, nach: ziel, anzahl: Math.min(stand[von], Math.ceil(fehlt / f)) };
+  }
+  for (let i = nr - 1; i >= 0; i--) {
+    const von = GELD_STUFEN[i][0], f = 100 ** (nr - i);
+    if ((stand[von] || 0) >= fehlt * f) return { von, nach: ziel, anzahl: fehlt };
+  }
+  return null;
+}
+function wechselVorschlag(b) {
+  const st = geldKonto(blattKonto()).stand;
+  const da = geldStufen(st);
+  b.wVon = da.length ? da[0][0] : "schicksal";
+  b.wNach = GELD_STUFEN[Math.max(0, stufeNr(b.wVon) - 1)][0];
+  if (b.wNach === b.wVon) b.wNach = "splitter";
+  b.anzahl = 1;
+}
+function wechselHtml(st) {
+  const b = App.geld.blatt;
+  const { gib, bekomm } = wechselRechnung(b.wVon, b.wNach, b.anzahl);
+  const karte = (titel, stufe, zahl, unter) => `<div class="g-wkarte"><small>${titel}</small>${stufeSvg(stufe, 46)}<b>${zahl.toLocaleString("de-DE")}</b><em>${stufeName(stufe)}</em><span class="g-what">${unter}</span></div>`;
+  const chips = (rolle, aktiv, ohne) => `<div class="g-wchips"><small>${rolle === "von" ? "Gebe" : "Bekomme"}</small>${[...GELD_STUFEN].reverse().filter(([x]) => x !== ohne).map(([x, nm]) =>
+    `<button type="button" class="${x === aktiv ? "on" : ""}" data-act="geld-w-${rolle}" data-st="${x}">${stufeSvg(x, 16)} ${nm}</button>`).join("")}</div>`;
+  return `<div class="g-wstube">
+    <div class="g-wreihe">
+      ${karte("Gebe", b.wVon, gib, `hast ${(st[b.wVon] || 0).toLocaleString("de-DE")}`)}
+      <button type="button" class="g-wpfeil" data-act="geld-w-tausch" aria-label="Richtung tauschen">⇄</button>
+      ${karte("Bekomme", b.wNach, bekomm, `dann ${((st[b.wNach] || 0) + bekomm).toLocaleString("de-DE")}`)}
+    </div>
+    ${chips("von", b.wVon, null)}${chips("nach", b.wNach, b.wVon)}
+    ${stepperHtml(b.anzahl)}</div>`;
 }
 function slZiele() {   // Wer steht in der SL-Liste? (Charaktere am Tisch, sonst alle)
   const s = App.state;
@@ -257,7 +330,7 @@ function slZiele() {   // Wer steht in der SL-Liste? (Charaktere am Tisch, sonst
   const da = roster.filter((r) => amTisch.has(r.id) || hatGeld(geldKonto(r.id).stand));
   return da.length ? da : roster;
 }
-function hatGeld(st) { return !!(st.fater || st.muenzen || loseZusammen(st)); }
+function hatGeld(st) { return !!(st.fater || geldWert(st) || loseZusammen(st)); }
 
 function geldBlattHtml() {
   const b = App.geld.blatt;
@@ -269,9 +342,10 @@ function geldBlattHtml() {
   const kasse = geldKonto("gruppe").stand;
   const hier = sl ? (b.ziele.size === 1 ? geldKonto([...b.ziele][0]).stand : null) : geldKonto(konto).stand;
   const name = b.art === "fater" ? "Fater" : b.art === "los" ? "Lose" : "Geld";
-  const bild = b.art === "fater" ? faterSvg(40) : b.art === "los" ? losFacher(loseListe(hier || eigen || kasse).map(([k]) => k)) : muenzStapel(30, (hier || eigen || kasse).muenzen);
+  const bild = b.art === "fater" ? faterSvg(40) : b.art === "los" ? losFacher(loseListe(hier || eigen || kasse).map(([k]) => k)) : muenzStapel(30, hier || eigen || kasse);
   const habe = (st) => b.art === "los" ? `${loseZusammen(st)} ${loseZusammen(st) === 1 ? "Los" : "Lose"}`
-    : b.art === "muenzen" ? geldText(st.muenzen) : `${geldBestand(st, b.art).toLocaleString("de-DE")} ${name}`;
+    : b.art === "muenzen" ? geldTextStand(st) : `${geldBestand(st, b.art).toLocaleString("de-DE")} ${name}`;
+  const wechselModus = !sl && b.art === "muenzen" && b.modus === "wechseln";
   const unter = sl ? (hier ? `Hat ${habe(hier)}` : `${b.ziele.size || "Kein"} Ziel${b.ziele.size === 1 ? "" : "e"} gewählt`)
     : konto === "ich" ? `Du hast ${habe(eigen)}` : `In der Kasse: ${habe(kasse)}`;
   const n = geldMenge2(b);
@@ -286,11 +360,19 @@ function geldBlattHtml() {
   })() : "";
 
   let mitte = "";
-  if (b.art === "muenzen") {
+  // Handy, Geld: oben „Bezahlen | ⇄ Wechseln" (W-B).
+  const modusSeg = !sl && b.art === "muenzen" ? `<div class="g-seg g-modus">
+      <button type="button" class="${wechselModus ? "" : "on"}" data-act="geld-modus" data-m="">${konto === "ich" ? "Bezahlen" : "Ein / Aus"}</button>
+      <button type="button" class="${wechselModus ? "on" : ""}" data-act="geld-modus" data-m="wechseln">⇄ Wechseln</button></div>` : "";
+  if (wechselModus) {
+    mitte = modusSeg + wechselHtml(geldKonto(konto).stand);
+  } else if (b.art === "muenzen") {
     // Erst die Stufe, dann die Zahl: „5 Dreher" statt 50.000 Funken tippen.
+    // Unter jeder Stufe, wie viel davon da ist - Stufen sind getrennt.
     const stufe = App.geld.stufe;
-    mitte = `<div class="g-seg g-stufen">${GELD_STUFEN.map(([st, nm]) =>
-        `<button type="button" class="${st === stufe ? "on" : ""}" data-act="geld-stufe" data-st="${st}">${stufeSvg(st, 18)} ${nm}</button>`).join("")}</div>
+    const da = sl ? hier : geldKonto(konto).stand;
+    mitte = modusSeg + `<div class="g-seg g-stufen${da ? " mitzahl" : ""}">${GELD_STUFEN.map(([st, nm]) =>
+        `<button type="button" class="${st === stufe ? "on" : ""}" data-act="geld-stufe" data-st="${st}">${stufeSvg(st, 18)} ${nm}${da ? `<span class="g-hast">${(da[st] || 0).toLocaleString("de-DE")}</span>` : ""}</button>`).join("")}</div>
       <div class="g-anzeige">${(parseInt(b.betrag, 10) || 0).toLocaleString("de-DE")}<small>${esc(stufeName(stufe))}</small></div>
       <div class="g-tasten">${["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((t) => `<button type="button" data-act="geld-taste" data-t="${t}">${t}</button>`).join("")}
         <button type="button" class="leise" data-act="geld-taste" data-t="C" aria-label="Löschen">C</button>
@@ -329,9 +411,17 @@ function geldBlattHtml() {
 
   // Knöpfe: was geht, steht da; was nicht reicht, ist ausgegraut (mit Grund).
   const los = b.art === "los" ? losHtml(b.nenner || "2", "klein") : "";
-  const reicht = (st) => !!st && n > 0 && geldBestand(st, b.art, b.nenner) >= n;
+  const reicht = (st) => !!st && n > 0 && geldBestand(st, blattArt(b), b.nenner) >= n;
   const knopf = (was, text, klasse, ok, grund) => `<button type="button" class="g-k ${klasse}" data-act="geld-buchen" data-was="${was}"${ok ? "" : ` disabled title="${esc(grund || "")}"`}>${text}</button>`;
-  const mengeText = b.art === "los" ? `${n > 1 ? `${n} × ` : ""}${los}` : b.art === "muenzen" && n ? esc(geldText(n)) : "";
+  const mengeText = b.art === "los" ? `${n > 1 ? `${n} × ` : ""}${los}` : b.art === "muenzen" && n ? esc(`${n.toLocaleString("de-DE")} ${stufeName(App.geld.stufe)}`) : "";
+  // W-A: reicht die gewählte Stufe nicht, aber anderes Geld ist da -> Wechsel anbieten.
+  const angebot = !sl && b.art === "muenzen" && !wechselModus && n ? wechselAngebot(geldKonto(konto).stand, App.geld.stufe, n) : null;
+  const angebotHtml = angebot ? (() => {
+    const { gib, bekomm } = wechselRechnung(angebot.von, angebot.nach, angebot.anzahl);
+    return `<div class="g-angebot">${stufeSvg(angebot.von, 30)}<i>→</i>${stufeSvg(angebot.nach, 30)}
+      <span class="g-angebot-t"><b>${gib.toLocaleString("de-DE")} ${stufeName(angebot.von)}</b><small>in ${bekomm.toLocaleString("de-DE")} ${stufeName(angebot.nach)}</small></span>
+      <button type="button" class="g-angebot-k" data-act="geld-wechseln" data-von="${angebot.von}" data-nach="${angebot.nach}" data-anzahl="${angebot.anzahl}">⇄ Wechseln</button></div>`;
+  })() : "";
   const leer = !n || (b.art === "los" && !b.nenner);
   const zuwenig = (st) => leer ? "Erst Menge wählen" : "Nicht genug da";
   // Spieler ohne Bestand: sagen, woher Geld kommt, statt nur grauer Knöpfe.
@@ -341,6 +431,11 @@ function geldBlattHtml() {
     const ok = !leer && b.ziele.size;
     const nehmenOk = ok && [...b.ziele].every((z) => reicht(geldKonto(z).stand));
     knoepfe = `<div class="g-zwei">${knopf("nehmen", `− Abziehen ${mengeText}`, "ab", nehmenOk, "Nicht jeder hat genug")}${knopf("geben", `+ Geben ${mengeText}`, "zu", ok, "Erst Ziel und Menge wählen")}</div>`;
+  } else if (wechselModus) {
+    const st = geldKonto(konto).stand;
+    const { gib, bekomm } = wechselRechnung(b.wVon, b.wNach, b.anzahl);
+    const ok = (st[b.wVon] || 0) >= gib;
+    knoepfe = `<button type="button" class="g-k zu voll" data-act="geld-wechseln" data-von="${b.wVon}" data-nach="${b.wNach}" data-anzahl="${b.anzahl}"${ok ? "" : ` disabled title="Nicht genug da"`}>⇄ ${gib.toLocaleString("de-DE")} ${esc(stufeName(b.wVon))} → ${bekomm.toLocaleString("de-DE")} ${esc(stufeName(b.wNach))}</button>`;
   } else if (konto === "ich") {
     if (b.art === "los") {
       knoepfe = b.quelle === "eigen"
@@ -348,7 +443,7 @@ function geldBlattHtml() {
            <button type="button" class="g-leicht" data-act="geld-buchen" data-was="einlegen"${reicht(eigen) ? "" : " disabled"}>↗ Stattdessen in die Gruppenkasse legen</button>`
         : loseZusammen(eigen) ? `<div class="g-tipp">Los antippen zum Bezahlen.</div>` : vomSl;
     } else {
-      knoepfe = `${geldBestand(eigen, b.art) ? "" : vomSl.replace("g-tipp", "g-tipp klein")}${knopf("bezahlen", `− ${mengeText ? `${mengeText} bezahlen` : "Bezahlen"}`, "ab voll", reicht(eigen), zuwenig())}
+      knoepfe = `${geldWert(eigen) || geldBestand(eigen, blattArt(b)) ? "" : vomSl.replace("g-tipp", "g-tipp klein")}${angebotHtml}${knopf("bezahlen", `− ${mengeText ? `${mengeText} bezahlen` : "Bezahlen"}`, "ab voll", reicht(eigen), zuwenig())}
         <button type="button" class="g-leicht" data-act="geld-buchen" data-was="einlegen"${reicht(eigen) ? "" : " disabled"}>↗ In die Gruppenkasse legen</button>`;
     }
   } else if (b.art === "los") {
@@ -358,11 +453,12 @@ function geldBlattHtml() {
       : b.quelle === "eigen" ? knopf("einlegen", `↗ ${mengeText} einlegen`, "zu voll", reicht(eigen), zuwenig())
       : `<div class="g-tipp">Los antippen – aus der Kasse zum Herausnehmen, aus deiner Börse zum Einlegen.</div>`;
   } else {
-    knoepfe = `<div class="g-zwei">${knopf("herausnehmen", "↙ Herausnehmen", "ab", reicht(kasse), zuwenig())}${knopf("einlegen", "↗ Einlegen", "zu", reicht(eigen), leer ? zuwenig() : "Du hast nicht genug")}</div>
+    knoepfe = `${angebotHtml}<div class="g-zwei">${knopf("herausnehmen", "↙ Herausnehmen", "ab", reicht(kasse), zuwenig())}${knopf("einlegen", "↗ Einlegen", "zu", reicht(eigen), leer ? zuwenig() : "Du hast nicht genug")}</div>
       <button type="button" class="g-leicht" data-act="geld-buchen" data-was="kasse_bezahlen"${reicht(kasse) ? "" : " disabled"}>− Direkt aus der Kasse bezahlen</button>`;
   }
 
-  const titel = sl ? `${name} · ${b.ziele.size === 1 ? esc(zielName([...b.ziele][0])) : "Geben oder abziehen"}` : (konto === "gruppe" ? `👥 ${name} der Kasse` : name);
+  const titel = sl ? `${name} · ${b.ziele.size === 1 ? esc(zielName([...b.ziele][0])) : "Geben oder abziehen"}`
+    : wechselModus ? (konto === "gruppe" ? "👥 Wechseln in der Kasse" : "Wechseln") : (konto === "gruppe" ? `👥 ${name} der Kasse` : name);
   return `<div class="g-blatt-hg" data-act="geld-zu"></div>
     <div class="g-blatt${sl ? " sl" : ""}" role="dialog" aria-label="${esc(name)}">
       <div class="g-griff"></div>
@@ -372,7 +468,7 @@ function geldBlattHtml() {
       ${sl ? `<div class="g-seg g-art">${[["fater", `${faterSvg(22)} Fater`], ["los", `${losHtml("2", "klein")} Los`], ["muenzen", `${stufeSvg("dreher", 18)} Geld`]].map(([a, t]) =>
         `<button type="button" class="${b.art === a ? "on" : ""}" data-act="geld-sl-art" data-art="${a}">${t}</button>`).join("")}</div>` : ""}
       <div class="g-blatt-inhalt">${mitte}</div>
-      <input id="geld-wofuer" class="g-wofuer" maxlength="80" placeholder="Wofür? (optional)" autocomplete="off" enterkeyhint="done" value="${esc(b.wofuer || "")}" aria-label="Wofür">
+      ${wechselModus ? "" : `<input id="geld-wofuer" class="g-wofuer" maxlength="80" placeholder="Wofür? (optional)" autocomplete="off" enterkeyhint="done" value="${esc(b.wofuer || "")}" aria-label="Wofür">`}
       ${knoepfe}
     </div>`;
 }
@@ -394,7 +490,7 @@ function renderGeldPanel() {
       <span class="g-ini">${gr ? "👥" : esc(zoneInitials(name))}</span><span class="g-sl-name">${esc(name)}</span>
       <span class="g-sl-werte"><span>${faterSvg(gr ? 24 : 20)} ${rollZahl(`gsl-${id}-f`, st.fater || 0)}</span>
       ${lose.slice(0, 3).map(([k, a]) => `<span>${a > 1 ? `${a}×` : ""}${losHtml(k, "klein")}</span>`).join("")}${lose.length > 3 ? `<span class="muted">+${lose.length - 3}</span>` : ""}
-      <span class="g-sl-geld">${geldSymbole(st.muenzen, gr ? 20 : 16)}</span></span></button>`;
+      <span class="g-sl-geld">${geldSymboleStand(st, gr ? 20 : 16)}</span></span></button>`;
   };
   const offen = App.geld.slVerlauf;
   const vl = offen ? geldKonto(offen) : null;
@@ -416,7 +512,7 @@ function geldBuchen(was) {
   const n = geldMenge2(b);
   if (!n || (b.art === "los" && !b.nenner)) return;
   const wofuer = (($("geld-wofuer") || {}).value || b.wofuer || "").trim();
-  const posten = { art: b.art, anzahl: n, wofuer };
+  const posten = { art: blattArt(b), anzahl: n, wofuer };
   if (b.art === "los") Object.assign(posten, losTeile(b.nenner));
   if (App.role === "gm") {
     if (!b.ziele.size) return;
@@ -426,8 +522,10 @@ function geldBuchen(was) {
   }
   const verb = { bezahlen: "bezahlt", einlegen: "in die Kasse gelegt", herausnehmen: "herausgenommen",
     kasse_bezahlen: "aus der Kasse bezahlt", geben: "gegeben", nehmen: "abgezogen" }[was] || "gebucht";
-  const was2 = b.art === "fater" ? `${n} Fater` : b.art === "los" ? `${n} × ${n === 1 ? "Los" : "Lose"} ${losName(b.nenner)}` : geldText(n);
-  toast(`✓ ${was2} ${verb}`);
+  const was2 = b.art === "fater" ? `${n} Fater` : b.art === "los" ? `${n} × ${n === 1 ? "Los" : "Lose"} ${losName(b.nenner)}` : `${n.toLocaleString("de-DE")} ${stufeName(App.geld.stufe)}`;
+  // Am Handy zeigt die Leiste unten (X-1) die Buchung, sobald der Server sie
+  // hat - ein Toast dazu wäre doppelt.
+  if (App.role === "gm") toast(`✓ ${was2} ${verb}`);
   App.geld.blatt = null;
   render();
 }
@@ -445,6 +543,7 @@ document.addEventListener("keydown", (e) => {
   }
   if (e.target && /INPUT|TEXTAREA/.test(e.target.nodeName)) return;
   // Laptop: Ziffern direkt tippen statt auf den Block zu klicken.
+  if (b.modus === "wechseln") return;
   if (b.art === "muenzen" && /^[0-9]$/.test(e.key)) { e.preventDefault(); geldTaste(e.key); }
   else if (b.art === "muenzen" && e.key === "Backspace") { e.preventDefault(); geldTaste("⌫"); }
 });
@@ -464,12 +563,24 @@ document.addEventListener("click", async (e) => {
   switch (t.dataset.act) {
     case "geld-konto": App.geld.konto = t.dataset.k === "gruppe" ? "gruppe" : "ich"; render(); break;
     case "geld-auf": geldBlattAuf(t.dataset.art); break;
+    case "geld-wechsel-auf": geldBlattAuf("muenzen", undefined, "wechseln"); break;
+    case "geld-modus": if (b) { b.modus = t.dataset.m; if (b.modus === "wechseln") wechselVorschlag(b); render(); } break;
+    case "geld-w-von": if (b) { b.wVon = t.dataset.st; if (b.wNach === b.wVon) b.wNach = GELD_STUFEN[stufeNr(b.wVon) ? stufeNr(b.wVon) - 1 : 1][0]; b.anzahl = 1; render(); } break;
+    case "geld-w-nach": if (b) { b.wNach = t.dataset.st; b.anzahl = 1; render(); } break;
+    case "geld-w-tausch": if (b) { [b.wVon, b.wNach] = [b.wNach, b.wVon]; b.anzahl = 1; render(); } break;
+    case "geld-wechseln": {
+      if (t.disabled) break;
+      gmAction({ type: "geld", was: "wechseln", konto: blattKonto(), von: t.dataset.von, nach: t.dataset.nach, anzahl: Number(t.dataset.anzahl) });
+      // Blatt bleibt offen: nach dem Wechseln gleich bezahlen (W-A).
+      break;
+    }
     case "geld-zu": geldBlattZu(); break;
     case "geld-taste": if (b) geldTaste(t.dataset.t); break;
     case "geld-anzahl": {
       if (!b) break;
       let max = 1e6;
-      if (b.art === "los" && b.quelle !== "neu") {
+      if (b.modus === "wechseln") max = Math.max(1, wechselMax(geldKonto(blattKonto()).stand, b.wVon, b.wNach));
+      else if (b.art === "los" && b.quelle !== "neu") {
         const st = b.quelle === "kasse" ? geldKonto("gruppe").stand
           : App.role === "gm" ? geldKonto([...b.ziele][0]).stand : geldKonto("ich").stand;
         max = Math.max(1, geldBestand(st, "los", b.nenner));
@@ -536,3 +647,108 @@ document.addEventListener("click", async (e) => {
     }
   }
 });
+
+// --- Geld-Moment am Handy (Kalle 28.11.2026, Wahl: Empfehlung) -----------------------
+// Bekommen soll man SPÜREN, Ausgeben nur leise merken:
+//   M-A  Geld vom SL: edler Brief rutscht oben herein, ~3 s, antippen schließt.
+//   M-B  Fater oder Lose vom SL: Schatz-Moment - Bild dunkel, der Stein bzw.
+//        Schein groß mit Lichtstrahlen. Die sind selten und viel wert.
+//   X-1  Eigenes Bezahlen/Einlegen/Wechseln oder SL zieht ab: kleine dunkle
+//        Leiste unten, blendet still aus.
+// Erkannt an NEUEN Zeilen im Verlauf (Börse + Kasse) - so zählt nur, was
+// wirklich gebucht wurde, auch wenn das Handy zwischendurch weg war (beim
+// ersten Stand nach dem Laden wird nichts gezeigt). Malt nur opacity/transform.
+// M-A/M-B laufen über momentZeigen, damit sie nicht über Zug-/Treffer-Moment fallen.
+App.geld.gesehen = null;
+function geldMomentPruefen() {
+  if (App.role !== "player" || !App.state || !App.state.meinGeld) return;
+  const eigen = (App.state.meinGeld.verlauf || []).map((e) => ({ ...e, kasse: false }));
+  const kasse = ((App.state.gruppenkasse || {}).verlauf || []).map((e) => ({ ...e, kasse: true }));
+  const alle = [...eigen, ...kasse];
+  if (!App.geld.gesehen) { App.geld.gesehen = new Set(alle.map((e) => e.id)); return; }
+  const neu = alle.filter((e) => e.id && !App.geld.gesehen.has(e.id));
+  if (!neu.length) return;
+  neu.forEach((e) => App.geld.gesehen.add(e.id));
+  const meinId = (myCombatant() || {}).characterId;
+  // Vom SL bekommen (Börse) bzw. vom SL in die Kasse gelegt.
+  const geschenkt = neu.filter((e) => e.vonId === "sl" && e.n > 0);
+  // Was ICH bewegt habe, nur auf meiner Seite (Einlegen steht doppelt im Verlauf).
+  // Einlegen/Herausnehmen steht in Börse UND Kasse - dann zählt die Börse.
+  const leiseEigen = neu.filter((e) => !e.kasse && (e.vonId === meinId || (e.vonId === "sl" && e.n < 0)));
+  const leise = leiseEigen.length ? leiseEigen : neu.filter((e) => e.kasse && e.vonId === meinId);
+  if (geschenkt.length) {
+    const wertvoll = geschenkt.filter((e) => e.art === "fater" || e.art === "los");
+    if (wertvoll.length) momentZeigen(() => geldSchatzMoment(wertvoll, geschenkt), 3600);
+    else momentZeigen(() => geldBriefMoment(geschenkt), 400);
+    try { if (kannVibrieren) navigator.vibrate(wertvoll.length ? [40, 60, 90] : 40); } catch { /* egal */ }
+  }
+  if (leise.length) geldLeiste(leise[leise.length - 1]);
+}
+function geldDingText(e) {
+  const n = Math.abs(e.n);
+  if (e.art === "fater") return `${n} Fater`;
+  if (e.art === "los") return `${n > 1 ? `${n} × ` : ""}${n === 1 ? "Los" : "Lose"} ${losName(losKey(e.nenner, e.stufe))}`;
+  if (e.art === "muenzen") return geldTextStand(Object.fromEntries(geldZerlegen(n)));
+  return `${n.toLocaleString("de-DE")} ${stufeName(e.art)}`;
+}
+function geldDingBild(e, px) {
+  if (e.art === "fater") return faterSvg(px);
+  if (e.art === "los") return `<span class="gm-los" style="--gm-px:${px}px">${losHtml(losKey(e.nenner, e.stufe), "gross")}</span>`;
+  return stufeSvg(istStufe(e.art) ? e.art : "dreher", px);
+}
+function geldFunken(n, breite, hoehe) {
+  return Array.from({ length: n }, (_, i) => {
+    const x = Math.round(Math.random() * breite), y = Math.round(Math.random() * hoehe);
+    return `<i class="gm-funke" style="left:${x}px;top:${y}px;--gm-s:${(0.5 + Math.random() * 1.3).toFixed(2)};animation-delay:${(i * 0.06 + Math.random() * 0.3).toFixed(2)}s"></i>`;
+  }).join("");
+}
+function geldBriefMoment(liste) {
+  document.querySelectorAll(".gm-brief").forEach((n) => n.remove());
+  const e = liste[0];
+  const mehr = liste.length > 1 ? liste.slice(1, 3).map((x) => `+${geldDingText(x)}`).join(" · ") : "";
+  const von = e.kasse ? "in die Gruppenkasse" : "vom Spielleiter";
+  const wofuer = e.wofuer && !/^Vom Spielleiter/.test(e.wofuer) ? ` · ${e.wofuer}` : "";
+  const n = el(`<div class="gm-brief" role="status" aria-live="polite">
+    <span class="gm-bild">${geldDingBild(e, 54)}${geldFunken(9, 70, 70)}</span>
+    <span class="gm-t"><small>${e.kasse ? "👥 Gruppenkasse" : "Erhalten"}</small><b>+${esc(geldDingText(e))}</b>
+      <i>${esc(mehr || von + wofuer)}</i></span></div>`);
+  const weg = () => { n.classList.add("weg"); setTimeout(() => n.remove(), 450); };
+  n.addEventListener("click", weg);
+  document.body.appendChild(n);
+  setTimeout(weg, 3400);
+}
+function geldSchatzMoment(wertvoll, alle) {
+  document.querySelectorAll(".gm-schatz-hg").forEach((n) => n.remove());
+  const fater = wertvoll.find((e) => e.art === "fater");
+  const e = fater || wertvoll[0];
+  const stueck = Math.abs(e.n);
+  const ueber = e.art === "fater" ? (stueck === 1 ? "Ein Fater" : `${stueck} Fater`) : (stueck === 1 ? "Ein Los" : `${stueck} Lose`);
+  const gross = e.art === "fater" ? `+${stueck} Fater` : `+${stueck} ${stueck === 1 ? "Los" : "Lose"}`;
+  const rest = alle.filter((x) => x !== e).slice(0, 2).map((x) => `+${geldDingText(x)}`).join(" · ");
+  const unter = [e.art === "los" ? losName(losKey(e.nenner, e.stufe)) : "", e.kasse ? "in die Gruppenkasse" : "vom Spielleiter",
+    e.wofuer && !/^Vom Spielleiter/.test(e.wofuer) ? e.wofuer : ""].filter(Boolean).join(" · ");
+  const n = el(`<div class="gm-schatz-hg" role="status" aria-live="polite"><div class="gm-schatz">
+    <div class="gm-strahlen"></div><div class="gm-glanz"></div>
+    <div class="gm-ding">${geldDingBild(e, 150)}</div>
+    ${geldFunken(18, 300, 260)}
+    <div class="gm-ueber">${esc(ueber)}</div><div class="gm-gross">${esc(gross)}</div>
+    <div class="gm-linie"></div><div class="gm-von">${esc(unter)}</div>${rest ? `<div class="gm-rest">${esc(rest)}</div>` : ""}</div></div>`);
+  const weg = () => { n.classList.add("weg"); setTimeout(() => n.remove(), 500); };
+  n.addEventListener("click", weg);
+  document.body.appendChild(n);
+  setTimeout(weg, 3300);
+}
+function geldLeiste(e) {
+  document.querySelectorAll(".gm-leiste").forEach((n) => n.remove());
+  let inhalt;
+  if (e.art === "wechsel") {
+    inhalt = `${stufeSvg(e.aus, 20)}<b>⇄ ${e.n.toLocaleString("de-DE")} ${esc(stufeName(e.aus))} → ${(e.bekommen || 0).toLocaleString("de-DE")} ${esc(stufeName(e.nach))}</b>`;
+  } else {
+    const plus = e.n > 0;
+    const wofuer = e.wofuer && !/^(Vom Spielleiter|In die Gruppenkasse|Aus der Gruppenkasse|Eingelegt|Herausgenommen)/.test(e.wofuer) ? e.wofuer : (e.kasse ? "Gruppenkasse" : "");
+    inhalt = `${geldDingBild(e, 20)}<b class="${plus ? "plus" : ""}">${plus ? "+" : "−"} ${esc(geldDingText(e))}</b>${wofuer ? `<i>· ${esc(wofuer)}</i>` : ""}`;
+  }
+  const n = el(`<div class="gm-leiste" role="status">${inhalt}</div>`);
+  document.body.appendChild(n);
+  setTimeout(() => n.remove(), 2600);
+}
