@@ -488,9 +488,9 @@ function renderGeldPanel() {
     const lose = loseListe(st);
     return `<button type="button" class="g-sl-zeile${gr ? " gr" : ""}" data-act="geld-sl-auf" data-ziel="${esc(id)}" title="Geben oder abziehen, Verlauf">
       <span class="g-ini">${gr ? "👥" : esc(zoneInitials(name))}</span><span class="g-sl-name">${esc(name)}</span>
-      <span class="g-sl-werte"><span>${faterSvg(gr ? 24 : 20)} ${rollZahl(`gsl-${id}-f`, st.fater || 0)}</span>
+      <span class="g-sl-werte">${st.fater ? `<span class="g-st">${rollZahl(`gsl-${id}-f`, st.fater)}${faterSvg(gr ? 24 : 20)}</span>` : ""}
       ${lose.slice(0, 3).map(([k, a]) => `<span>${a > 1 ? `${a}×` : ""}${losHtml(k, "klein")}</span>`).join("")}${lose.length > 3 ? `<span class="muted">+${lose.length - 3}</span>` : ""}
-      <span class="g-sl-geld">${geldSymboleStand(st, gr ? 20 : 16)}</span></span></button>`;
+      ${geldStufen(st).length || !(st.fater || lose.length) ? `<span class="g-sl-geld">${geldSymboleStand(st, gr ? 20 : 16)}</span>` : ""}</span></button>`;
   };
   const offen = App.geld.slVerlauf;
   const vl = offen ? geldKonto(offen) : null;
@@ -702,30 +702,49 @@ function geldFunken(n, breite, hoehe) {
     return `<i class="gm-funke" style="left:${x}px;top:${y}px;--gm-s:${(0.5 + Math.random() * 1.3).toFixed(2)};animation-delay:${(i * 0.06 + Math.random() * 0.3).toFixed(2)}s"></i>`;
   }).join("");
 }
-function geldBriefMoment(liste) {
-  document.querySelectorAll(".gm-brief").forEach((n) => n.remove());
+function geldBriefMoment(neu) {
+  // Steht der Brief noch, kommt Neues DAZU statt ihn zu ersetzen: gibt der SL
+  // kurz nacheinander Schicksal, Dreher und Funken, sah man sonst nur den
+  // letzten Posten (Prüfung 28.11.2026). Der Brief bleibt stehen, nur der
+  // Text wächst - kein zweites Hereinrutschen.
+  const offen = document.querySelector(".gm-brief:not(.weg)");
+  const liste = offen && App.geld.brief ? [...App.geld.brief, ...neu] : neu;
+  App.geld.brief = liste;
   const e = liste[0];
-  const mehr = liste.length > 1 ? liste.slice(1, 3).map((x) => `+${geldDingText(x)}`).join(" · ") : "";
+  const mehr = liste.length > 1 ? liste.slice(1, 4).map((x) => `+${geldDingText(x)}`).join(" · ") + (liste.length > 4 ? " …" : "") : "";
   const von = e.kasse ? "in die Gruppenkasse" : "vom Spielleiter";
   const wofuer = e.wofuer && !/^Vom Spielleiter/.test(e.wofuer) ? ` · ${e.wofuer}` : "";
-  const n = el(`<div class="gm-brief" role="status" aria-live="polite">
+  const text = `<small>${e.kasse ? "👥 Gruppenkasse" : "Erhalten"}</small><b>+${esc(geldDingText(e))}</b>
+      <i>${esc(mehr || von + wofuer)}</i>`;
+  clearTimeout(App.geld.briefUhr);
+  let n = offen;
+  if (n) n.querySelector(".gm-t").innerHTML = text;
+  else {
+    document.querySelectorAll(".gm-brief").forEach((x) => x.remove());
+    n = el(`<div class="gm-brief" role="status" aria-live="polite">
     <span class="gm-bild">${geldDingBild(e, 54)}${geldFunken(9, 70, 70)}</span>
-    <span class="gm-t"><small>${e.kasse ? "👥 Gruppenkasse" : "Erhalten"}</small><b>+${esc(geldDingText(e))}</b>
-      <i>${esc(mehr || von + wofuer)}</i></span></div>`);
-  const weg = () => { n.classList.add("weg"); setTimeout(() => n.remove(), 450); };
-  n.addEventListener("click", weg);
-  document.body.appendChild(n);
-  setTimeout(weg, 3400);
+    <span class="gm-t">${text}</span></div>`);
+    n.addEventListener("click", () => geldBriefWeg(n));
+    document.body.appendChild(n);
+  }
+  App.geld.briefUhr = setTimeout(() => geldBriefWeg(n), 3400);
+}
+function geldBriefWeg(n) {
+  clearTimeout(App.geld.briefUhr);
+  App.geld.brief = null;
+  n.classList.add("weg");
+  setTimeout(() => n.remove(), 450);
 }
 function geldSchatzMoment(wertvoll, alle) {
   document.querySelectorAll(".gm-schatz-hg").forEach((n) => n.remove());
   const fater = wertvoll.find((e) => e.art === "fater");
   const e = fater || wertvoll[0];
   const stueck = Math.abs(e.n);
-  const ueber = e.art === "fater" ? (stueck === 1 ? "Ein Fater" : `${stueck} Fater`) : (stueck === 1 ? "Ein Los" : `${stueck} Lose`);
+  // Überzeile wie beim Brief - vorher „Ein Fater" über „+1 Fater", doppelt gemoppelt.
+  const ueber = e.kasse ? "Gruppenkasse" : "Erhalten";
   const gross = e.art === "fater" ? `+${stueck} Fater` : `+${stueck} ${stueck === 1 ? "Los" : "Lose"}`;
   const rest = alle.filter((x) => x !== e).slice(0, 2).map((x) => `+${geldDingText(x)}`).join(" · ");
-  const unter = [e.art === "los" ? losName(losKey(e.nenner, e.stufe)) : "", e.kasse ? "in die Gruppenkasse" : "vom Spielleiter",
+  const unter = [e.art === "los" ? losName(losKey(e.nenner, e.stufe)) : "", "vom Spielleiter",
     e.wofuer && !/^Vom Spielleiter/.test(e.wofuer) ? e.wofuer : ""].filter(Boolean).join(" · ");
   const n = el(`<div class="gm-schatz-hg" role="status" aria-live="polite"><div class="gm-schatz">
     <div class="gm-strahlen"></div><div class="gm-glanz"></div>

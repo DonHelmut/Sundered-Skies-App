@@ -46,7 +46,7 @@ function renderBogen(mine) {
     // Das Foto wird sofort gespeichert (kein Entwurf) - darum hier auch beim
     // Bearbeiten kein „Speichern", nur zurück zu den anderen Reitern.
     return section("bogen", "📜 Mein Charakter", `<div class="bogen">${leiste}${bogenFotoEigenHtml(b)}${edit
-      ? `<div class="row" style="margin-top:10px; gap:8px"><button class="primary" data-act="bogen-speichern">✓ Speichern</button>
+      ? `<div class="row" style="margin-top:10px; gap:8px"><button class="primary" data-act="bogen-speichern" data-zurueck>✓ Speichern</button>
          <button class="ghost" data-act="bogen-abbrechen">Abbrechen</button></div>` : ""}</div>`);
   }
   // Ganz leerer Bogen: EIN Knopf statt Reiter + Erklärtext + Regeltipp (Kalle,
@@ -128,7 +128,7 @@ function renderBogen(mine) {
   // Regel-Spickzettel nur im Kampf-Reiter und nicht beim Bearbeiten.
   if (reiter === "kampf" && !edit) inhalt += regelTipp(b);
   const knoepfe = edit
-    ? `<div class="row" style="margin-top:10px; gap:8px"><button class="primary" data-act="bogen-speichern">✓ Speichern</button>
+    ? `<div class="row" style="margin-top:10px; gap:8px"><button class="primary" data-act="bogen-speichern" data-zurueck>✓ Speichern</button>
          <button class="ghost" data-act="bogen-abbrechen">Abbrechen</button></div>`
     : `<div class="row" style="margin-top:8px"><button class="ghost small" data-act="bogen-bearbeiten">✎ Bearbeiten</button></div>`;
   return section("bogen", "📜 Mein Charakter", `<div class="bogen${edit ? " bogen-form" : ""}">${leiste}${inhalt}${knoepfe}${edit ? "" : ""}</div>`);

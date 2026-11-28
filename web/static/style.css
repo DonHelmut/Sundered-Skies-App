@@ -2702,8 +2702,10 @@ button.aufn-sprecher.benannt { opacity: .9; font-weight: 600; }
 .notiz-neu textarea:focus, .zeile.bearbeiten textarea:focus { outline: none; border-color: var(--accent); }
 .notiz-plus { flex: none; width: 42px; height: 42px; padding: 0; border-radius: 10px; font-size: 1.35rem; line-height: 1; }
 /* Reiter: eine Zeile, seitlich wischbar statt umbrechen (Handy-Breite). */
+/* Trennlinie als Hintergrund, 8 px vom Rand: als border lief sie durch den
+   goldenen Innenrahmen des Panels bis an die Außenkante (Prüfung 28.11.2026). */
 .notiz-reiter-leiste { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 10px -14px 0;
-  padding: 0 14px 10px; border-bottom: 1px solid var(--line); }
+  padding: 0 14px 10px; background: linear-gradient(var(--line), var(--line)) no-repeat center bottom / calc(100% - 16px) 1px; }
 .notiz-reiter-leiste::-webkit-scrollbar { display: none; }
 button.notiz-reiter { flex: none; border-radius: 999px; padding: 5px 12px; font-size: 0.85rem; background: transparent;
   color: var(--muted); white-space: nowrap; }
@@ -4456,6 +4458,7 @@ body.theme-pergament .st-name { color: #5a1c0a; }
 .st-satz { margin: 16px 6px 4px; font-family: var(--schrift-titel, Georgia, serif); font-style: italic; font-size: 1.22rem; line-height: 1.35; color: var(--text); }
 .st-satz::before { content: "„"; }
 .st-satz::after { content: "“"; }
+.st-leer { margin: 18px 6px 4px; text-align: center; font-style: italic; color: var(--muted); }
 .st-abschnitt { text-align: left; margin-top: 18px; }
 .st-abschnitt h4 { margin: 0 0 6px; text-align: center; font-family: var(--schrift-titel, Georgia, serif); font-weight: 400;
   font-variant: small-caps; letter-spacing: 0.1em; font-size: 1.05rem; color: var(--accent); }
