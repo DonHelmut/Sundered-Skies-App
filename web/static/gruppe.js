@@ -55,8 +55,14 @@ function gruppeSeiteHtml(mine) {
 // Ganze Seite über allem (außer Nachrichten und Rückfragen).
 function gruppeSteckbriefHtml() {
   if (App.role !== "player" || !App.gruppeId || !App.state) return "";
-  const c = (App.state.combatants || []).find((x) => x.id === App.gruppeId);
-  if (!c) { App.gruppeId = null; App.steckEntwurf = null; return ""; }
+  // Über den Charakter wiederfinden: „Fortsetzen" beim SL lädt die Figuren
+  // aus der Datei mit anderen IDs - die Seite ging dann mitten im Tippen zu,
+  // und der halbe Steckbrief war weg (Prüfung 28.11.2026).
+  const alle = App.state.combatants || [];
+  const c = alle.find((x) => x.id === App.gruppeId)
+    || (App.gruppeChar ? alle.find((x) => x.kind === "player" && x.characterId === App.gruppeChar) : null);
+  if (!c) { App.gruppeId = null; App.gruppeChar = null; App.steckEntwurf = null; return ""; }
+  App.gruppeId = c.id;
   const mine = myCombatant();
   const eigen = !!mine && c.id === mine.id;
   const bild = gruppeBild(c);
@@ -81,11 +87,15 @@ function gruppeSteckbriefHtml() {
         <h4>${titel}</h4><p>${esc(s[k]).replace(/\n/g, "<br>")}</p></div>` : "";
     inhalt = `${s.satz ? `<div class="st-satz">${esc(s.satz)}</div>` : ""}
       ${absatz("aussehen", "Aussehen")}${absatz("geschichte", "Geschichte")}
+      ${!eigen && leer ? `<div class="st-leer">Noch kein Steckbrief.</div>` : ""}
       ${eigen ? `<div class="st-knoepfe"><button type="button" class="${leer ? "primary" : "ghost"}" data-act="steck-bearbeiten">✎ ${leer ? "Steckbrief ausfüllen" : "Bearbeiten"}</button></div>` : ""}`;
   }
-  // Beim Bearbeiten führt „Zurück" erst zurück zum Ansehen (eine Ebene).
+  // Beim Bearbeiten führt „Zurück" erst zurück zum Ansehen (eine Ebene) und
+  // behält, was man geschrieben hat - wie eine Notiz-App. Bis 2.0.31 hieß es
+  // dort „Abbrechen": die Zurück-Geste warf den ganzen Text weg, und wer
+  // „Zurück" für „fertig" hielt, fand einen leeren Steckbrief.
   return `<div class="st-seite" role="dialog" aria-label="${esc(c.name)}" data-scroll-merk="steckbrief">
-    ${oben}${zurueckKnopf(eigen && App.steckEntwurf ? "steck-abbrechen" : "gruppe-zu")}
+    ${oben}${zurueckKnopf(eigen && App.steckEntwurf ? "steck-speichern" : "gruppe-zu")}
     <div class="st-text"><div class="st-name">${esc(c.name)}</div>
       ${gruppeUnterzeile(c, true) ? `<div class="st-unter">${gruppeUnterzeile(c, true)}</div>` : ""}
       <div class="gr-zier"></div>${inhalt}</div></div>`;
@@ -96,16 +106,20 @@ document.addEventListener("click", (e) => {
   if (!t) return;
   const act = t.dataset.act;
   if (act === "gruppe-auf") {
-    App.gruppeId = t.dataset.id; App.steckEntwurf = null; render();
+    App.gruppeId = t.dataset.id; App.steckEntwurf = null;
+    App.gruppeChar = ((App.state.combatants || []).find((x) => x.id === t.dataset.id) || {}).characterId || null;
+    render();
     const s = document.querySelector(".st-seite");
     if (s) s.scrollTop = 0;
-  } else if (act === "gruppe-zu") { App.gruppeId = null; App.steckEntwurf = null; render(); }
+  } else if (act === "gruppe-zu") { App.gruppeId = null; App.gruppeChar = null; App.steckEntwurf = null; render(); }
   else if (act === "steck-bearbeiten") {
     const mine = myCombatant();
     if (mine) { App.steckEntwurf = steckbriefVon(mine); render(); }
   } else if (act === "steck-abbrechen") { App.steckEntwurf = null; render(); }
   else if (act === "steck-speichern") {
-    if (App.steckEntwurf) gmAction({ type: "steckbrief_setzen", steckbrief: App.steckEntwurf });
+    const mine = myCombatant();
+    const geaendert = App.steckEntwurf && (!mine || JSON.stringify(App.steckEntwurf) !== JSON.stringify(steckbriefVon(mine)));
+    if (geaendert) gmAction({ type: "steckbrief_setzen", steckbrief: App.steckEntwurf });
     App.steckEntwurf = null; render();
   }
 });

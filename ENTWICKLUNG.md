@@ -77,6 +77,33 @@ Details stehen in den einzelnen Abschnitten darunter.
   Schabernack dosiert und nur optisch – sie löst nie etwas aus (1.5.2, 1.5.3).
 - **Handy-Adresse** kürzer: `http://pnp.local:8000` (1.5.4).
 
+## 2.0.32 (28.11.2026): Prüfung 2.0.28–2.0.31 im echten Ablauf
+
+Kalle: „nochmal alles auf Hochwertigkeit prüfen, und ob geänderte Dinge
+wirklich funktionieren, so wie der Steckbrief" (der Steckbrief-Bug aus 2.0.30
+rutschte durch, weil nur der Weg ohne Neustart getestet war). Durchgespielt:
+SL + 3 Handys (320/390/412 px), Neustart mit offenem „Fortsetzen?", Verwerfen,
+zweiter Neustart, Update von 2.0.27 und 2.0.30 mit alten Münzen/Notizen bei
+offenen Handys (laden selbst neu, Geld richtig zerlegt). Gefunden + behoben:
+- **Bild vor dem Fortsetzen verloren:** `set_image` stand in `app.py` hinter
+  der Sperre – „Bild wählen" im Steckbrief kurz nach dem Start ging still
+  verloren (gleiche Art wie der Steckbrief-Bug). Jetzt vor der Sperre;
+  `resume_session` übernimmt auch `image` vom Charakter.
+- **Steckbrief-Entwurf weg beim Fortsetzen:** Fortsetzen lädt die Figuren mit
+  anderen IDs, `App.gruppeId` fand nichts mehr, Seite zu, Text weg. Jetzt
+  wird die Seite über den Charakter (`App.gruppeChar`) wiedergefunden.
+- **Zurück beim Bearbeiten:** „‹ Zurück" im Steckbrief war Abbrechen, die
+  Geste beim Bearbeiten von Notiz/Bogen verließ die App. Jetzt speichert
+  Zurück (Knopf/Geste; `data-zurueck` auf „Fertig"/„Speichern"), „Abbrechen"
+  verwirft. Steckbrief schickt nur, wenn sich etwas geändert hat.
+- **Geld-Brief:** mehrere Posten kurz nacheinander ersetzten sich – man las nur
+  den letzten. Jetzt wächst der offene Brief (`geldBriefMoment`).
+- Optik: Schatz-Moment ohne „Ein Fater" über „+1 Fater"; SL-Geldzeile ohne
+  „0 Fater", Zahl vor Symbol wie bei den Stufen, kein „0 Funken" neben Fater;
+  „Noch kein Steckbrief." bei fremden leeren; Notiz-Themenleiste: Linie nicht
+  mehr durch den Goldrahmen.
+- Test: `tests/browser/test_pruefung_1128.py`.
+
 ## 2.0.31 (28.11.2026): Geld in getrennten Stufen, Wechseln, Geld-Moment
 
 Kalle: „Splitter werden nicht automatisch zu Funken etc. Man hat das dann

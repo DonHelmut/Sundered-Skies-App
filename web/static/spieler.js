@@ -676,7 +676,7 @@ function notizEditHtml(ed) {
     <div class="notiz-edit-knoepfe">
       ${ed.neu ? "" : `<button type="button" class="ghost small notiz-del" data-act="notiz-loeschen" data-id="${esc(ed.id)}" data-gruppe="${ed.gruppe ? "1" : ""}">🗑 Löschen</button>`}
       <button type="button" class="ghost small" data-act="notiz-abbrechen">Abbrechen</button>
-      <button type="button" class="primary small" data-act="notiz-fertig">✓ Fertig</button>
+      <button type="button" class="primary small" data-act="notiz-fertig" data-zurueck>✓ Fertig</button>
     </div>
   </li>`;
 }

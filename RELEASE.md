@@ -1,4 +1,4 @@
-# 2.0.31 – Geld in Stufen, Wechseln, Geld-Moment
+# 2.0.32 – Steckbrief, Bild und Notizen gehen nicht mehr verloren
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
@@ -6,10 +6,15 @@
   für die Spieler. Bei jedem Release-PR neu schreiben.
 -->
 
-**Neu**
-- 💰 Funken, Splitter, Dreher und Schicksal bleiben getrennt – nichts wird mehr von selbst umgerechnet. Beim Bezahlen steht unter jeder Stufe, wie viel du hast.
-- ⇄ Wechseln auf Wunsch: Reicht eine Stufe nicht, bietet die App den passenden Wechsel an. Dazu eine eigene Wechselstube im Geld-Fenster.
-- ✨ Bekommst du Geld vom Spielleiter, rutscht oben ein Brief herein. Fater und Lose gibt es mit großem Schatz-Moment.
-- Beim Bezahlen, Einlegen oder Wechseln zeigt eine kleine Leiste unten, was gebucht wurde.
+**Behoben**
+- 🖼 Ein Bild, das man gleich nach dem Start im Steckbrief wählt (bevor der Spielleiter „Fortsetzen" drückt), bleibt jetzt.
+- ✍ Steckbrief halb geschrieben, und der Spielleiter setzt den Kampf fort: Die Seite bleibt offen, der Text bleibt.
+- ‹ Zurück (Knopf oder Wisch-Geste) beim Bearbeiten von Steckbrief, Notiz oder Bogen speichert jetzt, statt alles wegzuwerfen bzw. die App zu verlassen. „Abbrechen" verwirft weiterhin.
+- 💰 Gibt der Spielleiter mehrere Posten kurz nacheinander, stehen alle im Brief – vorher sah man nur den letzten.
 
-**Aktualisieren:** In der App auf „Jetzt aktualisieren“ tippen. Deine Daten (Charaktere, Bibliotheken, Spielstand) bleiben erhalten; vorhandenes Geld wird einmal in Stufen aufgeteilt, so wie es bisher angezeigt wurde.
+**Feinschliff**
+- Schatz-Moment ohne doppelte Überschrift; Spielleiter-Liste „Geld" ohne „0 Fater" und einheitlich Zahl vor Symbol.
+- Mitspieler ohne Steckbrief: „Noch kein Steckbrief." statt leerer Seite.
+- Notizen: Trennlinie unter den Themen läuft nicht mehr durch den Goldrahmen.
+
+**Aktualisieren:** In der App auf „Jetzt aktualisieren“ tippen. Deine Daten bleiben erhalten.

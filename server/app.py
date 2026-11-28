@@ -1203,6 +1203,15 @@ async def handle_message(ws: WebSocket, meta: dict, msg: dict) -> None:
             game.apply({"type": "set_figur_rueckseite", "id": own["id"], "wert": action.get("wert")})
             await hub.broadcast_state()
             return
+        if atype == "set_image":
+            # Bild der eigenen Figur (auch „Bild wählen" im Steckbrief): hängt
+            # am Charakter wie der Bogen. Stand bis 2.0.31 hinter der Sperre -
+            # wer vor dem „Fortsetzen" im Steckbrief ein Bild wählte, sah es
+            # kurz und danach nie wieder (Prüfung 28.11.2026).
+            if action.get("id") == own["id"]:
+                game.bild_vom_spieler(own["id"], action.get("url"))
+                await hub.broadcast_state()
+            return
         # Wartet noch eine gespeicherte Sitzung auf „Fortsetzen?", zählen die
         # übrigen Spieler-Aktionen nicht: sie träfen nur den vorläufigen
         # Neustart-Stand und würden (als erste Aktion) die Fortsetzen-
@@ -1220,10 +1229,6 @@ async def handle_message(ws: WebSocket, meta: dict, msg: dict) -> None:
             # Spieler bewegt NUR die eigene Figur – und nur EINMAL pro Runde.
             game.apply({"type": "move_zone", "id": own["id"], "byPlayer": True,
                         "dir": action.get("dir"), "run": action.get("run")})
-            await hub.broadcast_state()
-        elif atype == "set_image" and action.get("id") == own["id"]:
-            # Spieler setzt NUR das Bild der eigenen Figur.
-            game.bild_vom_spieler(own["id"], action.get("url"))
             await hub.broadcast_state()
         elif atype == "hold" and action.get("id") == own["id"] and game.active_id == own["id"]:
             # Abwarten sagt man in SEINEM Zug an. Vorher ging es jederzeit -
