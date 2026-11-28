@@ -26,7 +26,7 @@ def test_boerse_kasse_und_beute(tisch):
     for t in "340":
         sl.klick(f"[data-act=geld-taste][data-t='{t}']")
     sl.klick("[data-act=geld-buchen][data-was=geben]")
-    h.warte_bis("() => App.state.meinGeld.stand.muenzen === 340")
+    h.warte_bis("() => App.state.meinGeld.stand.funken === 340")
     sl.klick("[data-act=geld-sl-beute]")
     sl.klick("[data-act=geld-los][data-quelle=neu][data-n='1000']")
     sl.klick("[data-act=geld-anzahl][data-d='1']")
@@ -39,7 +39,7 @@ def test_boerse_kasse_und_beute(tisch):
         h.klick(f"[data-act=geld-taste][data-t='{t}']")
     h.fill("#geld-wofuer", "Tanken")
     h.klick("[data-act=geld-buchen][data-was=bezahlen]")
-    h.warte_bis("() => App.state.meinGeld.stand.muenzen === 286")
+    h.warte_bis("() => App.state.meinGeld.stand.funken === 286")
     assert h.js("App.state.meinGeld.verlauf.at(-1).wofuer") == "Tanken"
     # Mehr als da ist: „Bezahlen" bleibt aus.
     h.klick("[data-act=geld-auf][data-art=muenzen]")
@@ -125,9 +125,11 @@ def test_verlauf_eingeklappt(tisch):
     assert not tisch.alle_fehler()
 
 
-def test_stufen_und_wechselgeld(tisch):
-    """Kalle 28.11.2026: Funken → Splitter → Dreher → Schicksal, je 100. Ein
-    Betrag, Stufe wählen, Wechselgeld von selbst; Lose auch auf Stufen."""
+def test_stufen_getrennt_wechseln_auf_wunsch(tisch):
+    """Kalle 28.11.2026: Funken → Splitter → Dreher → Schicksal, je 100. Jede
+    Stufe für sich, nichts wird von selbst umgerechnet; wechseln geht auf
+    Wunsch - als Angebot beim Bezahlen (W-A) und in der Wechselstube (W-B).
+    Lose auch auf Stufen."""
     sl = tisch.sl()
     h = tisch.handy("Tessa")
     h.reiter("geld")
@@ -137,24 +139,56 @@ def test_stufen_und_wechselgeld(tisch):
     sl.klick("[data-act=geld-stufe][data-st=schicksal]")
     sl.klick("[data-act=geld-taste][data-t='2']")
     sl.klick("[data-act=geld-buchen][data-was=geben]")
-    h.warte_bis("() => App.state.meinGeld.stand.muenzen === 2000000")
+    h.warte_bis("() => App.state.meinGeld.stand.schicksal === 2")
+    # Geld vom SL: der Brief rutscht oben herein (M-A).
+    h.warte_bis("() => !!document.querySelector('.gm-brief')")
+    assert "+2 Schicksal" in h.page.locator(".gm-brief").inner_text()
+    h.klick(".gm-brief")
     assert "2 Schicksal" in " ".join(h.page.locator(".g-geld-chips").inner_text().split())
-    # Handy bezahlt 5 Dreher - aus einem Schicksal wird Wechselgeld.
+    # 5 Dreher bezahlen: keine Dreher da -> Knopf aus, Wechsel angeboten.
     h.klick("[data-act=geld-auf][data-art=muenzen]")
     h.klick("[data-act=geld-stufe][data-st=dreher]")
     h.klick("[data-act=geld-taste][data-t='5']")
+    assert "0" in h.page.locator("[data-act=geld-stufe][data-st=dreher] .g-hast").inner_text()
+    assert h.page.locator("[data-act=geld-buchen][data-was=bezahlen]").is_disabled()
+    angebot = h.page.locator(".g-angebot")
+    assert "1 Schicksal" in angebot.inner_text() and "100 Dreher" in angebot.inner_text()
+    angebot.locator("[data-act=geld-wechseln]").click()
+    h.warte_bis("() => App.state.meinGeld.stand.schicksal === 1 && App.state.meinGeld.stand.dreher === 100")
+    # Blatt bleibt offen, Angebot weg, jetzt bezahlen.
+    h.warte_bis("() => !document.querySelector('.g-angebot')")
     assert h.page.locator("[data-act=geld-buchen][data-was=bezahlen]").inner_text().strip() == "− 5 Dreher bezahlen"
     h.klick("[data-act=geld-buchen][data-was=bezahlen]")
-    h.warte_bis("() => App.state.meinGeld.stand.muenzen === 1950000")
+    h.warte_bis("() => App.state.meinGeld.stand.dreher === 95")
+    # Ausgeben: leise Leiste unten (X-1), kein großer Moment.
+    h.warte_bis("() => !!document.querySelector('.gm-leiste')")
+    assert "5 Dreher" in h.page.locator(".gm-leiste").inner_text()
+    assert h.page.locator(".gm-brief, .gm-schatz-hg").count() == 0
     h.page.wait_for_timeout(1500)     # Zahlen rollen
     chips = " ".join(h.page.locator(".g-geld-chips").inner_text().split())
     assert "1 Schicksal" in chips and "95 Dreher" in chips and "Funken" not in chips
-    # SL gibt ein Los auf 1/10 Dreher.
+    # Wechselstube (W-B): 1 Dreher -> 100 Splitter, dann Richtung umdrehen.
+    h.klick("[data-act=geld-wechsel-auf]")
+    h.klick("[data-act=geld-w-von][data-st=dreher]")
+    h.klick("[data-act=geld-w-nach][data-st=splitter]")
+    knopf = h.page.locator(".g-k[data-act=geld-wechseln]")
+    assert "1 Dreher → 100 Splitter" in knopf.inner_text()
+    knopf.click()
+    h.warte_bis("() => App.state.meinGeld.stand.dreher === 94 && App.state.meinGeld.stand.splitter === 100")
+    h.klick("[data-act=geld-w-tausch]")
+    assert "100 Splitter → 1 Dreher" in h.page.locator(".g-k[data-act=geld-wechseln]").inner_text()
+    h.klick(".g-x")
+    assert h.js("App.state.meinGeld.verlauf.at(-1).art") == "wechsel"
+    # SL gibt ein Los auf 1/10 Dreher -> Schatz-Moment (M-B).
     sl.klick("[data-act=geld-sl-beute]")
     sl.klick("[data-act=geld-los-stufe][data-st=dreher]")
     sl.klick("[data-act=geld-los][data-quelle=neu][data-n='10@dreher']")
     sl.klick("[data-act=geld-buchen][data-was=geben]")
     h.warte_bis("() => App.state.meinGeld.stand.lose['10@dreher'] === 1")
+    h.warte_bis("() => !!document.querySelector('.gm-schatz-hg')")
+    assert "+1 Los" in h.page.locator(".gm-schatz").inner_text()
+    h.klick(".gm-schatz-hg")
+    h.warte_bis("() => !document.querySelector('.gm-schatz-hg')")
     assert "1/10 Dreher" in " ".join(h.text().split())
     # Handy bezahlt mit dem Los.
     h.klick("[data-act=geld-auf][data-art=los]")
@@ -166,11 +200,14 @@ def test_stufen_und_wechselgeld(tisch):
 
 def test_stufen_passen_aufs_kleine_handy(tisch):
     tisch.sl()
-    tisch.gm({"type": "geld", "was": "geben", "ziele": ["gruppe"], "art": "muenzen", "anzahl": 123456789})
+    for st in ("schicksal", "dreher", "splitter", "funken"):
+        tisch.gm({"type": "geld", "was": "geben", "ziele": ["gruppe"], "art": st, "anzahl": 123456})
     h = tisch.handy("Korgo", "klein")
     h.reiter("geld")
     h.klick("[data-act=geld-konto][data-k=gruppe]")
     h.kein_waagrechtes_scrollen("Kasse mit allen Stufen")
     h.klick("[data-act=geld-auf][data-art=muenzen]")
     h.kein_waagrechtes_scrollen("Geld-Blatt mit Stufen")
+    h.klick("[data-act=geld-modus][data-m=wechseln]")
+    h.kein_waagrechtes_scrollen("Wechselstube")
     assert not tisch.alle_fehler()

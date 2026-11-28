@@ -56,13 +56,16 @@ def test_spieler_aktion_geld_geht_nicht_an_geld_sl():
 def test_bezahlen_und_nie_ins_minus(fresh_game):
     g = fresh_game
     mira, korgo, m, k = _zwei(g)
-    _gib(g, "char_mira", "muenzen", 340, wofuer="Lohn")
+    _gib(g, "char_mira", "splitter", 3, wofuer="Lohn")
+    _gib(g, "char_mira", "funken", 40, wofuer="Lohn")
     _gib(g, "char_mira", "los", 3, nenner=1000)
     _gib(g, "char_mira", "fater", 1)
     assert g.geld_spieler(m, {"was": "bezahlen", "art": "los", "nenner": 1000, "anzahl": 2, "wofuer": "Ersatzsegel"})
-    assert g.geld_spieler(m, {"was": "bezahlen", "art": "muenzen", "anzahl": 54, "wofuer": "Tanken"})
+    assert g.geld_spieler(m, {"was": "bezahlen", "art": "funken", "anzahl": 24, "wofuer": "Tanken"})
     s = _stand(g, mira["id"])
-    assert s == {"fater": 1, "lose": {"1000": 1}, "muenzen": 286}
+    assert s == {"fater": 1, "lose": {"1000": 1}, "funken": 16, "splitter": 3, "dreher": 0, "schicksal": 0}
+    # Stufen bleiben getrennt: 54 Funken gehen nicht, obwohl 3 Splitter da sind.
+    assert not g.geld_spieler(m, {"was": "bezahlen", "art": "funken", "anzahl": 54})
     # Mehr bezahlen als da ist: nichts passiert.
     assert not g.geld_spieler(m, {"was": "bezahlen", "art": "los", "nenner": 1000, "anzahl": 2})
     assert not g.geld_spieler(m, {"was": "bezahlen", "art": "los", "nenner": 2, "anzahl": 1})
@@ -72,8 +75,8 @@ def test_bezahlen_und_nie_ins_minus(fresh_game):
     assert g.geld_spieler(m, {"was": "bezahlen", "art": "los", "nenner": 1000, "anzahl": 1})
     assert _stand(g, mira["id"])["lose"] == {}
     vl = g.geld_fuer(mira["id"])["verlauf"]
-    assert [e["n"] for e in vl] == [340, 3, 1, -2, -54, -1]
-    assert vl[3]["wofuer"] == "Ersatzsegel" and vl[3]["nenner"] == 1000 and vl[3]["von"] == "Mira"
+    assert [e["n"] for e in vl] == [3, 40, 3, 1, -2, -24, -1]
+    assert vl[4]["wofuer"] == "Ersatzsegel" and vl[4]["nenner"] == 1000 and vl[4]["von"] == "Mira"
     assert _stand(g, korgo["id"]) == G.leerer_stand()
 
 
@@ -92,7 +95,7 @@ def test_unsinn_wird_abgelehnt(fresh_game):
               {"was": "zaubern", "art": "muenzen", "anzahl": 1}):
         assert not g.geld_spieler(m, a), a
     assert not g.geld_spieler("gibtsnicht", {"was": "bezahlen", "art": "muenzen", "anzahl": 1})
-    assert _stand(g, mira["id"]) == {"fater": 0, "lose": {"2": 1}, "muenzen": 10}
+    assert _stand(g, mira["id"]) == {"fater": 0, "lose": {"2": 1}, "funken": 10, "splitter": 0, "dreher": 0, "schicksal": 0}
 
 
 def test_gruppenkasse_einlegen_herausnehmen_bezahlen(fresh_game):
@@ -117,15 +120,15 @@ def test_gruppenkasse_einlegen_herausnehmen_bezahlen(fresh_game):
 def test_spieler_sieht_nur_eigene_boerse_sl_alle(fresh_game):
     g = fresh_game
     mira, korgo, m, k = _zwei(g)
-    _gib(g, "char_mira", "muenzen", 777, wofuer="Geheimversteck")
+    _gib(g, "char_mira", "dreher", 777, wofuer="Geheimversteck")
     snap_k = g.snapshot(fuer_spieler=True, player_id=korgo["id"])
     assert "Geheimversteck" not in json.dumps(snap_k, ensure_ascii=False)
     assert "777" not in json.dumps(snap_k["roster"])
-    assert snap_k["meinGeld"]["stand"]["muenzen"] == 0 and snap_k["geldAlle"] == {}
+    assert snap_k["meinGeld"]["stand"]["dreher"] == 0 and snap_k["geldAlle"] == {}
     snap_m = g.snapshot(fuer_spieler=True, player_id=mira["id"])
-    assert snap_m["meinGeld"]["stand"]["muenzen"] == 777
+    assert snap_m["meinGeld"]["stand"]["dreher"] == 777
     sl = g.snapshot()
-    assert sl["geldAlle"]["char_mira"]["stand"]["muenzen"] == 777
+    assert sl["geldAlle"]["char_mira"]["stand"]["dreher"] == 777
     assert "gruppenkasse" in snap_k and snap_k["muenzName"] == "Münzen"
 
 
@@ -158,13 +161,13 @@ def test_undo_des_sl_laesst_geld_stehen(fresh_game):
 def test_bleibt_nach_neustart_und_beim_bearbeiten(fresh_game):
     g = fresh_game
     mira, korgo, m, k = _zwei(g)
-    _gib(g, "char_mira", "muenzen", 5)
-    g.geld_spieler(m, {"was": "einlegen", "art": "muenzen", "anzahl": 2})
+    _gib(g, "char_mira", "splitter", 5)
+    g.geld_spieler(m, {"was": "einlegen", "art": "splitter", "anzahl": 2})
     g.apply({"type": "set_muenz_name", "name": "  Kupferlinge "})
     g.apply({"type": "roster_upsert", "id": "char_mira", "name": "Mira die Flinke", "isWildCard": True})
     neu = Game()
-    assert next(r for r in neu.roster if r["id"] == "char_mira")["geld"]["muenzen"] == 3
-    assert neu.gruppenkasse["stand"]["muenzen"] == 2
+    assert next(r for r in neu.roster if r["id"] == "char_mira")["geld"]["splitter"] == 3
+    assert neu.gruppenkasse["stand"]["splitter"] == 2
     assert neu.muenz_name == "Kupferlinge"
     g.apply({"type": "set_muenz_name", "name": ""})
     assert g.muenz_name == "Münzen"
@@ -183,21 +186,51 @@ def test_sicherung_nimmt_geld_mit(fresh_game):
 
 def test_stand_bereinigt_kaputte_daten():
     assert G.stand({"fater": -3, "lose": {"1": 4, "x": 2, "20": 0, "50": "3"}, "muenzen": "12"}) == \
-        {"fater": 0, "lose": {"50": 3}, "muenzen": 12}
+        {"fater": 0, "lose": {"50": 3}, "funken": 12, "splitter": 0, "dreher": 0, "schicksal": 0}
     assert G.stand("Unsinn") == G.leerer_stand()
 
 
 # --- Stufen je 100 (Kalle 28.11.2026) ---------------------------------------------
 
-def test_geld_ist_ein_betrag_in_funken_wechselgeld_von_selbst(fresh_game):
+def test_stufen_getrennt_wechseln_nur_auf_wunsch(fresh_game):
+    """Kalle 28.11.2026: „Splitter werden nicht automatisch zu Funken etc. Man
+    hat das dann einfach, aber man kann es so umrechnen.“"""
     g = fresh_game
     mira, korgo, m, k = _zwei(g)
-    _gib(g, "char_mira", "muenzen", 2 * 100 ** 3)                  # 2 Schicksal
-    # 5 Dreher bezahlen = 50.000 Funken; Rest 1 Schicksal 95 Dreher.
-    assert g.geld_spieler(m, {"was": "bezahlen", "art": "muenzen", "anzahl": 5 * 100 ** 2})
-    assert _stand(g, mira["id"])["muenzen"] == 1_950_000
-    # Mehr als 1.000 Schicksal am Stück: Tippfehler, abgelehnt.
-    assert not g.geld_spieler(m, {"was": "bezahlen", "art": "muenzen", "anzahl": G.MAX_FUNKEN + 1})
+    _gib(g, "char_mira", "schicksal", 2)
+    _gib(g, "char_mira", "funken", 250)
+    s = _stand(g, mira["id"])
+    assert (s["schicksal"], s["funken"], s["splitter"]) == (2, 250, 0)       # nichts zusammengelegt
+    # 5 Dreher bezahlen geht nicht - keine Dreher da, kein Wechselgeld von selbst.
+    assert not g.geld_spieler(m, {"was": "bezahlen", "art": "dreher", "anzahl": 5})
+    # Wechseln auf Wunsch: 1 Schicksal -> 100 Dreher, dann bezahlen.
+    assert g.geld_spieler(m, {"was": "wechseln", "von": "schicksal", "nach": "dreher", "anzahl": 1})
+    assert g.geld_spieler(m, {"was": "bezahlen", "art": "dreher", "anzahl": 5})
+    s = _stand(g, mira["id"])
+    assert (s["schicksal"], s["dreher"]) == (1, 95)
+    # Hoch wechseln: 200 Funken -> 2 Splitter (anzahl zählt die größere Stufe).
+    assert g.geld_spieler(m, {"was": "wechseln", "von": "funken", "nach": "splitter", "anzahl": 2})
+    assert not g.geld_spieler(m, {"was": "wechseln", "von": "funken", "nach": "splitter", "anzahl": 1})  # nur 50
+    assert not g.geld_spieler(m, {"was": "wechseln", "von": "schicksal", "nach": "funken", "anzahl": 2})
+    s = _stand(g, mira["id"])
+    assert (s["funken"], s["splitter"]) == (50, 2)
+    vl = g.geld_fuer(mira["id"])["verlauf"]
+    assert vl[-1]["art"] == "wechsel" and (vl[-1]["aus"], vl[-1]["nach"], vl[-1]["n"], vl[-1]["bekommen"]) == ("funken", "splitter", 200, 2)
+    # Fater und Lose wechselt man nicht; Unsinn auch nicht.
+    for a in ({"von": "fater", "nach": "schicksal"}, {"von": "dreher", "nach": "dreher"}, {"von": "gold", "nach": "funken"}):
+        assert not g.geld_spieler(m, {"was": "wechseln", "anzahl": 1, **a})
+    # In der Kasse wechseln (gehört allen).
+    _gib(g, "gruppe", "dreher", 1)
+    assert g.geld_spieler(k, {"was": "wechseln", "konto": "gruppe", "von": "dreher", "nach": "splitter", "anzahl": 1})
+    assert (g.gruppenkasse["stand"]["dreher"], g.gruppenkasse["stand"]["splitter"]) == (0, 100)
+
+
+def test_alter_stand_in_funken_wird_in_stufen_zerlegt():
+    s = G.stand({"fater": 1, "muenzen": 2_140_340, "lose": {}})
+    assert (s["schicksal"], s["dreher"], s["splitter"], s["funken"]) == (2, 14, 3, 40)
+    assert "muenzen" not in s
+    # Altes Handy schickt noch „muenzen": zählt als Funken.
+    assert G.posten({"art": "muenzen", "anzahl": 5}) == ("funken", None, 5)
 
 
 def test_lose_auf_stufen(fresh_game):
@@ -217,5 +250,5 @@ def test_lose_auf_stufen(fresh_game):
 
 
 def test_stand_aus_datei_mit_stufen_losen():
-    s = G.stand({"fater": 1, "muenzen": 340, "lose": {"10@dreher": 2, "1000": 3, "5@gold": 1, "x": 2}})
-    assert s == {"fater": 1, "muenzen": 340, "lose": {"10@dreher": 2, "1000": 3}}
+    s = G.stand({"fater": 1, "funken": 40, "lose": {"10@dreher": 2, "1000": 3, "5@gold": 1, "x": 2}})
+    assert s == {"fater": 1, "funken": 40, "splitter": 0, "dreher": 0, "schicksal": 0, "lose": {"10@dreher": 2, "1000": 3}}

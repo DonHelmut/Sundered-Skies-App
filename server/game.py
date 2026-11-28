@@ -2890,13 +2890,28 @@ class Game:
         """Handy bucht in der eigenen Börse bzw. mit der Gruppenkasse.
 
         was: bezahlen (eigene Börse), einlegen | herausnehmen (eigene Börse ↔
-        Kasse), kasse_bezahlen (direkt aus der Kasse).
+        Kasse), kasse_bezahlen (direkt aus der Kasse), wechseln (eine Stufe
+        in eine andere, in der Börse oder mit konto="gruppe" in der Kasse).
         Spieler bewegen nur Geld, das schon da ist - neues Geld kommt allein
         vom SL (geld_sl). Früher gab es hier „einstecken" (Börse +n aus dem
         Nichts); Kalle 20.11.2026: „Spieler können sich selber Geld geben -
         macht keinen Sinn." Ein altes Handy, das es noch schickt, bucht nichts.
         Alles oder nichts: geht eine Seite ins Minus, passiert gar nichts."""
         char = self._char_von_figur(cid)
+        if char is not None and isinstance(a, dict) and a.get("was") == "wechseln":
+            # Auf Wunsch wechseln (Kalle 28.11.2026) - in der eigenen Börse
+            # oder in der Kasse (die gehört allen, wie Herausnehmen).
+            if a.get("konto") == "gruppe":
+                if not geld.wechseln(self.gruppenkasse["stand"], self.gruppenkasse["verlauf"], a,
+                                     char.get("name", ""), char.get("id", "")):
+                    return False
+                self.save_gruppenkasse()
+                return True
+            st, vl = self._boerse(char)
+            if not geld.wechseln(st, vl, a, char.get("name", ""), char.get("id", "")):
+                return False
+            self.save_roster()
+            return True
         p = geld.posten(a) if isinstance(a, dict) else None
         if char is None or p is None:
             return False

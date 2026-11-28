@@ -77,6 +77,29 @@ Details stehen in den einzelnen Abschnitten darunter.
   Schabernack dosiert und nur optisch – sie löst nie etwas aus (1.5.2, 1.5.3).
 - **Handy-Adresse** kürzer: `http://pnp.local:8000` (1.5.4).
 
+## 2.0.31 (28.11.2026): Geld in getrennten Stufen, Wechseln, Geld-Moment
+
+Kalle: „Splitter werden nicht automatisch zu Funken etc. Man hat das dann
+einfach, aber man kann es so umrechnen." Und: am Handy eine schöne Nachricht,
+wenn man etwas bekommt, beim Ausgeben dezenter. Vorschläge mit Bildern in
+`screenshots/geld-moment-2026-11-28/`, Kalle nahm die Empfehlung.
+- `server/geld.py`: Stand je Stufe (`funken`, `splitter`, `dreher`,
+  `schicksal`) statt eines Funken-Betrags unter `muenzen`. Alte Stände werden
+  beim Lesen einmal zerlegt (`zerlegen`), so wie sie angezeigt wurden; ein
+  altes Handy mit `art: "muenzen"` bucht Funken. Neue Aktion
+  `was: "wechseln"` (`von`, `nach`, `anzahl` = Anzahl der GRÖSSEREN Stufe,
+  `konto: "gruppe"` für die Kasse), eine Verlaufszeile `art: "wechsel"`.
+  Fater und Lose wechselt man nicht.
+- Handy (`geld.js`): unter jeder Stufe „hast N"; reicht sie nicht, bietet das
+  Blatt den kleinsten passenden Wechsel an (W-A, Blatt bleibt offen). Oben
+  „Bezahlen | ⇄ Wechseln" bzw. „⇄ Wechseln" unter der Geld-Zeile öffnet die
+  Wechselstube (W-B: Gebe ⇄ Bekomme, Stepper zählt die größere Stufe).
+- Geld-Moment (`geldMomentPruefen`, aus `render()`): erkennt neue Zeilen im
+  Verlauf (Börse + Kasse; beim ersten Stand nichts). Vom SL bekommen: Brief
+  oben (M-A), bei Fater/Los Schatz-Moment (M-B, über `momentZeigen`). Eigenes
+  Bezahlen/Einlegen/Wechseln und SL-Abziehen: leise Leiste unten (X-1); der
+  Toast am Handy entfällt dafür. Nur transform/opacity animiert.
+
 ## 2.0.30 (28.11.2026): Steckbrief und Bogen speichern wieder
 
 Kalle: „konnte den Steckbrief nicht ausfüllen und speichern“, bei einem

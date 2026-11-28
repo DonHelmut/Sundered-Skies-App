@@ -4472,3 +4472,103 @@ body.theme-pergament .st-name { color: #5a1c0a; }
 .st-feld input, .st-feld textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; padding: 10px 12px; border-radius: 10px;
   border: 1px solid var(--line); background: var(--input-bg); color: var(--text); }
 .st-feld textarea { resize: vertical; line-height: 1.45; }
+
+/* --- 💰 Stufen getrennt + Wechseln (Kalle 28.11.2026, W-A + W-B) --------------
+   Unter jeder Stufe steht, wie viel davon da ist; reicht sie nicht, bietet das
+   Blatt einen Wechsel an. Die Wechselstube: Gebe ⇄ Bekomme. */
+.g-seg.g-stufen.mitzahl button { flex-direction: column; gap: 1px; line-height: 1.1; padding: 5px 2px; min-height: 50px; }
+.g-hast { display: block; font-size: .72rem; font-weight: 600; opacity: .72; font-variant-numeric: tabular-nums; }
+.g-seg.g-modus { margin: 0 0 8px; }
+.g-wechsel-link { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 40px; margin: 0 0 6px; border: 0; border-radius: 10px;
+  background: rgba(214,162,74,.08); color: #e7c27a; font: inherit; font-weight: 700; font-size: .95rem; letter-spacing: .02em; cursor: pointer; }
+.g-angebot { display: flex; align-items: center; gap: 8px; margin: 2px 0 8px; padding: 10px 10px 10px 12px; border-radius: 14px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 14%, var(--panel)), color-mix(in srgb, var(--gold) 26%, var(--panel)));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent), 0 2px 6px rgba(80,50,10,.15); }
+.g-angebot > i { font-style: normal; color: var(--accent); font-size: 1.15rem; }
+.g-angebot-t { flex: 1; min-width: 0; line-height: 1.15; }
+.g-angebot-t b { display: block; font-size: 1rem; }
+.g-angebot-t small { display: block; color: var(--muted); font-size: .82rem; }
+.g-angebot-k { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--accent2); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.g-wstube { padding: 2px 0 0; }
+.g-wreihe { display: grid; grid-template-columns: 1fr 46px 1fr; align-items: center; gap: 6px; margin: 4px 0 8px; }
+.g-wkarte { border-radius: 16px; padding: 10px 6px 9px; text-align: center; background: color-mix(in srgb, var(--panel) 85%, #fff 15%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 50%, transparent), 0 3px 10px rgba(90,60,20,.13); min-width: 0; }
+.g-wkarte small { display: block; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.g-wkarte b { display: block; font-size: 1.7rem; line-height: 1.05; margin-top: 4px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.g-wkarte em { font-style: normal; font-size: 1rem; }
+.g-what { display: block; font-size: .72rem; color: var(--muted); margin-top: 3px; }
+.g-wpfeil { width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--accent2); color: #fff;
+  font-size: 1.25rem; box-shadow: 0 3px 8px rgba(60,20,5,.3); cursor: pointer; }
+.g-wchips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 0 0 6px; }
+.g-wchips button { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 10px; border: 0; border-radius: 999px; font: inherit; font-size: .85rem;
+  background: color-mix(in srgb, var(--panel2) 80%, transparent); color: var(--text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 55%, transparent); cursor: pointer; }
+.g-wchips small { flex-basis: 100%; text-align: center; font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: -2px; }
+.g-wchips button.on { background: var(--accent2); color: #fff; box-shadow: none; }
+.g-wchips + .g-wchips { padding-top: 6px; border-top: 1px dashed color-mix(in srgb, var(--line) 50%, transparent); }
+.g-menge.wechsel { color: var(--muted); gap: 3px; }
+.g-menge.wechsel i { font-style: normal; margin: 0 2px; }
+
+/* --- 💰 Geld-Moment am Handy (Kalle 28.11.2026: M-A, M-B für Fater/Lose, X-1) ----
+   Nur transform/opacity animiert (kein filter, kein box-shadow animiert). */
+@keyframes gm-rein { from { transform: translateY(-120%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes gm-raus { to { transform: translateY(-120%); opacity: 0; } }
+@keyframes gm-funke { 0% { opacity: 0; transform: translateY(6px) scale(var(--gm-s, 1)); } 30% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-26px) scale(calc(var(--gm-s, 1) * .4)); } }
+@keyframes gm-hg { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gm-ding { 0% { transform: scale(.4) translateY(30px); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes gm-dreh { to { transform: rotate(360deg); } }
+@keyframes gm-hoch { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes gm-leiste { 0% { transform: translate(-50%, 16px); opacity: 0; } 12%, 78% { transform: translate(-50%, 0); opacity: 1; } 100% { transform: translate(-50%, 6px); opacity: 0; } }
+.gm-funke { position: absolute; width: 6px; height: 6px; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, #fff6d0, #ffc14a 55%, transparent 70%); animation: gm-funke 1.6s ease-out infinite; }
+/* M-A: Brief von oben */
+.gm-brief { position: fixed; left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top, 0px)); z-index: 2100; max-width: 520px; margin: 0 auto;
+  display: flex; align-items: center; gap: 14px; padding: 14px 16px 14px 14px; border-radius: 18px; cursor: pointer;
+  background: linear-gradient(180deg, #3b2614, #24160a); color: #fbe9c4;
+  box-shadow: 0 0 0 1px #c99a45, inset 0 0 0 3px #24160a, inset 0 0 0 4px rgba(214,162,74,.55), 0 14px 34px rgba(0,0,0,.55), 0 0 40px rgba(255,190,80,.22);
+  animation: gm-rein .45s cubic-bezier(.2,.9,.3,1.15) both; }
+.gm-brief.weg { animation: gm-raus .4s ease-in forwards; }
+.gm-brief .gm-bild { position: relative; width: 64px; height: 64px; display: grid; place-items: center; flex: none; }
+.gm-brief .gm-bild::before { content: ""; position: absolute; inset: -10px; border-radius: 50%; background: radial-gradient(circle, rgba(255,210,120,.5), transparent 65%); }
+.gm-brief .gm-bild > svg, .gm-brief .gm-bild > .gm-los { position: relative; }
+.gm-t { flex: 1; min-width: 0; }
+.gm-t small { display: block; font-family: Cinzel, serif; letter-spacing: .22em; font-size: .68rem; color: #d9b06a; text-transform: uppercase; }
+.gm-t b { display: block; font-family: Cinzel, serif; font-size: 1.55rem; color: #ffe3a0; line-height: 1.1; margin-top: 2px; overflow-wrap: anywhere; }
+.gm-t i { display: block; font-family: "EB Garamond", Georgia, serif; font-size: 1.02rem; color: #ead2a6; margin-top: 1px; }
+/* M-B: Schatz-Moment */
+.gm-schatz-hg { position: fixed; inset: 0; z-index: 2100; cursor: pointer;
+  background: radial-gradient(ellipse at 50% 40%, rgba(30,16,4,.9), rgba(8,4,0,.97)); animation: gm-hg .35s ease-out both; }
+.gm-schatz-hg.weg { animation: gm-hg .45s ease-in reverse forwards; }
+.gm-schatz { position: absolute; left: 0; right: 0; top: max(70px, 14vh); display: flex; flex-direction: column; align-items: center; text-align: center;
+  color: #fbe9c4; font-family: "EB Garamond", Georgia, serif; padding: 0 16px; }
+.gm-schatz > .gm-funke { margin-left: -150px; left: 50%; }
+.gm-strahlen { position: absolute; top: -50px; left: 50%; width: 360px; height: 360px; margin-left: -180px; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255,214,120,.2) 0 6deg, rgba(255,214,120,0) 6deg 18deg);
+  -webkit-mask: radial-gradient(circle, #000 0 30%, transparent 68%); mask: radial-gradient(circle, #000 0 30%, transparent 68%);
+  animation: gm-dreh 26s linear infinite; }
+.gm-glanz { position: absolute; top: 30px; left: 50%; width: 200px; height: 200px; margin-left: -100px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,226,150,.7), rgba(255,190,80,.14) 45%, transparent 70%); }
+.gm-ding { position: relative; height: 200px; display: grid; place-items: center; animation: gm-ding .7s cubic-bezier(.2,.9,.3,1.2) both; }
+.gm-los { display: inline-block; transform: scale(calc(var(--gm-px, 54px) / 54px)); }
+.gm-schatz .gm-los { transform: scale(2.1); }
+.gm-ueber { position: relative; font-family: Cinzel, serif; letter-spacing: .32em; font-size: .82rem; color: #e7c27a; margin-top: 6px; text-transform: uppercase; animation: gm-hoch .5s .25s both; }
+.gm-gross { position: relative; font-family: Cinzel, serif; font-weight: 700; font-size: 2.6rem; line-height: 1.05; color: #ffe3a0; margin-top: 6px;
+  text-shadow: 0 2px 0 #6b3a0c, 0 0 24px rgba(255,200,90,.45); animation: gm-hoch .5s .35s both; }
+.gm-linie { position: relative; width: 180px; height: 12px; margin: 10px auto 0;
+  background: linear-gradient(90deg, transparent, #c99a45 30%, #c99a45 70%, transparent) center / 100% 1px no-repeat; animation: gm-hoch .5s .45s both; }
+.gm-linie::after { content: ""; position: absolute; left: 50%; top: 2px; width: 8px; height: 8px; margin-left: -4px; transform: rotate(45deg); background: #e3b45c; }
+.gm-von { position: relative; font-style: italic; font-size: 1.15rem; color: #f0d8a8; margin-top: 8px; animation: gm-hoch .5s .5s both; }
+.gm-rest { position: relative; font-size: 1rem; color: #d9bf90; margin-top: 6px; animation: gm-hoch .5s .6s both; }
+/* X-1: leise Leiste unten */
+.gm-leiste { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 2050; max-width: calc(100vw - 32px); box-sizing: border-box;
+  display: flex; align-items: center; gap: 8px; padding: 8px 16px 8px 10px; border-radius: 999px; white-space: nowrap; overflow: hidden; pointer-events: none;
+  background: rgba(36,22,10,.88); color: #f0dcb6; font-family: "EB Garamond", Georgia, serif; font-size: 1.05rem;
+  box-shadow: 0 6px 18px rgba(0,0,0,.35), inset 0 0 0 1px rgba(201,154,69,.5); animation: gm-leiste 2.6s ease both; }
+.gm-leiste b { font-family: Inter, system-ui, sans-serif; font-weight: 700; font-size: .95rem; color: #f3c9a0; }
+.gm-leiste b.plus { color: #cfe3a0; }
+.gm-leiste i { color: #cdb48c; overflow: hidden; text-overflow: ellipsis; }
+.gm-leiste .gm-los { transform: scale(.55); margin: -8px -10px; }
+@media (prefers-reduced-motion: reduce) {
+  .gm-strahlen, .gm-funke { animation: none; }
+  .gm-brief, .gm-ding, .gm-ueber, .gm-gross, .gm-linie, .gm-von, .gm-rest { animation-duration: .01s; }
+}
