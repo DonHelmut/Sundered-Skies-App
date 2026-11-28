@@ -525,3 +525,30 @@ def test_prompt_verbietet_vorspann():
     # Kalle 28.11.2026: kein „Die erste Sprachdatei ist verarbeitet …" vor dem Logbuch.
     p = A.baue_prompt({"start": 0}, "[00:00:01] S00: Hallo.")
     assert "Kein Vorspann" in p and "beginnend mit der Titelzeile" in p
+
+
+def test_prompt_hoerfehler_erschliessen_nichts_erfinden():
+    """Kalle 28.11.2026: das Mikro versteht am Tisch nicht alles. Der Prompt
+    sagt Claude, wie es damit umgeht: Hörfehler über Klang/Zusammenhang
+    auflösen, Unklares weglassen, Sprecher nur als Hinweis, Geld der Runde."""
+    p = A.baue_prompt({"start": 0}, "[00:00:01] S00: Hallo.")
+    assert "roten Faden" in p and "Nichts erfinden" in p and "weglassen" in p
+    assert "Funken, Splitter, Dreher, Schicksal, Fater" in p
+    p = A.baue_prompt({"start": 0, "sprecherAuto": True, "sprecherFest": True}, "[00:00:01] S00: Hallo.",
+                      sprecher={"S00": A.SPIELLEITER})
+    assert "nur ein Hinweis" in p and "Spielleiter:" in p
+
+
+def test_prompt_begriffe_aus_app_und_notizen(fresh_game):
+    from server import namen as N
+    g = fresh_game
+    g.gruppen_notizen = [{"id": "a", "text": "Kapitän Mara\nhandelt mit Wolkenperlen", "thema": "Leute"},
+                         {"id": "b", "text": "Hafen ist laut", "thema": ""}]
+    g.roster = [{"id": "r1", "name": "Korgo", "notizen": [
+        {"id": "c", "text": "Vexmoor", "thema": "Orte", "felder": [["Exportschlager", "Glutharz"]]}]}]
+    b = N.prompt_begriffe(g, ["Sturmvogel", "korgo"])
+    assert b[:2] == ["Sturmvogel", "korgo"]          # eigene Liste zuerst, doppelt nur einmal
+    assert "Korgo" not in b
+    for name in ("Kapitän Mara", "Vexmoor", "Glutharz"):
+        assert name in b
+    assert "Hafen ist laut" not in b and "Hafen" not in b

@@ -1064,30 +1064,50 @@ def baue_prompt(meta: dict, transkript: str, extra: str = "", begriffe: Optional
         "über Transkript, Dateien, Teile oder Aufnahme, keine Rückfragen, kein Schlusswort.",
         "- Erzählt wie von einem Chronisten, der selbst dabei war – nie „im Transkript“, „die Aufnahme zeigt“ o. ä.",
         "",
-        "ZUM TRANSKRIPT:",
-        "- Es ist automatisch erkannt und enthält Hörfehler. Namen und Begriffe sinnvoll korrigieren.",
-        (("- Die Sprecher hat die App nach der Stimme zugeordnet (jeder hat sich vorher vorgestellt) – "
-          "einzelne Sätze können beim Falschen stehen, im Zweifel zählt der Inhalt. "
+        # Kalle 28.11.2026: „das Mikro versteht in der Runde natürlich nicht
+        # alles zu 100 %" - der erste echte Abend (27.11.) war voller Hörfehler,
+        # englischer Fetzen und Reinreden. Darum hier genau, WIE Claude das
+        # Transkript lesen soll: roter Faden zuerst, Hörfehler über Klang und
+        # Zusammenhang auflösen, Unklares weglassen statt ausmalen.
+        "ZUM TRANSKRIPT – SO LESEN:",
+        "- Ein Mikro mitten auf dem Tisch hat mitgehört, eine Software hat es aufgeschrieben. Es ist voller "
+        "Hörfehler: Wörter durch ähnlich klingende ersetzt, Namen verstümmelt oder als normales Wort geschrieben "
+        "(„Kongo“ statt „Korgo“), englische Fetzen, abgebrochene Sätze, mehrere reden durcheinander.",
+        "- Erst alles lesen und den roten Faden finden: Wo ist die Gruppe, was will sie, wem begegnet sie, "
+        "was geht schief, wie endet der Abend? Dann erst schreiben.",
+        "- Hörfehler aus Klang und Zusammenhang erschließen: Was wurde an der Stelle wohl wirklich gesagt? "
+        "Klingt ein Wort ähnlich wie ein Name oder Begriff aus den Listen unten, ist fast immer der gemeint – "
+        "genau so geschrieben.",
+        "- Am verlässlichsten sind die längeren Beschreibungen des Spielleiters (was die Gruppe sieht, was NSCs "
+        "sagen) und was mehrmals vorkommt. Einzelne wirre Zeilen nicht überbewerten.",
+        "- Was sich nicht erschließen lässt, weglassen. Nichts erfinden: keine Namen, Orte, Gegner, Beute oder "
+        "Ereignisse, die nicht erkennbar vorkommen. Lücken knapp überbrücken statt ausmalen; lieber etwas "
+        "allgemeiner erzählen als falsch.",
+        "- Wörtliche Rede nur, wo ein Satz klar verständlich ist – sonst in eigenen Worten.",
+        "- Lachen, Zwischenrufe, Essen, Technik, Regeln und Gespräche über anderes gehören nicht ins Logbuch.",
+        (("- Die Sprecher hat die App nach der Stimme zugeordnet (jeder hat sich vorher vorgestellt). "
           if meta.get("sprecherAuto") and meta.get("sprecherFest") else
           "- Die Sprecher hat die App automatisch zugeordnet (wer am meisten erzählt, wer seine Figur "
-          "ansagt, wessen Zug es war) – das kann falsch sein, im Zweifel zählt der Inhalt. "
+          "ansagt, wessen Zug es war). "
           if meta.get("sprecherAuto") else "- Die Sprecher hat der Spielleiter zugeordnet. ")
-         + "Wer noch S00, S01 … heißt, ordne über den Inhalt zu."
+         + "Das ist nur ein Hinweis: einzelne Sätze, auch mitten im Satz, stehen beim Falschen – im Zweifel "
+         "zählt der Inhalt. Wer noch S00, S01 … heißt, ordne über den Inhalt zu."
          if sprecher else
-         "- Sprecher heißen dort S00, S01 … Ordne sie den Personen über den Inhalt zu. "
+         "- Sprecher heißen dort S00, S01 … und sind nur grob getrennt. Ordne sie über den Inhalt zu. "
          "Wer am meisten erzählt und NSCs spricht, ist der Spielleiter."),
         "- Gespielt wird meist im Charakter: „ich gehe zur Tür und …“ heißt, die Figur des Sprechers "
         "tut das. In der Nacherzählung mit dem Figurennamen in der dritten Person.",
         "- Der Spielleiter spricht NSCs mit verstellter Stimme. Seine Zeilen (oder ein eigener Sprecher) "
         "können also NSC-Rede sein – im Protokoll dem NSC zuordnen, nicht als weitere Person.",
-        "- Die Sprechererkennung irrt sich manchmal mitten im Satz – im Zweifel zählt der Inhalt.",
+        "- Geld der Runde: Funken, Splitter, Dreher, Schicksal, Fater (je 100 vom Kleineren sind 1 vom "
+        "Größeren); Lose sind Scheine über einen Teil davon.",
         "- Zeitstempel [hh:mm:ss] (falls vorhanden) zählen ab Beginn der Aufnahme.",
     ]
     if namen:
         teile += ["", "CHARAKTERE DER SPIELER:", *namen]
     begriffe = [b for b in (begriffe or []) if isinstance(b, str) and b.strip()]
     if begriffe:
-        teile += ["", "NAMEN UND BEGRIFFE DER RUNDE (so geschrieben):", ", ".join(begriffe[:300])]
+        teile += ["", "NAMEN UND BEGRIFFE DER RUNDE (richtige Schreibweise – Hörfehler darauf zurückführen):", ", ".join(begriffe[:300])]
     if kaempfe:
         teile += ["", "KÄMPFE (laut Initiative-App, Zeit ab Aufnahmebeginn – zum Einordnen; die Höhepunkte stehen im Transkript):", *kaempfe]
     if marken:
