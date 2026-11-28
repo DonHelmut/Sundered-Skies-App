@@ -1,4 +1,4 @@
-# 2.0.29 – Sprecher richtig erkennen
+# 2.0.30 – Steckbrief und Bogen speichern wieder
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
@@ -6,8 +6,7 @@
   für die Spieler. Bei jedem Release-PR neu schreiben.
 -->
 
-**Besser**
-- 🎙 Die Mitschrift erkennt am Tisch wieder alle Sprecher. Bisher landete bei echten Abenden oft alles bei einer Person.
-- 🎙 Genauere Stimm-Modelle: Nach einer Vorstellungsrunde ordnet die App die Stimmen deutlich sicherer zu. Die neuen Modelle (55 MB) lädt die App beim Start selbst, das alte (111 MB) wird gelöscht.
+**Behoben**
+- 📜 Steckbrief (Reiter Gruppe), Bogen und Talente lassen sich am Handy wieder speichern, auch wenn der Spielleiter „Fortsetzen?“ noch nicht beantwortet hat. Bisher zeigte das Handy „Gespeichert“, danach war alles wieder leer.
 
 **Aktualisieren:** In der App auf „Jetzt aktualisieren“ tippen. Deine Daten (Charaktere, Bibliotheken, Spielstand) bleiben erhalten.

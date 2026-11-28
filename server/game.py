@@ -1009,6 +1009,17 @@ class Game:
         hr = data.get("heilrunde")
         self.heilrunde = hr if isinstance(hr, dict) and isinstance(hr.get("e"), dict) else None
         self.resume_available = False
+        # Was die Spieler selbst pflegen, gilt vom Charakter: Bogen, Talente und
+        # Rückseite durften sie schon VOR dem Fortsetzen speichern (dann am
+        # Charakter, die gespeicherte Sitzung bleibt unberührt) - die Figur aus
+        # der Datei trüge sonst den alten Stand und überschriebe ihn.
+        roster = {r.get("id"): r for r in self.roster if isinstance(r, dict)}
+        for c in self.combatants:
+            char = roster.get(c.get("characterId"))
+            if char:
+                for f in ("bogen", "rueckseite", "talents", "gluck", "grosses_gluck"):
+                    if f in char:
+                        c[f] = copy.deepcopy(char[f])
         for c in self.combatants:
             c.setdefault("bennies", self.benny_start if c.get("isWildCard") else 0)
             c.setdefault("gluck", False)
