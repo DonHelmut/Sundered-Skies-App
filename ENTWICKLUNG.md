@@ -77,7 +77,24 @@ Details stehen in den einzelnen Abschnitten darunter.
   Schabernack dosiert und nur optisch – sie löst nie etwas aus (1.5.2, 1.5.3).
 - **Handy-Adresse** kürzer: `http://pnp.local:8000` (1.5.4).
 
-## Protokoll-Prompt für echte Tischaufnahmen (28.11.2026, nach 2.0.29)
+## 2.0.30 (28.11.2026): Steckbrief und Bogen speichern wieder
+
+Kalle: „konnte den Steckbrief nicht ausfüllen und speichern“, bei einem
+anderen Spieler auch den Bogen nicht. Ursache: Solange beim SL nach dem
+App-Start „Fortsetzen?“ offen war, verwarf der Server alle Spieler-Aktionen
+außer Notizen und Geld – auch `sheet_update`, `steckbrief_setzen`,
+`talents_update`, `set_figur_rueckseite`. Das Handy zeigte trotzdem
+„Gespeichert“, das nächste Update brachte den leeren Stand zurück.
+- Diese vier gehen jetzt vor der Sperre durch (`server/app.py`). Sie sind
+  kein Spielzug, verwerfen die gespeicherte Sitzung nicht (`save_session`
+  wartet ohnehin) und landen am Roster-Charakter.
+- `resume_session` übernimmt Bogen, Rückseite, Talente, Glück vom Charakter
+  auf die geladenen Figuren – sonst überschriebe der alte Stand aus der Datei
+  das gerade Gespeicherte.
+- Browser-Test `tests/browser/test_steckbrief_speichern.py` (Neustart →
+  Steckbrief + Bogen vor dem Fortsetzen → Fortsetzen → beides noch da).
+
+## 2.0.30 (28.11.2026, PR #87): Protokoll-Prompt für echte Tischaufnahmen
 
 Kalle: „Prompt so bearbeiten, dass es tatsächlich Sinn macht – das Mikro
 versteht in der Runde nicht alles." Geprüft an 40 min vom echten Abend

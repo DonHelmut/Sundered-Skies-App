@@ -1175,6 +1175,34 @@ async def handle_message(ws: WebSocket, meta: dict, msg: dict) -> None:
             if game.geld_spieler(own["id"], action):
                 await hub.broadcast_state()
             return
+        # Bogen, Steckbrief, Talente, Rückseite: pflegt der Spieler selbst, sie
+        # hängen am Charakter und sind kein Spielzug - darum gehen auch sie,
+        # solange „Fortsetzen?" noch offen ist. Vorher standen sie hinter der
+        # Sperre unten und wurden still verworfen: das Handy zeigte
+        # „Gespeichert", danach war alles wieder leer (Kalle 28.11.2026:
+        # „konnte den Steckbrief nicht ausfüllen und speichern", beim anderen
+        # auch den Bogen). resume_session holt den Stand dann vom Charakter.
+        if atype == "sheet_update":
+            # Charakterbogen: NUR der eigene (die ID kommt vom Server, nicht vom Handy).
+            game.apply({"type": "sheet_update", "id": own["id"], "bogen": action.get("bogen")})
+            await hub.broadcast_state()
+            return
+        if atype == "steckbrief_setzen":
+            # Steckbrief (Reiter „Gruppe"): NUR der eigene, wie der Bogen.
+            game.apply({"type": "steckbrief_setzen", "id": own["id"], "steckbrief": action.get("steckbrief")})
+            await hub.broadcast_state()
+            return
+        if atype == "talents_update":
+            # Eigene Initiative-Talente - wieder NUR die eigene Figur.
+            game.apply({"type": "talents_update", "id": own["id"], "talents": action.get("talents"),
+                        "gluck": action.get("gluck"), "grosses_gluck": action.get("grosses_gluck")})
+            await hub.broadcast_state()
+            return
+        if atype == "set_figur_rueckseite":
+            # Kartenrückseite NUR der eigenen Figur (Standard/Profil/eigenes Bild).
+            game.apply({"type": "set_figur_rueckseite", "id": own["id"], "wert": action.get("wert")})
+            await hub.broadcast_state()
+            return
         # Wartet noch eine gespeicherte Sitzung auf „Fortsetzen?", zählen die
         # übrigen Spieler-Aktionen nicht: sie träfen nur den vorläufigen
         # Neustart-Stand und würden (als erste Aktion) die Fortsetzen-
@@ -1196,23 +1224,6 @@ async def handle_message(ws: WebSocket, meta: dict, msg: dict) -> None:
         elif atype == "set_image" and action.get("id") == own["id"]:
             # Spieler setzt NUR das Bild der eigenen Figur.
             game.bild_vom_spieler(own["id"], action.get("url"))
-            await hub.broadcast_state()
-        elif atype == "set_figur_rueckseite":
-            # Kartenrückseite NUR der eigenen Figur (Standard/Profil/eigenes Bild).
-            game.apply({"type": "set_figur_rueckseite", "id": own["id"], "wert": action.get("wert")})
-            await hub.broadcast_state()
-        elif atype == "sheet_update":
-            # Charakterbogen: NUR der eigene (die ID kommt vom Server, nicht vom Handy).
-            game.apply({"type": "sheet_update", "id": own["id"], "bogen": action.get("bogen")})
-            await hub.broadcast_state()
-        elif atype == "steckbrief_setzen":
-            # Steckbrief (Reiter „Gruppe"): NUR der eigene, wie der Bogen.
-            game.apply({"type": "steckbrief_setzen", "id": own["id"], "steckbrief": action.get("steckbrief")})
-            await hub.broadcast_state()
-        elif atype == "talents_update":
-            # Eigene Initiative-Talente - wieder NUR die eigene Figur.
-            game.apply({"type": "talents_update", "id": own["id"], "talents": action.get("talents"),
-                        "gluck": action.get("gluck"), "grosses_gluck": action.get("grosses_gluck")})
             await hub.broadcast_state()
         elif atype == "hold" and action.get("id") == own["id"] and game.active_id == own["id"]:
             # Abwarten sagt man in SEINEM Zug an. Vorher ging es jederzeit -
