@@ -412,7 +412,10 @@ def englisch(t: str) -> bool:
 # bei Klicken/Rascheln „T S F", bei Rauschen „1000000…" - seitenweise.
 _BUCHSTABEN = re.compile(r"(?<!\w)(?:[A-Za-zÄÖÜäöü][.,]?\s+){1,}[A-Za-zÄÖÜäöü](?!\w)[.,]?")
 _ZIFFERN = re.compile(r"\d{6,}")
-_WIEDERHOLT = re.compile(r"\b(\w+)(?:[\s,.]+\1\b){3,}", re.IGNORECASE)
+# Auch ganze Wendungen: am echten Abend (27.11.2026) hängte sich der Erkenner
+# bei Lärm in Schleifen auf - „so ein langer, so ein langer, …" 40-mal,
+# „ich glaub, ich glaub, …" -, das stand seitenweise im Prompt.
+_WIEDERHOLT = re.compile(r"\b(\w+(?:[\s,.]+\w+){1,4})(?:[\s,.]+\1\b){2,}|\b(\w+)(?:[\s,.]+\2\b){3,}", re.IGNORECASE)
 _WORT_MIT_ZEICHEN = re.compile(r"\S+")
 
 
@@ -447,7 +450,8 @@ def text_sauber(t: str) -> str:
         return ""
     t = _BUCHSTABEN.sub(" ", t)
     t = _ZIFFERN.sub(" ", t)
-    t = _WIEDERHOLT.sub(r"\1", t)
+    for _ in range(3):   # nach dem Kürzen kann eine kürzere Schleife übrig sein
+        t = _WIEDERHOLT.sub(lambda m: m.group(1) or m.group(2), t)
     vorher = len(t.split())
     t = ohne_englisch(t)
     t = re.sub(r"([,.])\1+", r"\1", " ".join(t.split()))

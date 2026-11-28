@@ -334,3 +334,41 @@ def fachwoerter_aus_spiel(game) -> list[str]:
     for t in texte:
         erg += fachwoerter(t)
     return erg
+
+
+def notiz_namen(game) -> list[str]:
+    """Namen aus den Notizen der Spieler und der Gruppe (👥): Leute, Orte,
+    Schiffe, die die Runde selbst aufgeschrieben hat. Die erste Zeile eines
+    Steckbriefs ist sein Name („Kapitän Mara"), sonst nur ungewöhnliche Wörter
+    wie bei den Bögen - „Hafen" oder „Händler" sind keine Namen."""
+    eintraege = list(getattr(game, "gruppen_notizen", None) or [])
+    for r in getattr(game, "roster", None) or []:
+        if isinstance(r, dict) and isinstance(r.get("notizen"), list):
+            eintraege += r["notizen"]
+    erg: list[str] = []
+    for e in eintraege:
+        if not isinstance(e, dict) or not isinstance(e.get("text"), str):
+            continue
+        kopf = e["text"].strip().split("\n", 1)[0].strip()
+        if (e.get("felder") or str(e.get("thema") or "").lower() in ("leute", "orte")) and 0 < len(kopf) <= 40:
+            erg.append(kopf)
+        felder = " ".join(str(f[1]) for f in e.get("felder") or [] if isinstance(f, (list, tuple)) and len(f) == 2)
+        erg += fachwoerter(e["text"] + " " + felder)
+    return erg
+
+
+def prompt_begriffe(game, eigene=()) -> list[str]:
+    """Was im Protokoll-Prompt als „so geschrieben" steht: zuerst die eigene
+    Liste des SL, dann alles, was die App kennt (Figuren, Gegner, Bögen,
+    letzte Protokolle) und was in den Notizen steht. Kalle 28.11.2026: das
+    Mikro versteht nicht alles - je mehr richtige Schreibweisen Claude kennt,
+    desto eher löst es „Kongo" zu „Korgo" auf. Der Prompt geht nur an den SL,
+    darum dürfen hier auch Gegner-Vorlagen stehen."""
+    namen = [*(eigene or []), *namen_aus_spiel(game), *notiz_namen(game)]
+    gesehen: set[str] = set()
+    erg = []
+    for n in namen:
+        if isinstance(n, str) and n.strip() and n.strip().lower() not in gesehen:
+            gesehen.add(n.strip().lower())
+            erg.append(n.strip())
+    return erg
