@@ -44,7 +44,7 @@ def test_falscher_browser_warnt_nur_dort(tisch):
     tisch.sl()
     ddg = tisch.handy_offen("iphone", "DDG")
     _als(ddg, DDG)
-    assert "DuckDuckGo kann das nicht als App" in ddg.text()
+    assert "Ente kann nicht App" in ddg.text() and "Samsung Internet" in ddg.text()
     assert ddg.page.locator("[data-act=in-chrome]").is_visible()
     ddg.klick("[data-act=adresse-kopieren]")
     chrome = tisch.handy_offen("iphone", "Chrome")

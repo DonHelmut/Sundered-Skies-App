@@ -6,7 +6,8 @@
 //   app.js → verbindung.js → dialoge.js → zurueck.js → tisch.js → render.js → sl.js → heilen.js →
 //   bogen.js → spieler.js → gruppe.js → ereignisse.js → aktionen.js → protokoll.js → regeln.js → start.js
 //   (dazu modi.js, als-app.js, update.js = Update-Hinweis, wach.js = Handy bleibt wach,
-//   symbole.js = Linien-Symbole statt Emoji, steht VOR app.js)
+//   symbole.js = Linien-Symbole statt Emoji, steht VOR app.js,
+//   sprueche.js = seltene Seitenhiebe, gleich nach dialoge.js)
 // Klassische <script>-Dateien mit gemeinsamem globalem Bereich (kein Build).
 // Reihenfolge in index.html zählt: Code, der beim LADEN läuft, darf nur auf
 // Dinge aus früheren Dateien zugreifen; Aufrufe in Funktionen/Handlern sind egal.

@@ -139,15 +139,22 @@ document.addEventListener("change", (e) => {
 function falscherBrowser() {
   if (alsAppGeraet() !== "android" || alsAppLaeuftSchon()) return "";
   const ua = navigator.userAgent || "";
-  if (/DuckDuckGo/i.test(ua)) return "DuckDuckGo";
-  if (/Instagram|FBAN|FBAV|FB_IAB|WhatsApp|GSA\/|Line\/|Snapchat/i.test(ua) || /; wv\)/.test(ua)) return "Dieser Browser";
+  // Schlüssel in SPRUECHE.browser - jeder kriegt seinen eigenen Hieb (Kalle 29.11.).
+  if (/DuckDuckGo/i.test(ua)) return "duckduckgo";
+  if (/WhatsApp/i.test(ua)) return "whatsapp";
+  if (/Instagram|FBAN|FBAV|FB_IAB/i.test(ua)) return "insta";
+  if (/GSA\//.test(ua)) return "google";
+  if (/Snapchat/i.test(ua)) return "snapchat";
+  if (/Line\//.test(ua) || /; wv\)/.test(ua)) return "sonst";
   return "";
 }
 function browserWarnungHtml() {
-  const name = falscherBrowser();
-  if (!name) return "";
-  return `<div class="browser-warnung" role="note"><b>${esc(name)} kann das nicht als App.</b>
-    <span>Besser in Chrome öffnen.</span>
+  const art = falscherBrowser();
+  if (!art) return "";
+  // Text aus eigener Liste (feste Sprüche, kein Fremdtext) - darum ohne esc.
+  const [titel, rat] = SPRUECHE.browser[art] || SPRUECHE.browser.sonst;
+  return `<div class="browser-warnung" role="note"><b>${titel}</b>
+    <span>${rat}</span>
     <div class="bw-knoepfe"><button type="button" class="bw-chrome" data-act="in-chrome">In Chrome öffnen</button>
       <button type="button" class="bw-kopie" data-act="adresse-kopieren">Adresse kopieren</button></div></div>`;
 }
