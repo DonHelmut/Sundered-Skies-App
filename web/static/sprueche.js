@@ -32,10 +32,14 @@ const SPRUECHE = {
       "Korgo ist da. Die Axt auch. Das Stahlgerüst zittert schon.",
       "Miau. Letztes Mal 7 % Redezeit. Der Chronist hielt dich für Deko.",
       "Kongo? Korgo! Deutlich sprechen, Katze.",
+      "Korgo ist da. Redezeit-Ziel heute: zweistellig.",
     ],
     naxor: [
       "Naxor betritt den Raum. Die Würfel zittern. Das Regelbuch vorsorglich auch.",
       "Furchteinflößend wie immer. Regeln vorlesen geht trotzdem leise.",
+      "Ein Elb. Lebt 1000 Jahre. Braucht genauso lang zum Einwählen.",
+      "Naxor ist da. Spitze Ohren hören alles. Nur nicht „Du bist dran“.",
+      "Elb erkannt. Arroganz-Wert: Robustheit plus 2.",
     ],
     razgar: [
       "Razgar von Jendrichingen. Bis der Name gesagt ist, ist der Kampf vorbei.",
@@ -43,9 +47,18 @@ const SPRUECHE = {
     ],
     flix: [
       "Flix ist da. Flink, fix – nur beim Einwählen nicht.",
+      "Flix. Vier Buchstaben. Selbst das Mikro schafft das.",
+      "Flix ist da. Initiative hoch, Aufmerksamkeit tief.",
+      "Flix eingewählt. Gleich fragt er, wer dran ist.",
+      "Flix ist da. Tarnung: perfekt. Bis der erste Gegner kommt. Dann: Disco.",
+      "Chamäleon eingewählt. Unsichtbar, solange er keine Angst hat. Also nie.",
+      "Flix leuchtet. Entweder Angst oder Akku voll.",
     ],
     svarnok: [
       "Svarnok ist da. Namen deutlich sagen, sonst schreibt das Mikro „Schwarm-Ork“.",
+      "Svarnok? Svanrokel? Schwarm-Ork? Egal. Hauptsache da.",
+      "Svarnok ist da. Mikro hat kapituliert, schreibt nur noch „der Große“.",
+      "Mohnke ist da. Svarnok auch, irgendwo darunter.",
     ],
   },
   // Spielleiter: nur sanft und nur über die App - erzählen kann er.

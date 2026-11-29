@@ -155,7 +155,9 @@ die Parade gerechnet …). Neue Datei `web/static/sprueche.js`, alles in Listen
 - **Falscher Browser (Android):** jeder Browser seinen eigenen Caveman-Text mit
   Grund und Ausweg (Chrome, Samsung Internet oder Firefox). iPhone bleibt in Ruhe.
 - **Logbuch: nie.** Kalle: „das Logbuch ist hoch und heilig“ – witzig ja, fies nein.
-- Offen: Spruch für „Monke“ (wer/welche Figur?), bessere Futter für Flix/Svarnok,
+- Nachtrag (Kalle, 29.11.): Figuren-Sprüche ausgebaut – Korgo (Wildling),
+  Naxor (Elb), Flix (Wildling-Chamäleon, leuchtet wild bei Angst), Svarnok
+  (Elb, Spitzname „Mohnke“). Kalle nahm alle Vorschläge. Offen: Razgar (Rasse?),
   später evtl. Audio.
 - Tests: `tests/browser/test_sprueche.py` (`window.spruchZufall = () => 0` erzwingt den Spruch).
 
