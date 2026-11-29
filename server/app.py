@@ -1044,11 +1044,9 @@ async def handle_message(ws: WebSocket, meta: dict, msg: dict) -> None:
                 # Wichtig: der Server merkt einen Abbruch erst nach ein paar
                 # Sekunden (Ping-Zeitfenster). Wer gerade das Gerät gewechselt
                 # hat, muss also kurz warten - das gehoert in die Meldung.
-                "message": f"„{belegt}“ wird gerade auf einem anderen Gerät gespielt. "
-                           f"Warst du das selbst (Gerät gewechselt, Akku leer)? "
-                           f"Dann in ein paar Sekunden nochmal versuchen. "
-                           f"Sonst anderen Charakter wählen – oder der Spielleiter "
-                           f"entfernt das alte Gerät aus dem Kampf.",
+                # Kurz (DAU-Test 29.11.2026): vier Sätze las am Handy keiner.
+                "message": f"„{belegt}“ ist gerade auf einem anderen Handy. "
+                           f"In ein paar Sekunden nochmal versuchen – oder anderen Charakter wählen.",
             })
             return
 

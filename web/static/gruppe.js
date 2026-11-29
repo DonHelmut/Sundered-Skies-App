@@ -127,3 +127,34 @@ document.addEventListener("input", (e) => {
   const k = e.target.dataset && e.target.dataset.steck;
   if (k && App.steckEntwurf) App.steckEntwurf[k] = e.target.value;
 });
+
+// Halb Getipptes übersteht ein Neuladen (DAU-Test 29.11.2026). Android wirft
+// Tabs im Hintergrund gern aus dem Speicher: kurz zu WhatsApp, zurück - die
+// Seite lädt neu, und der halbe Bogen oder Steckbrief war weg. (Notizen
+// speichert notizenSichern() in spieler.js schon beim Verstecken.)
+// Beim Verlassen der Seite (Hintergrund, Neuladen) landen die Entwürfe im
+// sessionStorage (gehört nur zu diesem Tab) und kommen beim Laden einmal
+// zurück - nur zum selben Spieler, sonst bekäme ein neu beigetretener
+// Charakter den Bogen des alten.
+const ENTWURF_SCHLUESSEL = "entwuerfe";
+const ENTWURF_FELDER = ["bogenEntwurf", "talentEntwurf", "steckEntwurf", "gruppeChar"];
+function entwuerfeSichern() {
+  if (App.role !== "player" || !App.myPlayerId) return;
+  const e = {};
+  ENTWURF_FELDER.forEach((k) => { if (App[k]) e[k] = App[k]; });
+  try {
+    if (!e.bogenEntwurf && !e.talentEntwurf && !e.steckEntwurf) sessionStorage.removeItem(ENTWURF_SCHLUESSEL);
+    else sessionStorage.setItem(ENTWURF_SCHLUESSEL, JSON.stringify({ spieler: App.myPlayerId, e }));
+  } catch { /* privates Fenster / voll */ }
+}
+(function entwuerfeHolen() {
+  let d = null;
+  try { d = JSON.parse(sessionStorage.getItem(ENTWURF_SCHLUESSEL) || "null"); sessionStorage.removeItem(ENTWURF_SCHLUESSEL); } catch { return; }
+  if (!d || !d.e || !d.spieler || d.spieler !== App.myPlayerId) return;
+  ENTWURF_FELDER.forEach((k) => { if (k in d.e) App[k] = d.e[k]; });
+  // Steckbrief-Seite wieder öffnen: gruppeSteckbriefHtml findet sie über den
+  // Charakter (die Figur-ID kennt man vor dem ersten Stand nicht).
+  if (App.steckEntwurf && App.gruppeChar) App.gruppeId = "entwurf";
+})();
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") entwuerfeSichern(); });
+window.addEventListener("pagehide", entwuerfeSichern);

@@ -5,9 +5,9 @@ und bei den eigenen fielen die ältesten weg. Jetzt: Meldung, Text bleibt."""
 def test_volle_gruppen_notizen_melden_und_text_bleibt(tisch):
     tisch.sl()
     h = tisch.handy("Tessa")
-    for i in range(8):
-        h.js(f"() => gmAction({{type: 'gruppen_notiz', op: 'neu', eintrag: {{id: 'g{i}', text: 'x'.repeat(1000)}}}})")
-    h.warte_bis("() => (App.state.gruppenNotizen || []).length === 8")
+    # Voll = 50 volle Einträge (50 000 Zeichen, seit 2.0.33).
+    h.js("() => { for (let i = 0; i < 50; i++) gmAction({type: 'gruppen_notiz', op: 'neu', eintrag: {id: 'g' + i, text: 'x'.repeat(1000)}}); }")
+    h.warte_bis("() => (App.state.gruppenNotizen || []).length === 50")
     h.reiter("notizen")
     h.klick("[data-act=notiz-ziel][data-ziel=gruppe]")
     h.fill("#notiz-neu", "Treffpunkt Leuchtturm")
@@ -16,7 +16,7 @@ def test_volle_gruppen_notizen_melden_und_text_bleibt(tisch):
     assert "voll" in h.text()
     h.dialog_knopf("OK")
     assert h.js("document.getElementById('notiz-neu').value") == "Treffpunkt Leuchtturm"
-    assert h.js("App.state.gruppenNotizen.length") == 8
+    assert h.js("App.state.gruppenNotizen.length") == 50
     assert not tisch.alle_fehler()
 
 

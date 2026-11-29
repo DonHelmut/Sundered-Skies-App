@@ -425,7 +425,7 @@ function notizFinden(id, gruppe) {
 // merkte niemand, wenn es voll war: eine neue 👥 Notiz kam still nicht an, und
 // bei den eigenen warf der Server die ÄLTESTEN Einträge hinten weg
 // (Rechte-Prüfung 20.11.2026).
-const NOTIZ_PLATZ = 8000, NOTIZ_MAX = 200;
+const NOTIZ_PLATZ = 50000, NOTIZ_MAX = 400;
 function notizenZuViel(liste) {
   return liste.length > NOTIZ_MAX || liste.reduce((n, e) => n + notizGroesse(e || {}), 0) > NOTIZ_PLATZ;
 }

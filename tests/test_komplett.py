@@ -348,7 +348,8 @@ def test_eigene_notizen_voll_wird_abgelehnt_statt_alte_wegzuwerfen(zwei_handys):
     """Vorher kürzte der Server still: die neue Notiz oben blieb, die ÄLTESTE
     hinten fiel weg."""
     g, tessa, korgo = zwei_handys
-    alt = [{"id": f"n{i}", "text": "x" * 1000} for i in range(8)]
+    from server.game import MAX_NOTIZEN
+    alt = [{"id": f"n{i}", "text": "x" * 1000} for i in range(MAX_NOTIZEN // 1000)]
     assert g.notizen_setzen(tessa["id"], alt)
     assert not g.notizen_setzen(tessa["id"], [{"id": "neu", "text": "noch eine"}, *alt])
     assert [e["id"] for e in g.notizen_fuer("p1")] == [e["id"] for e in alt]
