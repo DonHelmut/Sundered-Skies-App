@@ -157,7 +157,7 @@ die Parade gerechnet …). Neue Datei `web/static/sprueche.js`, alles in Listen
 - **Logbuch: nie.** Kalle: „das Logbuch ist hoch und heilig“ – witzig ja, fies nein.
 - Nachtrag (Kalle, 29.11.): Figuren-Sprüche ausgebaut – Korgo (Wildling),
   Naxor (Elb), Flix (Wildling-Chamäleon, leuchtet wild bei Angst), Svarnok
-  (Elb, Spitzname „Mohnke“). Razgar (Drakin). Kalle nahm alle Vorschläge.
+  (Elb, Spitzname „Mohnke“), Razgar (Drakin). Kalle nahm alle Vorschläge.
   Offen: später evtl. Audio.
 - Tests: `tests/browser/test_sprueche.py` (`window.spruchZufall = () => 0` erzwingt den Spruch).
 
