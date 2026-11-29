@@ -372,11 +372,13 @@ async function abendStarten() {
   const punkte = ["🪙 Bennies aller Wildcards auf Startwert", "🎙 Aufnahme starten"];
   if (freigeben) punkte.push(`📜 Protokoll „${letztes.name}“ an die Handys`);
   else if (letztes) punkte.push(`📜 „${letztes.name}“ ist schon frei – die Handys zeigen es zum Start`);
-  if (!await frage(`🌅 Abend starten:\n\n${punkte.map((p) => `• ${p}`).join("\n")}`, "Los geht's")) return;
+  // Ab und zu ein Seitenhieb drunter (sprueche.js) - kurz bevor der Chronist mithört.
+  const hieb = spruchWuerfel() ? `\n\n${spruchAus(SPRUECHE.abendFenster)}` : "";
+  if (!await frage(`🌅 Abend starten:\n\n${punkte.map((p) => `• ${p}`).join("\n")}${hieb}`, "Los geht's")) return;
   gmAction({ type: "benny_refresh" });
   if (freigeben) gmAction({ type: "protokoll_freigeben", id: letztes.id, an: true });
   await aufnahmeStarten();
-  toast("🌅 Viel Spaß heute Abend!");
+  toast(spruchWuerfel() ? spruchAus(SPRUECHE.abendToast) : "🌅 Viel Spaß heute Abend!");
 }
 
 // „🌙 Abend beenden" (Kalle 10.11.2026): das Gegenstück zu „Abend starten".

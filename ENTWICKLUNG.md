@@ -77,6 +77,25 @@ Details stehen in den einzelnen Abschnitten darunter.
   Schabernack dosiert und nur optisch – sie löst nie etwas aus (1.5.2, 1.5.3).
 - **Handy-Adresse** kürzer: `http://pnp.local:8000` (1.5.4).
 
+## 2.0.34 (29.11.2026): Seitenhiebe – frech, selten, nie im Logbuch
+
+Kalle wollte aus der Aufnahme vom 27.11. „ITler am Montag“-Sprüche für die
+Runde (Maultaschen-Kritik vor dem Start, alle reden gleichzeitig, Rüstung auf
+die Parade gerechnet …). Neue Datei `web/static/sprueche.js`, alles in Listen
+(`SPRUECHE`), damit Sprüche ohne Programmieren dazukommen.
+
+- **Abend starten:** etwa jedes 3. Mal eine Zusatzzeile im Fenster
+  („Maultaschen-Kritik bitte jetzt …“) und ein frecher Toast statt „Viel Spaß“.
+- **Einwählen am Handy:** Spruch zur eigenen Figur (Korgo, Naxor, Razgar,
+  Flix, Svarnok; Schlüssel = erstes Wort des Namens, klein). Höchstens 1× am Tag je Gerät.
+- **SL-Laptop:** selten ein sanfter Hieb – nur zur App-Bedienung, erzählen kann er.
+- **Falscher Browser (Android):** jeder Browser seinen eigenen Caveman-Text mit
+  Grund und Ausweg (Chrome, Samsung Internet oder Firefox). iPhone bleibt in Ruhe.
+- **Logbuch: nie.** Kalle: „das Logbuch ist hoch und heilig“ – witzig ja, fies nein.
+- Offen: Spruch für „Monke“ (wer/welche Figur?), bessere Futter für Flix/Svarnok,
+  später evtl. Audio.
+- Tests: `tests/browser/test_sprueche.py` (`window.spruchZufall = () => 0` erzwingt den Spruch).
+
 ## Nächste Version (29.11.2026): Zug-Uhr 10 s statt 6 s
 
 - Kalle: 6 s im Kampf zu kurz → Standard `TIMER_STANDARD = 10` in

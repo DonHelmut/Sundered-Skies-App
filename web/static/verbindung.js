@@ -95,7 +95,7 @@ function connect() {
       // Laptop - die Handys behalten ihre gewohnte Ansicht.
       document.body.classList.toggle("sl-ansicht", App.role === "gm");
       maybeAutoRejoin();
-      if (App.role === "gm") neuigkeitenZeigen();   // Handys erst nach dem Beitritt
+      if (App.role === "gm") { neuigkeitenZeigen(); spruchFuerSl(); }   // Handys erst nach dem Beitritt
       // ERST nach dem Wieder-Beitritt nachreichen: vorher weiß der Server
       // nicht, wer da sendet, und würde Spieler-Aktionen verwerfen.
       warteschlangeSenden();
@@ -153,6 +153,7 @@ function connect() {
       } catch { /* privates Fenster */ }
       render();
       neuigkeitenZeigen();
+      spruchZumBeitritt();
     }
   };
 }
