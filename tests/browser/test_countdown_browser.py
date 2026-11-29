@@ -43,6 +43,7 @@ def test_countdown_sl_und_handy(tisch):
     hoehe_cd = leiste.bounding_box()["height"]
     assert hoehe_cd == 64
     assert h.js("document.querySelector('.panel').getBoundingClientRect().top") == karte_vorher + (hoehe_cd - hoehe_vorher)
+    assert h.js("(() => { const p = document.querySelector('.dran-leiste .cd-text'); return p.scrollWidth <= p.clientWidth; })()"), "Countdown-Text abgeschnitten"
     h.kein_waagrechtes_scrollen("Countdown")
     _bild(h, "3_handy.png")
 
