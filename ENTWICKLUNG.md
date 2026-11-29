@@ -77,6 +77,37 @@ Details stehen in den einzelnen Abschnitten darunter.
   Schabernack dosiert und nur optisch – sie löst nie etwas aus (1.5.2, 1.5.3).
 - **Handy-Adresse** kürzer: `http://pnp.local:8000` (1.5.4).
 
+## 2.0.33 (29.11.2026): DAU-Test
+
+Kalle: „wir gehen mal von den DAUs aus … mach damit mal n test". Durchgespielt
+(SL + Handys 320–412 px): Doppeltipps (Beitreten, Bezahlen, Kasse von zwei
+Handys gleichzeitig, Notiz hinzu, Weiter/Freigeben), gleicher Name zweimal,
+leerer Name, HTML/Emoji im Namen, Server weg und wieder da, WLAN weg beim
+Notiz-Schreiben, Neuladen mitten im Bearbeiten, Zurück-Geste bei offenem
+Geld-Blatt, riesige Notiz. Hielt fast alles. Gefunden + behoben:
+- **Bogen/Steckbrief-Entwurf weg nach Neuladen:** Android wirft Tabs im
+  Hintergrund aus dem Speicher; zurück aus WhatsApp lud die Seite neu, das
+  Getippte war weg. Jetzt `entwuerfeSichern()` (gruppe.js) beim Verstecken in
+  den sessionStorage, beim Laden einmal zurück – nur zum selben `playerId`.
+  Notizen speicherte `notizenSichern()` schon vorher beim Verstecken.
+- **Notizen zu früh voll:** `MAX_NOTIZEN` 8000 → 50 000 Zeichen,
+  `MAX_NOTIZ_EINTRAEGE` 200 → 400 (je eigene Liste und Gruppe; Client
+  `NOTIZ_PLATZ`/`NOTIZ_MAX` gleich). Mit Steckbrief-Feldern war die Gruppe
+  nach ein paar Abenden voll.
+- Beitritt „belegt": zwei kurze Sätze statt vier.
+- Test: `tests/browser/test_dau.py`.
+- Browser-Hinweis (Kalle wählte B + C, Bilder in
+  `screenshots/browser-hinweis-2026-11-29/` im Projektordner), `als-app.js`:
+  Am Android bleibt die Adressleiste ohne HTTPS in JEDEM Browser, auch Chrome;
+  nur die Fullscreen-API (geht über http) nimmt sie weg.
+  - C: ⚙-Schalter „Vollbild" + Knopf in der Android-Anleitung
+    (`vollbildSetzen`, localStorage `vollbild`). Der Browser verlangt einen
+    Tipp; nach App-Wechsel geht es beim nächsten Tipp von selbst wieder rein.
+    Nur Android (iPhone kann Seiten-Vollbild nicht).
+  - B: `falscherBrowser()` (DuckDuckGo, WebView `; wv)`, Instagram/FB/GSA …)
+    → Kasten auf der Beitrittsseite, „In Chrome öffnen" (intent://) +
+    „Adresse kopieren" (execCommand, clipboard-API gibt es ohne HTTPS nicht).
+
 ## 2.0.32 (28.11.2026): Prüfung 2.0.28–2.0.31 im echten Ablauf
 
 Kalle: „nochmal alles auf Hochwertigkeit prüfen, und ob geänderte Dinge

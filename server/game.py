@@ -70,8 +70,13 @@ MAX_MESSAGES = 50
 MAX_ANFRAGEN = 40       # offene Spieler-Anfragen beim SL
 # Was ein Handy anfragen darf (siehe Game._anfrage_sauber).
 ANFRAGE_ARTEN = ("benny", "status", "recover", "attack")
-MAX_NOTIZEN = 8000      # Zeichen eigene Notizen je Charakter (alle Einträge zusammen)
-MAX_NOTIZ_EINTRAEGE = 200
+# Zeichen je Notiz-Liste (eigene je Charakter, Gruppe), alle Einträge zusammen.
+# Bis 2.0.32 waren es 8000 und 200 Einträge - gut zwei A4-Seiten für die ganze
+# Kampagne; mit Steckbriefen (Orte, Leute samt Feldern) war die Gruppe nach
+# ein paar Abenden „voll" (DAU-Test 29.11.2026). Geht bei jedem Stand an alle
+# Handys mit, darum nicht unbegrenzt.
+MAX_NOTIZEN = 50000
+MAX_NOTIZ_EINTRAEGE = 400
 MAX_NOTIZ_LAENGE = 1000  # Zeichen je Eintrag
 MAX_NOTIZ_FELDER = 12    # Steckbrief-Felder je Eintrag („Exportschlager", eigene …)
 MAX_NOTIZ_FELD_NAME = 30

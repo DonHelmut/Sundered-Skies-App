@@ -34,7 +34,7 @@ const ALS_APP_SCHRITTE = {
     "Oben rechts in Chrome auf <b>⋮</b> tippen",
     "<b>„Zum Startbildschirm hinzufügen“</b>",
     "Name nach Wunsch ändern → <b>Hinzufügen</b>"],
-    fuss: "Öffnet sich danach im Chrome-Fenster (Vollbild geht ohne HTTPS nicht)." },
+    fuss: "" },
 };
 
 function alsAppAnleitung(geraet) {
@@ -44,7 +44,8 @@ function alsAppAnleitung(geraet) {
     `<button type="button" class="pill als-app-reiter${k === g ? " aktiv" : ""}" data-geraet="${k}">${k === "ios" ? "iPhone" : "Android"}</button>`).join("");
   const inhalt = `<div class="als-app-reiterzeile">${reiter}</div>
     <ol class="als-app-schritte">${a.schritte.map((s) => `<li>${s}</li>`).join("")}</ol>
-    <p class="muted small als-app-fuss">${esc(a.fuss)}</p>`;
+    ${a.fuss ? `<p class="muted small als-app-fuss">${esc(a.fuss)}</p>` : ""}
+    ${g === "android" && vollbildMoeglich() ? `<button type="button" class="als-app-voll" data-act="vollbild-an">${symbolSvg("maximize")} Vollbild – ohne Adressleiste</button>` : ""}`;
   dialog({ text: a.titel, inhalt, knoepfe: [{ text: "OK", art: "primary", standard: true, abbruch: true, wert: true }] });
   // Umschalten iPhone/Android: Dialog mit dem anderen Gerät neu aufmachen.
   const alle = document.querySelectorAll(".app-dialog-hg");
@@ -79,3 +80,94 @@ function alsAppStreifenPruefen() {
 // Erst ein paar Sekunden nach dem Beitritt (Prüfung alle 6 s) - sonst stapelt
 // er sich mit der „Neu in 2.0"-Karte und dem ersten Austeilen.
 setInterval(alsAppStreifenPruefen, 6000);
+
+
+// ⛶ Vollbild (Kalle 29.11.2026, Variante C): Am Android bleibt die
+// Adressleiste ohne HTTPS in JEDEM Browser, auch übers Symbol auf dem
+// Startbildschirm - Chrome macht nur aus HTTPS-Seiten eine echte App. Die
+// Vollbild-Schnittstelle des Browsers braucht kein HTTPS. Sie verlangt aber
+// einen Tipp: Wer zurück aus einer anderen App kommt, ist wieder normal -
+// darum geht es beim nächsten Tipp von selbst wieder ins Vollbild, solange der
+// Schalter an ist. iPhone kann das für Seiten nicht (dort hilft das Symbol).
+const VOLLBILD_SCHLUESSEL = "vollbild";
+function vollbildMoeglich() {
+  const d = document.documentElement;
+  return !!(d.requestFullscreen || d.webkitRequestFullscreen) && alsAppGeraet() === "android" && !alsAppLaeuftSchon();
+}
+function vollbildGewollt() {
+  try { return localStorage.getItem(VOLLBILD_SCHLUESSEL) === "1"; } catch { return false; }
+}
+function vollbildIst() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function vollbildRein() {
+  if (vollbildIst()) return;
+  const d = document.documentElement;
+  try {
+    const p = (d.requestFullscreen || d.webkitRequestFullscreen).call(d, { navigationUI: "hide" });
+    if (p && p.catch) p.catch(() => { /* Browser lehnt ab (WebView) - Schalter bleibt, nichts passiert */ });
+  } catch { /* egal */ }
+}
+function vollbildSetzen(an) {
+  try { localStorage.setItem(VOLLBILD_SCHLUESSEL, an ? "1" : "0"); } catch { /* privates Fenster */ }
+  if (an) vollbildRein();
+  else if (vollbildIst()) { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch { /* egal */ } }
+  // Schalter im ⚙-Blatt nachziehen (render() wartet, solange ein Dialog offen ist).
+  document.querySelectorAll("[data-act='toggle-vollbild']").forEach((c) => { c.checked = an; });
+  render();
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest && e.target.closest("[data-act='vollbild-an']");
+  if (t) {
+    vollbildSetzen(true);
+    const ok = t.closest(".app-dialog-hg") && t.closest(".app-dialog-hg").querySelector(".app-dialog button.primary");
+    if (ok) ok.click();
+    return;
+  }
+  // Nach dem Zurückkommen: beim ersten Tipp wieder rein (nicht beim Tipp auf
+  // den Schalter selbst - der will vielleicht gerade raus).
+  if (e.target.closest && e.target.closest(".es-schalter-zeile")) return;
+  if (vollbildGewollt() && vollbildMoeglich() && !vollbildIst()) vollbildRein();
+}, true);
+document.addEventListener("change", (e) => {
+  const t = e.target.closest && e.target.closest("[data-act='toggle-vollbild']");
+  if (t) vollbildSetzen(t.checked);
+});
+
+// Falscher Browser (Kalle 29.11.2026, Variante B): Wer den QR-Code mit der
+// Kamera- oder Google-App scannt oder DuckDuckGo nutzt, landet in einem
+// Browser, der kein Symbol anlegt und oft beim App-Wechsel alles vergisst.
+// Nur dann ein Kasten auf der Beitrittsseite - sonst nichts.
+function falscherBrowser() {
+  if (alsAppGeraet() !== "android" || alsAppLaeuftSchon()) return "";
+  const ua = navigator.userAgent || "";
+  if (/DuckDuckGo/i.test(ua)) return "DuckDuckGo";
+  if (/Instagram|FBAN|FBAV|FB_IAB|WhatsApp|GSA\/|Line\/|Snapchat/i.test(ua) || /; wv\)/.test(ua)) return "Dieser Browser";
+  return "";
+}
+function browserWarnungHtml() {
+  const name = falscherBrowser();
+  if (!name) return "";
+  return `<div class="browser-warnung" role="note"><b>${esc(name)} kann das nicht als App.</b>
+    <span>Besser in Chrome öffnen.</span>
+    <div class="bw-knoepfe"><button type="button" class="bw-chrome" data-act="in-chrome">In Chrome öffnen</button>
+      <button type="button" class="bw-kopie" data-act="adresse-kopieren">Adresse kopieren</button></div></div>`;
+}
+function adresseKopieren() {
+  const url = location.origin + "/";
+  // navigator.clipboard gibt es nur über HTTPS - im Heim-WLAN der alte Weg.
+  const f = document.createElement("textarea");
+  f.value = url; f.setAttribute("readonly", ""); f.style.position = "fixed"; f.style.opacity = "0";
+  document.body.appendChild(f); f.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch { /* egal */ }
+  f.remove();
+  if (ok) toast("Adresse kopiert – in Chrome einfügen");
+  else hinweis(url);
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest && e.target.closest("[data-act='in-chrome'], [data-act='adresse-kopieren']");
+  if (!t) return;
+  if (t.dataset.act === "adresse-kopieren") { adresseKopieren(); return; }
+  // Android-Weg, eine Seite in einer bestimmten App zu öffnen. Lehnt der
+  // Browser ab, bleibt „Adresse kopieren".
+  location.href = `intent://${location.host}/#Intent;scheme=${location.protocol.replace(":", "")};package=com.android.chrome;end`;
+});

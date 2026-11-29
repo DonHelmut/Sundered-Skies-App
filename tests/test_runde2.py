@@ -322,5 +322,6 @@ def test_notiz_steckbrief_felder(tmp_path, monkeypatch):
     ohne = gm._notiz_eintrag({"id": "x", "text": "Nur Text", "felder": [["Leer", " "]]}, 0)
     assert "felder" not in ohne
     # Viele große Felder: die Liste nimmt nicht mehr als MAX_NOTIZEN auf.
-    gross = [{"id": f"n{i}", "text": "T", "felder": [[f"F{k}", "x" * 500] for k in range(12)]} for i in range(3)]
-    assert len(gm._notizen_liste(gross)) == 1
+    gross = [{"id": f"n{i}", "text": "T", "felder": [[f"F{k}", "x" * 500] for k in range(12)]} for i in range(20)]
+    passt = gm.MAX_NOTIZEN // gm._notiz_groesse(gm._notiz_eintrag(gross[0], 0))
+    assert len(gm._notizen_liste(gross)) == passt < 20
