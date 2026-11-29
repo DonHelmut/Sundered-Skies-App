@@ -827,52 +827,105 @@ code.url { background: rgba(0, 0, 0, 0.28); padding: 4px 8px; border-radius: 6px
 .tv-tilename { font-weight: 700; font-size: 1.05rem; }
 .tv-tile .badges { justify-content: center; }
 
-/* --- Mimi die Katze (Seitenansicht, vier Pfoten) --- */
-.mimi { position: fixed; width: 96px; height: 85px; z-index: 58; cursor: pointer; user-select: none; transform-origin: 50% 92%; }
-.mimi svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.4)); }
+/* --- Mimi die Katze (gemalt, drei Posen; Kalle 29.11.2026) ---
+   Position nur per transform (mimi.js setzt translate3d), alles andere ebenso
+   nur transform/opacity - sonst ruckelt es am Handy. Kein filter: den
+   Bodenschatten malt das SVG selbst. */
+.mimi { position: fixed; left: 0; top: 0; width: 132px; height: 88px; z-index: 58; cursor: pointer;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; will-change: transform; touch-action: manipulation; }
+.mimi .mi-k { width: 100%; height: 100%; transform-origin: 50% 94%; }
+.mimi svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; transition: opacity .16s ease; }
 .mimi.mi-flip-x svg { transform: scaleX(-1); }
-.mimi .mi-eyes-closed { display: none; }
-.mimi.mi-sleep .mi-eyes { display: none; }
-.mimi.mi-sleep .mi-eyes-closed { display: inline; }
-.mimi.mi-sleep svg { transform: translateY(8px) scaleY(0.78); transition: transform 0.4s ease; }
-.mimi.mi-flip-x.mi-sleep svg { transform: translateY(8px) scaleY(0.78) scaleX(-1); }
+/* Pose je Zustand: sitzen/fressen = sitz, schlafen = schlaf, sonst stehen.
+   Weich überblendet statt hart umgeschaltet - sonst „springt" sie zwischen Posen. */
+.mimi .mi-p-steh { opacity: 1; }
+.mimi.mi-sit .mi-p-steh, .mimi.mi-eat .mi-p-steh, .mimi.mi-sleep .mi-p-steh { opacity: 0; }
+.mimi.mi-sit .mi-p-sitz, .mimi.mi-eat .mi-p-sitz { opacity: 1; }
+.mimi.mi-sleep .mi-p-schlaf { opacity: 1; }
+/* Neugierig den Kopf schief legen, dich anschauen, strecken, ducken vorm Sprung. */
+.mimi .mi-head { transform-box: fill-box; transform-origin: 25% 85%; transition: transform .4s cubic-bezier(.3,1.5,.5,1); }
+.mimi.mi-neugier .mi-head { transform: rotate(-13deg); }
+.mimi .mi-pupille { transform-box: fill-box; transform-origin: center; transition: transform .3s ease; }
+.mimi.mi-blick .mi-pupille { transform: translate(-1.8px, .9px) scaleX(1.25); }
+.mimi.mi-nacht .mi-pupille { transform: scaleX(2.6); }
+.mimi.mi-nacht.mi-blick .mi-pupille { transform: translate(-1.8px, .9px) scaleX(2.8); }
+.mimi.mi-strecken .mi-p-steh { opacity: 1; transform-origin: 62% 92%; animation: miStrecken 2.2s ease-in-out; }
+.mimi.mi-flip-x.mi-strecken .mi-p-steh { animation-name: miStreckenFlip; }
+.mimi.mi-strecken .mi-leg-f1, .mimi.mi-strecken .mi-leg-f2 { animation: miStreckBein 2.2s ease-in-out; }
+@keyframes miStrecken { 0%, 100% { transform: none; } 30%, 70% { transform: rotate(9deg); } }
+@keyframes miStreckenFlip { 0%, 100% { transform: scaleX(-1); } 30%, 70% { transform: scaleX(-1) rotate(9deg); } }
+@keyframes miStreckBein { 0%, 100% { transform: none; } 30%, 70% { transform: rotate(-38deg); } }
+.mimi .mi-k { transition: transform .15s ease-out; }
+.mimi .mi-k.mi-duck { transform: translateY(4px); }
+/* Beim Laufen: Schwanz gehoben, Kopf nickt gegen den Schritt. */
+.mimi.mi-walk .mi-p-steh .mi-tail { animation: miTailLauf .42s ease-in-out infinite; }
+@keyframes miTailLauf { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(-1deg); } }
+.mimi.mi-walk .mi-p-steh .mi-head { animation: miKopfLauf .42s ease-in-out infinite; }
+@keyframes miKopfLauf { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(1.4px) rotate(1deg); } }
+.mimi-staub { position: fixed; left: 0; top: 0; z-index: 57; width: 80px; height: 14px; pointer-events: none; }
+.mimi-staub i { position: absolute; bottom: 0; width: 18px; height: 8px; border-radius: 50%; background: rgba(150, 120, 80, .45);
+  animation: mimiStaub .65s ease-out forwards; }
+.mimi-staub i:first-child { left: 8px; } .mimi-staub i:last-child { right: 8px; animation-name: mimiStaubR; }
+@keyframes mimiStaub { from { opacity: .8; transform: none; } to { opacity: 0; transform: translateX(-14px) scale(1.8); } }
+@keyframes mimiStaubR { from { opacity: .8; transform: none; } to { opacity: 0; transform: translateX(14px) scale(1.8); } }
+.mimi-hase { position: fixed; left: 0; top: 0; z-index: 57; pointer-events: none; transition: transform 4s linear; }
+.mimi-hase.links svg { transform: scaleX(-1); }
+.mimi-hase .mi-hopp { animation: mimiHopp .5s ease-in-out infinite; }
+@keyframes mimiHopp { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-16px); } }
+/* Atmen: Schlafende/Sitzende heben sich kaum sichtbar. */
+.mimi .mi-p-schlaf, .mimi .mi-p-sitz { transform-origin: 50% 94%; animation: miAtmen 3.6s ease-in-out infinite; }
+.mimi.mi-flip-x .mi-p-schlaf, .mimi.mi-flip-x .mi-p-sitz { animation-name: miAtmenFlip; }
+@keyframes miAtmen { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.008, 1.025); } }
+@keyframes miAtmenFlip { 0%, 100% { transform: scale(-1, 1); } 50% { transform: scale(-1.008, 1.025); } }
+/* Blinzeln: offene und geschlossene Augen wechseln nur die Deckkraft. */
+.mimi .mi-eyes { animation: miAuf 5.3s steps(1) infinite; }
+.mimi .mi-eyes-closed { opacity: 0; animation: miZu 5.3s steps(1) infinite; }
+@keyframes miAuf { 0%, 95% { opacity: 1; } 96%, 98% { opacity: 0; } 99% { opacity: 1; } }
+@keyframes miZu { 0%, 95% { opacity: 0; } 96%, 98% { opacity: 1; } 99% { opacity: 0; } }
+.mimi.mi-augen-zu .mi-eyes { animation: none; opacity: 0; }
+.mimi.mi-augen-zu .mi-eyes-closed { animation: none; opacity: 1; }
+/* Ohr zuckt ab und zu. */
+.mimi .mi-ohr-v { transform-box: fill-box; transform-origin: 30% 95%; animation: miOhr 7.7s ease-in-out infinite; }
+@keyframes miOhr { 0%, 90%, 100% { transform: rotate(0); } 92% { transform: rotate(-12deg); } 94% { transform: rotate(4deg); } 96% { transform: rotate(-6deg); } }
 
-/* Schweif schwingt elegant oben. */
-.mi-tail { transform-box: fill-box; transform-origin: 88% 96%; animation: miTail 3.4s ease-in-out infinite; }
+/* Schweif schwingt (nur im Stehen - sitzend liegt er um die Pfoten). */
+.mimi .mi-p-steh .mi-tail { transform-box: fill-box; transform-origin: 90% 95%; animation: miTail 3.4s ease-in-out infinite; }
 @keyframes miTail { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(7deg); } }
-/* Roter Schal weht leicht. */
-.mi-scarf { transform-box: fill-box; transform-origin: 95% 5%; animation: miScarf 2.4s ease-in-out infinite; }
-@keyframes miScarf { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(9deg); } }
-/* Cape weht sanft. */
+/* Umhang weht sanft. */
 .mi-cape { transform-box: fill-box; transform-origin: 92% 6%; animation: miCape 3s ease-in-out infinite; }
-@keyframes miCape { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-4deg); } }
+@keyframes miCape { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-3deg); } }
 
 /* Beine: diagonaler Gang beim Laufen. */
 .mi-leg { transform-box: fill-box; transform-origin: 50% 8%; }
-.mimi.mi-walk { animation: miBob 0.42s ease-in-out infinite; }
+.mimi.mi-walk .mi-k { animation: miBob 0.42s ease-in-out infinite; }
 @keyframes miBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 .mimi.mi-walk .mi-leg-f1, .mimi.mi-walk .mi-leg-b2 { animation: miLeg 0.42s ease-in-out infinite; }
 .mimi.mi-walk .mi-leg-f2, .mimi.mi-walk .mi-leg-b1 { animation: miLeg 0.42s ease-in-out infinite reverse; }
-@keyframes miLeg { 0%,100% { transform: rotate(-15deg); } 50% { transform: rotate(15deg); } }
+@keyframes miLeg { 0%,100% { transform: rotate(-18deg); } 50% { transform: rotate(18deg); } }
+/* Rennen: schneller Takt, weiter ausgreifend, leicht vorgebeugt. */
+.mimi.mi-renn .mi-k { animation-duration: 0.22s; }
+.mimi.mi-renn .mi-leg { animation-duration: 0.22s !important; }
 
-.mimi.mi-happy { animation: miHop 0.5s ease; }
+.mimi .mi-k.mi-hop { animation: miHop 0.5s ease; }
 @keyframes miHop { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-11px); } }
 .mimi.mi-paw .mi-leg-f2 { animation: miSwipe 0.5s ease; }
 @keyframes miSwipe { 0%,100% { transform: rotate(0); } 45% { transform: rotate(-55deg); } }
 
-/* Sprung von A nach B: ducken -> Bogen -> Landung (Squash & Stretch). */
-.mimi.mi-jump { animation: miJump 0.55s cubic-bezier(.3,.1,.35,1); }
-/* Nur ein Bogen nach oben - KEIN Strecken/Stauchen: Mimi bleibt immer gleich
-   groß (Stefan: wirkte wie Vor- und Zurückspringen). */
+/* Sprung: nur ein Bogen nach oben - Mimi bleibt immer gleich groß (Stefan:
+   Strecken/Stauchen wirkte wie Vor- und Zurückspringen). */
+.mimi .mi-k.mi-jump { animation: miJump 0.55s cubic-bezier(.3,.1,.35,1); }
 @keyframes miJump {
   0%   { transform: translateY(0); }
   45%  { transform: translateY(-34px); }
   100% { transform: translateY(0); }
 }
 
-.mimi-say { position: fixed; z-index: 59; font-size: 18px; font-weight: 700; color: var(--text);
-  transform: translateX(-50%); pointer-events: none; text-shadow: 0 1px 3px #000; animation: miSay 0.3s ease; }
-@keyframes miSay { from { transform: translate(-50%, 6px); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
+/* Sprechblase statt Schrift mit Schatten - die war auf hellem Pergament
+   kaum lesbar und klebte an Mimis Ohren. */
+.mimi-say { position: fixed; z-index: 59; font: 700 14px/1.2 system-ui, sans-serif; color: #3a1d0a; white-space: nowrap;
+  background: #fffaf0; padding: 4px 10px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.28);
+  transform: translate(-50%, -100%); pointer-events: none; animation: miSay 0.3s ease; }
+@keyframes miSay { from { transform: translate(-50%, calc(-100% + 6px)); opacity: 0; } to { transform: translate(-50%, -100%); opacity: 1; } }
 
 /* Kurzer Dark<->Light-Streich von Mimi (stellt sich selbst zurück). */
 html.mimi-flip { filter: invert(1) hue-rotate(180deg); transition: filter 0.25s ease; }
@@ -2427,18 +2480,56 @@ body.tv-modus .tv-tile.enemy .tv-tilename { color: var(--foe-name); }
 .mimi-auge { position: absolute; width: 7px; height: 9px; border-radius: 50%; background: #9cff7a;
   box-shadow: 0 0 8px 3px rgba(111, 240, 92, 0.75); animation: mimiBlinzeln 1.3s steps(1) infinite; }
 @keyframes mimiBlinzeln { 0%, 88% { transform: scaleY(1); } 90%, 96% { transform: scaleY(0.1); } }
-.mimi-wolle { position: fixed; z-index: 58; font-size: 26px; pointer-events: none; transition: left 2.2s linear, transform 2.2s linear; }
-.mimi-pfote { position: fixed; z-index: 57; font-size: 14px; pointer-events: none; opacity: 0.55; animation: mimiPfote 3.2s ease forwards; }
+.mimi-wolle { position: fixed; left: 0; top: 0; z-index: 58; font-size: 26px; pointer-events: none; transition: transform 2.2s linear; }
+.mimi-pfote { position: fixed; left: 0; top: 0; z-index: 57; color: #6b4a2a; pointer-events: none; animation: mimiPfote 3.2s ease forwards; }
 @keyframes mimiPfote { 0% { opacity: 0.6; } 100% { opacity: 0; } }
+.mimi-geschenk { position: fixed; left: 0; top: 0; z-index: 57; pointer-events: none; animation: mimiEin 0.3s ease; }
+@keyframes mimiEin { from { opacity: 0; } to { opacity: 1; } }
+.mimi-say.laut { font-size: 22px; font-weight: 900; padding: 6px 14px; }
+
+/* Mimis weitere Faxen (29.11.2026). Alles nur transform/opacity. */
+.mimi.mi-kitz { width: 74px; height: 50px; pointer-events: none; z-index: 57; }
+/* Pissig: Ohren angelegt, Schwanz peitscht. */
+.mimi.mi-pissig .mi-ohr-v { animation: none; transform: rotate(28deg); }
+.mimi.mi-pissig .mi-p-steh .mi-tail { animation-duration: .6s; }
+.mimi .mi-hut { display: none; }
+.mimi.mi-hut .mi-hut { display: inline; }
+.mimi-fater .mi-glut { animation: mimiGlut 1.8s ease-in-out infinite; }
+@keyframes mimiGlut { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.mimi-fater .mi-rauch circle { animation: mimiRauch 2.4s ease-out infinite; }
+.mimi-fater .mi-rauch circle:nth-child(2) { animation-delay: .8s; }
+.mimi-fater .mi-rauch circle:nth-child(3) { animation-delay: 1.6s; }
+@keyframes mimiRauch { 0% { opacity: 0; transform: translateY(6px); } 30% { opacity: .6; } 100% { opacity: 0; transform: translateY(-10px); } }
+.mimi-geschenk.weg { transition: opacity .6s ease; opacity: 0; }
+.mimi-tatze { position: fixed; left: 0; z-index: 60; pointer-events: none; animation: mimiTatze 1.8s ease-in-out forwards; }
+.mimi-tatze.rechts { left: auto; right: 0; animation-name: mimiTatzeR; }
+.mimi-tatze.rechts svg { transform: scaleX(-1); }
+@keyframes mimiTatze { 0% { transform: translateX(-160px); } 25% { transform: translateX(-10px) rotate(-6deg); } 40% { transform: translateX(-60px); }
+  58% { transform: translateX(0) rotate(5deg); } 75% { transform: translateX(-40px); } 100% { transform: translateX(-170px); } }
+@keyframes mimiTatzeR { 0% { transform: translateX(160px); } 25% { transform: translateX(10px) rotate(6deg); } 40% { transform: translateX(60px); }
+  58% { transform: translateX(0) rotate(-5deg); } 75% { transform: translateX(40px); } 100% { transform: translateX(170px); } }
+.mimi-kratzer { position: fixed; left: 0; top: 0; z-index: 57; pointer-events: none; animation: mimiKratzer 4.2s ease forwards; }
+@keyframes mimiKratzer { 0% { opacity: 0; } 8%, 60% { opacity: 1; } 100% { opacity: 0; } }
+.mi-schief { transition: transform .35s cubic-bezier(.3,1.6,.5,1); transform: rotate(-2.5deg) translateX(6px); }
+.mimi-funke { position: fixed; left: 0; top: 0; z-index: 59; width: 14px; height: 14px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, #fffbe0 0 30%, #ffd86b 45%, rgba(255,200,80,0) 72%); transition: transform 2.2s cubic-bezier(.4,0,.4,1), opacity .3s; }
+.mimi-funke.weg { opacity: 0; }
+.mimi-muenze { position: fixed; left: 0; top: 0; z-index: 59; width: 18px; height: 18px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, #fff3b0, #e8c25a 50%, #9a6b1c); box-shadow: 0 2px 4px rgba(0,0,0,.35);
+  transition: transform .6s cubic-bezier(.3,.1,.3,1), opacity .2s; }
+.mimi-muenze.folgt { transition: transform .08s linear, opacity .2s; }
+.muenze.mi-weg { opacity: 0; }
 
 /* Mimi versorgen: Menü beim Antippen, Napf, Fressen. */
 .mimi-menue { position: fixed; z-index: 61; display: flex; gap: 4px; padding: 5px; border-radius: 999px;
-  background: var(--panel); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); animation: miSay 0.2s ease; }
+  background: var(--panel); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); animation: mimiEin 0.2s ease; }
 .mimi-menue button { width: 38px; height: 38px; padding: 0; border-radius: 50%; font-size: 19px; line-height: 1;
   background: var(--panel2); border: 1px solid var(--line); }
+.mimi-menue button[style*="--voll"] { background: radial-gradient(circle, var(--panel2) 0 62%, transparent 64%),
+  conic-gradient(var(--gold) var(--voll), rgba(128,128,128,.25) 0); }
 .mimi-menue button.wunsch { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold), 0 0 12px var(--gold); animation: miWunsch 1.2s ease-in-out infinite; }
 @keyframes miWunsch { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
-.mimi-napf { position: fixed; z-index: 57; font-size: 22px; pointer-events: none; animation: miSay 0.25s ease; }
+.mimi-napf { position: fixed; left: 0; top: 0; z-index: 57; pointer-events: none; animation: mimiEin 0.25s ease; }
 .mimi.mi-eat .mi-head { transform-box: fill-box; transform-origin: 20% 90%; animation: miFressen 0.5s ease-in-out infinite; }
 @keyframes miFressen { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(16deg) translateY(3px); } }
 
@@ -4057,7 +4148,6 @@ body.player .bogen-raster input { width: 100% !important; min-height: 46px; font
 @keyframes einst-sl-rein { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 #skinbar.einst-sl .es-kopf h3 { font-family: var(--schrift-titel); letter-spacing: 0.08em; margin: 14px 2px 2px; font-size: 1.05rem; color: var(--gold); }
 #skinbar.einst-sl .es-gruppe:first-of-type { margin-top: 10px; }
-#skinbar.einst-sl #mimi-toggle { display: none; }
 .sl-rs { display: flex; gap: 10px; padding: 12px 0 10px; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
 .sl-rs-kachel { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: 2px solid transparent;
   border-radius: 10px; padding: 4px; color: var(--muted); font-size: 0.8rem; box-shadow: none; cursor: pointer; min-height: 0; }

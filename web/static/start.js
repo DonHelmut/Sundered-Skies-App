@@ -73,8 +73,6 @@ function slMenueHtml() {
   const reveal = revealSetting();
   const farben = SKINS.map((k) => `<button type="button" class="es-farbe${App.skin === k ? " an" : ""}" data-skin="${k}" title="${SKIN_NAMES[k]}">
       <i class="skin-${k}"></i><span>${SKIN_KURZ[k]}</span></button>`).join("");
-  let mimiAn = false;
-  try { mimiAn = localStorage.getItem("mimi-on") === "1"; } catch { /* egal */ }
   return `<div class="es-kopf"><h3>Ansicht</h3><button type="button" class="es-zu" data-act="einst-zu" aria-label="Schließen">✕</button></div>
     <div class="es-gruppe">Karten für alle</div>
     <div class="es-karte">
@@ -97,20 +95,19 @@ function slMenueHtml() {
     <div class="es-karte"><div class="es-farben">${farben}</div></div>
     <div class="es-gruppe">Am Tisch</div>
     <div class="es-karte">
-      ${einstSchalter("mimi-schalter", mimiAn, "Mimi", "Die Katze läuft unten am Rand")}
       <button type="button" class="es-zeile es-link" data-act="qr-gross">${symbolSvg("qr-code")}<span class="es-t">QR-Code groß zeigen<small>Für Spieler, die noch fehlen</small></span>${pfeil}</button>
     </div>`;
 }
 
 function mountSkins() {
-  // Aufgeräumt: Skins + Mimi liegen hinter einem ⚙-Knopf (eingeklappt).
+  // Aufgeräumt: Skins liegen hinter einem ⚙-Knopf (eingeklappt).
   const bar = document.createElement("div");
   bar.id = "skinbar";
   const gear = document.createElement("button");
   gear.id = "skin-gear";
   gear.type = "button";
   gear.innerHTML = symbolSvg("settings");   // Linien-Symbol (symbole.js)
-  gear.title = "Ansicht: Skins & Mimi";
+  gear.title = "Ansicht";
   gear.addEventListener("click", () => bar.classList.toggle("open"));
   const box = document.createElement("div");
   box.id = "skins";
@@ -160,13 +157,6 @@ function mountSkins() {
       box.querySelectorAll("#jokerzahl, .es-jokerzahl").forEach((z) => { z.textContent = jokerZahlText(); });
       box.querySelectorAll("input[data-joker]").forEach((i) => { i.checked = liste.includes(i.dataset.joker); });
       if (App.state) render();
-      return;
-    }
-    // Mimi-Schalter im SL-Menü: schaltet über ihren eigenen (versteckten) Knopf,
-    // so bleibt alles, was mimi.js beim An/Aus tut, an einer Stelle.
-    if (e.target && e.target.dataset && e.target.dataset.act === "mimi-schalter") {
-      const t = document.getElementById("mimi-toggle");
-      if (t) t.click();
       return;
     }
     if (e.target && (e.target.id === "revealsel" || e.target.classList.contains("es-select"))) {

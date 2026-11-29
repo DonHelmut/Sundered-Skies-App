@@ -278,9 +278,8 @@ es steckt.
 - Karten mit Flip-Aufdeckung, Foil-Sheen, Deal-in-Flug, Reorder-Slide; der Joker
   bekommt einen Vollbild-Moment. Kartenwerte deutsch: **B**ube, **D**ame,
   **K**önig, **A**ss.
-- **Mimi die Katze** 🐈 – ein optionales, rein optisches Gimmick (oben rechts an-/
-  ausschaltbar, pro Gerät). Zweiter Schalter für ihren „Schabernack". Nichts
-  Spielentscheidendes.
+- **Mimi die Katze** 🐈 – ein verstecktes, rein optisches Gimmick (pro Gerät).
+  Kein Schalter: sie muss erst Vertrauen fassen. Nichts Spielentscheidendes.
 
 ## Speichern & Sicherung
 

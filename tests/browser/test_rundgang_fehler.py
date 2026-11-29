@@ -61,9 +61,8 @@ def test_sl_menue_aufgeraeumt_und_mimi_schalter(tisch):
     assert sl.locator("#skinbar .es-farbe span").first.inner_text()
     assert sl.locator(".sl-rs-kachel").count() == 3
     assert not sl.locator("#skinbar .skin-dot").first.is_visible()
-    # Mimi per Schalter an.
-    sl.locator("#skinbar .es-schalter-zeile").first.click()
-    sl.warte_bis("() => localStorage.getItem('mimi-on') === '1'")
+    # Mimi ist versteckt (29.11.2026): kein Schalter mehr im Menü.
+    assert "Mimi" not in sl.locator("#skinbar").inner_text()
     # Farbe wechseln wirkt.
     sl.locator("#skinbar .es-farbe[data-skin=dark]").click()
     assert sl.js("document.body.classList.contains('theme-dark')")

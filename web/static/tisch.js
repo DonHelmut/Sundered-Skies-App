@@ -805,6 +805,7 @@ function showKampfToast(text, art) {
   const [kopf, ...rest] = String(text || "").split("\n");
   const eigen = art === "getroffen" || art === "geheilt";
   document.querySelectorAll(".kampf-toast").forEach((n) => n.remove());
+  if (art === "getroffen" && window.mimiEreignis) window.mimiEreignis("treffer");
   if (art === "getroffen") { momentZeigen(() => trefferMoment(kopf, rest), 2600); return; }
   const t = el(`<div class="kampf-toast${eigen ? ` eigen ${art}` : ""}">
     <div class="kt-kopf">${esc(kopf)}</div>${rest.length ? `<div class="kt-unter">${esc(rest.join(" · "))}</div>` : ""}</div>`);
@@ -855,6 +856,7 @@ function showMimiToast(text) {
 }
 
 function triggerJokerMoment() {
+  if (window.mimiEreignis) window.mimiEreignis("joker");
   // Beide Joker kurz hintereinander aufgedeckt -> ein Blitz reicht.
   if (document.querySelector(".joker-moment")) return;
   const m = el(`<div class="joker-moment"><div class="jm-flash"></div><div class="jm-star">★</div><div class="jm-text">JOKER!</div></div>`);

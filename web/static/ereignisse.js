@@ -695,7 +695,9 @@ function gmActionOrPlayer(action) { wsSend({ type: "gm_action", action }); }
 window.mimiSend = function (text) {
   if (App.role !== "gm" || !App.state) return;
   const connected = (App.state.players || []).filter((p) => p.connected);
-  const target = connected.length && Math.random() < 0.55
+  // Wandern geht immer zu genau einem Spieler (sonst tauchte sie überall auf).
+  if (text === "~wandert~" && !connected.length) return;
+  const target = connected.length && (text === "~wandert~" || Math.random() < 0.55)
     ? connected[Math.floor(Math.random() * connected.length)].id : "all";
   gmAction({ type: "message", sender: "mimi", target, text });
 };
