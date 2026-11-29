@@ -77,6 +77,69 @@ Details stehen in den einzelnen Abschnitten darunter.
   Schabernack dosiert und nur optisch – sie löst nie etwas aus (1.5.2, 1.5.3).
 - **Handy-Adresse** kürzer: `http://pnp.local:8000` (1.5.4).
 
+## 2.0.34 (29.11.2026): Mimi gemalt, versteckt, mit Vertrauen
+
+Kalle: Mimi „richtig hochwertig", aber als sehr verstecktes Gimmick für SL
+und Spieler; Faxen, Hunger, fordernd, wirft was um und macht es rückgängig,
+unberechenbar wie eine Katze. Dazu: sie muss Vertrauen aufbauen – anfangs
+sehr selten und kurz, über 20–40 Abende immer öfter. Vorschläge mit Bildern
+in `screenshots/mimi-2026-11-29/` (Projektordner); Kalle wählte Aussehen A.
+
+- **Neue Zeichnung** (`catSVG(pose)` in mimi.js): Verläufe statt Umriss,
+  Streifen, Samtumhang mit Goldsaum, Bodenschatten im SVG (kein CSS-`filter`
+  mehr). Drei echte Posen: steh (Laufen/Springen), sitz, schlaf (eingerollt).
+  Blinzeln, Ohrzucken, Atmen nur über opacity/transform.
+- **Bewegung nur per transform** (`translate3d`), vorher `left/top` mit
+  Übergang. Boden = Oberkante der festen Leiste unten (Handy: „Karte
+  aufdecken"), sonst stand sie dahinter.
+- **Kein Schalter mehr** (SL-⚙ „Mimi" und `#mimi-toggle` weg). Vertrauen pro
+  Gerät in `localStorage["mimi"]`: `{v, tag, heute, weg}`. Stufen ab 0/10/30/
+  60/100. Besuche nur, wenn jemand aufs Gerät schaut (Tipp/Scroll in den
+  letzten 90 s). Zahlen oben in mimi.js (BESUCH_PRO_MIN, LUGT_MS, BLEIBT_MS,
+  RUF_CHANCE, TAGES_GRENZE=10/Abend) – ausgelegt auf Kalles Runde: ein Abend
+  alle zwei Wochen, ~4 h (19:30–0:30; der „Tag" wechselt darum erst um 6 Uhr).
+  Stufe 1 nach 2–3 Abenden, Stufe 4 frühestens nach 10, eher 20–30.
+  Wer früher `mimi-on` hatte, startet bei 30.
+- **Finden:** lugt vom Rand (scheu nur halb, manchmal vorher Pfotenspur);
+  antippen = erwischt (+2), sonst huscht sie weg. 5× schnell auf den eigenen
+  Namen (Handy) / das Logo (SL) ruft sie – kommt nur mit RUF_CHANCE, dann
+  10 min Pause. Lange drücken schickt sie für heute weg.
+- **Versorgen:** Wunsch erfüllt +3, sonst +1 (manchmal schnuppert sie nur und
+  dreht ab), Streicheln +1 (ab dem 3. Mal in 30 s ggf. Tatze „Fttt!").
+  Unerfüllter Wunsch: nach 45 s läuft sie fordernd zur Mitte („MIAU!"), nach
+  2 min geht sie beleidigt (−1). Stufenaufstieg: langsames Blinzeln + ♥.
+- **Faxen nach Stufe:** ab 1 Pfote/Schlafen/Wünsche, ab 2 Wolle/Putzen, ab 3
+  Karte runterwerfen, Knopf anstupsen, Zeilen tauschen, auf der Reihenfolge
+  schlafen, Zoomies, Maus-Geschenk; ab 4 Licht aus, Farbe tauschen (Laptop),
+  SL-Mimi **wandert** zu einem Spieler (Nachricht `~wandert~`, kein Toast).
+  Fiebert mit: `mimiEreignis("joker"|"treffer")` aus tisch.js.
+- **Bedürfnisse** (Kalle): Futter/Trinken/Spielen in `M.b`. Pro Abend will sie
+  jedes etwa einmal, manches nur jeden zweiten Abend (erst Echtzeit, dann 1–2 h
+  gebaut – beides „zu lang"/zu oft). Neuer Abend würfelt je Bedürfnis: 75 %
+  halb leer (wünscht es sich, unter 55 %), 25 % satt. Danach sinkt es nur
+  langsam in Hinschau-Minuten (0,07–0,1 %/min). Im Menü Goldring = Füllstand.
+- **Pissig** (15 % beim Erwischen, ab Stufe 1): Ohren angelegt, faucht, will
+  nichts. 3–6 min in Ruhe lassen → +2 und Blinzeln; dreimal nerven → −1, geht.
+- **Weitere Faxen** (Kalle: „alles davon + mehr"): Finger jagen (Tipp auf
+  leere Fläche), Nachtkatze (23–5 Uhr große Pupillen, aktiver), Fater-Geschenk
+  (Stufe 4, nimmt ihn wieder mit – echter Fater nur nach Absprache, siehe
+  `recherche/mimi-ideen.md` im Projektordner), Benny-Münze klauen und
+  zurückbringen, Kätzchen (ab 8 Abenden auf Stufe 4), Jahrestag-Hütchen,
+  Vermisst dich (21 Tage nicht erwischt → eine Stufe scheuer), Tatze von außen,
+  sitzt auf der Kopfleiste, niesen, Kratzspuren, Zeile schief schubsen,
+  Ätherfunken jagen.
+- **Feinschliff „wie die Katze in Stray"** (Kalle, nur das Niveau, eigenes
+  Design): Posen weich überblendet, Kopf schief legen, dich anschauen
+  (Pupillen), langsames Blinzeln, nach dem Schlafen strecken, vor dem Sprung
+  ducken, Staub bei der Landung, beim Laufen Schwanz hoch und Kopfnicken.
+- **Lore** (Kalle): Mimi ist die Katze aus der alten Runde – Köpfchen, „weiß
+  immer, wie der Hase läuft". Darum hoppelt selten ein Hase vorbei; Mimi jagt
+  ihn nicht, schaut nach und blinzelt wissend.
+- Release-Notiz verrät bewusst nichts („Etwas schleicht herum").
+- Testen: `_lab_mimi.html` (Posen, Stufen, Streiche) oder in der Konsole
+  `mimiBesuchJetzt()`, `mimiVertrauen(100)`, `mimiStreich("zoomies")`.
+  Browser-Tests: `tests/browser/test_mimi.py`.
+
 ## 2.0.34 (29.11.2026): Seitenhiebe – frech, selten, nie im Logbuch
 
 Kalle wollte aus der Aufnahme vom 27.11. „ITler am Montag“-Sprüche für die
@@ -96,7 +159,7 @@ die Parade gerechnet …). Neue Datei `web/static/sprueche.js`, alles in Listen
   später evtl. Audio.
 - Tests: `tests/browser/test_sprueche.py` (`window.spruchZufall = () => 0` erzwingt den Spruch).
 
-## Nächste Version (29.11.2026): Zug-Uhr 10 s statt 6 s
+## 2.0.34 (29.11.2026): Zug-Uhr 10 s statt 6 s
 
 - Kalle: 6 s im Kampf zu kurz → Standard `TIMER_STANDARD = 10` in
   `server/game.py`. SL stellt weiter frei ein.

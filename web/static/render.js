@@ -130,7 +130,11 @@ function render() {
     const mimi = (App.state.messages || []).filter((m) => m.sender === "mimi" && (m.target === "all" || m.target === App.myPlayerId));
     const latest = mimi[mimi.length - 1];
     if (App._lastMimiTs === undefined) App._lastMimiTs = latest ? latest.ts : 0;
-    else if (latest && latest.ts > App._lastMimiTs) { App._lastMimiTs = latest.ts; showMimiToast(latest.text); }
+    else if (latest && latest.ts > App._lastMimiTs) {
+      App._lastMimiTs = latest.ts;
+      // „~wandert~": die SL-Mimi ist hierher gelaufen - kein Toast, sie kommt selbst.
+      if (latest.text === "~wandert~") { if (window.mimiBesuch) window.mimiBesuch(); } else showMimiToast(latest.text);
+    }
     const kampf = (App.state.messages || []).filter((m) => m.sender === "kampf" && [].concat(m.target).includes(App.myPlayerId));
     const neu = kampf[kampf.length - 1];
     if (App._lastKampfTs === undefined) App._lastKampfTs = neu ? neu.ts : 0;
