@@ -64,6 +64,12 @@ GRUPPEN_NOTIZEN_FILE = DATA_DIR / "gruppen_notizen.json"  # 👥 Notizen, die al
 GRUPPENKASSE_FILE = DATA_DIR / "gruppenkasse.json"  # 👥 Geld der Gruppe (Stand + Verlauf)
 SESSION_FILE = DATA_DIR / "session.json"
 SETTINGS_FILE = DATA_DIR / "settings.json"   # dauerhafte SL-Voreinstellungen
+# Zug-Uhr im Kampf. Früher 6 s – Kalle (29.11.2026): zu kurz, 10 s als
+# Standard. Wer noch die alte 6 gespeichert hat, hat sie fast sicher nie
+# selbst gewählt (war nur der Standard) und wird einmalig auf 10 gehoben;
+# danach merkt sich settings.json die Umstellung, eine bewusst gewählte 6 bleibt.
+TIMER_STANDARD = 10
+_TIMER_ALT = 6
 UPLOAD_DIR = DATA_DIR / "uploads"
 
 MAX_MESSAGES = 50
@@ -555,7 +561,7 @@ class Game:
         self.discard: list[dict] = []
         self.phase: str = "idle"           # idle | running | gate
         self.active_id: Optional[str] = None
-        self.timer_seconds: int = 6        # wird gleich aus Einstellungen überschrieben
+        self.timer_seconds: int = TIMER_STANDARD  # wird gleich aus Einstellungen überschrieben
         self.timer_ends_at: Optional[int] = None
         # Angeschlagen zu Zugbeginn (Kalle, 25.11.2026): die Uhr startet erst,
         # wenn die Erholungs-Probe entschieden ist - geschafft, Benny oder
@@ -599,10 +605,15 @@ class Game:
 
         # Dauerhafte SL-Voreinstellungen (letzter Timer-/Benny-Startwert bleibt Default).
         settings = _read_json(SETTINGS_FILE) or {}
+        roh = settings.get("timerSeconds", TIMER_STANDARD)
+        self._timer_alt_anheben = (settings.get("timerStandard") != TIMER_STANDARD
+                                   and roh == _TIMER_ALT)
+        if self._timer_alt_anheben:
+            roh = TIMER_STANDARD
         try:
-            self.timer_seconds = max(1, min(600, int(settings.get("timerSeconds", 6))))
+            self.timer_seconds = max(1, min(600, int(roh)))
         except (TypeError, ValueError):
-            self.timer_seconds = 6
+            self.timer_seconds = TIMER_STANDARD
         try:
             self.benny_start = max(0, min(20, int(settings.get("bennyStart", 3))))
         except (TypeError, ValueError):
@@ -774,6 +785,7 @@ class Game:
         """Sichert die dauerhaften Voreinstellungen (Timer-/Benny-Startwert)."""
         _write_json(SETTINGS_FILE, {
             "timerSeconds": self.timer_seconds,
+            "timerStandard": TIMER_STANDARD,
             "bennyStart": self.benny_start,
             "autoIncap": self.auto_incap,
             "statistenKo": self.statisten_ko,
@@ -1003,7 +1015,10 @@ class Game:
         self.discard = data.get("discard", [])
         self.phase = "gate" if data.get("phase") == "running" else data.get("phase", "idle")
         self.active_id = data.get("activeId")
-        self.timer_seconds = data.get("timerSeconds", 30)
+        self.timer_seconds = data.get("timerSeconds", TIMER_STANDARD)
+        # Alte Sitzung mit der alten Standard-6 → wie in den Einstellungen anheben.
+        if getattr(self, "_timer_alt_anheben", False) and self.timer_seconds == _TIMER_ALT:
+            self.timer_seconds = TIMER_STANDARD
         self.timer_ends_at = None  # Timer läuft nach Neustart nicht weiter.
         self.joker_active = data.get("jokerActive", False)
         self.reshuffle_next = data.get("reshuffleNext", False)
@@ -3144,7 +3159,7 @@ class Game:
 
     def _do_set_timer(self, a: dict) -> None:
         try:
-            self.timer_seconds = max(1, min(600, int(a.get("seconds", 6))))
+            self.timer_seconds = max(1, min(600, int(a.get("seconds", TIMER_STANDARD))))
         except (TypeError, ValueError):
             pass
         if self.phase == "running" and self.timer_ends_at is not None:

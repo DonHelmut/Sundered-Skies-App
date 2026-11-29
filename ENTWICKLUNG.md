@@ -77,6 +77,16 @@ Details stehen in den einzelnen Abschnitten darunter.
   Schabernack dosiert und nur optisch – sie löst nie etwas aus (1.5.2, 1.5.3).
 - **Handy-Adresse** kürzer: `http://pnp.local:8000` (1.5.4).
 
+## Nächste Version (29.11.2026): Zug-Uhr 10 s statt 6 s
+
+- Kalle: 6 s im Kampf zu kurz → Standard `TIMER_STANDARD = 10` in
+  `server/game.py`. SL stellt weiter frei ein.
+- Gespeicherte alte 6 (war nur der Standard) wird einmalig auf 10 gehoben,
+  auch in einer alten Sitzung; `settings.json` merkt sich das mit
+  `timerStandard: 10`, eine danach bewusst gewählte 6 bleibt. Tests:
+  `tests/test_timer_standard.py`.
+- Probekampf zum Üben (alle Handys, zählt nicht): erst Vorschläge mit Bildern.
+
 ## 2.0.33 (29.11.2026): DAU-Test
 
 Kalle: „wir gehen mal von den DAUs aus … mach damit mal n test". Durchgespielt
