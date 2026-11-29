@@ -77,7 +77,7 @@ Details stehen in den einzelnen Abschnitten darunter.
   Schabernack dosiert und nur optisch – sie löst nie etwas aus (1.5.2, 1.5.3).
 - **Handy-Adresse** kürzer: `http://pnp.local:8000` (1.5.4).
 
-## Nach 2.0.34 (29.11.2026): Countdown am Handy in eigener Zeile
+## 2.0.35 (29.11.2026): Countdown am Handy in eigener Zeile
 
 Testabend mit SL + 5 Handys auf einem zweiten Server (Port 8001, eigener
 Datenordner) – lief fehlerfrei. Aufgefallen: am 320-px-Handy stand neben
