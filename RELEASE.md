@@ -1,4 +1,4 @@
-# 2.0.34 – Etwas schleicht herum
+# 2.0.35 – Neue Sprüche und klarer Countdown
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
@@ -7,8 +7,8 @@
 -->
 
 **Neu**
-- 🐾 Irgendwas schleicht neuerdings durch die App. Wer genau hinschaut, sieht es vielleicht.
-- ⏱ Zug-Uhr im Kampf: 10 Sekunden statt 6. Der Spielleiter kann sie weiter frei einstellen.
-- 😏 Ab und zu ein frecher Spruch beim Abendstart und am Handy. Selten. Versprochen.
+- 😏 Mehr Sprüche beim Einwählen – jetzt für jede Figur.
+- 🩹 Verletzung am Kopf wie im Buch: öfter Narbe, seltener Verstand.
+- ⏳ Countdown am schmalen Handy in eigener Zeile, nichts mehr abgeschnitten. „Du bist dran, gleich geht's los.“
 
 **Aktualisieren:** In der App auf „Jetzt aktualisieren“ tippen. Deine Daten bleiben erhalten.

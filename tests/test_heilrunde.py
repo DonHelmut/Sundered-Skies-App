@@ -115,7 +115,11 @@ def test_tabelle():
     assert verletzung_aus(4, 1, "linker") == ("Arm", "Linker Arm nicht nutzbar")
     assert verletzung_aus(7, 5) == ("Bauch", "Stärke −1 Würfel")
     assert verletzung_aus(10, 1)[0] == "Bein"
-    assert verletzung_aus(12, 3) == ("Kopf", "Ein Auge blind")
+    # Kopf nach SWADE: 1–3 Narbe, 4–5 Auge, 6 Verstand.
+    assert [verletzung_aus(12, w)[1] for w in range(1, 7)] == [
+        "Hässliche Narbe"] * 3 + ["Ein Auge blind"] * 2 + ["Verstand −1 Würfel"]
+    assert [verletzung_aus(7, w)[1].split()[0] for w in range(1, 7)] == [
+        "Geschicklichkeit"] * 2 + ["Konstitution"] * 2 + ["Stärke"] * 2
 
 
 def test_ko_probe_bleibt_wenn_zuerst_geweckt(fresh_game):

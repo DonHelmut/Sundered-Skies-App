@@ -28,7 +28,9 @@ def test_unbekannte_figur_kein_spruch(tisch):
     tisch.sl()
     h = tisch.handy_offen("iphone", "Tessa")
     assert h.js("() => figurSpruch('Tessa')") == ""
-    assert h.js("() => figurSpruch('Razgar von Jendrichingen')").startswith("Razgar")
+    # Zufällig aus der Liste – nicht auf den Anfang prüfen, sonst fällt der
+    # Test bei Sprüchen wie „Drakin eingewählt …" zufällig durch.
+    assert h.js("() => SPRUECHE.figur.razgar.includes(figurSpruch('Razgar von Jendrichingen'))")
 
 
 def test_abend_starten_mit_hieb(tisch):

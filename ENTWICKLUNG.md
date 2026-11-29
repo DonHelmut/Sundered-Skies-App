@@ -77,6 +77,17 @@ Details stehen in den einzelnen Abschnitten darunter.
   Schabernack dosiert und nur optisch – sie löst nie etwas aus (1.5.2, 1.5.3).
 - **Handy-Adresse** kürzer: `http://pnp.local:8000` (1.5.4).
 
+## 2.0.35 (29.11.2026): Countdown am Handy in eigener Zeile
+
+Testabend mit SL + 5 Handys auf einem zweiten Server (Port 8001, eigener
+Datenordner) – lief fehlerfrei. Aufgefallen: am 320-px-Handy stand neben
+„Ein Gegner ist dran" nur „Schiff bri… · noch 1". Kalle wählte aus drei
+Varianten C: mit Countdown bekommt die Dran-Leiste eine zweite Zeile nur für
+die Pille (`.dran-leiste.mit-cd`, feste 64 px, damit bei Zugwechseln nichts
+rückt). Erste Zeile jetzt in `.dl-zeile` (sonst stand die Sanduhr allein
+über dem Text). „Du bist dran, sobald der Spielleiter freigibt" →
+„Du bist dran, gleich geht's los" (passte nicht, auch ohne Countdown).
+
 ## 2.0.34 (29.11.2026): Mimi gemalt, versteckt, mit Vertrauen
 
 Kalle: Mimi „richtig hochwertig", aber als sehr verstecktes Gimmick für SL
@@ -155,8 +166,10 @@ die Parade gerechnet …). Neue Datei `web/static/sprueche.js`, alles in Listen
 - **Falscher Browser (Android):** jeder Browser seinen eigenen Caveman-Text mit
   Grund und Ausweg (Chrome, Samsung Internet oder Firefox). iPhone bleibt in Ruhe.
 - **Logbuch: nie.** Kalle: „das Logbuch ist hoch und heilig“ – witzig ja, fies nein.
-- Offen: Spruch für „Monke“ (wer/welche Figur?), bessere Futter für Flix/Svarnok,
-  später evtl. Audio.
+- Nachtrag (Kalle, 29.11.): Figuren-Sprüche ausgebaut – Korgo (Wildling),
+  Naxor (Elb), Flix (Wildling-Chamäleon, leuchtet wild bei Angst), Svarnok
+  (Elb, Spitzname „Mohnke“), Razgar (Drakin). Kalle nahm alle Vorschläge.
+  Offen: später evtl. Audio.
 - Tests: `tests/browser/test_sprueche.py` (`window.spruchZufall = () => 0` erzwingt den Spruch).
 
 ## 2.0.34 (29.11.2026): Zug-Uhr 10 s statt 6 s
@@ -456,7 +469,9 @@ Nachträge von Kalle im selben PR:
 
 Tests: `tests/browser/test_pruefung_1126.py`, `test_spielabend.py`, Ergänzungen
 in `test_countdown.py`, `test_heilrunde.py`, `test_kampf_nr.py`.
-Offen weiter: Verletzungstabelle mit dem Buch abgleichen (`verletzung_aus`).
+Verletzungstabelle abgeglichen (29.11.): Kopf jetzt nach SWADE 1–3 Narbe,
+4–5 Auge, 6 Verstand (war 1–2/3–4/5–6). Rest passte (2 Unterleib, 3–4 Arm,
+5–9 Bauch 1–2/3–4/5–6, 10 Bein, 11–12 Kopf).
 
 ## 2.0.26 (25.11.2026): 🩹 Heilen-Runde nach dem Kampf
 

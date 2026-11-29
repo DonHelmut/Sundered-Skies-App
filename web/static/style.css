@@ -3399,6 +3399,19 @@ body.theme-pergament button.bad:not(.ghost) { color: #fff6ec; background: var(--
   white-space: nowrap; overflow: hidden; }
 .dran-leiste.ich { font-size: 1.12rem; }
 .dran-leiste .dl-wer { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* Mit ⏳ Countdown eine zweite Zeile nur für die Pille (Kalle 29.11.2026,
+   Variante C): in einer Zeile mit „Ein Gegner ist dran" blieb am 320-px-Handy
+   nur „Schiff bri…". Auch hier EINE feste Höhe für alle Zustände - die Leiste
+   wächst nur, wenn der Countdown kommt oder geht, nicht bei jedem Zug. */
+.dran-leiste.mit-cd, .dran-leiste.ich.mit-cd, .dran-leiste.gleich.mit-cd { height: 64px;
+  flex-wrap: wrap; align-content: center; row-gap: 5px; padding: 0 10px; }
+/* Erste Zeile als Ganzes (Symbol + Text) - sonst brach am 320-px-Handy
+   „⌛ Du bist dran, sobald …" um und die Sanduhr stand allein darüber. */
+.dran-leiste .dl-zeile { display: block; text-align: center;
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dran-leiste.mit-cd .dl-zeile { flex: 1 0 100%; max-width: 100%; }
+.dran-leiste.mit-cd .cd-pille { flex: 1 0 100%; max-width: 100%; margin: 0; justify-content: center;
+  box-sizing: border-box; font-size: 0.85rem; }
 /* Gesperrte Reihenfolge: dieselbe Zeile wie „Du bist 3. von 8" - gleiche Höhe. */
 .mein-platz.order-locked { padding: 6px 8px; border-style: dashed; font-weight: 600; color: var(--muted); }
 /* Zustand schwebt rechts unter der Leiste (an ihr festgemacht, scrollt mit ihr). */
