@@ -33,7 +33,9 @@ function renderPlayer() {
   // Die eigene Figur nie beim Namen nennen: vor der Freigabe stand am eigenen
   // Handy „Vela ist dran", als wäre jemand anderes gemeint.
   const werDran = !aktiv ? ""
-    : aktiv.id === mine.id ? "⏳ Du bist dran, sobald der Spielleiter freigibt"
+    // Kurz: die lange Fassung „… sobald der Spielleiter freigibt" passte am
+    // 320-px-Handy nicht in die Zeile und endete auf „frei…".
+    : aktiv.id === mine.id ? "⏳ Du bist dran, gleich geht's los"
     : (aktiv.kind === "npc" && !aktiv.ally ? "Ein Gegner ist dran" : `${esc(aktiv.name)} ist dran`);
   // Wer dran ist / ob man gleich kommt, steht NUR in der Leiste oben (Kalle,
   // 25.10.2026). Vorher sagten es drei Stellen gleichzeitig: Leiste („du kommst
@@ -187,8 +189,8 @@ function renderPlayer() {
   // fester Höhe für alle Zustände - sonst schob jeder Wechsel „X ist dran" →
   // „Gleich bist du dran" → „Du bist dran!" die Karte um 20 px (Messung 15.11.).
   const dranLeiste = s.round && (leisteText || !ruhe)
-    ? `<div class="dran-leiste${isMyTurn ? " ich" : binNaechster ? " gleich" : ""}">${isMyTurn ? "▶ Du bist dran!"
-        : binNaechster ? `⏳ Gleich bist du dran <span class="dl-wer">· ${esc(werDran)}</span>` : esc(leisteText) || "&nbsp;"}${countdownPille(s.countdown, true)}</div>`
+    ? `<div class="dran-leiste${isMyTurn ? " ich" : binNaechster ? " gleich" : ""}${s.countdown ? " mit-cd" : ""}"><span class="dl-zeile">${isMyTurn ? "▶ Du bist dran!"
+        : binNaechster ? `⏳ Gleich bist du dran <span class="dl-wer">· ${esc(werDran)}</span>` : esc(leisteText) || "&nbsp;"}</span>${countdownPille(s.countdown, true)}</div>`
     : "";
 
   // Der Daumen-Knopf: EIN großer Knopf unten, immer an derselben Stelle, der

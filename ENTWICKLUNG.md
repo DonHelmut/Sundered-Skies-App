@@ -77,6 +77,17 @@ Details stehen in den einzelnen Abschnitten darunter.
   Schabernack dosiert und nur optisch – sie löst nie etwas aus (1.5.2, 1.5.3).
 - **Handy-Adresse** kürzer: `http://pnp.local:8000` (1.5.4).
 
+## Nach 2.0.34 (29.11.2026): Countdown am Handy in eigener Zeile
+
+Testabend mit SL + 5 Handys auf einem zweiten Server (Port 8001, eigener
+Datenordner) – lief fehlerfrei. Aufgefallen: am 320-px-Handy stand neben
+„Ein Gegner ist dran" nur „Schiff bri… · noch 1". Kalle wählte aus drei
+Varianten C: mit Countdown bekommt die Dran-Leiste eine zweite Zeile nur für
+die Pille (`.dran-leiste.mit-cd`, feste 64 px, damit bei Zugwechseln nichts
+rückt). Erste Zeile jetzt in `.dl-zeile` (sonst stand die Sanduhr allein
+über dem Text). „Du bist dran, sobald der Spielleiter freigibt" →
+„Du bist dran, gleich geht's los" (passte nicht, auch ohne Countdown).
+
 ## 2.0.34 (29.11.2026): Mimi gemalt, versteckt, mit Vertrauen
 
 Kalle: Mimi „richtig hochwertig", aber als sehr verstecktes Gimmick für SL
