@@ -44,6 +44,9 @@ const SPRUECHE = {
     razgar: [
       "Razgar von Jendrichingen. Bis der Name gesagt ist, ist der Kampf vorbei.",
       "Razgar ist da. Grüße an Freund Alberman.",
+      "Ein Drakin. Schuppen, Flügel, Würde. Einwählen dauert trotzdem.",
+      "Razgar ist da. Bitte nicht in Richtung Handy niesen.",
+      "Drakin eingewählt. Feuer nur auf Gegner. Nicht auf die Maultaschen.",
     ],
     flix: [
       "Flix ist da. Flink, fix – nur beim Einwählen nicht.",
