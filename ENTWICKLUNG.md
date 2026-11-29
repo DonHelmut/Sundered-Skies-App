@@ -140,6 +140,16 @@ in `screenshots/mimi-2026-11-29/` (Projektordner); Kalle wählte Aussehen A.
   `mimiBesuchJetzt()`, `mimiVertrauen(100)`, `mimiStreich("zoomies")`.
   Browser-Tests: `tests/browser/test_mimi.py`.
 
+## 2.0.34 (29.11.2026): Zug-Uhr 10 s statt 6 s
+
+- Kalle: 6 s im Kampf zu kurz → Standard `TIMER_STANDARD = 10` in
+  `server/game.py`. SL stellt weiter frei ein.
+- Gespeicherte alte 6 (war nur der Standard) wird einmalig auf 10 gehoben,
+  auch in einer alten Sitzung; `settings.json` merkt sich das mit
+  `timerStandard: 10`, eine danach bewusst gewählte 6 bleibt. Tests:
+  `tests/test_timer_standard.py`.
+- Probekampf zum Üben (alle Handys, zählt nicht): erst Vorschläge mit Bildern.
+
 ## 2.0.33 (29.11.2026): DAU-Test
 
 Kalle: „wir gehen mal von den DAUs aus … mach damit mal n test". Durchgespielt

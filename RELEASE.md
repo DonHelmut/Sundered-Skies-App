@@ -8,5 +8,6 @@
 
 **Neu**
 - 🐾 Irgendwas schleicht neuerdings durch die App. Wer genau hinschaut, sieht es vielleicht.
+- ⏱ Zug-Uhr im Kampf: 10 Sekunden statt 6. Der Spielleiter kann sie weiter frei einstellen.
 
 **Aktualisieren:** In der App auf „Jetzt aktualisieren“ tippen. Deine Daten bleiben erhalten.
