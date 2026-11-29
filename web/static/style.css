@@ -2881,6 +2881,18 @@ body.sl-ansicht .nur-handy { display: none; }
 .als-app-schritte { margin: 6px 0 0 18px; padding: 0; line-height: 1.55; text-align: left; }
 .als-app-taste { border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; }
 .als-app-fuss { text-align: left; margin: 8px 0 0; }
+.als-app-voll { width: 100%; margin-top: 12px; padding: 13px; border-radius: 12px; border: 0; font-weight: 700;
+  font-size: 15px; background: var(--accent); color: #fff; display: flex; gap: 8px; justify-content: center; align-items: center; }
+.als-app-voll svg { width: 18px; height: 18px; }
+/* Falscher Browser (als-app.js): nur auf der Beitrittsseite, nur wenn nötig. */
+.browser-warnung { margin: 0 0 12px; padding: 12px; border-radius: 12px; background: #2a1b0c; color: #f6ead2;
+  display: flex; flex-direction: column; gap: 6px; box-shadow: 0 6px 18px rgba(0, 0, 0, .25); }
+.browser-warnung b { font-size: 15px; }
+.browser-warnung span { font-size: 13px; opacity: .85; }
+.bw-knoepfe { display: flex; gap: 8px; margin-top: 4px; }
+.bw-knoepfe button { flex: 1; border: 0; border-radius: 10px; padding: 11px 8px; font-weight: 700; font-size: 14px; min-height: 44px; }
+.bw-chrome { background: #e8c05a; color: #2a1b0c; }
+.bw-kopie { background: rgba(255, 255, 255, .12); color: #f6ead2; }
 
 /* Update-Hinweis (update.js) */
 .upd-text { text-align: left; line-height: 1.6; }

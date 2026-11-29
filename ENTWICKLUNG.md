@@ -96,11 +96,17 @@ Geld-Blatt, riesige Notiz. Hielt fast alles. Gefunden + behoben:
   nach ein paar Abenden voll.
 - Beitritt „belegt": zwei kurze Sätze statt vier.
 - Test: `tests/browser/test_dau.py`.
-- Offen (Vorschlag, Kalle entscheidet): Hinweis, welcher Browser geht –
-  `screenshots/browser-hinweis-2026-11-29/` im Projektordner (A Browser-Chips in
-  der Anleitung, B Warnung nur im falschen Browser, C Vollbild-Knopf). Wichtig:
+- Browser-Hinweis (Kalle wählte B + C, Bilder in
+  `screenshots/browser-hinweis-2026-11-29/` im Projektordner), `als-app.js`:
   Am Android bleibt die Adressleiste ohne HTTPS in JEDEM Browser, auch Chrome;
-  nur die Vollbild-Funktion (Fullscreen-API, geht auch über http) nimmt sie weg.
+  nur die Fullscreen-API (geht über http) nimmt sie weg.
+  - C: ⚙-Schalter „Vollbild" + Knopf in der Android-Anleitung
+    (`vollbildSetzen`, localStorage `vollbild`). Der Browser verlangt einen
+    Tipp; nach App-Wechsel geht es beim nächsten Tipp von selbst wieder rein.
+    Nur Android (iPhone kann Seiten-Vollbild nicht).
+  - B: `falscherBrowser()` (DuckDuckGo, WebView `; wv)`, Instagram/FB/GSA …)
+    → Kasten auf der Beitrittsseite, „In Chrome öffnen" (intent://) +
+    „Adresse kopieren" (execCommand, clipboard-API gibt es ohne HTTPS nicht).
 
 ## 2.0.32 (28.11.2026): Prüfung 2.0.28–2.0.31 im echten Ablauf
 

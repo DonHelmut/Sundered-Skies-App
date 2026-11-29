@@ -1362,6 +1362,7 @@ function spielerMenueHtml(mine) {
         `<button type="button" class="es-test" data-act="ton-testen" title="Lautstärke prüfen – am iPhone muss der Lautlos-Schalter aus sein">Test</button>`)}
       ${einstSchalter("toggle-zug-kurz", kurzAnsichtAn(), "Kurzansicht", "Nur deine Werte und Knöpfe")}
       ${einstSchalter("toggle-wach", wachGewollt(), "Bildschirm anlassen", "Solange gekämpft wird")}
+      ${vollbildMoeglich() ? einstSchalter("toggle-vollbild", vollbildGewollt(), "Vollbild", "Ohne Adressleiste") : ""}
     </div>
     <div class="es-gruppe">Karten</div>
     <div class="es-karte">
@@ -1535,6 +1536,7 @@ function renderJoin() {
     </div>
     <h1 class="sr-only">Sundered Skies Initiative – Beitreten</h1>
     <div class="panel join-form">
+      ${browserWarnungHtml()}
       ${fehler}
       ${inhalt}
     </div>
