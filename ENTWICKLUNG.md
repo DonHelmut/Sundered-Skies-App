@@ -458,7 +458,9 @@ Nachträge von Kalle im selben PR:
 
 Tests: `tests/browser/test_pruefung_1126.py`, `test_spielabend.py`, Ergänzungen
 in `test_countdown.py`, `test_heilrunde.py`, `test_kampf_nr.py`.
-Offen weiter: Verletzungstabelle mit dem Buch abgleichen (`verletzung_aus`).
+Verletzungstabelle abgeglichen (29.11.): Kopf jetzt nach SWADE 1–3 Narbe,
+4–5 Auge, 6 Verstand (war 1–2/3–4/5–6). Rest passte (2 Unterleib, 3–4 Arm,
+5–9 Bauch 1–2/3–4/5–6, 10 Bein, 11–12 Kopf).
 
 ## 2.0.26 (25.11.2026): 🩹 Heilen-Runde nach dem Kampf
 

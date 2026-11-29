@@ -142,7 +142,9 @@ def verletzung_aus(summe: int, w6: int, seite: str = "rechter") -> tuple[str, st
         return "Bauch", ("Geschicklichkeit" if w6 <= 2 else "Konstitution" if w6 <= 4 else "Stärke") + " −1 Würfel"
     if summe == 10:
         return "Bein", "Humpelt: langsamer"
-    return "Kopf", ("Hässliche Narbe" if w6 <= 2 else "Ein Auge blind" if w6 <= 4 else "Verstand −1 Würfel")
+    # Kopf nach SWADE 1–3/4–5/6 (vorher gleichmäßig 1–2/3–4/5–6 wie beim
+    # Bauch – sonst kam Verstand −1 doppelt so oft wie im Buch).
+    return "Kopf", ("Hässliche Narbe" if w6 <= 3 else "Ein Auge blind" if w6 <= 5 else "Verstand −1 Würfel")
 
 def _verletzung_text(v) -> str:
     """Selbst eingetragene Verletzung: ein Satz, ohne Zeilenumbrüche."""
