@@ -57,7 +57,10 @@
       : `<span class="tinit${initials(c.name).length > 2 ? " eng" : ""}">${esc(initials(c.name))}</span>`;
     // Nur der SL zieht Figuren herum. Beim Spieler bleibt alles wie gehabt,
     // sonst koennte er per Ziehen die Bewegungsregeln umgehen.
-    const zieh = opts.draggable ? ` draggable="true" data-drag-id="${esc(c.id)}"` : "";
+    const zieh = opts.draggable ? ` draggable="true" data-drag-id="${esc(c.id)}"${c.groupId ? ` data-grp="${esc(c.groupId)}"` : ""}` : "";
+    // Haken-Kreis (nur SL, Kalle 29.11.2026): Klick darauf waehlt aus, statt
+    // die Karte zu oeffnen. Strg-Klick war am Laptop zu umstaendlich.
+    const haken = opts.draggable ? `<span class="t-haken" aria-hidden="true">✓</span>` : "";
     const titel = c.groupId && opts.groupNames && opts.groupNames[c.groupId]
       ? `${c.name} · Gruppe ${opts.groupNames[c.groupId]}`
       : c.name;
@@ -70,7 +73,7 @@
       : `<span class="tname">${esc(c.name)}</span>`;
     return `<button type="button" class="${cls}"${zieh} data-act="token-info" data-id="${esc(c.id)}" ` +
       `title="${tarnen ? "Unbekannt" : esc(titel)}">` +
-      `<span class="tdisc${tarnen ? " verdeckt" : ""}">${inner}</span>${nameHtml}</button>`;
+      `${haken}<span class="tdisc${tarnen ? " verdeckt" : ""}">${inner}</span>${nameHtml}</button>`;
   }
 
   // combatants: Array; opts: { zones, activeId, interactive, mover:{id,zone,canMove} }
@@ -116,7 +119,11 @@
         `<div class="zb-tokens">${chips}</div></div>`;
     }).join("");
 
-    return `<div class="zones-target zones-conv"${opts.interactive ? "" : ' data-readonly="1"'}>${rows}</div>`;
+    // „waehlt": es ist schon etwas ausgewaehlt - dann zeigen alle Figuren ihren
+    // Kreis, und jeder Klick waehlt weiter aus (wie im Fotoalbum am Handy).
+    const waehlt = opts.auswahl && opts.auswahl.size ? " waehlt" : "";
+    const waehlbar = opts.draggable ? " waehlbar" : "";
+    return `<div class="zones-target zones-conv${waehlt}${waehlbar}"${opts.interactive ? "" : ' data-readonly="1"'}>${rows}</div>`;
   }
 
   window.Zones = { LABELS: FALLBACK, renderTarget, zoneOf };

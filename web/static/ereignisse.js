@@ -252,6 +252,15 @@ document.addEventListener("click", (e) => {
     },
     "heil-auf": () => heilAuf(id, e.shiftKey),
     "auswahl-leeren": () => { App.auswahl.clear(); render(); },
+    "auswahl-zu": () => {
+      const n = App.auswahl.size;
+      if (!n) return;
+      const g = ((S.groups || []).find((x) => x.id === target.dataset.group) || {}).name || "Gruppe";
+      gmAction({ type: "group_assign_many", ids: [...App.auswahl], group: target.dataset.group });
+      toast(`${n} ${n === 1 ? "Figur" : "Figuren"} → ${g}`);
+      App.auswahl.clear();
+      render();
+    },
     "auswahl-gruppe": async () => {
       const name = await eingabe("Name der Gruppe?", "Trupp", "Gruppe anlegen");
       if (!name) return;
@@ -639,6 +648,7 @@ document.addEventListener("pointerdown", (e) => {
   tippStart = {
     x: e.clientX, y: e.clientY,
     act: t.getAttribute("data-act"), id: t.getAttribute("data-id"), tz: t.getAttribute("data-tz"),
+    haken: !!e.target.closest(".t-haken"),
   };
   // Ziehbare Marker (SL) NICHT abfangen: preventDefault() unterbindet das
   // native Ziehen, und Drag & Drop wäre tot.
@@ -660,6 +670,15 @@ document.addEventListener("pointerup", (e) => {
     if (App.role === "gm" && App.trefferWahl === "heil") { heilAuf(s.id, e.shiftKey); return; }
     if (App.role === "gm" && App.trefferWahl && App.state && s.id !== App.state.activeId) {
       trefferAuf(s.id, e.shiftKey);
+      return;
+    }
+    // Auswählen ohne Strg (Kalle 29.11.2026): Klick auf den Haken-Kreis wählt
+    // aus; ist schon etwas gewählt, wählt JEDER Klick auf eine Figur - sonst
+    // ging bei jeder Figur die Karte auf, und man klickte sie wieder zu.
+    // Erst beim Loslassen, damit Ziehen (alle Gewählten mit) weiter geht.
+    if (App.role === "gm" && (s.haken || App.auswahl.size)) {
+      if (App.auswahl.has(s.id)) App.auswahl.delete(s.id); else App.auswahl.add(s.id);
+      render();
       return;
     }
     App.tokenPopupId = s.id;
@@ -795,6 +814,14 @@ document.addEventListener("change", (e) => {
     uploadBestiaryImage(t.files[0]);
   } else if (act === "pick-ally-image") {
     uploadAllyImage(t.files[0]);
+  } else if (act === "auswahl-bewegen") {
+    const z = parseInt(t.value, 10);
+    if (!isNaN(z) && App.auswahl.size) {
+      gmAction({ type: "set_zone_many", ids: [...App.auswahl], zone: z });
+      App.auswahl.clear();
+      render();
+    }
+    t.value = "";
   } else if (act === "group-move") {
     // Verlässlicher Weg neben dem Ziehen – und der einzige auf dem Handy.
     const z = parseInt(t.value, 10);

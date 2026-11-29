@@ -77,6 +77,33 @@ Details stehen in den einzelnen Abschnitten darunter.
   Schabernack dosiert und nur optisch – sie löst nie etwas aus (1.5.2, 1.5.3).
 - **Handy-Adresse** kürzer: `http://pnp.local:8000` (1.5.4).
 
+## 2.0.36 (29.11.2026): Gruppen auswählen ohne Klick-Marathon
+
+Kalle: „Wenn der SL eine Gruppe auswählen will, ist's zu viel Geklicke, da immer
+die Karte aufgeht. Strg halten ist umständlich. Ziehen in die Gruppe muss
+deutlicher aussehen." Vorschläge A Haken / B Lasso / C Pinsel
+(`screenshots/gruppen-auswahl/`), gewählt **A + B**, „hochwertiger, AAA".
+
+- **Haken-Kreis** an jeder Figur im Zonen-Board (nur SL, `zones.js` `.t-haken`):
+  beim Drüberfahren sichtbar. Klick darauf wählt, Karte bleibt zu. Ist etwas
+  gewählt (`.zones-target.waehlt`), wählt JEDER Klick auf eine Figur (Fotoalbum-
+  Prinzip), bis ✕/Esc. Umgeschaltet wird beim Loslassen (`pointerup` in
+  `ereignisse.js`), damit Ziehen der Gewählten weiter geht. Treffer-/Heil-Modus
+  hat Vorrang. Strg-Klick geht weiter.
+- **Lasso** (`sl.js`, nur Maus): auf freier Stelle im Board drücken und Rahmen
+  ziehen, Figuren mit Mitte im Rahmen kommen DAZU (nicht ersetzen).
+- **Auswahl-Leiste** (`tisch.js` `auswahlLeisteHtml`): Lederplatte mit
+  Messinglinie, Zahl als Lapis-Siegel; je Gruppe ein Knopf (`auswahl-zu` →
+  `group_assign_many`), ＋ Neue Gruppe, Bewegen (`set_zone_many`), ✕.
+  Auswahlfarbe jetzt Lapis `#2f63c4` statt Signalblau.
+- **Ziehen deutlicher**: `body.figur-zieht` macht die Gruppenfelder zu großen
+  Plaketten; das Feld unter der Maus füllt sich mit seiner Gruppenfarbe
+  (`--gf` an `.grpN`) und trägt ein Siegel `＋N` (`data-plus`); wer schon in
+  der Gruppe ist, leuchtet mit (`data-grp` am Token). Bei mehreren hängt ein
+  Stapel mit Zahl am Zeiger (`setDragImage`).
+- Test: `tests/browser/test_gruppen_auswahl.py` (Bilder mit `SWI_GRUPPEN_BILDER`).
+  Ziehen dort per DragEvents - Playwrights Maus-Ziehen kommt kopflos nicht an.
+
 ## 2.0.35 (29.11.2026): Countdown am Handy in eigener Zeile
 
 Testabend mit SL + 5 Handys auf einem zweiten Server (Port 8001, eigener

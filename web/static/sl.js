@@ -341,12 +341,35 @@ document.addEventListener("dragstart", (e) => {
     });
   }
   try { e.dataTransfer.setData("text/plain", gezogeneId); e.dataTransfer.effectAllowed = "move"; } catch { /* egal */ }
+  // Mehrere unterwegs: am Mauszeiger hängt ein Stapel mit der Zahl - sonst
+  // sieht man nur die eine Figur fliegen (Kalle 29.11.2026: „deutlicher").
+  const n = App.auswahl.has(gezogeneId) ? App.auswahl.size : 1;
+  if (n > 1 && e.dataTransfer && e.dataTransfer.setDragImage) {
+    const geist = document.createElement("div");
+    geist.className = "zieh-geist";
+    geist.appendChild(el.cloneNode(true));
+    geist.insertAdjacentHTML("beforeend", `<span class="zg-n">${n}</span>`);
+    document.body.appendChild(geist);
+    e.dataTransfer.setDragImage(geist, 20, 20);
+    setTimeout(() => geist.remove(), 0);
+  }
+  ziehZahl = n;
+  // Gruppenfelder groß machen - erst im nächsten Takt: ändert sich das
+  // Layout noch IN dragstart, bricht Chrome das Ziehen gern sofort ab.
+  setTimeout(() => { if (gezogeneId) document.body.classList.add("figur-zieht"); }, 0);
 });
+let ziehZahl = 1;
+
+function ablageMarkierungWeg() {
+  document.querySelectorAll(".ablage-aktiv").forEach((x) => { x.classList.remove("ablage-aktiv"); x.removeAttribute("data-plus"); });
+  document.querySelectorAll(".grp-leuchtet").forEach((x) => x.classList.remove("grp-leuchtet"));
+}
 
 document.addEventListener("dragend", () => {
   gezogeneId = null;
+  document.body.classList.remove("figur-zieht");
   document.querySelectorAll(".wird-gezogen").forEach((x) => x.classList.remove("wird-gezogen"));
-  document.querySelectorAll(".ablage-aktiv").forEach((x) => x.classList.remove("ablage-aktiv"));
+  ablageMarkierungWeg();
 });
 
 function ablageZiel(e) {
@@ -361,8 +384,16 @@ document.addEventListener("dragover", (e) => {
   e.preventDefault();                       // ohne das lehnt der Browser ab
   try { e.dataTransfer.dropEffect = "move"; } catch { /* egal */ }
   if (!ziel.classList.contains("ablage-aktiv")) {
-    document.querySelectorAll(".ablage-aktiv").forEach((x) => x.classList.remove("ablage-aktiv"));
+    ablageMarkierungWeg();
     ziel.classList.add("ablage-aktiv");
+    // Über einer Gruppe: „＋3" am Feld, und wer schon drin ist, leuchtet mit.
+    if (ziel.classList.contains("grp-ablage") && !ziel.hasAttribute("data-group-neu")) {
+      const gid = ziel.dataset.group;
+      ziel.setAttribute("data-plus", `${gid ? "＋" : "−"}${ziehZahl}`);
+      if (gid) document.querySelectorAll(`.zone-token[data-grp="${CSS.escape(gid)}"]`).forEach((x) => x.classList.add("grp-leuchtet"));
+    } else if (ziel.hasAttribute("data-group-neu")) {
+      ziel.setAttribute("data-plus", `＋${ziehZahl}`);
+    }
   }
 });
 
@@ -371,6 +402,8 @@ document.addEventListener("drop", (e) => {
   const ziel = ablageZiel(e);
   if (!id || !ziel) return;
   e.preventDefault();
+  document.body.classList.remove("figur-zieht");
+  ablageMarkierungWeg();
 
   if (ziel.hasAttribute("data-group-neu")) {
     const ids = (App.auswahl.size && App.auswahl.has(id)) ? [...App.auswahl] : [id];
@@ -411,6 +444,61 @@ document.addEventListener("drop", (e) => {
   }
   gezogeneId = null;
 });
+
+// Lasso (Kalle 29.11.2026): auf freier Stelle im Zonen-Board drücken und einen
+// Rahmen aufziehen - alle Figuren darin kommen zur Auswahl dazu. Vorher ging
+// das nur Figur für Figur mit Strg-Klick, und ohne Strg öffnete jede die Karte.
+// Dazugeben statt ersetzen: so baut man eine Auswahl in mehreren Zügen auf.
+let lasso = null;
+document.addEventListener("pointerdown", (e) => {
+  if (App.role !== "gm" || e.button !== 0 || e.pointerType === "touch") return;
+  const board = e.target.closest && e.target.closest(".zones-target.waehlbar");
+  if (!board || e.target.closest(".zone-token, button, select, input, a")) return;
+  e.preventDefault();                              // sonst markiert der Browser Text
+  lasso = { x: e.clientX, y: e.clientY, el: null };
+});
+function lassoRechteck(e, l = lasso) {
+  return { l: Math.min(l.x, e.clientX), t: Math.min(l.y, e.clientY),
+    r: Math.max(l.x, e.clientX), u: Math.max(l.y, e.clientY) };
+}
+function lassoTreffer(q) {
+  // Mitte der Figur im Rahmen zählt - halb angeschnittene bleiben draußen.
+  return [...document.querySelectorAll(".zones-target .zone-token[data-id]")].filter((x) => {
+    const b = x.getBoundingClientRect();
+    const cx = (b.left + b.right) / 2, cy = (b.top + b.bottom) / 2;
+    return cx > q.l && cx < q.r && cy > q.t && cy < q.u;
+  });
+}
+document.addEventListener("pointermove", (e) => {
+  if (!lasso) return;
+  if (!lasso.el) {
+    if (Math.hypot(e.clientX - lasso.x, e.clientY - lasso.y) < 6) return;
+    lasso.el = document.createElement("div");
+    lasso.el.className = "lasso-rahmen";
+    document.body.appendChild(lasso.el);
+    document.body.classList.add("lasso-laeuft");
+  }
+  const q = lassoRechteck(e);
+  Object.assign(lasso.el.style, { left: q.l + "px", top: q.t + "px", width: (q.r - q.l) + "px", height: (q.u - q.t) + "px" });
+  const drin = new Set(lassoTreffer(q));
+  document.querySelectorAll(".zone-token.lasso-drin").forEach((x) => { if (!drin.has(x)) x.classList.remove("lasso-drin"); });
+  drin.forEach((x) => x.classList.add("lasso-drin"));
+});
+function lassoEnde(e, uebernehmen) {
+  const l = lasso;
+  lasso = null;
+  if (!l || !l.el) return;
+  const treffer = uebernehmen ? lassoTreffer(lassoRechteck(e, l)) : [];
+  l.el.remove();
+  document.body.classList.remove("lasso-laeuft");
+  document.querySelectorAll(".zone-token.lasso-drin").forEach((x) => x.classList.remove("lasso-drin"));
+  if (!uebernehmen) return;
+  schluckNaechstenKlick();
+  treffer.forEach((x) => App.auswahl.add(x.dataset.id));
+  render();
+}
+document.addEventListener("pointerup", (e) => lassoEnde(e, true));
+document.addEventListener("pointercancel", (e) => lassoEnde(e, false));
 
 // ☰-Menü der Kopfleiste: Klick daneben schließt es, ebenso ein gewählter Punkt
 // (außer „importieren" - dort öffnet der Klick erst den Dateidialog).
