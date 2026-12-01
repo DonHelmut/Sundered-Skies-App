@@ -64,6 +64,9 @@ Beute, Geld, Post, Notizen, Gruppe, Einstellungen, Aufnahme. Gefixt:
   (`render.js`, auch für Mimi). Test: `tests/browser/test_rundgang_1201.py`.
 - SL-Meldung nach „Beute verteilen" an mehrere: „Je 25 Dreher an 3 gegeben"
   statt „25 Dreher gegeben" (las sich wie 25 insgesamt).
+- Volle Grün-/Rot-Knöpfe (`button.good`/`.bad`) erbten `--text`: in der hellen
+  Farbe Dunkelbraun auf Dunkelgrün, „Zug bestätigen ✓" kaum lesbar. Jetzt
+  helle Schrift (Ghost-Varianten ausgenommen).
 
 ## Überblick 30.09.2026 – was heute alles passiert ist (1.4 → 1.5.6)
 

@@ -175,6 +175,11 @@ button:active { transform: translateY(1px); }
 button.primary { background: var(--accent2); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
 button.good { background: #10715a; border-color: var(--good); }
 button.bad { background: #7f2a2a; border-color: var(--bad); }
+/* Helle Schrift auf den vollen Grün-/Rot-Knöpfen: sie erbten --text, und in
+   hellen Farben (Hell, Sand) stand dann Dunkelbraun auf Dunkelgrün - „Zug
+   bestätigen ✓" und „🪙 Benny" kaum lesbar (Rundgang 01.12.2026). Ghost-
+   Varianten haben keinen Hintergrund und behalten ihre Farbe. */
+button.good:not(.ghost), button.bad:not(.ghost) { color: #fbf4e4; }
 button.ghost { background: transparent; }
 button:disabled { opacity: 0.45; cursor: not-allowed; }
 button.big { padding: 16px 20px; font-size: 1.1rem; }
