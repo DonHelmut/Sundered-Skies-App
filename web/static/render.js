@@ -129,7 +129,7 @@ function render() {
   if (App.role === "player") {
     const mimi = (App.state.messages || []).filter((m) => m.sender === "mimi" && (m.target === "all" || m.target === App.myPlayerId));
     const latest = mimi[mimi.length - 1];
-    if (App._lastMimiTs === undefined) App._lastMimiTs = latest ? latest.ts : 0;
+    if (App._lastMimiTs === undefined) App._lastMimiTs = Math.max(latest ? latest.ts : 0, App.state.serverNow || 0);
     else if (latest && latest.ts > App._lastMimiTs) {
       App._lastMimiTs = latest.ts;
       // „~wandert~": die SL-Mimi ist hierher gelaufen - kein Toast, sie kommt selbst.
@@ -137,7 +137,11 @@ function render() {
     }
     const kampf = (App.state.messages || []).filter((m) => m.sender === "kampf" && [].concat(m.target).includes(App.myPlayerId));
     const neu = kampf[kampf.length - 1];
-    if (App._lastKampfTs === undefined) App._lastKampfTs = neu ? neu.ts : 0;
+    // Merker ab Serverzeit beim Laden, nicht nur ab der letzten Meldung: Der
+    // erste Stand kommt vor dem Beitritt, noch ohne die Meldungen an MICH - der
+    // Merker stand dann auf 0, und der letzte Treffer/die letzte Heilung kam bei
+    // JEDEM Neuladen noch einmal groß (Rundgang 01.12.2026).
+    if (App._lastKampfTs === undefined) App._lastKampfTs = Math.max(neu ? neu.ts : 0, App.state.serverNow || 0);
     else if (neu && neu.ts > App._lastKampfTs) { App._lastKampfTs = neu.ts; showKampfToast(neu.text, neu.art); }
     // 💰 Geld bekommen/ausgegeben (geld.js lädt später - darum typeof).
     if (typeof geldMomentPruefen === "function" && funktionAn("geld")) geldMomentPruefen();

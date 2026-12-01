@@ -49,6 +49,20 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## Rundgang 01.12.2026: zwei Fehler am Handy
+
+SL + 3 Handys (320/390 px) einmal komplett durchgeklickt: Beitritt, Kampf,
+Treffer, Angeschlagen, Angriff melden, Abwarten, Kampf beenden, Heilen-Runde,
+Beute, Geld, Post, Notizen, Gruppe, Einstellungen, Aufnahme. Gefixt:
+
+- Platz-Zeile am Handy sagte „du kommst als Nächstes" auch, wenn man seinen
+  Zug schon hatte oder abwartet → jetzt „du warst schon dran" bzw.
+  „du wartest ab" (`sl.js`, Reihenfolge-Panel).
+- Nach dem Neuladen kam der letzte Treffer bzw. die letzte Heilung noch einmal
+  groß: Der erste Stand kommt vor dem Beitritt, ohne die Meldungen an mich -
+  der Merker stand auf 0. Merker jetzt ab `serverNow` beim Laden
+  (`render.js`, auch für Mimi). Test: `tests/browser/test_rundgang_1201.py`.
+
 ## Überblick 30.09.2026 – was heute alles passiert ist (1.4 → 1.5.6)
 
 Für den anderen PC / Mitentwickler: ein Tag mit vielen kleinen Releases.
