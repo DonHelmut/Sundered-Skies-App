@@ -62,6 +62,8 @@ Beute, Geld, Post, Notizen, Gruppe, Einstellungen, Aufnahme. Gefixt:
   groß: Der erste Stand kommt vor dem Beitritt, ohne die Meldungen an mich -
   der Merker stand auf 0. Merker jetzt ab `serverNow` beim Laden
   (`render.js`, auch für Mimi). Test: `tests/browser/test_rundgang_1201.py`.
+- SL-Meldung nach „Beute verteilen" an mehrere: „Je 25 Dreher an 3 gegeben"
+  statt „25 Dreher gegeben" (las sich wie 25 insgesamt).
 
 ## Überblick 30.09.2026 – was heute alles passiert ist (1.4 → 1.5.6)
 
