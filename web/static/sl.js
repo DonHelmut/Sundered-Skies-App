@@ -1523,6 +1523,13 @@ function renderOrderPanel(isGM, gesperrt = false) {
   // kommt, ohne die ganze Liste durchzuzaehlen.
   const meinPlatz = openC.findIndex((c) => c.id === mineId);
   const vorMir = meinPlatz >= 0 ? openC.slice(0, meinPlatz).filter((c) => !c.done && !(c.status || {}).out).length : 0;
+  // Schon gezogen oder abwartend: „du kommst als Nächstes" stimmte dann nicht
+  // (Rundgang 01.12.2026 - stand bei jedem, der seinen Zug schon hatte).
+  const ich = meinPlatz >= 0 ? openC[meinPlatz] : null;
+  const meinRest = !ich || (ich.status || {}).out ? ""
+    : ich.held ? " · du wartest ab"
+    : ich.done ? " · du warst schon dran"
+    : vorMir ? ` · noch <b>${vorMir}</b> vor dir` : " · du kommst als Nächstes";
   const positionsZeile = gesperrt
     // Nicht noch einmal „aufdecken" sagen (AAA-Runde 17.11.2026, 3): das stand
     // schon auf der Karte und unten im großen Knopf - dreimal dasselbe. Die
@@ -1531,8 +1538,7 @@ function renderOrderPanel(isGM, gesperrt = false) {
     ? `<div class="mein-platz order-locked">Runde ${s.round} · ${openC.length + hiddenC.length} im Kampf</div>`
     : meinPlatz >= 0
     ? `<div class="mein-platz">Du bist <b>${meinPlatz + 1}.</b> von ${openC.length + hiddenC.length}${
-        s.activeId === mineId ? " – <b>du bist dran!</b>"
-          : vorMir ? ` · noch <b>${vorMir}</b> vor dir` : " · du kommst als Nächstes"}</div>`
+        s.activeId === mineId ? " – <b>du bist dran!</b>" : meinRest}</div>`
     : "";
   let body = positionsZeile + openC.map((c, i) => (zeigen(c, i) ? combatantRow(c, i + 1, false, true) : "")).join("");
   const versteckt = openC.filter((c, i) => !zeigen(c, i)).length;
