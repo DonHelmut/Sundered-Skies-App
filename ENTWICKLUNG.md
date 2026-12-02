@@ -61,6 +61,26 @@ Bilder: Projektordner `screenshots/connex-anleitung/`.
   darunter „Richtig: grün, alle 8 s kurz gelb" mit blitzendem Punkt (nur
   opacity). „Erneut prüfen" im Fenster.
 - Test: `tests/browser/test_connex_anleitung.py`.
+## Logbuch-Prompt für Gemini (02.12.2026, ohne Versionssprung)
+
+Kalle: „Der Prompt für das Logbuch muss auch in Gemini funktionieren, ich
+glaube das nutzt der SL. Zuweisung stimmt zu Charakteren aus der App?"
+
+- **Bug Sprecher-Zuordnung:** `sprecher_raten` erkannte Figuren auch an
+  Füllwörtern im Namen. „Razgar von Jendrichingen" → jedes „von" gab einen
+  Punkt für Razgar, der gesprächigste Spieler bekam seinen Namen. Jetzt ohne
+  `_NIE`/`_TITEL` aus `namen.py`. Test `test_fuellwort_im_figurennamen_zaehlt_nicht`.
+  Sonst passt die Kette: Vorstellungsrunde, Zug-Ereignisse und Prompt-Liste
+  nehmen alle den Figurennamen aus der Initiative.
+- **Prompt:** Auftrag noch einmal NACH dem Transkript (Google rät bei langem
+  Text: Frage ans Ende). Zitiermarken `[cite: …]`, Code-Block, Tabellen
+  verboten. Satz, dass „Korgo: …" der Spieler von Korgo ist. Weiter reiner
+  Text, keine XML-Tags.
+- **Einfügen:** `protokoll_saeubern` (game.py) nimmt Gemini-Zitiermarken und
+  ```-Zäune raus, sonst kein Titel aus „# …"; Anzeige filtert alte genauso.
+- **Dialog:** zusätzlich „📋 Kopieren & Gemini öffnen" (gemini.google.com/app).
+  Hinweis: Gratis-Gemini hat laut Google nur ~32k Token Kontext, ein ganzer
+  Abend ist mehr → Gemini mit Abo oder AI Studio, sonst geht Mitte verloren.
 
 ## 02.12.2026: Sitzplatz-Erkennung meldete „bereit" bei stummen Kapseln
 

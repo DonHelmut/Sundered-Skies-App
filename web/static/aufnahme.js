@@ -171,7 +171,7 @@ function renderAufnahmePanel() {
     <div class="muted small hilfe" style="margin-top:6px; line-height:1.5">
       Nach „■ Aufnahme beenden“ schreibt die App von selbst genau mit (zwei
       Erkenner, dauert etwa so lang wie die Aufnahme – Laptop an lassen, über
-      Nacht geht) → „📝 Prompt“ → in Claude einfügen.
+      Nacht geht) → „📝 Prompt“ → in Claude oder Gemini einfügen.
     </div>`);
 }
 
@@ -221,7 +221,7 @@ function aufnZeileHtml(x, sp) {
     const wer = x.hatTranskript ? "genau" : x.hatLive ? "live" : "";
     if (wer) knoepfe.push(`<button class="ghost small" data-act="aufn-sprecher" data-quelle="${wer}" data-name="${esc(x.name)}" title="Sprecher S00, S01 … den Leuten am Tisch zuordnen – der Prompt nennt dann Namen">👥 Wer ist wer?</button>`);
     if (x.hatTranskript) {
-      knoepfe.push(`<button class="ghost small" data-act="aufn-prompt" data-quelle="genau" data-name="${esc(x.name)}" title="Prompt aus dem genauen Transkript – in Claude einfügen">📝 Prompt</button>`);
+      knoepfe.push(`<button class="ghost small" data-act="aufn-prompt" data-quelle="genau" data-name="${esc(x.name)}" title="Prompt aus dem genauen Transkript – in Claude oder Gemini einfügen">📝 Prompt</button>`);
     } else {
       // Wartet: läuft nach dem Ende der Aufnahme bzw. nach dem laufenden
       // Durchgang von selbst (server/sprache.py nach_aufnahme).
@@ -1011,17 +1011,20 @@ async function aufnPromptAus(name, quelle) {
 async function aufnPromptZeigen(name, prompt) {
   aufnStatusLaden();
   const wahl = await dialog({
-    text: `Prompt fertig (${prompt.length.toLocaleString("de-DE")} Zeichen).\n\nIn Claude einfügen (Strg+V) – Claude schreibt daraus das Protokoll.`,
+    text: `Prompt fertig (${prompt.length.toLocaleString("de-DE")} Zeichen).\n\nIn Claude oder Gemini einfügen (Strg+V) – daraus wird das Protokoll.`,
+    // Der SL nimmt Gemini (Kalle 02.12.2026) - nur „Claude öffnen" hieß dort
+    // jedes Mal: Tab zu, Gemini selbst suchen.
     knoepfe: [
       { text: "Schließen", wert: null, abbruch: true },
       { text: "⬇ Als Datei", wert: "datei" },
+      { text: "📋 Kopieren & Gemini öffnen", wert: "gemini" },
       { text: "📋 Kopieren & Claude öffnen", wert: "kopieren", art: "primary", standard: true },
     ],
   });
-  if (wahl === "kopieren") {
+  if (wahl === "kopieren" || wahl === "gemini") {
     try {
       await navigator.clipboard.writeText(prompt);
-      window.open("https://claude.ai/new", "_blank", "noopener");
+      window.open(wahl === "gemini" ? "https://gemini.google.com/app" : "https://claude.ai/new", "_blank", "noopener");
     } catch { aufnPromptDatei(name, prompt); hinweis("Kopieren ging nicht – Prompt stattdessen als Datei gespeichert."); }
   } else if (wahl === "datei") {
     aufnPromptDatei(name, prompt);
