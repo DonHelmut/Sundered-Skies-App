@@ -49,6 +49,24 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 02.12.2026: Sitzplatz-Erkennung meldete „bereit" bei stummen Kapseln
+
+Abend 27.11. am SL-Laptop mit Connex aufgenommen, Auswertung hatte keine
+Richtung. Zwei Fehler gefunden:
+
+- **Anleitung falsch:** „Logo 5 s halten" allein schaltet Immersive nicht ein.
+  Laut SSL-Handbuch erst ins Setup (− und + ~1 s halten, bis das Logo
+  pulsiert), dann Logo 5 s halten → gelb. Steht jetzt so im Panel, in der
+  Anleitung und im Hilfe-Text (`modi.js`). Bleibt im Mikro gespeichert.
+- **„4 Kapseln erkannt" war gelogen:** Windows' USB-Treiber meldet die Kanäle
+  3–6 immer, bei Immersive aus kommen dort nur Nullen. `richtung.kapseln_stumm`
+  hört beim Prüfen 0,5 s hinein; nur Nullen → „4 Kapseln stumm" + Immersive-
+  Hinweis statt „bereit". Lässt sich das Gerät nicht öffnen: nichts behaupten.
+  `log.txt`: „RICHTUNG hört mit … - Kapseln stumm (Immersive aus?)".
+- Ungeprüft: ob Windows' Treiber bei Immersive AN Ton auf 3–6 liefert (SSL-
+  Handbuch: Kanäle 3–6 nur mit ASIO-Treiber). Zeigt die Zeile nach dem
+  Einschalten weiter „stumm" → „⬇ SSL-Treiber".
+
 ## Rundgang 01.12.2026: zwei Fehler am Handy
 
 SL + 3 Handys (320/390 px) einmal komplett durchgeklickt: Beitritt, Kampf,
