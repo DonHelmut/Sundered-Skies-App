@@ -290,7 +290,7 @@ function aufnSitzHtml(sp) {
   // die Zeile behauptete trotzdem „SSL-Treiber installiert". Darum: Kapseln da
   // → bereit, kein Wort vom Treiber. Kapseln fehlen → zuerst Immersive (das
   // Wahrscheinlichere), der Treiber nur als zweiter Weg daneben.
-  const immersive = `<span class="muted">Am Mikro: Logo 5 s halten, bis es gelb leuchtet.</span>
+  const immersive = `<span class="muted">Am Mikro: − und + halten, bis das Logo pulsiert. Dann Logo 5 s halten, bis es gelb leuchtet.</span>
       <button class="ghost small" data-act="aufn-sitz-pruefen">Erneut prüfen</button>`;
   let rest;
   if (e.kapseln) rest = `<span class="muted">bereit – zählt ab der nächsten Aufnahme mit</span>`;
@@ -311,7 +311,7 @@ function aufnSitzHtml(sp) {
   }
   return `<div class="aufn-mitschrift aufn-sitz small"><b>Sitzplatz-Erkennung</b>
     ${punkt(e.connex, "Connex erkannt")}
-    ${punkt(e.kapseln, e.kapseln ? "4 Kapseln erkannt" : "4 Kapseln fehlen")}
+    ${punkt(e.kapseln, e.kapseln ? "4 Kapseln erkannt" : e.stumm ? "4 Kapseln stumm" : "4 Kapseln fehlen")}
     ${rest}</div>`;
 }
 function aufnSitzText(l) {
@@ -339,7 +339,7 @@ async function aufnSitzAnleitung() {
     text: "Sitzplatz-Erkennung einrichten\nMit den vier Kapseln des SSL Connex erkennt die Mitschrift, wer wo sitzt. Einmal einrichten:",
     inhalt: `<div class="aufn-sitz-schritte">
         ${nr(e.connex, 1)}<div><b>Connex anschließen</b></div>
-        ${nr(e.kapseln, 2)}<div><b>Immersive einschalten</b><br><span class="muted small">Am Mikro: Logo 5 s halten, bis es gelb leuchtet.</span></div>
+        ${nr(e.kapseln, 2)}<div><b>Immersive einschalten</b><br><span class="muted small">Am Mikro: − und + halten, bis das Logo pulsiert. Dann Logo 5 s halten, bis es gelb leuchtet.</span></div>
         ${e.kapseln || e.treiber ? "" : `<b>3</b><div><b>Fehlen die Kapseln dann noch: SSL-Treiber</b><br><span class="muted small">Öffnet die Download-Seite von SSL. „SSL Windows ASIO/WDM Driver" laden, doppelklicken, durchklicken.</span>
           <br><a class="knopf primary small" href="${esc(e.seite)}" target="_blank" rel="noopener">Treiber bei SSL holen ↗</a></div>`}
       </div>`,
@@ -859,7 +859,7 @@ setInterval(async () => {
   const neu = st.sprache || {};
   const ne = (neu.richtung && neu.richtung.einrichtung) || {};
   const stand = JSON.stringify([!!neu.laden, neu.laden && neu.laden.fehler, neu.job && neu.job.name, neu.job && neu.job.fehler, neu.bereit,
-    ne.connex, ne.treiber, ne.kapseln, ne.laden && ne.laden.schritt, ne.laden && ne.laden.fehler]);
+    ne.connex, ne.treiber, ne.kapseln, ne.stumm, ne.laden && ne.laden.schritt, ne.laden && ne.laden.fehler]);
   Aufn.status = st;
   // Ein-Klick ging nicht: gleich die Anleitung zeigen (Kalle wählte „mit
   // Anleitung als Rückfall"), nicht nur einen Knopf dafür.
