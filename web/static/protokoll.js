@@ -68,9 +68,12 @@ function protokollHtml(text) {
   let absatz = [], liste = null;
   const absatzZu = () => { if (absatz.length) raus.push(`<p>${absatz.join("<br>")}</p>`); absatz = []; };
   const listeZu = () => { if (liste) raus.push(`<${liste.tag}>${liste.punkte.join("")}</${liste.tag}>`); liste = null; };
-  String(text || "").split("\n").forEach((roh) => {
+  // Gemini hängt Zitiermarken an („[cite_start]…[cite: 12]") - auch wenn der
+  // Prompt es verbietet, rutschen sie mal durch. Beim Anzeigen weg damit.
+  String(text || "").replace(/\[cite(?:_start|_end)?(?::[^\]]*)?\]/g, "").split("\n").forEach((roh) => {
     const z = roh.trim();
     let m;
+    if (/^```/.test(z)) return;   // Code-Block drumherum (Gemini) - Inhalt normal zeigen
     if (!z) { absatzZu(); listeZu(); return; }
     if ((m = /^(#{1,4})\s+(.*)$/.exec(z))) {
       absatzZu(); listeZu();
@@ -258,7 +261,7 @@ function renderProtokollPanel() {
     </div>
     ${zeilen ? `<div class="pt-liste">${zeilen}</div>` : ""}
     <div class="muted small hilfe" style="margin-top:6px; line-height:1.5">
-      Was Claude aus dem „📝 Prompt“ geschrieben hat, hier einfügen. Die Spieler
+      Was Claude oder Gemini aus dem „📝 Prompt“ geschrieben hat, hier einfügen. Die Spieler
       sehen es erst nach „Freigeben“ – am Handy unter 📜 neben dem ⚙.
     </div>`);
 }
@@ -271,7 +274,7 @@ function protokollEntwurfHtml() {
         <button class="ghost small" data-act="prot-abbrechen">Abbrechen</button></div>
       <label class="field"><span>Titel</span>
         <input id="prot-name" value="${esc(E.name)}" maxlength="80" placeholder="leer lassen = Titel aus dem Text (erste Zeile „# …“)"></label>
-      <label class="field"><span>Text <small class="muted">(so wie Claude ihn geschrieben hat)</small></span>
+      <label class="field"><span>Text <small class="muted">(so wie Claude oder Gemini ihn geschrieben hat)</small></span>
         <textarea id="prot-text" rows="16" placeholder="Hier einfügen (Strg+V) …">${esc(E.text)}</textarea></label>
       <div class="row" style="gap:6px; flex-wrap:wrap; margin-top:8px">
         ${navigator.clipboard && navigator.clipboard.readText ? `<button class="ghost" data-act="prot-einfuegen" title="Text aus der Zwischenablage holen">📋 Aus Zwischenablage</button>` : ""}

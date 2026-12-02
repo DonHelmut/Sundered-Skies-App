@@ -552,3 +552,30 @@ def test_prompt_begriffe_aus_app_und_notizen(fresh_game):
     for name in ("Kapitän Mara", "Vexmoor", "Glutharz"):
         assert name in b
     assert "Hafen ist laut" not in b and "Hafen" not in b
+
+
+def test_fuellwort_im_figurennamen_zaehlt_nicht():
+    # „Razgar von Jendrichingen": wer „von" sagt, ist nicht Razgar. Vorher
+    # bekam S01 hier Razgars Namen, obwohl S02 sich als Razgar ansagt.
+    t = """[00:00:00] S00: Ein langer Satz vom Spielleiter, der viel erzählt und alles beschreibt, was passiert, sehr viel.
+[00:00:10] S01: Von hier aus sehe ich den Turm. Ein Stück von dem Brot nehme ich mit. Von oben kommt was.
+[00:00:20] S02: Razgar zieht das Schwert.
+"""
+    personen = {"Flix": "", "Korgo": "", "Naxor": "", "Svarnok": "", "Razgar von Jendrichingen": ""}
+    assert A.sprecher_raten(t, {"personen": personen}) == {
+        "S00": A.SPIELLEITER, "S02": "Razgar von Jendrichingen"}
+
+
+def test_prompt_auftrag_steht_auch_nach_dem_transkript():
+    # Gemini hält sich bei langem Text an das, was am Ende steht.
+    p = A.baue_prompt({"start": 0, "personen": PERSONEN}, "[00:00:01] S00: Hallo.")
+    nach = p.split(">>>")[-1]
+    assert "AUFTRAG" in nach and "# Titel" in nach and "Nur das Logbuch" in nach
+    assert "[cite" in p   # Zitiermarken ausdrücklich verboten
+    assert "<" + "transcript" not in p.lower()   # keine Claude-XML-Tags
+
+
+def test_protokoll_ohne_gemini_marken_und_codeblock():
+    from server.game import protokoll_saeubern
+    roh = "```markdown\n# Sturm über Krauzern\n\n[cite_start]Die Gruppe floh.[cite: 12] Weiter.[cite: 3, 4]\n```"
+    assert protokoll_saeubern(roh) == "# Sturm über Krauzern\n\nDie Gruppe floh. Weiter."

@@ -523,6 +523,16 @@ FUNKTIONEN = ("zonen", "timer", "angriff", "wunden", "bennies",
               "aufnahme", "notizen", "nachrichten", "boegen", "regeln", "geld")
 
 
+
+def protokoll_saeubern(text: str) -> str:
+    """Was Gemini (der SL nimmt es, Kalle 02.12.2026) gern mitliefert, raus:
+    Zitiermarken „[cite_start]…[cite: 12]" und ein Code-Block drumherum
+    („```markdown" … „```"). Sonst stand beides in der Chronik, und der
+    Titel aus „# …" wurde nicht erkannt, weil die erste Zeile „```" war."""
+    text = re.sub(r"\[cite(?:_start|_end)?(?::[^\]]*)?\]", "", text)
+    zeilen = [z for z in text.split("\n") if not re.match(r"\s*```", z)]
+    return "\n".join(zeilen).strip()
+
 class Game:
     def __init__(self) -> None:
         # Darf NIE den Start verhindern - ohne Schreibrechte laeuft die Runde
@@ -1221,7 +1231,7 @@ class Game:
         t = a.get("type")
         p = next((x for x in self.protokolle if isinstance(x, dict) and x.get("id") == a.get("id")), None)
         if t == "protokoll_speichern":
-            text = str(a.get("text") or "").replace("\r\n", "\n").strip()[:MAX_PROTOKOLL]
+            text = protokoll_saeubern(str(a.get("text") or "").replace("\r\n", "\n"))[:MAX_PROTOKOLL]
             name = str(a.get("name") or "").strip()[:80]
             if not text:
                 return
