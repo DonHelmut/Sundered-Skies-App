@@ -61,6 +61,7 @@ Bilder: Projektordner `screenshots/connex-anleitung/`.
   darunter „Richtig: grün, alle 8 s kurz gelb" mit blitzendem Punkt (nur
   opacity). „Erneut prüfen" im Fenster.
 - Test: `tests/browser/test_connex_anleitung.py`.
+
 ## Logbuch-Prompt für Gemini (02.12.2026, ohne Versionssprung)
 
 Kalle: „Der Prompt für das Logbuch muss auch in Gemini funktionieren, ich
