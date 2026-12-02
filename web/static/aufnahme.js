@@ -290,8 +290,10 @@ function aufnSitzHtml(sp) {
   // die Zeile behauptete trotzdem „SSL-Treiber installiert". Darum: Kapseln da
   // → bereit, kein Wort vom Treiber. Kapseln fehlen → zuerst Immersive (das
   // Wahrscheinlichere), der Treiber nur als zweiter Weg daneben.
-  const immersive = `<span class="muted">Am Mikro: − und + halten, bis das Logo pulsiert. Dann Logo 5 s halten, bis es gelb leuchtet.</span>
-      <button class="ghost small" data-act="aufn-sitz-pruefen">Erneut prüfen</button>`;
+  // Kalle (02.12.2026, Variante B): nur ein Knopf, die Schritte mit Bildern im
+  // Fenster. Vorher stand ein Satz da - und der war falsch (ohne Setup-Schritt),
+  // darum lief der Abend 27.11. ohne Sitzplatz.
+  const immersive = `<button class="primary small" data-act="aufn-sitz-connex">Connex einstellen</button>`;
   let rest;
   if (e.kapseln) rest = `<span class="muted">bereit – zählt ab der nächsten Aufnahme mit</span>`;
   else if (aufnSitzLaedt(e)) {
@@ -313,6 +315,37 @@ function aufnSitzHtml(sp) {
     ${punkt(e.connex, "Connex erkannt")}
     ${punkt(e.kapseln, e.kapseln ? "4 Kapseln erkannt" : e.stumm ? "4 Kapseln stumm" : "4 Kapseln fehlen")}
     ${rest}</div>`;
+}
+// Draufsicht aufs Connex: − Logo +, gelber Ring = hier drücken. Gemalt statt
+// Foto, damit Farbe des Logos und Finger-Stelle auf einen Blick stimmen.
+function connexBild(id, logo, { glimmt = false, pm = false, lg = false } = {}) {
+  const ring = (x, r, an) => an ? `<circle cx="${x}" cy="60" r="${r}" fill="none" stroke="#f5c542" stroke-width="2.5"/>` : "";
+  return `<svg viewBox="0 0 120 120" width="88" height="88" aria-hidden="true">
+    <defs><radialGradient id="cxk${id}" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#3b3f47"/><stop offset="1" stop-color="#16181c"/></radialGradient>
+      <radialGradient id="cxl${id}" r="50%"><stop offset="0" stop-color="${logo}" stop-opacity=".55"/><stop offset="1" stop-color="${logo}" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="60" cy="60" r="54" fill="url(#cxk${id})" stroke="#555b66" stroke-width="1.5"/>
+    <circle cx="60" cy="60" r="44" fill="none" stroke="#2b2e34"/>
+    ${glimmt ? `<circle cx="60" cy="60" r="24" fill="url(#cxl${id})"/>` : ""}
+    <circle cx="60" cy="60" r="13" fill="none" stroke="${logo}" stroke-width="3"/>
+    <text x="60" y="64" text-anchor="middle" font-family="Arial" font-weight="800" font-size="10" fill="${logo}">SSL</text>
+    <text x="30" y="66" text-anchor="middle" font-family="Arial" font-weight="700" font-size="18" fill="#c9ced6">−</text>
+    <text x="90" y="66" text-anchor="middle" font-family="Arial" font-weight="700" font-size="18" fill="#c9ced6">+</text>
+    ${ring(30, 11, pm)}${ring(90, 11, pm)}${ring(60, 19, lg)}
+  </svg>`;
+}
+// Schritte laut SSL-Handbuch: Immersive gibt es nur im Setup-Menü.
+async function aufnSitzConnex() {
+  const gruen = "#3ec46d", gelb = "#f5c542";
+  const schritt = (n, bild, text) => `<div class="cx-schritt"><b class="cx-nr">${n}</b>${bild}<div>${text}</div></div>`;
+  const nochmal = await dialog({ art: "hinweis", text: "Connex: Immersive einschalten",
+    inhalt: `<div class="cx-schritte">
+        ${schritt(1, connexBild(1, gruen, { glimmt: true, pm: true }), "<b>− und +</b> halten,<br>bis Logo pulsiert")}
+        ${schritt(2, connexBild(2, gelb, { glimmt: true, lg: true }), "<b>Logo 5 s</b> halten,<br>bis es gelb wird")}
+        ${schritt(3, connexBild(3, gruen, { pm: true }), "<b>− und +</b> halten,<br>bis es ruhig ist")}
+      </div>
+      <div class="cx-richtig"><i></i>Richtig: grün, alle 8 s kurz gelb</div>`,
+    knoepfe: [{ text: "Schließen", wert: false, abbruch: true }, { text: "Erneut prüfen", wert: true, art: "primary", standard: true }] });
+  if (nochmal) aufnSprache("/api/sprache/sitzplatz", { aktion: "pruefen" });
 }
 function aufnSitzText(l) {
   return l.schritt === "pruefen" ? "Treiber wird geprüft …" : `Treiber wird von SSL geladen … ${Math.round((l.anteil || 0) * 100)} %`;
@@ -1030,6 +1063,7 @@ document.addEventListener("click", async (e) => {
   else if (act === "aufn-prompt") { e.preventDefault(); aufnPromptAus(t.dataset.name, t.dataset.quelle); }
   else if (act === "aufn-sitz-treiber") { e.preventDefault(); aufnSitzTreiber(); }
   else if (act === "aufn-sitz-anleitung") { e.preventDefault(); aufnSitzAnleitung(); }
+  else if (act === "aufn-sitz-connex") { e.preventDefault(); aufnSitzConnex(); }
   else if (act === "aufn-sitz-pruefen") { e.preventDefault(); aufnSprache("/api/sprache/sitzplatz", { aktion: "pruefen" }); }
   else if (act === "aufn-modelle") { e.preventDefault(); aufnSprache("/api/sprache/modelle"); }
   else if (act === "aufn-begriffe") { e.preventDefault(); aufnBegriffe(); }
