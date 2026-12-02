@@ -146,7 +146,7 @@ const ANLEITUNG = [
     ["<b>■ Beenden</b> – die genaue Mitschrift läuft danach von selbst. <b>🌙 Abend beenden</b> macht alles auf einmal: Aufnahme beenden, Kampf beenden, Sicherung anlegen."],
     ["<b>Protokoll:</b> Prompt kopieren, von Claude die Nacherzählung schreiben lassen, im Panel „Chronik der Abende“ einfügen und freigeben – die Handys sehen sie unter „Was bisher geschah“."],
     ["<b>📖 Chronik</b> (Panel „Chronik der Abende“): alle Abende am Stück, der neueste zuerst – auch zum Drucken oder als PDF. Am Handy: 📜 → „Alles am Stück lesen“."],
-    ["<b>Wer hat was gesagt?</b> Ordnet die Mitschrift selbst zu. Mit dem SSL Connex noch sicherer: „Immersive“ einschalten (im Setup-Menü das Logo 5 s halten, es wird gelb) und den SSL-Treiber installieren – dann zählt auch der Sitzplatz, und im Panel steht „Sitzplatz-Erkennung an“. Mikro während des Abends nicht verschieben."],
+    ["<b>Wer hat was gesagt?</b> Ordnet die Mitschrift selbst zu. Mit dem SSL Connex noch sicherer: „Immersive“ einschalten (− und + halten, bis das Logo pulsiert, dann Logo 5 s halten, bis es gelb wird) und den SSL-Treiber installieren – dann zählt auch der Sitzplatz, und im Panel steht „Sitzplatz-Erkennung an“. Mikro während des Abends nicht verschieben."],
   ], tipp: "Das Mikro mittig auf den Tisch – das bringt mehr als jede Einstellung." },
   { k: "handy", titel: "📱 Am Handy der Spieler", f: ["boegen", "notizen", "geld", "regeln"], schritte: [
     ["<b>📜 Charakterbogen</b>: einmal ausfüllen – im eigenen Zug stehen Parade, Robustheit, Waffen und Würfel-Tipps.", "boegen"],

@@ -1815,7 +1815,9 @@ class Sprache:
                 gestartet = self.mithoerer.starten(pfad)
             if gestartet:
                 g = self.mithoerer.geraet or {}
-                diag.log(f"RICHTUNG hört mit: {g.get('name')} [{g.get('api')}, {g.get('fs')} Hz]")
+                stumm = (self.einrichtung.zustand() or {}).get("stumm")
+                diag.log(f"RICHTUNG hört mit: {g.get('name')} [{g.get('api')}, {g.get('fs')} Hz]"
+                         + (" - Kapseln stumm (Immersive aus?)" if stumm else ""))
             else:
                 # Damit sich am echten Mikro nachsehen lässt, woran es lag
                 # (Immersive aus? Treiber fehlt? Gerät belegt?).

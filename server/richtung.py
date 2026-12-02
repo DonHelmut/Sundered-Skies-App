@@ -270,8 +270,30 @@ def uebersicht(neu: bool = False) -> dict:
             sd._initialize()     # noqa: SLF001
         namen = [str(g.get("name", "")).lower() for g in sd.query_devices() if g.get("max_input_channels", 0) > 0]
     except Exception:   # noqa: BLE001
-        return {"connex": False, "kapseln": False}
-    return {"connex": any(GERAET_NAME in n for n in namen), "kapseln": geraet_finden() is not None}
+        return {"connex": False, "kapseln": False, "stumm": False}
+    g = geraet_finden()
+    # Sechs Kanäle heißt noch nicht Kapseln: Windows' eigener Treiber meldet
+    # die Kanäle 3–6 immer, bei ausgeschaltetem Immersive kommt dort aber nur
+    # Stille. Sonst stand „4 Kapseln erkannt – bereit" da, und der Abend
+    # (27.11.2026) wurde ohne Sitzplatz aufgenommen.
+    stumm = g is not None and kapseln_stumm(g) is True
+    return {"connex": any(GERAET_NAME in n for n in namen), "kapseln": g is not None and not stumm,
+            "stumm": stumm}
+
+
+def kapseln_stumm(geraet: dict, oeffnen: Optional[Callable] = None) -> Optional[bool]:
+    """Eine halbe Sekunde in die Kapsel-Kanäle hören. True: dort nur Nullen
+    (Immersive aus - selbst ein leiser Raum rauscht hörbar über 1e-6).
+    None: ließ sich nicht öffnen - dann nichts behaupten."""
+    try:
+        import numpy as np
+        mach = oeffnen or _sd().InputStream
+        with mach(device=geraet["index"], channels=KAPSEL_AB + KAPSELN,
+                  samplerate=geraet["fs"], dtype="float32") as s:
+            daten, _ = s.read(int(geraet["fs"] * 0.5))
+        return float(np.abs(np.asarray(daten)[:, KAPSEL_AB:KAPSEL_AB + KAPSELN]).max()) < 1e-6
+    except Exception:   # noqa: BLE001 - Gerät belegt o.ä.: lieber nichts sagen
+        return None
 
 
 def geraete_text() -> str:

@@ -179,3 +179,49 @@ def test_geraet_finden_nimmt_nur_das_mikro_mit_einzelnen_kapseln(monkeypatch):
         raise OSError("PortAudio library not found")
     monkeypatch.setattr(R, "_sd", fehlt)
     assert R.geraet_finden() is None
+
+
+def test_kapseln_stumm_erkennt_immersive_aus():
+    """Windows' Treiber meldet 6 Kanäle auch ohne Immersive - dann nur Nullen
+    auf 3–6. Das darf nicht als „4 Kapseln erkannt" durchgehen."""
+    g = {"index": 0, "name": "SSL CONNEX", "fs": 1000, "kanaele": 6}
+
+    def strom(daten):
+        class S:
+            def __init__(self, **kw):
+                self.kw = kw
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self, n):
+                return daten[:n], False
+        return S
+    rausch = np.random.default_rng(1).normal(0, 1e-4, (500, 6)).astype(np.float32)
+    aus = rausch.copy()
+    aus[:, 2:] = 0
+    assert R.kapseln_stumm(g, strom(aus)) is True
+    assert R.kapseln_stumm(g, strom(rausch)) is False
+
+    def kaputt(**kw):
+        raise OSError("belegt")
+    assert R.kapseln_stumm(g, kaputt) is None
+
+
+def test_uebersicht_meldet_stumme_kapseln(monkeypatch):
+    class SD:
+        @staticmethod
+        def query_devices():
+            return [{"name": "Mikrofon (SSL CONNEX)", "max_input_channels": 6, "hostapi": 0, "default_samplerate": 48000}]
+
+        @staticmethod
+        def query_hostapis():
+            return [{"name": "Windows WASAPI"}]
+    monkeypatch.setattr(R, "_sd", lambda: SD)
+    monkeypatch.setattr(R, "kapseln_stumm", lambda g: True)
+    assert R.uebersicht() == {"connex": True, "kapseln": False, "stumm": True}
+    monkeypatch.setattr(R, "kapseln_stumm", lambda g: None)      # nicht zu öffnen: nichts behaupten
+    assert R.uebersicht() == {"connex": True, "kapseln": True, "stumm": False}
