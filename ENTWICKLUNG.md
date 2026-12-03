@@ -49,6 +49,23 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 03.12.2026: Durchleuchtung des installierten Ordners (ohne Versionssprung)
+
+Kalles Ordner (Jonsbo, Desktop\SunderedSkies-App) angesehen: 2.0.35, 1,2 GB,
+davon 938 MB Sprachmodelle (alle in Gebrauch), 174 MB `_internal`, 35 MB
+Auto-Sicherungen. Zwei Fehler gefunden und behoben:
+
+- **SL-Tab verband sich im Minutentakt neu** (Log 29.11.: 180× GETRENNT/
+  VERBUNDEN gm, „Leitung tot"). Chrome lässt Timer in Hintergrund-Tabs nur
+  einmal pro Minute laufen; der Heartbeat sah „60 s nichts gehört" und kappte
+  eine gesunde Leitung. Jetzt zählt erst ein unbeantworteter Ping (>3 s offen,
+  >9 s Stille) als tot. Beim Aufwecken des Handys wird sofort angeklopft und
+  nach 3,2 s nachgesehen – eine im Schlaf gestorbene Leitung fällt so weiter
+  schnell auf. TV-Ansicht gleich behandelt. Test: `tests/browser/test_herzschlag.py`.
+- **Bilder lagen doppelt** in `data/uploads` (3 von 10, bis 2,8 MB), jede
+  Auto-Sicherung packte sie mit. Upload-Name jetzt aus dem Inhalt (SHA-256),
+  gleiches Bild = eine Datei. Alte Namen bleiben gültig.
+
 ## 02.12.2026: Connex-Anleitung mit Bildern (Variante B)
 
 Kalle: „Da brauch ich in der App ne Anleitung für den SL." Vorgeschlagen A

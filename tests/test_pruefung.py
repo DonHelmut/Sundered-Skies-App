@@ -1,6 +1,7 @@
 """Prüfung 05.11.2026 („Überprüfe, was noch nicht geprüft wurde"): Lücken im
 LAN-Schutz, die die bisherigen Tests nicht abgedeckt haben."""
 import asyncio
+import json
 
 from server import app as A
 
@@ -43,6 +44,25 @@ def test_upload_name_muster():
     assert A.UPLOAD_NAME.match("0123456789abcdef0123456789abcdef.webp")
     for boese in (r"C:\Windows\win.ini", r"\Users\x.png", "../x.png", "a/b.png", "x.svg", "x.html"):
         assert not A.UPLOAD_NAME.match(boese), boese
+
+
+class _Datei:
+    def __init__(self, name, data):
+        self.filename, self._data = name, data
+
+    async def read(self):
+        return self._data
+
+
+def test_upload_gleiches_bild_nur_einmal(tmp_path, monkeypatch):
+    """Durchleuchtung 03.12.: in data/uploads lagen dieselben Bilder doppelt."""
+    monkeypatch.setattr(A, "UPLOAD_DIR", tmp_path)
+    hoch = lambda name, data: json.loads(asyncio.run(A.upload(None, _Datei(name, data))).body)["url"]
+    a = hoch("held.png", b"\x89PNG eins")
+    assert hoch("held-kopie.PNG", b"\x89PNG eins") == a
+    assert hoch("anders.png", b"\x89PNG zwei") != a
+    assert len(list(tmp_path.iterdir())) == 2
+    assert A.UPLOAD_NAME.match(a.rsplit("/", 1)[1])
 
 
 # --- Fremde Webseite im Browser des SL ist nicht der SL -------------------------
