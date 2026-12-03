@@ -39,6 +39,7 @@ function renderGM() {
       </div>
     </div>
     ${resume}
+    ${zugleisteSlHtml()}
     <div class="grid2">
       <div class="sp sp1" data-spalte="links">${spalte.links.map((k) => PANEL_BAU[k]()).join("")}</div>
       <div class="sp sp2" data-spalte="rechts">${spalte.rechts.map((k) => PANEL_BAU[k]()).join("")}</div>

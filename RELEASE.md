@@ -1,4 +1,4 @@
-# 2.0.36 – Gruppen auswählen ohne Klick-Marathon
+# 2.0.37 – Zug-Leiste mit Karten, schöneres Aufdecken
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
@@ -6,17 +6,12 @@
   für die Spieler. Bei jedem Release-PR neu schreiben.
 -->
 
-**Neu (Spielleiter)**
-- ✓ Figuren auswählen ohne Strg: Haken an der Figur anklicken, danach wählt jeder Klick weiter aus.
-- ⬚ Rahmen ziehen: auf freier Stelle im Kampfzonen-Board drücken und mehrere Figuren auf einmal einfangen.
-- Leiste für die Auswahl: direkt in eine Gruppe stecken, neue Gruppe, bewegen.
-- Ziehen in eine Gruppe deutlich sichtbar: große Felder, Gruppenfarbe, „＋3“.
+**Neu**
+- 🃏 Zug-Leiste: die Reihenfolge als Kartenreihe oben (Spielleiter unter dem Kopf, am Handy im ⚔ Kampf statt der „… ist dran“-Zeile). Wer dran ist, liegt groß und glüht, wer schon dran war, verblasst. Beim Weiterschalten rutscht sie weich weiter.
+- Erscheint erst, wenn die Karten ausgeteilt sind (am Handy erst nach dem eigenen Aufdecken), bei neuer Runde blendet sie aus und wieder ein. Nichts rückt dabei.
+- ✨ Aufdecken der eigenen Karte aufgewertet, alle 6 Stile: Lichtring, Lichthof und aufsteigende Glut, wenn die Karte liegt. Umdrehen mit Schwung, Abziehen hebt erst an, Lichtwisch mit Funkenspur, Risse vor dem Zersplittern, Glutnebel zerfließt nach oben, Kompassrose bei der Blende.
+- 📱 Am Handy steht die Initiative-Reihenfolge jetzt unter den Kampfzonen (die Zug-Leiste oben reicht meist).
 
-**Außerdem**
-- 🎙️ Connex einstellen mit Bildern: Knopf an der Sitzplatz-Zeile öffnet eine Schritt-für-Schritt-Anleitung, danach „Erneut prüfen“.
-- 🎙️ Stumme Connex-Kapseln werden jetzt erkannt statt „bereit“ zu melden.
-- 📜 Logbuch-Vorlage klappt auch mit Gemini („Kopieren & Gemini öffnen“); „Razgar von Jendrichingen“ bekommt nicht mehr jeden, der „von“ sagt.
-- 📱 Handy: „du warst schon dran“ / „du wartest ab“ statt falschem „du kommst als Nächstes“; letzter Treffer kommt nach Neuladen nicht nochmal.
-- Lesbare Schrift auf grünen/roten Knöpfen, Beute-Meldung „Je 25 Dreher an 3“.
-
-**Aktualisieren:** In der App auf „Jetzt aktualisieren“ tippen. Deine Daten bleiben erhalten.
+**Behoben**
+- Spielleiter-Fenster im Hintergrund verband sich jede Minute neu.
+- Dasselbe Bild zweimal hochgeladen lag doppelt im Ordner.

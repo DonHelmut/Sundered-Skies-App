@@ -363,11 +363,14 @@ def test_handy_springt_nicht_bei_aufdecken_dran_und_zustand(tisch):
     h.wait_for_timeout(800)
     me = h.js("App.state.combatants.find(c => c.playerId === App.myPlayerId).id")
     oben = lambda sel: round(h.js(f"document.querySelector('{sel}').getBoundingClientRect().top + scrollY"))  # noqa: E731
-    leiste = lambda: round(h.js("document.querySelector('.dran-leiste').getBoundingClientRect().height"))  # noqa: E731
+    # Im Kampf-Reiter steht seit 03.12.2026 die Zug-Leiste (Kartenreihe) an
+    # Stelle der Textzeile - auch sie hat EINE Höhe vor und nach dem Aufdecken.
+    leiste = lambda: round(h.js("document.querySelector('.zugleiste, .dran-leiste').getBoundingClientRect().height"))  # noqa: E731
     vorher, hoehe = oben(".req-knopf-huelle"), leiste()
     _aufdecken(h)
     h.wait_for_timeout(3500)
     assert oben(".req-knopf-huelle") == vorher, "Aufdecken schiebt die Seite"
+    assert leiste() == hoehe, "Zug-Leiste ändert beim Aufdecken ihre Höhe"
     tisch.gm({"type": "apply_hit", "id": me})
     h.warte_bis("() => !!document.querySelector('.zustand-schweb .kz-shaken')")
     assert oben(".req-knopf-huelle") == vorher, "Angeschlagen schiebt die Seite"
@@ -379,8 +382,9 @@ def test_handy_springt_nicht_bei_aufdecken_dran_und_zustand(tisch):
     assert oben(".order") == reihe, "Laufende Anfrage schiebt die Reihenfolge"
     tisch.gm({"type": "set_active", "id": me})
     tisch.gm({"type": "release"})
+    # Selbst dran: Ansicht „Mein Zug" mit der goldenen Textleiste (bewusst
+    # anders als die Kartenreihe, siehe oben).
     h.warte_bis("() => !!document.querySelector('.dran-leiste.ich')")
-    assert leiste() == hoehe, "Dran-Leiste ändert ihre Höhe"
 
 
 def test_studio_runde3_momente(tisch):
