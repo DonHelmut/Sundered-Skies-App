@@ -549,15 +549,10 @@ function renderZonesPanel() {
     blurAnon: !isGM,        // der SL soll seine verdeckten Gegner lesen können
     auswahl: isGM ? App.auswahl : null,
   });
-  // Rückmeldung zur Strg-Auswahl - sonst sammelt man blind.
-  const auswahlHinweis = (isGM && App.auswahl.size)
-    ? `<div class="auswahl-leiste">
-         <b>${App.auswahl.size} ausgewählt</b>
-         <span class="muted small">– einen davon auf eine Bahn ziehen, dann rücken alle</span>
-         <button class="ghost small" data-act="auswahl-gruppe">Gruppe daraus machen</button>
-         <button class="ghost small" data-act="auswahl-leeren">Auswahl aufheben</button>
-       </div>`
-    : "";
+  // Auswahl-Leiste (Kalle 29.11.2026): alles, was man mit den Gewählten tun
+  // kann, direkt als Knopf - vorher musste man sie noch auf ein Gruppenfeld
+  // ziehen. Die Zahl ist zugleich die Rückmeldung, sonst sammelt man blind.
+  const auswahlHinweis = (isGM && App.auswahl.size) ? auswahlLeisteHtml() : "";
   // Keine Gebrauchsanweisung unter dem Board (Kalle 25.11.2026: „over
   // explaining") - die Bahnen selbst sagen „→ hierher" / „🏃 Rennen" /
   // „✓ nochmal tippen". Nur „schon bewegt" erklärt, warum nichts geht.
@@ -568,6 +563,19 @@ function renderZonesPanel() {
   const grossesBoard = App.role !== "gm" && s.combatants.length > 12;
   return section("zones", `Kampfzonen${grossesBoard ? ` <span class="muted small">(${s.combatants.length} Figuren)</span>` : ""}`,
     `${target}${isGM ? gruppenAblageHtml() : ""}${auswahlHinweis}${controls}`, !grossesBoard);
+}
+
+function auswahlLeisteHtml() {
+  const farben = gruppenFarben();
+  const n = App.auswahl.size;
+  const zu = ((App.state && App.state.groups) || []).map((g) =>
+    `<button type="button" class="al-k" data-act="auswahl-zu" data-group="${g.id}" title="In „${esc(g.name)}“ stecken"><b class="al-punkt grp${farben[g.id]}"></b>${esc(g.name)}</button>`).join("");
+  return `<div class="auswahl-leiste">
+    <span class="al-zahl"><i>${n}</i> gewählt</span><span class="al-trenn"></span>
+    ${zu}<button type="button" class="al-k prim" data-act="auswahl-gruppe">＋ Neue Gruppe</button>
+    <select class="al-k" data-act="auswahl-bewegen" title="Alle Gewählten hierhin setzen"><option value="">Bewegen …</option>${zoneOptions(null)}</select>
+    <button type="button" class="al-x" data-act="auswahl-leeren" title="Auswahl aufheben (Esc)" aria-label="Auswahl aufheben">✕</button>
+  </div>`;
 }
 
 // Kleine Ablagefelder fuer Gruppen direkt unter dem Board - dort, wo Gegner und

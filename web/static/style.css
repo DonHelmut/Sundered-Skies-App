@@ -1568,17 +1568,6 @@ body.hat-leiste .wrap { padding-bottom: 96px; }
 
 /* Strg-Auswahl: eigene, deutlich andere Farbe (Blau). Die Akzentfarbe des
    jeweiligen Designs ging im Pergament-Look im Gold-Braun der Rahmen unter. */
-:root { --auswahl: #2b86ff; }
-.zone-token.ausgewaehlt .tdisc {
-  box-shadow: 0 0 0 3px var(--auswahl), 0 0 12px color-mix(in srgb, var(--auswahl) 70%, transparent);
-}
-.zone-token.ausgewaehlt .tname { color: var(--auswahl); font-weight: 800; }
-.auswahl-leiste {
-  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-  margin: 8px 0; padding: 8px 10px;
-  border: 1px solid var(--accent2); border-radius: 10px;
-  background: color-mix(in srgb, var(--accent2) 10%, transparent);
-}
 
 /* "danach:" in der SL-Leiste - wer als Naechstes dran ist */
 .al-naechster { color: var(--muted); font-size: 0.9rem; white-space: nowrap; margin-left: 6px; }
@@ -1748,8 +1737,6 @@ body.panel-zieht .grid2 .sp.leer::after {
 .auto-wert { font-size: 0.72rem; font-weight: 400; color: var(--muted); }
 
 /* Strg-Auswahl überall sichtbar: Zonen-Board, Gruppen-Kästen, Reihenfolge. */
-.zone-token.ausgewaehlt { outline: 2px solid var(--auswahl); outline-offset: 2px; border-radius: 999px;
-  background: color-mix(in srgb, var(--auswahl) 14%, transparent); }
 .grp-chip.ausgewaehlt {
   border-color: var(--auswahl); color: var(--auswahl); font-weight: 700;
   box-shadow: 0 0 0 2px var(--auswahl), 0 0 10px color-mix(in srgb, var(--auswahl) 55%, transparent);
@@ -1758,7 +1745,153 @@ body.panel-zieht .grid2 .sp.leer::after {
   outline: 3px solid var(--auswahl); outline-offset: -3px;
   background: color-mix(in srgb, var(--auswahl) 12%, transparent);
 }
-.auswahl-leiste { border-color: var(--auswahl) !important; }
+/* ===== Auswählen & Gruppieren (Kalle 29.11.2026: „AAA-Studio") ==========
+   Material wie der Kopf: Lederplatte mit Messinglinie, Zahl als Siegel.
+   Auswahlfarbe Lapis statt Signalblau - hebt sich vom Gold/Braun ab, ohne
+   wie ein Fremdkörper aus einer Büro-App zu wirken. Nur transform/opacity
+   werden animiert (kein box-shadow/filter, ruckelt am Laptop). */
+:root { --auswahl: #2f63c4; --lapis-hell: #5b8be0; --lapis-tief: #1b3a7a; }
+.auswahl-leiste {
+  --al-messing: var(--messing, var(--accent));
+  --al-leder: var(--leder, var(--bg2));
+  position: relative; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  width: fit-content; max-width: 100%; margin: 14px auto 4px; padding: 9px 12px 9px 10px;
+  color: #f1e2bd; border: 1px solid #1d0c04 !important; border-radius: 12px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .28 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, color-mix(in srgb, var(--al-leder) 80%, #8a4a22), var(--al-leder) 55%, color-mix(in srgb, var(--al-leder) 80%, #000));
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--al-leder) 90%, #000), inset 0 0 0 4px color-mix(in srgb, var(--al-messing) 70%, transparent),
+    0 14px 30px -12px rgba(30, 12, 0, 0.75), 0 2px 4px rgba(30, 12, 0, 0.35);
+  animation: leisteKommt 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+@keyframes leisteKommt { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+.auswahl-leiste .al-zahl { display: inline-flex; align-items: center; gap: 9px; padding-right: 4px;
+  font-family: var(--schrift-titel, Georgia, serif); font-variant: small-caps; letter-spacing: 0.05em; font-size: 1rem; color: #e8c674; }
+/* Siegel: Lapis mit Messingring, Zahl in Buchschrift. */
+.auswahl-leiste .al-zahl i { font-style: normal; min-width: 30px; height: 30px; padding: 0 7px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center; font-variant: normal;
+  font-family: var(--schrift, Georgia, serif); font-weight: 700; font-size: 1.05rem; color: #fff; letter-spacing: 0;
+  background: radial-gradient(circle at 35% 30%, var(--lapis-hell), var(--auswahl) 55%, var(--lapis-tief));
+  box-shadow: 0 0 0 2px var(--al-messing), 0 0 0 3px #1d0c04, inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 3px 6px rgba(0, 0, 0, 0.4); }
+.auswahl-leiste .al-trenn { width: 1px; align-self: stretch; margin: 2px;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--al-messing) 60%, transparent), transparent); }
+.auswahl-leiste .al-k { width: auto; min-width: 0; margin: 0; height: 32px; padding: 0 12px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+  font-family: var(--schrift, inherit); font-weight: 600; font-size: 0.92rem; color: #f6e8c8;
+  border: 1px solid color-mix(in srgb, var(--al-messing) 55%, transparent);
+  background: linear-gradient(180deg, rgba(255, 235, 190, 0.1), rgba(0, 0, 0, 0.12));
+  box-shadow: inset 0 1px 0 rgba(255, 235, 190, 0.12), 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: transform 0.12s, background-color 0.12s, border-color 0.12s; }
+.auswahl-leiste .al-k:hover { border-color: var(--al-messing); background-color: rgba(255, 235, 190, 0.1); transform: translateY(-1px); }
+.auswahl-leiste .al-k:active { transform: translateY(0); }
+/* Hauptknopf in Messing, wie ein Beschlag. */
+.auswahl-leiste .al-k.prim { color: #2a1206; font-weight: 700; border-color: #6e4a14;
+  background: linear-gradient(180deg, #f3d68c, #d0a24c 55%, #a9792c);
+  box-shadow: inset 0 1px 0 rgba(255, 250, 220, 0.7), inset 0 -1px 0 rgba(90, 50, 0, 0.35), 0 2px 4px rgba(0, 0, 0, 0.35); }
+.auswahl-leiste .al-k.prim:hover { background: linear-gradient(180deg, #f7df9e, #d8ac57 55%, #b0802f); }
+.auswahl-leiste select.al-k { appearance: none; -webkit-appearance: none; padding: 0 30px 0 13px;
+  width: auto; flex: none; max-width: 130px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23e8c674' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 12px center / 10px 6px no-repeat,
+    linear-gradient(180deg, rgba(255, 235, 190, 0.1), rgba(0, 0, 0, 0.12)); }
+.auswahl-leiste select.al-k option { color: #2a1c0c; background: #f3e9cf; }
+/* Gruppenfarbe als kleiner geschliffener Stein. */
+.auswahl-leiste .al-punkt { width: 11px; height: 11px; border-radius: 50%; display: inline-block;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--gf, #999) 40%, #fff), var(--gf, #999) 55%, color-mix(in srgb, var(--gf, #999) 60%, #000));
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45), 0 0 0 2px color-mix(in srgb, var(--al-messing) 50%, transparent); }
+.auswahl-leiste .al-x { width: 30px; height: 30px; margin: 0 0 0 2px; padding: 0; border-radius: 50%; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem; color: #e8c674;
+  border: 1px solid transparent; background: transparent; transition: background-color 0.12s, border-color 0.12s; }
+.auswahl-leiste .al-x:hover { border-color: color-mix(in srgb, var(--al-messing) 55%, transparent); background: rgba(255, 235, 190, 0.08); }
+
+/* Gewählte Figur: Lapisring um die Marke, Name in Lapis, zarte Tönung. */
+.zone-token.ausgewaehlt { outline: none; border-color: var(--auswahl);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--auswahl) 10%, var(--panel)), color-mix(in srgb, var(--auswahl) 18%, var(--panel)));
+  box-shadow: 0 0 0 1px var(--auswahl), 0 0 0 4px color-mix(in srgb, var(--auswahl) 22%, transparent), 0 4px 10px -4px color-mix(in srgb, var(--auswahl) 60%, transparent); }
+.zone-token.ausgewaehlt .tdisc { box-shadow: 0 0 0 2px var(--auswahl); }
+.zone-token.ausgewaehlt .tname { color: var(--lapis-tief); font-weight: 800; }
+body:not(.theme-pergament) .zone-token.ausgewaehlt .tname { color: var(--lapis-hell); }
+
+/* Haken-Münze an jeder Figur (nur SL): beim Drüberfahren sichtbar, und
+   sobald etwas gewählt ist, an allen. Klick darauf wählt statt Karte. */
+.zone-token .t-haken {
+  position: absolute; left: -8px; top: -8px; z-index: 3; width: 21px; height: 21px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fffaf0, #efe2c2 70%, #d9c497);
+  box-shadow: 0 0 0 1.5px var(--messing, #b8893c), 0 0 0 2.5px rgba(60, 30, 5, 0.55), 0 2px 4px rgba(40, 15, 0, 0.4);
+  opacity: 0; transform: scale(0.6); transition: opacity 0.14s, transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+/* Häkchen als Maske - scharf in jeder Größe, Farbe per background. */
+.zone-token .t-haken::after { content: ""; position: absolute; inset: 4px; background: transparent;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6.4l2.4 2.4 5.2-5.6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6.4l2.4 2.4 5.2-5.6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.zone-token:hover .t-haken, .zones-target.waehlt .zone-token .t-haken { opacity: 1; transform: none; }
+.zone-token .t-haken:hover::after { background: color-mix(in srgb, var(--auswahl) 55%, transparent); }
+.zone-token.ausgewaehlt .t-haken, .zone-token.lasso-drin .t-haken { opacity: 1; transform: none;
+  background: radial-gradient(circle at 35% 30%, var(--lapis-hell), var(--auswahl) 55%, var(--lapis-tief)); }
+.zone-token.ausgewaehlt .t-haken::after, .zone-token.lasso-drin .t-haken::after { background: #fff; }
+@media (hover: none) { .zone-token .t-haken { opacity: 0.9; transform: none; } }
+
+/* Lasso: feiner Lapisrahmen mit Eckwinkeln, wie ein Zuschnitt. */
+.zones-target.waehlbar { cursor: crosshair; }
+.zones-target.waehlbar .zone-token { cursor: pointer; }
+.lasso-rahmen { position: fixed; z-index: 80; pointer-events: none; border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--auswahl) 85%, transparent);
+  background:
+    linear-gradient(var(--auswahl), var(--auswahl)) top left / 12px 3px no-repeat,
+    linear-gradient(var(--auswahl), var(--auswahl)) top left / 3px 12px no-repeat,
+    linear-gradient(var(--auswahl), var(--auswahl)) top right / 12px 3px no-repeat,
+    linear-gradient(var(--auswahl), var(--auswahl)) top right / 3px 12px no-repeat,
+    linear-gradient(var(--auswahl), var(--auswahl)) bottom left / 12px 3px no-repeat,
+    linear-gradient(var(--auswahl), var(--auswahl)) bottom left / 3px 12px no-repeat,
+    linear-gradient(var(--auswahl), var(--auswahl)) bottom right / 12px 3px no-repeat,
+    linear-gradient(var(--auswahl), var(--auswahl)) bottom right / 3px 12px no-repeat,
+    linear-gradient(180deg, color-mix(in srgb, var(--auswahl) 9%, transparent), color-mix(in srgb, var(--auswahl) 16%, transparent));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45); }
+body.lasso-laeuft { user-select: none; }
+.zone-token.lasso-drin { border-color: var(--auswahl);
+  box-shadow: 0 0 0 1px var(--auswahl), 0 0 0 4px color-mix(in srgb, var(--auswahl) 22%, transparent); }
+
+/* Ziehen deutlicher: während eine Figur unterwegs ist, werden die
+   Gruppenfelder zu großen Plaketten; die unter der Maus füllt sich mit ihrer
+   Gruppenfarbe, hebt sich an und trägt das Siegel „＋3". */
+.grp1 { --gf: #e2703a; } .grp2 { --gf: #4aa3df; } .grp3 { --gf: #7cbf5a; }
+.grp4 { --gf: #c46bd4; } .grp5 { --gf: #d9b23c; } .grp6 { --gf: #56c8bd; }
+body.figur-zieht .grp-ablage-leiste { gap: 10px; padding: 12px; margin-top: 12px; border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  background: linear-gradient(180deg, rgba(60, 30, 5, 0.07), rgba(60, 30, 5, 0.12));
+  box-shadow: inset 0 2px 6px rgba(60, 30, 5, 0.18), 0 1px 0 rgba(255, 255, 255, 0.35); }
+body.figur-zieht .grp-ablage { position: relative; min-height: 50px; min-width: 104px; padding: 6px 16px; justify-content: center;
+  font-family: var(--schrift-titel, inherit); font-size: 1.02rem; letter-spacing: 0.02em; border-radius: 8px;
+  border: 1px solid var(--line); border-left: 6px solid var(--gf, var(--line));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 92%, #fff), var(--panel));
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--panel) 85%, #fff), inset 0 0 0 3px color-mix(in srgb, var(--line) 35%, transparent), 0 3px 8px -4px rgba(40, 15, 0, 0.5);
+  transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+body.figur-zieht .grp-ablage.grp-frei, body.figur-zieht .grp-ablage.grp-neu { border-left-width: 1px; border-style: dashed; }
+body.figur-zieht .grp-ablage.ablage-aktiv { transform: translateY(-3px) scale(1.06); color: #fff; outline: none; border-style: solid;
+  border-color: color-mix(in srgb, var(--gf, var(--accent2)) 60%, #000);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gf, var(--accent2)) 75%, #fff), var(--gf, var(--accent2)) 45%, color-mix(in srgb, var(--gf, var(--accent2)) 75%, #000));
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--gf, var(--accent2)) 60%, #fff), 0 10px 22px -8px color-mix(in srgb, var(--gf, var(--accent2)) 80%, #000);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35); }
+body.figur-zieht .grp-ablage.ablage-aktiv .muted { color: rgba(255, 255, 255, 0.85); }
+/* Siegel oben rechts: wie viele gerade dazukommen (bzw. „−" beim Herauslösen). */
+.grp-ablage[data-plus]::after { content: attr(data-plus); position: absolute; top: -11px; right: -11px;
+  min-width: 26px; height: 26px; padding: 0 6px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--schrift, Georgia, serif); font-weight: 700; font-size: 0.92rem; color: #fff; text-shadow: none;
+  background: radial-gradient(circle at 35% 30%, var(--lapis-hell), var(--auswahl) 55%, var(--lapis-tief));
+  box-shadow: 0 0 0 2px var(--messing, #b8893c), 0 3px 6px rgba(0, 0, 0, 0.4); }
+.zone-token.grp-leuchtet { border-color: var(--gf, var(--accent2));
+  box-shadow: 0 0 0 2px var(--gf, var(--accent2)), 0 0 0 5px color-mix(in srgb, var(--gf, var(--accent2)) 25%, transparent); }
+body.figur-zieht .zone-token.wird-gezogen { opacity: 0.3; }
+/* Zieh-Bild bei mehreren: Figur auf einem kleinen Stapel, Siegel mit der Zahl. */
+.zieh-geist { position: fixed; left: -1000px; top: -1000px; padding: 12px 14px 10px 6px; display: inline-flex; }
+.zieh-geist .zone-token { background: var(--panel);
+  box-shadow: 4px 4px 0 -1px var(--panel2), 4px 4px 0 0 var(--line), 8px 8px 0 -1px var(--panel2), 8px 8px 0 0 var(--line), 0 12px 20px -6px rgba(0, 0, 0, 0.45); }
+.zieh-geist .zone-token .t-haken { display: none; }
+.zieh-geist .zg-n { position: absolute; right: 0; top: 0; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center; color: #fff;
+  font: 700 0.95rem/1 var(--schrift, Georgia, serif);
+  background: radial-gradient(circle at 35% 30%, var(--lapis-hell), var(--auswahl) 55%, var(--lapis-tief));
+  box-shadow: 0 0 0 2px var(--messing, #b8893c), 0 3px 6px rgba(0, 0, 0, 0.4); }
 
 /* ⚙-Menü: QR-Code für Mitspieler (jedes Gerät). */
 .qr-teilen-knopf { display: block; width: 100%; margin-bottom: 8px; padding: 8px 10px; font-weight: 700;
