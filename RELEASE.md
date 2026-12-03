@@ -12,4 +12,11 @@
 - Leiste für die Auswahl: direkt in eine Gruppe stecken, neue Gruppe, bewegen.
 - Ziehen in eine Gruppe deutlich sichtbar: große Felder, Gruppenfarbe, „＋3“.
 
+**Außerdem**
+- 🎙️ Connex einstellen mit Bildern: Knopf an der Sitzplatz-Zeile öffnet eine Schritt-für-Schritt-Anleitung, danach „Erneut prüfen“.
+- 🎙️ Stumme Connex-Kapseln werden jetzt erkannt statt „bereit“ zu melden.
+- 📜 Logbuch-Vorlage klappt auch mit Gemini („Kopieren & Gemini öffnen“); „Razgar von Jendrichingen“ bekommt nicht mehr jeden, der „von“ sagt.
+- 📱 Handy: „du warst schon dran“ / „du wartest ab“ statt falschem „du kommst als Nächstes“; letzter Treffer kommt nach Neuladen nicht nochmal.
+- Lesbare Schrift auf grünen/roten Knöpfen, Beute-Meldung „Je 25 Dreher an 3“.
+
 **Aktualisieren:** In der App auf „Jetzt aktualisieren“ tippen. Deine Daten bleiben erhalten.
