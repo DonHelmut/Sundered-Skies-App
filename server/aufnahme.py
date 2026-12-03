@@ -32,6 +32,8 @@ import time
 from pathlib import Path
 from typing import Optional
 
+from .namen import _NIE, _TITEL
+
 # Dateiname = Startzeit, z. B. „2026-10-30_19-42". Mehr Zeichen sind nie
 # erlaubt - der Name kommt vom Browser zurück und landet in einem Pfad.
 _NAME_MUSTER = re.compile(r"^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}(-\d+)?$")
@@ -894,12 +896,13 @@ def sprecher_raten(transkript: str, meta: dict, bekannt: Optional[dict] = None) 
         return erg
     # Wörter, an denen man eine Figur erkennt: ihr Name (auch Teile:
     # „Korgo der Starke" -> korgo) und der Name des Spielers.
+    # Füll- und Titelwörter zählen nicht: „Razgar von Jendrichingen" gab
+    # sonst jedem Spieler, der „von" sagt, einen Punkt für Razgar - am
+    # Tisch bekam so der gesprächigste Spieler Razgars Namen.
     kennung = {}
     for f, sp in figuren.items():
-        w = {x.lower() for x in re.findall(r"\w+", f) if len(x) >= 3}
-        if sp:
-            w |= {x.lower() for x in re.findall(r"\w+", sp) if len(x) >= 3}
-        kennung[f] = w
+        w = {x.lower() for x in re.findall(r"\w+", f + " " + (sp or "")) if len(x) >= 3}
+        kennung[f] = w - _NIE - _TITEL
     punkte: dict[tuple, float] = {}
 
     def plus(sp, f, p):
@@ -1063,6 +1066,11 @@ def baue_prompt(meta: dict, transkript: str, extra: str = "", begriffe: Optional
         "- Antworte NUR mit dem Logbuch, beginnend mit der Titelzeile. Kein Vorspann, keine Bemerkungen "
         "über Transkript, Dateien, Teile oder Aufnahme, keine Rückfragen, kein Schlusswort.",
         "- Erzählt wie von einem Chronisten, der selbst dabei war – nie „im Transkript“, „die Aufnahme zeigt“ o. ä.",
+        # Gemini (der SL nimmt es, Kalle 02.12.2026) hängt an Text aus einer
+        # eingefügten Datei gern „[cite: 12]" an und packt Antworten mal in
+        # einen Code-Block - beides landete sonst so in der Chronik.
+        "- Schlichtes Markdown (# Titel, Absätze, **fett**). Keine Quellenangaben oder Zitiermarken wie "
+        "[cite: …], keine Zeitstempel, kein Code-Block, keine Tabellen.",
         "",
         # Kalle 28.11.2026: „das Mikro versteht in der Runde natürlich nicht
         # alles zu 100 %" - der erste echte Abend (27.11.) war voller Hörfehler,
@@ -1095,8 +1103,9 @@ def baue_prompt(meta: dict, transkript: str, extra: str = "", begriffe: Optional
          if sprecher else
          "- Sprecher heißen dort S00, S01 … und sind nur grob getrennt. Ordne sie über den Inhalt zu. "
          "Wer am meisten erzählt und NSCs spricht, ist der Spielleiter."),
-        "- Gespielt wird meist im Charakter: „ich gehe zur Tür und …“ heißt, die Figur des Sprechers "
-        "tut das. In der Nacherzählung mit dem Figurennamen in der dritten Person.",
+        "- Steht vor einer Zeile ein Figurenname („Korgo: …“), spricht der Spieler dieser Figur. Gespielt "
+        "wird meist im Charakter: „ich gehe zur Tür und …“ heißt, die Figur des Sprechers tut das. In der "
+        "Nacherzählung mit dem Figurennamen in der dritten Person.",
         "- Der Spielleiter spricht NSCs mit verstellter Stimme. Seine Zeilen (oder ein eigener Sprecher) "
         "können also NSC-Rede sein – im Protokoll dem NSC zuordnen, nicht als weitere Person.",
         "- Geld der Runde: Funken, Splitter, Dreher, Schicksal, Fater (je 100 vom Kleineren sind 1 vom "
@@ -1126,4 +1135,13 @@ def baue_prompt(meta: dict, transkript: str, extra: str = "", begriffe: Optional
                       "nicht noch einmal nacherzählen; Namen und Schreibweisen von dort übernehmen):",
                   "<<<", str(vorgeschichte["text"]).strip()[:VORGESCHICHTE_MAX], ">>>"]
     teile += ["", "TRANSKRIPT:", "<<<", sprecher_einsetzen(transkript.strip(), sprecher or {}), ">>>"]
+    # Der Auftrag noch einmal NACH dem langen Transkript: Gemini hält sich
+    # laut Google bei langem Text an das, was am Ende steht - oben allein
+    # vergaß es nach drei Stunden Abend die Form (Vorspann, zu lang).
+    # Claude schadet die Wiederholung nicht.
+    teile += ["", "AUFTRAG (gilt für alles oben):",
+              "Schreib jetzt das Logbuch dieses Abends nach den Regeln oben: Deutsch, Vergangenheit, "
+              "Figuren in der dritten Person, höchstens etwa 1000 Wörter, nichts erfinden. "
+              "Erste Zeile „# Titel“, dann direkt die Geschichte, am Ende kurz NSCs, Beute, offene Fäden. "
+              "Nur das Logbuch, kein Satz davor oder danach."]
     return "\n".join(teile) + "\n"

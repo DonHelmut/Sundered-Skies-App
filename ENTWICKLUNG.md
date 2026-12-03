@@ -49,6 +49,77 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 02.12.2026: Connex-Anleitung mit Bildern (Variante B)
+
+Kalle: „Da brauch ich in der App ne Anleitung für den SL." Vorgeschlagen A
+(Schritte direkt in der Zeile) und B (Knopf → Fenster), Kalle wählte **B**.
+Bilder: Projektordner `screenshots/connex-anleitung/`.
+
+- Kapseln stumm/fehlen → in der Sitzplatz-Zeile nur „Connex einstellen"
+  (statt Satz + „Erneut prüfen"). Fenster (`aufnSitzConnex`): drei gemalte
+  Draufsichten (`connexBild`, SVG: − Logo +, gelber Ring = hier drücken),
+  darunter „Richtig: grün, alle 8 s kurz gelb" mit blitzendem Punkt (nur
+  opacity). „Erneut prüfen" im Fenster.
+- Test: `tests/browser/test_connex_anleitung.py`.
+
+## Logbuch-Prompt für Gemini (02.12.2026, ohne Versionssprung)
+
+Kalle: „Der Prompt für das Logbuch muss auch in Gemini funktionieren, ich
+glaube das nutzt der SL. Zuweisung stimmt zu Charakteren aus der App?"
+
+- **Bug Sprecher-Zuordnung:** `sprecher_raten` erkannte Figuren auch an
+  Füllwörtern im Namen. „Razgar von Jendrichingen" → jedes „von" gab einen
+  Punkt für Razgar, der gesprächigste Spieler bekam seinen Namen. Jetzt ohne
+  `_NIE`/`_TITEL` aus `namen.py`. Test `test_fuellwort_im_figurennamen_zaehlt_nicht`.
+  Sonst passt die Kette: Vorstellungsrunde, Zug-Ereignisse und Prompt-Liste
+  nehmen alle den Figurennamen aus der Initiative.
+- **Prompt:** Auftrag noch einmal NACH dem Transkript (Google rät bei langem
+  Text: Frage ans Ende). Zitiermarken `[cite: …]`, Code-Block, Tabellen
+  verboten. Satz, dass „Korgo: …" der Spieler von Korgo ist. Weiter reiner
+  Text, keine XML-Tags.
+- **Einfügen:** `protokoll_saeubern` (game.py) nimmt Gemini-Zitiermarken und
+  ```-Zäune raus, sonst kein Titel aus „# …"; Anzeige filtert alte genauso.
+- **Dialog:** zusätzlich „📋 Kopieren & Gemini öffnen" (gemini.google.com/app).
+  Hinweis: Gratis-Gemini hat laut Google nur ~32k Token Kontext, ein ganzer
+  Abend ist mehr → Gemini mit Abo oder AI Studio, sonst geht Mitte verloren.
+
+## 02.12.2026: Sitzplatz-Erkennung meldete „bereit" bei stummen Kapseln
+
+Abend 27.11. am SL-Laptop mit Connex aufgenommen, Auswertung hatte keine
+Richtung. Zwei Fehler gefunden:
+
+- **Anleitung falsch:** „Logo 5 s halten" allein schaltet Immersive nicht ein.
+  Laut SSL-Handbuch erst ins Setup (− und + ~1 s halten, bis das Logo
+  pulsiert), dann Logo 5 s halten → gelb. Steht jetzt so im Panel, in der
+  Anleitung und im Hilfe-Text (`modi.js`). Bleibt im Mikro gespeichert.
+- **„4 Kapseln erkannt" war gelogen:** Windows' USB-Treiber meldet die Kanäle
+  3–6 immer, bei Immersive aus kommen dort nur Nullen. `richtung.kapseln_stumm`
+  hört beim Prüfen 0,5 s hinein; nur Nullen → „4 Kapseln stumm" + Immersive-
+  Hinweis statt „bereit". Lässt sich das Gerät nicht öffnen: nichts behaupten.
+  `log.txt`: „RICHTUNG hört mit … - Kapseln stumm (Immersive aus?)".
+- Ungeprüft: ob Windows' Treiber bei Immersive AN Ton auf 3–6 liefert (SSL-
+  Handbuch: Kanäle 3–6 nur mit ASIO-Treiber). Zeigt die Zeile nach dem
+  Einschalten weiter „stumm" → „⬇ SSL-Treiber".
+
+## Rundgang 01.12.2026: zwei Fehler am Handy
+
+SL + 3 Handys (320/390 px) einmal komplett durchgeklickt: Beitritt, Kampf,
+Treffer, Angeschlagen, Angriff melden, Abwarten, Kampf beenden, Heilen-Runde,
+Beute, Geld, Post, Notizen, Gruppe, Einstellungen, Aufnahme. Gefixt:
+
+- Platz-Zeile am Handy sagte „du kommst als Nächstes" auch, wenn man seinen
+  Zug schon hatte oder abwartet → jetzt „du warst schon dran" bzw.
+  „du wartest ab" (`sl.js`, Reihenfolge-Panel).
+- Nach dem Neuladen kam der letzte Treffer bzw. die letzte Heilung noch einmal
+  groß: Der erste Stand kommt vor dem Beitritt, ohne die Meldungen an mich -
+  der Merker stand auf 0. Merker jetzt ab `serverNow` beim Laden
+  (`render.js`, auch für Mimi). Test: `tests/browser/test_rundgang_1201.py`.
+- SL-Meldung nach „Beute verteilen" an mehrere: „Je 25 Dreher an 3 gegeben"
+  statt „25 Dreher gegeben" (las sich wie 25 insgesamt).
+- Volle Grün-/Rot-Knöpfe (`button.good`/`.bad`) erbten `--text`: in der hellen
+  Farbe Dunkelbraun auf Dunkelgrün, „Zug bestätigen ✓" kaum lesbar. Jetzt
+  helle Schrift (Ghost-Varianten ausgenommen).
+
 ## Überblick 30.09.2026 – was heute alles passiert ist (1.4 → 1.5.6)
 
 Für den anderen PC / Mitentwickler: ein Tag mit vielen kleinen Releases.

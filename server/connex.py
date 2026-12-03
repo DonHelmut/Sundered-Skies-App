@@ -141,7 +141,7 @@ class Einrichtung:
             return None
         g = self._geraete
         laden = self.laden
-        return {"connex": bool(g.get("connex")), "kapseln": bool(g.get("kapseln")),
+        return {"connex": bool(g.get("connex")), "kapseln": bool(g.get("kapseln")), "stumm": bool(g.get("stumm")),
                 # Nur was wirklich in der Registry steht. Früher galt „Kapseln zu
                 # sehen = Treiber da" - falsch: Windows' eigener USB-Treiber
                 # gibt sie auch her (Jonsbo, 16.11.2026).

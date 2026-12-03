@@ -525,7 +525,9 @@ function geldBuchen(was) {
   const was2 = b.art === "fater" ? `${n} Fater` : b.art === "los" ? `${n} × ${n === 1 ? "Los" : "Lose"} ${losName(b.nenner)}` : `${n.toLocaleString("de-DE")} ${stufeName(App.geld.stufe)}`;
   // Am Handy zeigt die Leiste unten (X-1) die Buchung, sobald der Server sie
   // hat - ein Toast dazu wäre doppelt.
-  if (App.role === "gm") toast(`✓ ${was2} ${verb}`);
+  // Mehrere Ziele bekommen jeder den Betrag - „25 Dreher gegeben" las sich wie
+  // 25 insgesamt (Rundgang 01.12.2026).
+  if (App.role === "gm") toast(`✓ ${b.ziele.size > 1 ? `Je ${was2} an ${b.ziele.size}` : was2} ${verb}`);
   App.geld.blatt = null;
   render();
 }

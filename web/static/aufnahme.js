@@ -171,7 +171,7 @@ function renderAufnahmePanel() {
     <div class="muted small hilfe" style="margin-top:6px; line-height:1.5">
       Nach „■ Aufnahme beenden“ schreibt die App von selbst genau mit (zwei
       Erkenner, dauert etwa so lang wie die Aufnahme – Laptop an lassen, über
-      Nacht geht) → „📝 Prompt“ → in Claude einfügen.
+      Nacht geht) → „📝 Prompt“ → in Claude oder Gemini einfügen.
     </div>`);
 }
 
@@ -221,7 +221,7 @@ function aufnZeileHtml(x, sp) {
     const wer = x.hatTranskript ? "genau" : x.hatLive ? "live" : "";
     if (wer) knoepfe.push(`<button class="ghost small" data-act="aufn-sprecher" data-quelle="${wer}" data-name="${esc(x.name)}" title="Sprecher S00, S01 … den Leuten am Tisch zuordnen – der Prompt nennt dann Namen">👥 Wer ist wer?</button>`);
     if (x.hatTranskript) {
-      knoepfe.push(`<button class="ghost small" data-act="aufn-prompt" data-quelle="genau" data-name="${esc(x.name)}" title="Prompt aus dem genauen Transkript – in Claude einfügen">📝 Prompt</button>`);
+      knoepfe.push(`<button class="ghost small" data-act="aufn-prompt" data-quelle="genau" data-name="${esc(x.name)}" title="Prompt aus dem genauen Transkript – in Claude oder Gemini einfügen">📝 Prompt</button>`);
     } else {
       // Wartet: läuft nach dem Ende der Aufnahme bzw. nach dem laufenden
       // Durchgang von selbst (server/sprache.py nach_aufnahme).
@@ -290,8 +290,10 @@ function aufnSitzHtml(sp) {
   // die Zeile behauptete trotzdem „SSL-Treiber installiert". Darum: Kapseln da
   // → bereit, kein Wort vom Treiber. Kapseln fehlen → zuerst Immersive (das
   // Wahrscheinlichere), der Treiber nur als zweiter Weg daneben.
-  const immersive = `<span class="muted">Am Mikro: Logo 5 s halten, bis es gelb leuchtet.</span>
-      <button class="ghost small" data-act="aufn-sitz-pruefen">Erneut prüfen</button>`;
+  // Kalle (02.12.2026, Variante B): nur ein Knopf, die Schritte mit Bildern im
+  // Fenster. Vorher stand ein Satz da - und der war falsch (ohne Setup-Schritt),
+  // darum lief der Abend 27.11. ohne Sitzplatz.
+  const immersive = `<button class="primary small" data-act="aufn-sitz-connex">Connex einstellen</button>`;
   let rest;
   if (e.kapseln) rest = `<span class="muted">bereit – zählt ab der nächsten Aufnahme mit</span>`;
   else if (aufnSitzLaedt(e)) {
@@ -311,8 +313,39 @@ function aufnSitzHtml(sp) {
   }
   return `<div class="aufn-mitschrift aufn-sitz small"><b>Sitzplatz-Erkennung</b>
     ${punkt(e.connex, "Connex erkannt")}
-    ${punkt(e.kapseln, e.kapseln ? "4 Kapseln erkannt" : "4 Kapseln fehlen")}
+    ${punkt(e.kapseln, e.kapseln ? "4 Kapseln erkannt" : e.stumm ? "4 Kapseln stumm" : "4 Kapseln fehlen")}
     ${rest}</div>`;
+}
+// Draufsicht aufs Connex: − Logo +, gelber Ring = hier drücken. Gemalt statt
+// Foto, damit Farbe des Logos und Finger-Stelle auf einen Blick stimmen.
+function connexBild(id, logo, { glimmt = false, pm = false, lg = false } = {}) {
+  const ring = (x, r, an) => an ? `<circle cx="${x}" cy="60" r="${r}" fill="none" stroke="#f5c542" stroke-width="2.5"/>` : "";
+  return `<svg viewBox="0 0 120 120" width="88" height="88" aria-hidden="true">
+    <defs><radialGradient id="cxk${id}" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#3b3f47"/><stop offset="1" stop-color="#16181c"/></radialGradient>
+      <radialGradient id="cxl${id}" r="50%"><stop offset="0" stop-color="${logo}" stop-opacity=".55"/><stop offset="1" stop-color="${logo}" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="60" cy="60" r="54" fill="url(#cxk${id})" stroke="#555b66" stroke-width="1.5"/>
+    <circle cx="60" cy="60" r="44" fill="none" stroke="#2b2e34"/>
+    ${glimmt ? `<circle cx="60" cy="60" r="24" fill="url(#cxl${id})"/>` : ""}
+    <circle cx="60" cy="60" r="13" fill="none" stroke="${logo}" stroke-width="3"/>
+    <text x="60" y="64" text-anchor="middle" font-family="Arial" font-weight="800" font-size="10" fill="${logo}">SSL</text>
+    <text x="30" y="66" text-anchor="middle" font-family="Arial" font-weight="700" font-size="18" fill="#c9ced6">−</text>
+    <text x="90" y="66" text-anchor="middle" font-family="Arial" font-weight="700" font-size="18" fill="#c9ced6">+</text>
+    ${ring(30, 11, pm)}${ring(90, 11, pm)}${ring(60, 19, lg)}
+  </svg>`;
+}
+// Schritte laut SSL-Handbuch: Immersive gibt es nur im Setup-Menü.
+async function aufnSitzConnex() {
+  const gruen = "#3ec46d", gelb = "#f5c542";
+  const schritt = (n, bild, text) => `<div class="cx-schritt"><b class="cx-nr">${n}</b>${bild}<div>${text}</div></div>`;
+  const nochmal = await dialog({ art: "hinweis", text: "Connex: Immersive einschalten",
+    inhalt: `<div class="cx-schritte">
+        ${schritt(1, connexBild(1, gruen, { glimmt: true, pm: true }), "<b>− und +</b> halten,<br>bis Logo pulsiert")}
+        ${schritt(2, connexBild(2, gelb, { glimmt: true, lg: true }), "<b>Logo 5 s</b> halten,<br>bis es gelb wird")}
+        ${schritt(3, connexBild(3, gruen, { pm: true }), "<b>− und +</b> halten,<br>bis es ruhig ist")}
+      </div>
+      <div class="cx-richtig"><i></i>Richtig: grün, alle 8 s kurz gelb</div>`,
+    knoepfe: [{ text: "Schließen", wert: false, abbruch: true }, { text: "Erneut prüfen", wert: true, art: "primary", standard: true }] });
+  if (nochmal) aufnSprache("/api/sprache/sitzplatz", { aktion: "pruefen" });
 }
 function aufnSitzText(l) {
   return l.schritt === "pruefen" ? "Treiber wird geprüft …" : `Treiber wird von SSL geladen … ${Math.round((l.anteil || 0) * 100)} %`;
@@ -339,7 +372,7 @@ async function aufnSitzAnleitung() {
     text: "Sitzplatz-Erkennung einrichten\nMit den vier Kapseln des SSL Connex erkennt die Mitschrift, wer wo sitzt. Einmal einrichten:",
     inhalt: `<div class="aufn-sitz-schritte">
         ${nr(e.connex, 1)}<div><b>Connex anschließen</b></div>
-        ${nr(e.kapseln, 2)}<div><b>Immersive einschalten</b><br><span class="muted small">Am Mikro: Logo 5 s halten, bis es gelb leuchtet.</span></div>
+        ${nr(e.kapseln, 2)}<div><b>Immersive einschalten</b><br><span class="muted small">Am Mikro: − und + halten, bis das Logo pulsiert. Dann Logo 5 s halten, bis es gelb leuchtet.</span></div>
         ${e.kapseln || e.treiber ? "" : `<b>3</b><div><b>Fehlen die Kapseln dann noch: SSL-Treiber</b><br><span class="muted small">Öffnet die Download-Seite von SSL. „SSL Windows ASIO/WDM Driver" laden, doppelklicken, durchklicken.</span>
           <br><a class="knopf primary small" href="${esc(e.seite)}" target="_blank" rel="noopener">Treiber bei SSL holen ↗</a></div>`}
       </div>`,
@@ -859,7 +892,7 @@ setInterval(async () => {
   const neu = st.sprache || {};
   const ne = (neu.richtung && neu.richtung.einrichtung) || {};
   const stand = JSON.stringify([!!neu.laden, neu.laden && neu.laden.fehler, neu.job && neu.job.name, neu.job && neu.job.fehler, neu.bereit,
-    ne.connex, ne.treiber, ne.kapseln, ne.laden && ne.laden.schritt, ne.laden && ne.laden.fehler]);
+    ne.connex, ne.treiber, ne.kapseln, ne.stumm, ne.laden && ne.laden.schritt, ne.laden && ne.laden.fehler]);
   Aufn.status = st;
   // Ein-Klick ging nicht: gleich die Anleitung zeigen (Kalle wählte „mit
   // Anleitung als Rückfall"), nicht nur einen Knopf dafür.
@@ -978,17 +1011,20 @@ async function aufnPromptAus(name, quelle) {
 async function aufnPromptZeigen(name, prompt) {
   aufnStatusLaden();
   const wahl = await dialog({
-    text: `Prompt fertig (${prompt.length.toLocaleString("de-DE")} Zeichen).\n\nIn Claude einfügen (Strg+V) – Claude schreibt daraus das Protokoll.`,
+    text: `Prompt fertig (${prompt.length.toLocaleString("de-DE")} Zeichen).\n\nIn Claude oder Gemini einfügen (Strg+V) – daraus wird das Protokoll.`,
+    // Der SL nimmt Gemini (Kalle 02.12.2026) - nur „Claude öffnen" hieß dort
+    // jedes Mal: Tab zu, Gemini selbst suchen.
     knoepfe: [
       { text: "Schließen", wert: null, abbruch: true },
       { text: "⬇ Als Datei", wert: "datei" },
+      { text: "📋 Kopieren & Gemini öffnen", wert: "gemini" },
       { text: "📋 Kopieren & Claude öffnen", wert: "kopieren", art: "primary", standard: true },
     ],
   });
-  if (wahl === "kopieren") {
+  if (wahl === "kopieren" || wahl === "gemini") {
     try {
       await navigator.clipboard.writeText(prompt);
-      window.open("https://claude.ai/new", "_blank", "noopener");
+      window.open(wahl === "gemini" ? "https://gemini.google.com/app" : "https://claude.ai/new", "_blank", "noopener");
     } catch { aufnPromptDatei(name, prompt); hinweis("Kopieren ging nicht – Prompt stattdessen als Datei gespeichert."); }
   } else if (wahl === "datei") {
     aufnPromptDatei(name, prompt);
@@ -1030,6 +1066,7 @@ document.addEventListener("click", async (e) => {
   else if (act === "aufn-prompt") { e.preventDefault(); aufnPromptAus(t.dataset.name, t.dataset.quelle); }
   else if (act === "aufn-sitz-treiber") { e.preventDefault(); aufnSitzTreiber(); }
   else if (act === "aufn-sitz-anleitung") { e.preventDefault(); aufnSitzAnleitung(); }
+  else if (act === "aufn-sitz-connex") { e.preventDefault(); aufnSitzConnex(); }
   else if (act === "aufn-sitz-pruefen") { e.preventDefault(); aufnSprache("/api/sprache/sitzplatz", { aktion: "pruefen" }); }
   else if (act === "aufn-modelle") { e.preventDefault(); aufnSprache("/api/sprache/modelle"); }
   else if (act === "aufn-begriffe") { e.preventDefault(); aufnBegriffe(); }
