@@ -77,6 +77,12 @@ stört, erst nach dem Austeilen, Übergang nicht starr").
 - Vorher/Nachher-Video: Projektordner `screenshots/aufdecken-2026-12-03/`.
 - Tests: `tests/browser/test_zugleiste.py`; test_design/test_countdown auf die
   Leiste umgestellt.
+- Kampfzonen-Ideen A–F (Bilder `screenshots/kampfzonen-2026-12-03/`): Kalle
+  wählte **D Nahkampf-Paare**, F Bewegungs-Spur gemerkt (nicht bauen), A/B/E
+  nicht. D: `nahkampfHtml()` in zones.js, Seiten `.nk-feind`/`.nk-freund` mit
+  ⚔, Überzahl = Differenz der stehenden Figuren der ganzen Seite (die Zonen
+  kennen keine Paare), max +4, Plakette `.nk-ueber` absolut (rückt nichts).
+  Test `test_nahkampf_paare.py`.
 - Handy: Bereich „Initiative-Reihenfolge“ steht jetzt unter den Kampfzonen
   (Kalle: die Leiste oben reicht). Gespeicherte Reihenfolgen werden einmal
   umgestellt (`localStorage handyBereicheZL`). test_mimi scrollt deshalb zur

@@ -5024,3 +5024,20 @@ body.theme-pergament .st-name { color: #5a1c0a; }
   .pracht { display: none; }
   #bigcard .flip.rv-flip.reveal-big .flip-inner { animation: none; }
 }
+
+/* ---- Nahkampf-Paare + Überzahl (2.0.37, Kalle 03.12.2026 Vorschlag D) ----
+   Seiten als eigene Gruppen mit ⚔ dazwischen; die Überzahl-Plakette liegt
+   absolut am Token, damit nichts rückt, wenn jemand dazukommt oder fällt. */
+.zone-band .nk-seite { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  padding: 7px 6px 3px; border-radius: 14px; min-width: 0; }
+.zone-band .nk-feind { background: rgba(143,36,20,.07); border: 1px solid rgba(143,36,20,.22); }
+.zone-band .nk-freund { background: rgba(47,95,184,.06); border: 1px solid rgba(47,95,184,.2); }
+.zone-band .nk-x { font-size: 1rem; color: #a5402a; line-height: 1; }
+.zone-token .nk-ueber { position: absolute; top: -8px; right: -5px; pointer-events: none;
+  font: 800 10px/15px "EB Garamond", Georgia, serif; color: #fff; white-space: nowrap;
+  padding: 0 5px; border-radius: 999px; box-shadow: 0 1px 3px rgba(0,0,0,.3);
+  background: linear-gradient(180deg, #c0412a, #8f2414); }
+.zone-token.player .nk-ueber { background: linear-gradient(180deg, #4f7fd6, #2f5fb8); }
+.zone-token .nk-ueber::after { content: " Überzahl"; }
+body:not(.sl-ansicht) .zone-band .nk-seite { gap: 4px; padding: 7px 4px 2px; }
+body:not(.sl-ansicht) .zone-token .nk-ueber::after { content: ""; }
