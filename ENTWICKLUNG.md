@@ -49,6 +49,19 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 02.12.2026: Connex-Anleitung mit Bildern (Variante B)
+
+Kalle: „Da brauch ich in der App ne Anleitung für den SL." Vorgeschlagen A
+(Schritte direkt in der Zeile) und B (Knopf → Fenster), Kalle wählte **B**.
+Bilder: Projektordner `screenshots/connex-anleitung/`.
+
+- Kapseln stumm/fehlen → in der Sitzplatz-Zeile nur „Connex einstellen"
+  (statt Satz + „Erneut prüfen"). Fenster (`aufnSitzConnex`): drei gemalte
+  Draufsichten (`connexBild`, SVG: − Logo +, gelber Ring = hier drücken),
+  darunter „Richtig: grün, alle 8 s kurz gelb" mit blitzendem Punkt (nur
+  opacity). „Erneut prüfen" im Fenster.
+- Test: `tests/browser/test_connex_anleitung.py`.
+
 ## Logbuch-Prompt für Gemini (02.12.2026, ohne Versionssprung)
 
 Kalle: „Der Prompt für das Logbuch muss auch in Gemini funktionieren, ich

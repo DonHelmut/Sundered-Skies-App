@@ -2706,6 +2706,18 @@ body.player #skinbar.open .skin-menu { max-width: min(300px, calc(100vw - 56px))
 .aufn-sitz-punkt.ok > i { background: var(--good); border-color: var(--good); }
 .aufn-sitz-schritte { display: grid; grid-template-columns: 28px 1fr; gap: 10px 6px; align-items: start; text-align: left; line-height: 1.5; }
 .aufn-sitz-ok { color: var(--good); }
+/* Connex-Anleitung: drei Kacheln nebeneinander, Nummer als Siegel oben links. */
+.cx-schritte { display: flex; justify-content: center; gap: 12px; margin: 4px 0 0; }
+.cx-schritt { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 122px;
+  padding: 14px 10px 12px; border: 1px solid var(--line); border-radius: 10px; text-align: center; font-size: 12.5px; line-height: 1.35; }
+.cx-nr { position: absolute; top: -9px; left: -9px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent); color: #fff; font-size: 12px; }
+.cx-richtig { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; font-size: 13px; }
+.cx-richtig > i { position: relative; width: 12px; height: 12px; border-radius: 50%; background: #3ec46d; }
+/* Gelbes Blitzen wie am Mikro: nur opacity animiert (sonst ruckelt es am Laptop). */
+.cx-richtig > i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #f5c542; animation: cx-blitz 2.4s infinite; }
+@keyframes cx-blitz { 0%, 82% { opacity: 0; } 88%, 100% { opacity: 1; } }
+@media (max-width: 520px) { .cx-schritte { flex-wrap: wrap; } }
 .aufn-sitz-schritte a.knopf { display: inline-block; margin-top: 6px; padding: 6px 12px; border-radius: 8px; text-decoration: none;
   background: var(--accent2); border: 1px solid var(--accent); color: var(--on-accent); font-weight: 700; }
 .aufn-job { display: inline-flex; align-items: center; gap: 6px; }
