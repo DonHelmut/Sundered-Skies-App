@@ -247,8 +247,11 @@ class Tisch:
         # myPlayerId zuerst: App.joined steht schon beim Tippen, und vor der
         # Antwort ist myPlayerId null - passend zu jedem GEGNER (playerId null).
         # Lud ein Test dann gleich neu, war der Beitritt nie gespeichert.
+        # 15 s statt 5: der Windows-Runner brauchte beim ersten Beitritt eines
+        # Moduls schon mal länger (CI 03.12.2026, test_geld_browser) - das
+        # ist nur die Obergrenze, gewartet wird nur so lange wie nötig.
         s.warte_bis("() => App.joined && App.myPlayerId && App.state && App.state.combatants.some("
-                    "c => c.playerId === App.myPlayerId)")
+                    "c => c.playerId === App.myPlayerId)", frist=15000)
         return s
 
     def handy_offen(self, groesse: str = "iphone", name: str = "Handy") -> Seite:

@@ -502,7 +502,12 @@ def test_notizen_studio_runde_2026_11_16(tisch):
     tisch.gm({"type": "message", "target": "all", "text": "Der Wirt lügt."})
     tisch.gm({"type": "protokoll_speichern", "text": "# Abend 1\nEs war Nacht.", "freigegeben": True})
     h.warte_bis("() => App.state.messages.length > 0")
-    h.js("() => { App.lastSeenMsgTs = Infinity; Prot.offen = false; render(); }")
+    # Erst warten, bis das Protokoll da ist, und es als „schon von selbst
+    # geöffnet" merken - sonst ging „Was bisher geschah" NACH dem Schließen
+    # noch auf und lag über dem Reiter (CI Windows 03.12.2026).
+    h.warte_bis("() => protokollListe().length > 0")
+    h.js("""() => { localStorage.setItem('protokollAuto', String(protokollNeuster()));
+        App.lastSeenMsgTs = Infinity; Prot.offen = false; render(); }""")
     h.reiter("notizen")
     # Komposer: „Für alle" in Worten, ↑ legt an; Gruppen-Notiz zeigt Schreiber.
     h.locator("[data-act=notiz-ziel][data-ziel=gruppe]").click()
