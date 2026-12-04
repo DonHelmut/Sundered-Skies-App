@@ -49,6 +49,33 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.38 (04.12.2026): Zustände mit Ablauf, Betäubt-Probe, Schrift am Handy
+
+Werktags-Vorschläge 04.12. (Bilder `screenshots/vorschlaege-2026-12-04/`):
+Kalle wählte **B** und **C**. **A Unser Schiff** gemerkt, nicht bauen – beim
+nächsten Mal als Steampunk-Luftschiff (Zeppelin wie die Hindenburg) zeichnen,
+das Segelschiff im Mockup „sieht komisch aus".
+
+- B Zustände (`server/game.py`): `ZUSTAND_BIS_ZUGENDE` = Verwundbar,
+  Abgelenkt. `_zustand_setzen` merkt in `status.bis[cond]` das Ziel in „Zügen
+  der Figur" (`c.zuege`): +1, im gerade laufenden eigenen Zug +2 (der zählt
+  nicht als „nächster"). `_zug_fertig` → `_zustaende_ablaufen` zählt hoch und
+  räumt fällige weg. Abwarten zählt nicht als Zugende. Alte Sitzungen ohne
+  `bis` behalten ihre Zustände (nichts Unbekanntes löschen).
+- Betäubt: `betaeubt_probe` (Handy nur eigene + wenn dran, `app.py`).
+  Geschafft = stunned weg + verwundbar bis Ende des nächsten Zugs; nicht
+  geschafft = `_zug_fertig` (betäubt kann nichts tun). Uhr wartet wie bei
+  Angeschlagen (`_probe_offen`). Handy: Daumen-Leiste mit Frage (vor allem
+  anderen), SL: „✦ geschafft / ✗" in der Aktionsleiste.
+- Chips: `zustandChip` (tisch.js) – Uhr-Ring + „bis Zugende" (am Handy-Kopf
+  nur die Uhr), Stern bei Betäubt.
+- C Schrift: `applySchrift` (start.js, läuft beim Laden), localStorage
+  `schrift`, Klasse auf `<html>`; CSS-`zoom` auf `body.player #app` 1.15 /
+  1.28 (nur #app: Dialoge/Blätter rechnen mit vh). Kopfleiste per Gegen-zoom normal groß (sonst nur „Te…"), `.handy-oben`/`.wrap`-Abstand dazu umgerechnet. Werte-Kacheln ohne
+  Versalien, sonst brach „ROBUSTHEIT" um. ⚙-Blatt: Gruppe „Schrift".
+- Tests: `tests/test_zustaende_ablauf.py`, `tests/browser/test_zustaende_schrift.py`
+  (kein waagrechtes Scrollen bei „Sehr groß" auf 375 px in allen Reitern).
+
 ## 04.12.2026: Nachttest – Talente robuster (ohne Versionssprung)
 
 Nachttest: Server-Tests, Browser-Tests und ein Durchspiel (SL + 3 Handys,

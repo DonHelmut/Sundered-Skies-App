@@ -207,6 +207,12 @@ CONDITIONS = {
     "stunned": "Betäubt",
 }
 
+# Zustände, die nach SWADE von selbst enden: „bis zum Ende seines nächsten
+# Zugs" (Abgelenkt, Verwundbar). Vorher blieben sie stehen, bis der SL sie
+# von Hand wegklickte - am Tisch vergaß man das, und Pirat 1 war in Runde 3
+# noch verwundbar (Werktags-Vorschlag B, Kalle 04.12.2026).
+ZUSTAND_BIS_ZUGENDE = ("vulnerable", "distracted")
+
 # Talent-Metadaten für die Oberfläche (Schlüssel -> Anzeigename + Hinweis).
 TALENTS: dict[str, dict[str, str]] = {
     "schnell": {"label": "Schnell", "kind": "draw"},
@@ -2239,7 +2245,52 @@ class Game:
             st["out"] = bool(a["out"])
         for cond in CONDITIONS:
             if cond in a:
-                st[cond] = bool(a[cond])
+                self._zustand_setzen(c, cond, bool(a[cond]))
+
+    def _zustand_setzen(self, c: dict, cond: str, an: bool) -> None:
+        """Zusatz-Zustand setzen. Abgelenkt/Verwundbar bekommen ein Ablauf-Ziel
+        in „Zügen der Figur": Ende des NÄCHSTEN Zugs. Läuft ihr Zug gerade,
+        zählt er nicht als nächster (sonst wäre ein im eigenen Zug erlittenes
+        „Verwundbar" schon am Ende desselben Zugs weg). Nochmal setzen
+        verlängert - wie am Tisch: ein neuer Test frischt es auf."""
+        st = c.setdefault("status", default_status())
+        st[cond] = an
+        bis = st.get("bis") if isinstance(st.get("bis"), dict) else {}
+        if cond in ZUSTAND_BIS_ZUGENDE:
+            if an:
+                laeuft = (self.phase == "running" and self.active_id
+                          and c in self.kartengruppe(self._combatant(self.active_id)))
+                bis[cond] = int(c.get("zuege") or 0) + (2 if laeuft else 1)
+            else:
+                bis.pop(cond, None)
+        st["bis"] = bis
+
+    def _zustaende_ablaufen(self, c: dict) -> None:
+        """Ein Zug der Figur ist zu Ende: Zähler hoch, fällige Zustände weg."""
+        c["zuege"] = int(c.get("zuege") or 0) + 1
+        st = c.get("status") or {}
+        bis = st.get("bis") if isinstance(st.get("bis"), dict) else {}
+        for cond, ziel in list(bis.items()):
+            if not isinstance(ziel, int) or ziel <= c["zuege"]:
+                st[cond] = False
+                bis.pop(cond, None)
+
+    def _do_betaeubt_probe(self, a: dict) -> None:
+        """Betäubt: Konstitutions-Probe zu Beginn des eigenen Zugs (SWADE).
+        Geschafft: nicht mehr betäubt, aber verwundbar bis zum Ende des
+        nächsten Zugs. Nicht geschafft: bleibt betäubt und kann nichts tun -
+        der Zug ist damit vorbei (ein Tipp statt Probe + „Zug beenden")."""
+        c = self._combatant(a.get("id"))
+        if not c or c["id"] != self.active_id:
+            return
+        st = c.get("status") or {}
+        if not st.get("stunned") or st.get("out"):
+            return
+        if a.get("geschafft"):
+            self._zustand_setzen(c, "stunned", False)
+            self._zustand_setzen(c, "vulnerable", True)
+        else:
+            self._zug_fertig()
 
     def _do_apply_hit(self, a: dict) -> None:
         """Ein Treffer nach Savage-Worlds-Logik in EINEM Klick:
@@ -3205,9 +3256,7 @@ class Game:
         muss erst die Erholungs-Probe würfeln. Dann wartet die Uhr, bis sie
         entschieden ist (_probe_pruefen)."""
         c = self._combatant(self.active_id) if self.active_id else None
-        st = (c or {}).get("status") or {}
-        if (c and self.funktion("wunden") and st.get("shaken") and not st.get("out")
-                and self.probe_verpatzt_id != c["id"]):
+        if c and self._probe_offen(c):
             self.probe_wartet_id = c["id"]
             self.timer_ends_at = None
         else:
@@ -3226,10 +3275,19 @@ class Game:
         if self.phase != "running" or self.active_id != pid:
             self.probe_wartet_id = None
             return
-        st = (self._combatant(pid) or {}).get("status") or {}
-        if not st.get("shaken") or st.get("out") or self.probe_verpatzt_id == pid:
+        if not self._probe_offen(self._combatant(pid)):
             self.probe_wartet_id = None
             self.timer_ends_at = self._uhr_ab_jetzt()
+
+    def _probe_offen(self, c: Optional[dict]) -> bool:
+        """Muss der Aktive erst würfeln, bevor seine Uhr läuft? Angeschlagen
+        (Erholung, solange nicht verpatzt) oder Betäubt (Konstitution)."""
+        st = (c or {}).get("status") or {}
+        if not c or st.get("out"):
+            return False
+        wackelt = self.funktion("wunden") and st.get("shaken") and self.probe_verpatzt_id != c["id"]
+        betaeubt = self.conditions_enabled and st.get("stunned")
+        return bool(wackelt or betaeubt)
 
     def _do_probe_verpatzt(self, a: dict) -> None:
         """Erholungs-Probe verpatzt: bleibt angeschlagen (darf sich nur noch
@@ -3269,6 +3327,7 @@ class Game:
             gruppe = self.kartengruppe(cur)
             for x in gruppe:
                 x["done"] = True
+                self._zustaende_ablaufen(x)
             self.active_id = gruppe[-1]["id"]
         self._weiter_nach_zug()
 

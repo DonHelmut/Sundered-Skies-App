@@ -5041,3 +5041,49 @@ body.theme-pergament .st-name { color: #5a1c0a; }
 .zone-token .nk-ueber::after { content: " Überzahl"; }
 body:not(.sl-ansicht) .zone-band .nk-seite { gap: 4px; padding: 7px 4px 2px; }
 body:not(.sl-ansicht) .zone-token .nk-ueber::after { content: ""; }
+
+/* --- Zusatz-Zustände mit Ablauf (Werktags-Vorschlag B, 04.12.2026) ------- */
+/* Uhr = endet von selbst am Ende des nächsten Zugs, Stern = Betäubt-Probe. */
+.zs-ablauf, .zs-betaeubt { display: inline-flex; align-items: center; gap: 5px; }
+.zs-ablauf em { font-style: normal; font-size: 0.82em; opacity: 0.7; margin-left: 2px; }
+.zs-uhr { flex: none; width: 11px; height: 11px; border-radius: 50%; display: inline-block;
+  background: conic-gradient(#b8432a 0 62%, rgba(184, 67, 42, 0.18) 62% 100%); box-shadow: 0 0 0 1px #7a1c0e; }
+.zs-stern { flex: none; width: 11px; height: 11px; display: inline-block; background: #c98a1c;
+  clip-path: polygon(50% 0, 61% 35%, 100% 38%, 69% 59%, 79% 100%, 50% 75%, 21% 100%, 31% 59%, 0 38%, 39% 35%); }
+.kz.zs-ablauf em { display: none; }   /* Handy-Kopf: schmal, die Uhr reicht */
+
+/* --- Schrift am Handy (Werktags-Vorschlag C, 04.12.2026) ------------------ */
+/* zoom statt rem: vergrößert Text und Trefferflächen gleich, nichts läuft
+   aus festen Höhen heraus. Nur #app - Dialoge/Blätter rechnen mit vh. */
+html.schrift-gross body.player #app { zoom: 1.15; }
+html.schrift-sehrgross body.player #app { zoom: 1.28; }
+/* Blasse, leere Zonen am dunklen Tisch kräftiger. */
+html.schrift-gross body.player .zone-band.empty,
+html.schrift-sehrgross body.player .zone-band.empty { opacity: 0.8; }
+.es-schrift { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px; }
+.es-schrift button { height: 64px; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border-radius: 10px; border: 1.5px solid color-mix(in srgb, var(--line) 80%, transparent); background: color-mix(in srgb, var(--panel) 60%, transparent);
+  color: var(--text); font-family: var(--schrift, Georgia, serif); }
+.es-schrift button span { font-weight: 700; line-height: 1; }
+.es-schrift button:nth-child(1) span { font-size: 15px; }
+.es-schrift button:nth-child(2) span { font-size: 20px; }
+.es-schrift button:nth-child(3) span { font-size: 25px; }
+.es-schrift button small { font-size: 0.78rem; color: var(--muted); }
+.es-schrift button.an { border-color: #5a1209; background: linear-gradient(180deg, #a8361f, #7a1c0e); color: #fff3df; box-shadow: 0 3px 0 #4a0f07; }
+.es-schrift button.an small { color: #f3d7b0; }
+/* Werte-Kacheln: bei großer Schrift brach „ROBUSTHEIT" mitten im Wort um -
+   ohne Versalien passt das Wort ganz in die Kachel. */
+html.schrift-gross body.player .zk-kachel span,
+html.schrift-sehrgross body.player .zk-kachel span { text-transform: none; letter-spacing: 0; overflow-wrap: normal; white-space: nowrap; font-size: 0.68rem; }
+html.schrift-sehrgross body.player .zk-kachel span { font-size: 0.6rem; }
+/* Kopfleiste wächst nicht mit: bei „Sehr groß" blieb auf kleinen Handys vom
+   Namen nur „Te…" - rechts liegen ⚙ und Protokolle außerhalb von #app (nicht
+   gezoomt), die Leiste hält ihnen festen Platz frei. Name, Bennies und Runde
+   sind dort ohnehin groß genug. zoom verschachtelt sich: 1.15 × 1/1.15 = 1. */
+html.schrift-gross body.player .handy-kopf { zoom: calc(1 / 1.15); }
+html.schrift-sehrgross body.player .handy-kopf { zoom: calc(1 / 1.28); }
+/* Was unter der (nicht gezoomten) Leiste klebt, rechnet in gezoomten px. */
+html.schrift-gross body.player .handy-oben { top: calc(46px / 1.15); }
+html.schrift-sehrgross body.player .handy-oben { top: calc(46px / 1.28); }
+html.schrift-gross body.player.mit-kopf .wrap { padding-top: calc(54px / 1.15); }
+html.schrift-sehrgross body.player.mit-kopf .wrap { padding-top: calc(54px / 1.28); }
