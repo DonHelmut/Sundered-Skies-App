@@ -44,6 +44,9 @@ function applySchrift(w) {
   if (!SCHRIFTEN.includes(w)) w = "normal";
   document.documentElement.classList.remove("schrift-gross", "schrift-sehrgross");
   if (w !== "normal") document.documentElement.classList.add("schrift-" + w);
+  // Markierung gleich umsetzen: das Einstellungen-Blatt wird beim Neuzeichnen
+  // nicht erneuert, und die alte Stufe blieb dunkel (Kalle 04.12.2026).
+  document.querySelectorAll("[data-act=schrift]").forEach((b) => b.classList.toggle("an", b.dataset.schrift === w));
 }
 applySchrift(schriftSetting());
 

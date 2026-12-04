@@ -49,6 +49,16 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.39 (04.12.2026): Einstellungen – Zurück-Knopf, Schrift-Markierung
+
+Kalle nach 2.0.38: „Bei der Schrift-Einstellung muss das Dunkle so markiert
+sein, was man ausgewählt hat. Und es fehlt der Zurück-Button."
+- Das Einstellungen-Blatt (#spieler-menue) wird beim Neuzeichnen nicht
+  erneuert → `applySchrift` setzt `.an` an den Knöpfen selbst (wie applySkin).
+- Kopf des Blatts: `zurueckKnopf("einst-zu")` links statt ✕ rechts, Kopf
+  `position: sticky` (das ✕ scrollte weg). Gewählte Stufe dunkleres Rot.
+- Test `test_schrift_markierung_und_zurueck`.
+
 ## 2.0.38 (04.12.2026): Zustände mit Ablauf, Betäubt-Probe, Schrift am Handy
 
 Werktags-Vorschläge 04.12. (Bilder `screenshots/vorschlaege-2026-12-04/`):
