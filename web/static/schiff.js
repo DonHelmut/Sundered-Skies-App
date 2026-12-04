@@ -218,9 +218,9 @@ function schiffKarteHtml() {
 function schiffStepper(feld, titel, wert) {
   // Bewusst kein <label>: ein Tipp auf die Überschrift löste sonst das „−" aus.
   return `<div class="ls-feld"><span>${titel}</span><span class="ls-st">
-    <button type="button" data-act="schiff-plus" data-feld="${feld}" data-plus="-1" aria-label="${titel} weniger">−</button>
+    <button type="button" data-act="schiff-plus" data-feld="${feld}" data-schritt="-1" aria-label="${titel} weniger">−</button>
     <input type="number" inputmode="numeric" min="0" value="${wert}" data-act="schiff-zahl" data-feld="${feld}">
-    <button type="button" data-act="schiff-plus" data-feld="${feld}" data-plus="1" aria-label="${titel} mehr">+</button></span></div>`;
+    <button type="button" data-act="schiff-plus" data-feld="${feld}" data-schritt="1" aria-label="${titel} mehr">+</button></span></div>`;
 }
 
 function renderSchiffPanel() {
@@ -274,7 +274,7 @@ document.addEventListener("click", (e) => {
   if (!s) return;
   if (act === "schiff-plus") {
     e.preventDefault();
-    gmAction({ type: "schiff", feld: t.dataset.feld, plus: Number(t.dataset.plus) });
+    gmAction({ type: "schiff", feld: t.dataset.feld, plus: Number(t.dataset.schritt) });
   } else if (act === "schiff-schaden") {
     const n = Number(t.dataset.n);
     // Noch mal auf den letzten vollen Kreis: wieder einen weniger.

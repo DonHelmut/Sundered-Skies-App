@@ -32,7 +32,7 @@ def test_schiff_sl_und_handy(tisch):
         sl.page.fill(sel, str(wert))
         sl.page.press(sel, "Tab")
     sl.warte_bis("() => App.state.schiff.lagerKlein === 6 && App.state.schiff.name === 'Sturmkrähe'")
-    sl.klick("[data-act=schiff-plus][data-feld=haelt][data-plus='1']")
+    sl.klick("[data-act=schiff-plus][data-feld=haelt][data-schritt='1']")
     sl.warte_bis("() => App.state.schiff.haelt === 4")
     # Schaden: zweiter Kreis = 2 Treffer, noch mal drauf = 1.
     sl.klick("[data-act=schiff-schaden][data-n='2']")
