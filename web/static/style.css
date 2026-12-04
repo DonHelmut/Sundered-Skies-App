@@ -5109,6 +5109,109 @@ html.schrift-sehrgross body.player .handy-oben { top: calc(46px / 1.28); }
 html.schrift-gross body.player.mit-kopf .wrap { padding-top: calc(54px / 1.15); }
 html.schrift-sehrgross body.player.mit-kopf .wrap { padding-top: calc(54px / 1.28); }
 
+/* ===== 👥 Unser Schiff (schiff.js, Kalle 04.12.2026) =====
+   Prachtkarte in Leder/Messing mit gezeichnetem Zeppelin. Fester Schein liegt
+   als Verlauf bzw. box-shadow - nichts davon ist animiert (ruckelt am Handy). */
+.ls-wrap { margin-top: 26px; }
+.ls-karte, .ls-sl { position: relative; border-radius: 14px; overflow: hidden; color: #f1e2bd;
+  background: linear-gradient(180deg, #3a1d0e, #24100a 50%, #170905);
+  box-shadow: 0 0 0 1px #2a1206, 0 0 0 3.5px #c8994a, 0 0 0 4.5px #4a2610, 0 22px 34px -14px rgba(30,10,0,.85); }
+.ls-karte { margin: 0 4px; }
+.ls-sl { margin: 4px; box-shadow: 0 0 0 1px #2a1206, 0 0 0 3px #c8994a, 0 0 0 4px #4a2610, 0 12px 24px -12px rgba(30,10,0,.7); }
+.ls-buehne { position: relative; height: 236px; overflow: hidden; background: #2b2c44; }
+.ls-sl .ls-buehne { height: 250px; }
+.ls-buehne > svg, .ls-buehne > .ls-foto { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ls-foto { object-fit: cover; }
+.ls-buehne::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 62%, rgba(23,9,5,.96)); }
+.ls-schild { position: absolute; z-index: 2; left: 8px; right: 8px; bottom: 10px; text-align: center; }
+.ls-schild b { display: block; font-family: "Cinzel", Georgia, serif; font-weight: 700; font-size: 1.75rem; letter-spacing: .07em; line-height: 1.05;
+  overflow-wrap: anywhere; filter: drop-shadow(0 2px 2px rgba(0,0,0,.85)); }
+.ls-messing { background: linear-gradient(180deg, #fff3c4 0%, #f0c96a 45%, #b07a26 70%, #f3d78a 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ls-schild small { display: block; margin-top: 2px; font-family: "EB Garamond", Georgia, serif; font-variant: small-caps; font-size: .95rem; letter-spacing: .1em; color: #e6cf9c; }
+.ls-medaillen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 14px 10px 6px; }
+.ls-med { text-align: center; min-width: 0; }
+.ls-ring { position: relative; width: 84px; height: 84px; margin: 0 auto; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 50%, #2a1408 0 58%, transparent 59%),
+    radial-gradient(circle at 34% 28%, #fff0b8, #d9a84c 32%, #7a5018 72%, #3e2606);
+  box-shadow: 0 4px 8px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.4); }
+.ls-ring::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; box-shadow: inset 0 2px 6px rgba(0,0,0,.8), 0 0 0 1px rgba(255,230,160,.25); }
+.ls-ring b { position: relative; font-family: "Cinzel", Georgia, serif; font-weight: 700; font-size: 1.6rem; line-height: 1; color: #ffe6a3; text-shadow: 0 1px 0 #000; }
+.ls-ring i { position: relative; font-style: normal; font-family: "EB Garamond", serif; font-size: .82rem; color: #c9ab72; margin-top: 1px; }
+.ls-med > span { display: block; margin-top: 7px; font-family: "EB Garamond", Georgia, serif; font-variant: small-caps; letter-spacing: .08em; font-size: .98rem; color: #e8c674; }
+.ls-zeile { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 60px; padding: 0 16px; border-top: 1px solid rgba(232,198,116,.14); }
+.ls-medaillen + .ls-zeile { margin-top: 8px; }
+.ls-l { font-family: "EB Garamond", Georgia, serif; font-variant: small-caps; letter-spacing: .09em; font-size: 1.08rem; color: #e8c674; }
+.ls-wert { display: inline-flex; align-items: center; gap: 6px; font-family: "EB Garamond", serif; font-size: 1.2rem; color: #fff1cc; }
+.ls-wert small { font-size: .92rem; color: #c9b083; }
+.ls-lager { display: flex; align-items: center; gap: 14px; }
+.ls-treffer { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.ls-pip { width: 34px; height: 34px; border-radius: 50%; position: relative; padding: 0; border: none; display: inline-block;
+  background: radial-gradient(circle at 50% 50%, #1a0c06 0 52%, transparent 54%), radial-gradient(circle at 35% 30%, #f6dc94, #a87a2c 60%, #4a2e0a);
+  box-shadow: 0 2px 4px rgba(0,0,0,.55); }
+.ls-pip.voll { background: radial-gradient(circle at 38% 32%, #ff8a5a 0, #c0301a 30%, #6a1206 52%, transparent 54%), radial-gradient(circle at 35% 30%, #f6dc94, #a87a2c 60%, #4a2e0a); }
+.ls-wrack { font-style: normal; font-family: "EB Garamond", serif; font-variant: small-caps; font-size: .92rem; letter-spacing: .06em; color: #a88a5a;
+  padding: 6px 11px; border-radius: 999px; border: 1px solid rgba(232,198,116,.25); background: transparent; }
+.ls-wrack.an { color: #fff3df; border-color: #4a0f07; background: linear-gradient(180deg, #a8361f, #6e1a0c); }
+.ls-teile { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 14px 14px; border-top: 1px solid rgba(232,198,116,.14); }
+.ls-teil { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 46px; padding: 0 10px; border-radius: 9px; border: none; text-align: left;
+  background: rgba(0,0,0,.25); box-shadow: inset 0 0 0 1px rgba(232,198,116,.22); font-family: "EB Garamond", serif; font-size: 1.08rem; color: #f1e2bd; }
+.ls-teil .nr { width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-content: center; font: 700 .8rem "Cinzel", serif; color: #2a1606;
+  background: radial-gradient(circle at 35% 30%, #fff0b8, #d9a84c 45%, #7a5018); }
+.ls-teil em { margin-left: auto; font-style: normal; font-size: .9rem; color: #9fbf6a; }
+.ls-teil.z-beschaedigt { background: linear-gradient(180deg, rgba(160,36,16,.35), rgba(90,16,6,.35)); box-shadow: inset 0 0 0 1px rgba(255,120,80,.45); }
+.ls-teil.z-beschaedigt .nr { background: radial-gradient(circle at 35% 30%, #ff9a6a, #c0301a 50%, #6a1206); color: #fff3df; }
+.ls-teil.z-beschaedigt em { color: #ffb08a; font-style: italic; }
+.ls-teil.z-zerstoert .nr { background: #3a3430; color: #d8cfc0; }
+.ls-teil.z-zerstoert em { color: #c9c0b0; font-style: italic; }
+.ls-kiste { display: inline-block; border-radius: 3px; background:
+  linear-gradient(90deg, transparent 46%, rgba(60,30,8,.6) 46% 54%, transparent 54%), linear-gradient(180deg, #c99a52, #8a5a26);
+  box-shadow: inset 0 0 0 1.5px #4a2a0c, 0 1px 2px rgba(0,0,0,.6); }
+.ls-kiste.g { width: 24px; height: 20px; } .ls-kiste.k { width: 15px; height: 13px; }
+/* SL */
+.ls-bildknoepfe { position: absolute; z-index: 3; left: 10px; top: 10px; display: flex; gap: 6px; }
+.ls-bildwahl { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font: 600 .8rem Inter, system-ui, sans-serif; color: #f6e8c8; padding: 7px 10px; border-radius: 8px;
+  background: rgba(20,8,4,.65); border: 1px solid rgba(232,198,116,.35); }
+.ls-bildwahl .ic { width: 15px; height: 15px; }
+.ls-form { padding: 14px 16px 4px; display: grid; gap: 10px; }
+.ls-kopf { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ls-feld { display: grid; gap: 3px; min-width: 0; }
+.ls-feld > span:first-child { font-family: "EB Garamond", serif; font-variant: small-caps; letter-spacing: .07em; font-size: .9rem; color: #d9b864; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ls-sl input.ls-in { height: 38px; width: 100%; border-radius: 7px; border: 1px solid rgba(232,198,116,.35); background: rgba(0,0,0,.3); color: #fff1cc; padding: 0 10px;
+  font-family: "EB Garamond", serif; font-size: 1.1rem; }
+.ls-sl input.ls-titel { font-family: "Cinzel", serif; font-weight: 700; letter-spacing: .05em; }
+.ls-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+.ls-st { display: grid; grid-template-columns: 34px 1fr 34px; height: 38px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(232,198,116,.35); background: rgba(0,0,0,.3); }
+.ls-st button { display: grid; place-content: center; padding: 0; min-height: 0; border: none; border-radius: 0; color: #f0d48a; font-size: 1.15rem; background: rgba(255,220,150,.06); }
+.ls-st button:first-child { border-right: 1px solid rgba(232,198,116,.2); } .ls-st button:last-child { border-left: 1px solid rgba(232,198,116,.2); }
+.ls-st input { width: 100%; min-width: 0; border: none; background: transparent; text-align: center; color: #fff1cc; font-family: "EB Garamond", serif; font-size: 1.15rem; padding: 0; -moz-appearance: textfield; }
+.ls-st input::-webkit-outer-spin-button, .ls-st input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.ls-unten { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-end; justify-content: space-between; }
+.ls-unten > .ls-feld { width: 170px; }
+.ls-schaden { display: flex; align-items: center; gap: 10px; min-height: 42px; }
+.ls-sl .ls-pip, .ls-sl .ls-wrack { cursor: pointer; }
+.ls-sl .ls-teile { padding: 4px 0 14px; border-top: none; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.ls-teil-platz { position: relative; }
+.ls-teil.offen { box-shadow: inset 0 0 0 1.5px #e8c674; }
+.ls-wahl { position: absolute; z-index: 6; left: 0; bottom: calc(100% + 8px); width: 190px; padding: 6px; border-radius: 10px; background: #2a1408;
+  box-shadow: 0 12px 28px rgba(0,0,0,.6), 0 0 0 1px #c8994a; }
+.ls-wahl::after { content: ""; position: absolute; bottom: -6px; left: 30px; width: 11px; height: 11px; background: #2a1408; transform: rotate(45deg); box-shadow: 1px 1px 0 #c8994a; }
+.ls-wahl button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: none; border-radius: 7px; background: transparent; font-family: "EB Garamond", serif; font-size: 1.05rem; color: #f1e2bd; text-align: left; }
+.ls-wahl button.an { background: linear-gradient(180deg, #a8361f, #6e1a0c); color: #fff3df; }
+.ls-wahl button i { width: 11px; height: 11px; border-radius: 50%; background: currentColor; opacity: .8; }
+.ls-wahl .z-heil i { color: #9fbf6a; } .ls-wahl .z-zerstoert i { color: #8a8070; }
+/* Allgemeine Knopf-Optik (Rahmen, Ecken, Innenabstand) hier nicht. */
+.ls-sl .ls-treffer button.ls-pip { padding: 0; border: none; border-radius: 50%; min-height: 0; }
+.ls-sl .ls-treffer button.ls-wrack { padding: 6px 11px; border-radius: 999px; min-height: 0; }
+.ls-sl .ls-treffer button.ls-wrack:not(.an) { border: 1px solid rgba(232,198,116,.25); background: transparent; }
+.ls-sl .ls-teile { grid-template-columns: 1fr 1fr; }
+.ls-sl button.ls-teil:hover { background: rgba(0,0,0,.35); }
+.ls-sl button.ls-teil.z-beschaedigt:hover { background: linear-gradient(180deg, rgba(160,36,16,.45), rgba(90,16,6,.45)); }
+.ls-karte .ls-treffer { gap: 6px; }
+.ls-karte .ls-pip { width: 30px; height: 30px; }
+.ls-karte .ls-wrack { padding: 5px 9px; }
+@media (max-width: 360px) { .ls-karte .ls-teile { grid-template-columns: 1fr; } }
+
 /* Einstellungen am Handy: „‹ Zurück" links oben wie in jedem Fenster, und der
    Kopf bleibt beim Scrollen stehen - das kleine ✕ rechts war weg, sobald man
    nach unten gescrollt hatte (Kalle 04.12.2026: „es fehlt der Zurück-Button"). */
@@ -5120,3 +5223,17 @@ body.player #skinbar.einst-blatt .es-kopf h3 { font-family: var(--schrift-titel,
 .es-schrift button.an { border-color: #3a0c04; background: linear-gradient(180deg, #8f2414, #5a1209); color: #fff3df;
   box-shadow: 0 3px 0 #2e0702, inset 0 0 0 2px rgba(255, 230, 190, 0.25); }
 .es-schrift button.an small { color: #f6dcb4; font-weight: 700; }
+/* Treffer-Moment am Handy (schiff.js): nur opacity/transform animiert. */
+.ls-moment { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 20px;
+  background: radial-gradient(circle at 50% 42%, rgba(110,24,8,.92), rgba(12,3,0,.97) 70%);
+  animation: ls-ein .25s ease-out; transition: opacity .45s; }
+.ls-moment.weg { opacity: 0; }
+.ls-moment-karte { width: min(340px, 100%); text-align: center; color: #f1e2bd; animation: ls-ruck .5s ease-out; }
+.ls-moment-karte svg { width: 100%; display: block; }
+.ls-moment-karte h3 { margin: 6px 0 2px; font: 700 2rem "Cinzel", Georgia, serif; letter-spacing: .06em; }
+.ls-moment-karte p { margin: 0 0 14px; font-family: "EB Garamond", serif; font-size: 1.25rem; color: #f0c9a0; }
+.ls-moment .ls-treffer { justify-content: center; }
+@keyframes ls-ein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ls-ruck { 0% { transform: translateX(0) scale(.92); } 20% { transform: translateX(-10px) rotate(-1.5deg); }
+  40% { transform: translateX(8px) rotate(1deg); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ls-moment, .ls-moment-karte { animation: none; } }

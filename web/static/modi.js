@@ -23,6 +23,7 @@ const MODUS_SCHALTER = {
     ["aufnahme", "🎙 Aufnahme", "Mitschrift und Nacherzählung des Abends"],
     ["notizen", "📝 Notizen", "Eigene und Gruppen-Notizen am Handy"],
     ["geld", "Geld", "Börse je Charakter und Gruppenkasse (Fater, Lose, Münzen)"],
+    ["schiff", "Unser Schiff", "Luftschiff der Gruppe: Werte, Schaden, Lager"],
     ["nachrichten", "✉ Nachrichten & Bilder", "SL flüstert, zeigt Bilder, TV-Bild"],
     ["boegen", "📜 Charakterbögen", "Bogen am Handy, Werte im eigenen Zug"],
     ["regeln", "📖 Regel-Spickzettel", "Regeln nachschlagen am Handy"],

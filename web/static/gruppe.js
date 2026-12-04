@@ -49,7 +49,7 @@ function gruppeSeiteHtml(mine) {
       <span class="gr-schild"><b>${esc(c.name)}</b>${gruppeUnterzeile(c) ? `<span>${gruppeUnterzeile(c)}</span>` : ""}</span></button>`;
   }).join("");
   return `<div class="gruppe"><h2 class="gr-titel">Die Gruppe</h2><div class="gr-zier"></div>
-    <div class="gr-grid">${karten}</div></div>`;
+    <div class="gr-grid">${karten}</div>${schiffKarteHtml()}</div>`;
 }
 
 // Ganze Seite über allem (außer Nachrichten und Rückfragen).

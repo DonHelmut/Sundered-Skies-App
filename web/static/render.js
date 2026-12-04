@@ -145,6 +145,8 @@ function render() {
     else if (neu && neu.ts > App._lastKampfTs) { App._lastKampfTs = neu.ts; showKampfToast(neu.text, neu.art); }
     // 💰 Geld bekommen/ausgegeben (geld.js lädt später - darum typeof).
     if (typeof geldMomentPruefen === "function" && funktionAn("geld")) geldMomentPruefen();
+    // 👥 Schiff getroffen (schiff.js lädt später - darum typeof).
+    if (typeof schiffMomentPruefen === "function") schiffMomentPruefen();
   }
 
   const prevRects = captureRects();
