@@ -58,6 +58,9 @@ sein, was man ausgewählt hat. Und es fehlt der Zurück-Button."
 - Kopf des Blatts: `zurueckKnopf("einst-zu")` links statt ✕ rechts, Kopf
   `position: sticky` (das ✕ scrollte weg). Gewählte Stufe dunkleres Rot.
 - Test `test_schrift_markierung_und_zurueck`.
+- CI hing 45 min: `opentelemetry-api` 1.46.0 (am selben Tag erschienen) bricht
+  FastAPIs Telemetrie (`get_logger()` TypeError) → jede Anfrage 500, Testserver
+  „kam nicht hoch". requirements.txt deckelt `opentelemetry-api<1.46`.
 
 ## 2.0.38 (04.12.2026): Zustände mit Ablauf, Betäubt-Probe, Schrift am Handy
 

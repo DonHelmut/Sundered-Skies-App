@@ -9,3 +9,4 @@
 **Behoben**
 - ⚙ Einstellungen am Handy: großer „‹ Zurück“-Knopf links oben, der beim Scrollen stehen bleibt (vorher nur ein kleines ✕, das wegscrollte).
 - Schrift: die gewählte Stufe ist sofort kräftig dunkel markiert (vorher blieb „Normal“ markiert).
+- Neue Version eines Fremd-Pakets (opentelemetry-api 1.46) ließ den Server jede Anfrage mit Fehler beantworten – auf die alte Version festgelegt.
