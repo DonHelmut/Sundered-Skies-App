@@ -37,6 +37,13 @@ def test_schiff_sl_und_handy(tisch):
     # Schaden: zweiter Kreis = 2 Treffer, noch mal drauf = 1.
     sl.klick("[data-act=schiff-schaden][data-n='2']")
     sl.warte_bis("() => App.state.schiff.schaden === 2")
+    # D: das Handy zeigt den Treffer kurz groß - und er verschwindet von selbst.
+    h.warte_bis("() => !!document.querySelector('.ls-moment')")
+    assert "Treffer!" in h.page.inner_text(".ls-moment")
+    if BILDER:
+        h.page.wait_for_timeout(600)
+        h.page.screenshot(path=f"{BILDER}/moment.png")
+    h.warte_bis("() => !document.querySelector('.ls-moment')", frist=6000)
     # Teil: Antrieb beschädigt über die kleine Auswahl.
     sl.klick("[data-act=schiff-teil-auf][data-teil=antrieb]")
     sl.klick("[data-act=schiff-teil][data-teil=antrieb][data-zustand=beschaedigt]")

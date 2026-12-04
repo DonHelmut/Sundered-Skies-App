@@ -5202,3 +5202,17 @@ body.player #skinbar.einst-blatt .es-kopf h3 { font-family: var(--schrift-titel,
 .es-schrift button.an { border-color: #3a0c04; background: linear-gradient(180deg, #8f2414, #5a1209); color: #fff3df;
   box-shadow: 0 3px 0 #2e0702, inset 0 0 0 2px rgba(255, 230, 190, 0.25); }
 .es-schrift button.an small { color: #f6dcb4; font-weight: 700; }
+/* Treffer-Moment am Handy (schiff.js): nur opacity/transform animiert. */
+.ls-moment { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 20px;
+  background: radial-gradient(circle at 50% 42%, rgba(110,24,8,.92), rgba(12,3,0,.97) 70%);
+  animation: ls-ein .25s ease-out; transition: opacity .45s; }
+.ls-moment.weg { opacity: 0; }
+.ls-moment-karte { width: min(340px, 100%); text-align: center; color: #f1e2bd; animation: ls-ruck .5s ease-out; }
+.ls-moment-karte svg { width: 100%; display: block; }
+.ls-moment-karte h3 { margin: 6px 0 2px; font: 700 2rem "Cinzel", Georgia, serif; letter-spacing: .06em; }
+.ls-moment-karte p { margin: 0 0 14px; font-family: "EB Garamond", serif; font-size: 1.25rem; color: #f0c9a0; }
+.ls-moment .ls-treffer { justify-content: center; }
+@keyframes ls-ein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ls-ruck { 0% { transform: translateX(0) scale(.92); } 20% { transform: translateX(-10px) rotate(-1.5deg); }
+  40% { transform: translateX(8px) rotate(1deg); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ls-moment, .ls-moment-karte { animation: none; } }

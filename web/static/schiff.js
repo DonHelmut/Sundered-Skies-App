@@ -303,3 +303,34 @@ document.addEventListener("change", (e) => {
     t.value = "";                    // dasselbe Bild nochmal wählen geht sonst nicht
   }
 });
+
+// D „Treffer-Moment" (Kalle 04.12.2026: „D übrigens auch gut"): trägt der SL
+// beim Schiff Schaden ein, zeigt jedes Handy kurz das getroffene Schiff groß.
+// Merker ab dem ersten Stand nach dem Laden - sonst käme der letzte Treffer bei
+// jedem Neuladen noch einmal (wie bei den Kampf-Meldungen, Rundgang 01.12.).
+function schiffMomentPruefen() {
+  const s = schiffStand();
+  if (!s || !s.name || !funktionAn("schiff")) { App._schiffSchaden = s ? s.schaden : undefined; return; }
+  const vorher = App._schiffSchaden;
+  App._schiffSchaden = s.schaden;
+  if (vorher === undefined || s.schaden <= vorher) return;
+  schiffMomentZeigen(s);
+}
+
+function schiffMomentZeigen(s) {
+  document.querySelectorAll(".ls-moment").forEach((e) => e.remove());
+  const wrack = schiffWrack(s);
+  const el = document.createElement("div");
+  el.className = "ls-moment" + (wrack ? " wrack" : "");
+  el.innerHTML = `<div class="ls-moment-karte">
+      <svg viewBox="0 0 400 190" aria-hidden="true">${schiffZeppelinSvg("lsm", s)}</svg>
+      <h3 class="ls-messing">${wrack ? "Wrack!" : "Treffer!"}</h3>
+      <p>${esc(s.name)}</p>
+      ${schiffTrefferHtml(s, false)}
+    </div>`;
+  el.addEventListener("click", () => el.remove());
+  document.body.appendChild(el);
+  if (navigator.vibrate) { try { navigator.vibrate([60, 40, 120]); } catch { /* egal */ } }
+  setTimeout(() => el.classList.add("weg"), 3200);
+  setTimeout(() => el.remove(), 3700);
+}

@@ -74,6 +74,9 @@ mit den vier Teilen aus B; Traggas/Kohle/Handling raus („zu kompliziert").
 - Handy: Karte im Reiter „Gruppe" unter den Mitspielern, nur Ansehen, erst
   sichtbar, wenn das Schiff einen Namen hat. SL: Panel „Unser Schiff" (links
   nach Geld), Zahlen per −/+ oder getippt, Teil antippen → kleine Auswahl.
+- D „Treffer-Moment“ (Kalle: „D übrigens auch gut“): steigt der Schaden, zeigt
+  jedes Handy ~3 s das getroffene Schiff groß („Treffer!“/„Wrack!“, Vibration),
+  antippen schließt. Merker ab dem ersten Stand, kein Wiederholen beim Neuladen.
 - Test: `tests/test_schiff.py`, `tests/browser/test_schiff_browser.py`.
 
 ## 2.0.39 (04.12.2026): Einstellungen – Zurück-Knopf, Schrift-Markierung

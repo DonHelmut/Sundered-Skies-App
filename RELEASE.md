@@ -9,3 +9,4 @@
 **Neu**
 - 👥 Unser Schiff: das Luftschiff der Gruppe im Reiter „Gruppe“ – Name, Art, Robustheit, Tempo, Crew, Proviant, Lager, Schaden bis zum Wrack und die Teile Hülle, Gondel, Antrieb, Steuer direkt am Schiff.
 - Der Spielleiter stellt alles im neuen Panel „Unser Schiff“ ein, auf Wunsch mit eigenem Bild.
+- Bekommt das Schiff einen Treffer, sehen es alle kurz groß am Handy.
