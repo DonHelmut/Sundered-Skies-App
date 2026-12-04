@@ -1,4 +1,9 @@
 fastapi>=0.110
+# opentelemetry-api 1.46.0 (04.12.2026) passt nicht zu FastAPIs eingebauter
+# Telemetrie: get_logger() mit neuer Signatur -> JEDE Anfrage 500, der Server
+# kam im CI nie hoch, und ein frisch gebautes Paket wäre tot gewesen.
+# Deckel weg, sobald FastAPI nachzieht (zum Prüfen: Testserver starten).
+opentelemetry-api<1.46
 python-multipart>=0.0.9
 uvicorn[standard]>=0.27
 qrcode>=7.4
