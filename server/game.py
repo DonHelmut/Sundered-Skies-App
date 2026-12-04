@@ -3092,7 +3092,10 @@ class Game:
         c = self._combatant(cid)
         if not c or not isinstance(talente, list):
             return
-        sauber = [t for t in dict.fromkeys(talente) if t in TALENTS]
+        # Nur Texte: ein Handy mit kaputtem Stand schickte sonst z. B. ein
+        # Objekt in der Liste, dict.fromkeys warf „unhashable" - die Talente
+        # blieben still ungespeichert (Nachttest 04.12.2026, Müll-Eingaben).
+        sauber = [t for t in dict.fromkeys(x for x in talente if isinstance(x, str)) if t in TALENTS]
         # Kühler Kopf und Sehr Kühler Kopf schließen sich aus - das stärkere gilt.
         if "sehr_kuehler_kopf" in sauber and "kuehler_kopf" in sauber:
             sauber.remove("kuehler_kopf")

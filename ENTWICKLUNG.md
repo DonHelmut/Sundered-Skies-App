@@ -76,6 +76,16 @@ das Segelschiff im Mockup „sieht komisch aus".
 - Tests: `tests/test_zustaende_ablauf.py`, `tests/browser/test_zustaende_schrift.py`
   (kein waagrechtes Scrollen bei „Sehr groß" auf 375 px in allen Reitern).
 
+## 04.12.2026: Nachttest – Talente robuster (ohne Versionssprung)
+
+Nachttest: Server-Tests, Browser-Tests und ein Durchspiel (SL + 3 Handys,
+Nahkampf-Überzahl, Zug-Leiste nach Neuladen/Neustart, WLAN weg) grün. Dazu
+alle Aktionen mit Müll-Werten beschossen: Nur `talente_setzen` war vom Handy
+aus angreifbar (Objekt in der Liste → „unhashable", Speichern scheiterte
+still). Jetzt zählen nur Texte; Test in `tests/test_stabilitaet.py`.
+SL-Aktionen mit falschen Typen werfen noch (strip/iter), die schickt aber nur
+der eigene Laptop – Fehler wird geloggt, Verbindung bleibt.
+
 ## 04.12.2026: Weniger rote Test-Mails (ohne Versionssprung)
 
 Kalle bekam oft „Tests: All jobs have failed". Ursache: wacklige Browser-Tests
