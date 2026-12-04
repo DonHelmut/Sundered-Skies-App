@@ -75,7 +75,8 @@ mit den vier Teilen aus B; Traggas/Kohle/Handling raus („zu kompliziert").
   sichtbar, wenn das Schiff einen Namen hat. SL: Panel „Unser Schiff" (links
   nach Geld), Zahlen per −/+ oder getippt, Teil antippen → kleine Auswahl.
 - D „Treffer-Moment“ (Kalle: „D übrigens auch gut“): steigt der Schaden, zeigt
-  jedes Handy ~3 s das getroffene Schiff groß („Treffer!“/„Wrack!“, Vibration),
+  jedes Handy ~3 s das getroffene Schiff groß („Treffer!“/„Wrack!“, ohne Vibration – Haptik-Muster
+  hatte Kalle früher abgewählt),
   antippen schließt. Merker ab dem ersten Stand, kein Wiederholen beim Neuladen.
 - Test: `tests/test_schiff.py`, `tests/browser/test_schiff_browser.py`.
 

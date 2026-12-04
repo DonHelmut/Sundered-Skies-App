@@ -330,7 +330,6 @@ function schiffMomentZeigen(s) {
     </div>`;
   el.addEventListener("click", () => el.remove());
   document.body.appendChild(el);
-  if (navigator.vibrate) { try { navigator.vibrate([60, 40, 120]); } catch { /* egal */ } }
   setTimeout(() => el.classList.add("weg"), 3200);
   setTimeout(() => el.remove(), 3700);
 }
