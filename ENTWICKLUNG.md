@@ -49,6 +49,20 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 04.12.2026: Weniger rote Test-Mails (ohne Versionssprung)
+
+Kalle bekam oft „Tests: All jobs have failed". Ursache: wacklige Browser-Tests
+auf dem Windows-Runner, jedes Mal ein anderer (Klick-Timeout, Wartefrist,
+Reihenfolge) – bei 670 Tests reicht ein Wackler für eine rote Mail. Dazu liefen
+überholte PR-Zwischenstände 20 min weiter.
+
+- `tests.yml`: `--reruns 2` (pytest-rerunfailures, in requirements-dev), echte
+  Fehler bleiben rot; `-rR` zeigt Wiederholte im Log. `concurrency` bricht alte
+  PR-Läufe beim neuen Commit ab (main nie). `timeout-minutes: 45`.
+- `conftest.py`: abgelehnter WebSocket beim Server-Neustart ist kein JS-Fehler
+  (machte `test_server_neustart_und_fortsetzen` zufällig rot).
+- Lokal unverändert: ohne `--reruns` sieht man Wackler direkt.
+
 ## 2.0.37 (03.12.2026): Zug-Leiste + Aufdecken aufgewertet
 
 Kalle: „Gibt es offizielle Apps, die so ähnlich sind? Lass dich inspirieren."
