@@ -135,9 +135,15 @@ class Seite:
         page.on("console", self._konsole)
 
     def _konsole(self, m):
-        # 404 auf favicon & Co. sind keine Programmfehler.
-        if m.type == "error" and "Failed to load resource" not in m.text:
-            self.fehler.append(f"{self.name} (Konsole): {m.text}")
+        # 404 auf favicon & Co. sind keine Programmfehler. Ebenso wenig der
+        # abgelehnte WebSocket, während der Server neu startet: Der Browser
+        # meldet jeden Wiederverbinde-Versuch als Konsolenfehler, sonst wurde
+        # test_server_neustart_und_fortsetzen je nach Timing rot (CI 03.12.).
+        if m.type != "error" or "Failed to load resource" in m.text:
+            return
+        if "WebSocket connection" in m.text and "ERR_CONNECTION_REFUSED" in m.text:
+            return
+        self.fehler.append(f"{self.name} (Konsole): {m.text}")
 
     # Kurzformen für die Tests
     def __getattr__(self, k):

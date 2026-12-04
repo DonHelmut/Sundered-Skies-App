@@ -6,3 +6,6 @@ pytest>=8
 # selbst holt einmalig: .venv\Scripts\python -m playwright install chromium
 # (macht run-tests.bat automatisch).
 playwright>=1.40
+# Nur für die CI (tests.yml): wacklige Browser-Tests dort bis zu 2x
+# wiederholen, statt den ganzen 20-min-Lauf rot zu mailen.
+pytest-rerunfailures>=14

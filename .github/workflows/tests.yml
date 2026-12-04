@@ -13,9 +13,17 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Neuer Commit im selben PR bricht den alten Lauf ab: Überholte Zwischenstände
+# liefen sonst 20 min weiter und mailten rot. main läuft nie abgebrochen.
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   pytest:
     runs-on: windows-latest
+    # Normal ~20 min; hängt ein Browser, nicht 6 h Runner verbrennen.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -26,5 +34,9 @@ jobs:
       - run: python -m pip install -r requirements.txt -r requirements-dev.txt
       # Chromium für die Browser-Tests (SL + Handys, tests/browser).
       - run: python -m playwright install chromium
-      - run: python -m pytest
+      # Browser-Tests wackeln auf dem Windows-Runner ab und zu (jedes Mal ein
+      # anderer, Timeout beim Klick o.ä.) – das waren fast alle roten Mails.
+      # Bis zu 2 Wiederholungen; echter Fehler bleibt rot. -rR listet die
+      # Wiederholten im Log, damit Wackler sichtbar bleiben.
+      - run: python -m pytest --reruns 2 --reruns-delay 2 -rR
 
