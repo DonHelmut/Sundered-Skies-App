@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import copy
+import hashlib
 import io
 from contextlib import asynccontextmanager
 import json
@@ -16,7 +17,6 @@ import os
 import re
 import threading
 import time
-import uuid
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -429,9 +429,13 @@ async def upload(request: Request, file: UploadFile):
     data = await file.read()
     if len(data) > 8 * 1024 * 1024:   # 8 MB Obergrenze
         return JSONResponse({"error": "too_large"}, status_code=413)
-    name = f"{uuid.uuid4().hex}{suffix}"
+    # Name aus dem Inhalt: dasselbe Bild zweimal hochgeladen liegt nur einmal da.
+    # Vorher Zufallsname - in Kalles data/uploads lag jedes dritte Bild doppelt
+    # (bis 2,8 MB), und jede Auto-Sicherung packte die Kopien mit ein.
+    name = f"{hashlib.sha256(data).hexdigest()[:32]}{suffix}"
     dest = UPLOAD_DIR / name
-    dest.write_bytes(data)
+    if not dest.is_file():
+        dest.write_bytes(data)
     return JSONResponse({"url": f"/uploads/{name}"})
 
 

@@ -8,27 +8,45 @@
 // --- Verbindung -------------------------------------------------------------
 
 // App-Heartbeat: erkennt eine tote Leitung (WLAN-Aussetzer) in Sekunden, statt
-// zu warten bis TCP von selbst zusammenbricht. Alle 4 s ein Ping; kommt >9 s
-// nichts mehr vom Server (auch kein Pong), Verbindung hart schließen -> Reconnect.
-// Bei flackerndem WLAN zählt jede Sekunde: je früher wir den Abriss bemerken,
-// desto früher läuft der Wiederaufbau - und desto kürzer steht das Spiel.
+// zu warten bis TCP von selbst zusammenbricht. Alle 4 s ein Ping; bleibt ein
+// Ping >3 s unbeantwortet und kam >9 s gar nichts vom Server, Verbindung hart
+// schließen -> Reconnect. Bei flackerndem WLAN zählt jede Sekunde: je früher
+// wir den Abriss bemerken, desto früher läuft der Wiederaufbau.
+// Tot ist die Leitung erst, wenn ein PING unbeantwortet blieb – nicht schon,
+// wenn lange nichts kam. Sonst: Chrome bremst Timer in Hintergrund-Tabs auf
+// einen Tick pro Minute; der SL-Tab sah dann bei jedem Tick „60 s Stille" und
+// kappte eine gesunde Leitung – Neuverbinden im Minutentakt, den ganzen Abend
+// (Log vom 29.11.: GETRENNT/VERBUNDEN gm jede Minute).
 let heartbeatTimer = null;
+let pingOffenSeit = 0;   // Zeitpunkt des ältesten unbeantworteten Pings (0 = keiner offen)
 function stopHeartbeat() { if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; } }
+function herzschlag() {
+  const ws = App.ws;
+  if (!ws || ws.readyState !== WebSocket.OPEN) return;
+  const jetzt = Date.now();
+  if (pingOffenSeit && (App.lastRecv || 0) >= pingOffenSeit) pingOffenSeit = 0;   // beantwortet
+  if (pingOffenSeit && jetzt - pingOffenSeit > 3000 && jetzt - (App.lastRecv || 0) > 9000) {
+    try { ws.close(); } catch { /* egal, wird ohnehin ersetzt */ }
+    // NICHT auf onclose warten: bei toter Leitung kommt das erst nach dem
+    // Schliess-Handshake, der ins Leere laeuft - so lange stuende alles still.
+    leitungVerloren(ws);
+    return;
+  }
+  if (!pingOffenSeit) pingOffenSeit = jetzt;
+  try { ws.send(JSON.stringify({ type: "ping" })); } catch { /* nächster Tick */ }
+}
 function startHeartbeat() {
   stopHeartbeat();
-  heartbeatTimer = setInterval(() => {
-    const ws = App.ws;
-    if (!ws || ws.readyState !== WebSocket.OPEN) return;
-    if (Date.now() - (App.lastRecv || 0) > 9000) {
-      try { ws.close(); } catch { /* egal, wird ohnehin ersetzt */ }
-      // NICHT auf onclose warten: bei toter Leitung kommt das erst nach dem
-      // Schliess-Handshake, der ins Leere laeuft - so lange stuende alles still.
-      leitungVerloren(ws);
-      return;
-    }
-    try { ws.send(JSON.stringify({ type: "ping" })); } catch { /* nächster Tick */ }
-  }, 4000);
+  pingOffenSeit = 0;
+  heartbeatTimer = setInterval(herzschlag, 4000);
 }
+// Handy aufgeweckt: sofort anklopfen und nach gut 3 s nachsehen, statt bis zum
+// nächsten Tick zu warten - eine im Schlaf gestorbene Leitung fällt so schnell auf.
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return;
+  herzschlag();
+  setTimeout(herzschlag, 3200);
+});
 
 // Hat das Handy still auf Mobilfunk umgeschaltet? Passiert, wenn das WLAN kein
 // Internet hat (Router lebt, Anbieter-Leitung tot): das Handy schickt dann alles
