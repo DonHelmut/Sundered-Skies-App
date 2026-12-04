@@ -4061,22 +4061,6 @@ body.sl-ansicht .grid2 details[data-sec="protokolle"]:not([open]) > .sec-head { 
 .g-rauch { animation: g-rauchen 3.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .g-rauch { animation: none; } }
 .handy-reiter button .g-fater { margin: -4px 2px -4px 0; vertical-align: middle; }
-.g-los { display: inline-flex; align-items: center; height: 26px; padding: 0 9px; box-sizing: border-box; border-radius: 3px;
-  background: linear-gradient(180deg, #fbf4e1, #ead9b0); color: #4a3210; font: 700 13px/1 Georgia, serif; white-space: nowrap;
-  box-shadow: inset 0 0 0 1px #b8955a, inset 0 0 0 3px #f8efd8, inset 0 0 0 4px rgba(184,149,90,.45), 0 1px 2px rgba(60,35,5,.35);
-  transition: transform .15s ease; }
-.g-los sup, .g-los sub { position: relative; font-size: .8em; line-height: 1; vertical-align: baseline; }
-.g-los sup { top: -.32em; } .g-los sub { top: .32em; }
-.g-los i { font-style: normal; opacity: .7; margin: 0 -.05em; }
-.g-los.klein { height: 20px; padding: 0 5px; font-size: 11px; }
-.g-los.gross { height: 40px; padding: 0 12px; font-size: 16px; }
-.g-los.wahl { transform: translateY(-3px); box-shadow: inset 0 0 0 2px #8a5a14, inset 0 0 0 4px #fff3d4, 0 0 0 3px #e2b54f, 0 6px 14px rgba(60,35,5,.45); }
-.g-los.weg { transform: translateY(-3px) rotate(-3deg); box-shadow: inset 0 0 0 2px #9a2f1a, inset 0 0 0 4px #fff3d4, 0 0 0 3px #d0644a, 0 6px 14px rgba(60,10,5,.45); }
-.g-los.anderer { background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); border-radius: 6px; }
-.g-facher { position: relative; width: 72px; height: 56px; display: inline-block; }
-.g-facher .g-los { position: absolute; left: 8px; top: 16px; transform-origin: 50% 120%; }
-.g-facher.leer { opacity: .35; }
-.g-los.blanko { width: 56px; }
 .g-bild.null { opacity: .4; }
 .g-stapel { position: relative; width: 60px; height: 56px; display: inline-block; }
 .g-stapel svg { position: absolute; }
@@ -4089,7 +4073,6 @@ body.sl-ansicht .grid2 details[data-sec="protokolle"]:not([open]) > .sec-head { 
 .g-sl-geld { display: inline-flex; align-items: center; }
 .g-seg.g-stufen { margin: 2px 0 8px; }
 .g-seg.g-stufen button { font-size: .82rem; gap: 4px; padding: 0 2px; min-height: 40px; }
-.g-los .g-muenze { vertical-align: middle; }
 
 .g-seite { padding: 0 2px 8px; }
 .g-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 14px; margin: 8px 0 10px;
@@ -4166,18 +4149,6 @@ body.sl-ansicht .grid2 details[data-sec="protokolle"]:not([open]) > .sec-head { 
   border: 0; box-shadow: inset 0 0 0 1px var(--line); color: var(--text); }
 .g-stepper button:disabled { opacity: .35; }
 .g-stepper b { font: 700 2.2rem Georgia, serif; min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; }
-.g-ablage { display: flex; flex-wrap: wrap; gap: 12px 10px; justify-content: center; align-items: center; min-height: 58px; padding: 12px; border-radius: 14px;
-  background: radial-gradient(130% 90% at 50% 0%, #4a3721, #1d130a); box-shadow: inset 0 0 0 1px rgba(214,170,90,.55); }
-.g-ablage-leer { color: #bfa271; font-size: .85rem; }
-.g-los-platz { position: relative; padding: 0; border: 0; background: none; box-shadow: none; }
-.g-los-platz:hover, .g-los-platz:active { background: none; }
-.g-anz { position: absolute; right: -8px; top: -9px; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px;
-  background: #e2c27d; color: #2a1a08; font: 800 12px/22px system-ui, sans-serif; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,.4); }
-.g-anz.sel { background: #c0503a; color: #fff; }
-.g-losraster { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.g-losraster button { padding: 0; border: 0; background: none; box-shadow: none; min-width: 0; }
-.g-losraster button:hover, .g-losraster button:active { background: none; }
-.g-losraster .g-los { width: 100%; justify-content: center; font-size: 15px; padding: 0 2px; }
 .g-wofuer { display: block; width: 100%; box-sizing: border-box; margin-top: 12px; border-radius: 12px; padding: 12px 14px; font-size: 1rem;
   background: var(--input-bg); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); color: var(--text); }
 .g-zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
@@ -4776,7 +4747,7 @@ body.theme-pergament .st-name { color: #5a1c0a; }
 .g-menge.wechsel { color: var(--muted); gap: 3px; }
 .g-menge.wechsel i { font-style: normal; margin: 0 2px; }
 
-/* --- 💰 Geld-Moment am Handy (Kalle 28.11.2026: M-A, M-B für Fater/Lose, X-1) ----
+/* --- 💰 Geld-Moment am Handy (Kalle 28.11.2026: M-A, M-B für Fater, X-1) ----
    Nur transform/opacity animiert (kein filter, kein box-shadow animiert). */
 @keyframes gm-rein { from { transform: translateY(-120%); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes gm-raus { to { transform: translateY(-120%); opacity: 0; } }
@@ -4798,7 +4769,7 @@ body.theme-pergament .st-name { color: #5a1c0a; }
 .gm-brief.weg { animation: gm-raus .4s ease-in forwards; }
 .gm-brief .gm-bild { position: relative; width: 64px; height: 64px; display: grid; place-items: center; flex: none; }
 .gm-brief .gm-bild::before { content: ""; position: absolute; inset: -10px; border-radius: 50%; background: radial-gradient(circle, rgba(255,210,120,.5), transparent 65%); }
-.gm-brief .gm-bild > svg, .gm-brief .gm-bild > .gm-los { position: relative; }
+.gm-brief .gm-bild > svg { position: relative; }
 .gm-t { flex: 1; min-width: 0; }
 .gm-t small { display: block; font-family: Cinzel, serif; letter-spacing: .22em; font-size: .68rem; color: #d9b06a; text-transform: uppercase; }
 .gm-t b { display: block; font-family: Cinzel, serif; font-size: 1.55rem; color: #ffe3a0; line-height: 1.1; margin-top: 2px; overflow-wrap: anywhere; }
@@ -4817,8 +4788,6 @@ body.theme-pergament .st-name { color: #5a1c0a; }
 .gm-glanz { position: absolute; top: 30px; left: 50%; width: 200px; height: 200px; margin-left: -100px; border-radius: 50%;
   background: radial-gradient(circle, rgba(255,226,150,.7), rgba(255,190,80,.14) 45%, transparent 70%); }
 .gm-ding { position: relative; height: 200px; display: grid; place-items: center; animation: gm-ding .7s cubic-bezier(.2,.9,.3,1.2) both; }
-.gm-los { display: inline-block; transform: scale(calc(var(--gm-px, 54px) / 54px)); }
-.gm-schatz .gm-los { transform: scale(2.1); }
 .gm-ueber { position: relative; font-family: Cinzel, serif; letter-spacing: .32em; font-size: .82rem; color: #e7c27a; margin-top: 6px; text-transform: uppercase; animation: gm-hoch .5s .25s both; }
 .gm-gross { position: relative; font-family: Cinzel, serif; font-weight: 700; font-size: 2.6rem; line-height: 1.05; color: #ffe3a0; margin-top: 6px;
   text-shadow: 0 2px 0 #6b3a0c, 0 0 24px rgba(255,200,90,.45); animation: gm-hoch .5s .35s both; }
@@ -4835,7 +4804,6 @@ body.theme-pergament .st-name { color: #5a1c0a; }
 .gm-leiste b { font-family: Inter, system-ui, sans-serif; font-weight: 700; font-size: .95rem; color: #f3c9a0; }
 .gm-leiste b.plus { color: #cfe3a0; }
 .gm-leiste i { color: #cdb48c; overflow: hidden; text-overflow: ellipsis; }
-.gm-leiste .gm-los { transform: scale(.55); margin: -8px -10px; }
 @media (prefers-reduced-motion: reduce) {
   .gm-strahlen, .gm-funke { animation: none; }
   .gm-brief, .gm-ding, .gm-ueber, .gm-gross, .gm-linie, .gm-von, .gm-rest { animation-duration: .01s; }

@@ -1109,7 +1109,7 @@ def baue_prompt(meta: dict, transkript: str, extra: str = "", begriffe: Optional
         "- Der Spielleiter spricht NSCs mit verstellter Stimme. Seine Zeilen (oder ein eigener Sprecher) "
         "können also NSC-Rede sein – im Protokoll dem NSC zuordnen, nicht als weitere Person.",
         "- Geld der Runde: Funken, Splitter, Dreher, Schicksal, Fater (je 100 vom Kleineren sind 1 vom "
-        "Größeren); Lose sind Scheine über einen Teil davon.",
+        "Größeren).",
         "- Zeitstempel [hh:mm:ss] (falls vorhanden) zählen ab Beginn der Aufnahme.",
     ]
     if namen:

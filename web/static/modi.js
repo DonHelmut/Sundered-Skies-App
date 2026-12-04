@@ -22,7 +22,7 @@ const MODUS_SCHALTER = {
   abend: [
     ["aufnahme", "🎙 Aufnahme", "Mitschrift und Nacherzählung des Abends"],
     ["notizen", "📝 Notizen", "Eigene und Gruppen-Notizen am Handy"],
-    ["geld", "Geld", "Börse je Charakter und Gruppenkasse (Fater, Lose, Münzen)"],
+    ["geld", "Geld", "Börse je Charakter und Gruppenkasse (Fater und Geld in Stufen)"],
     ["nachrichten", "✉ Nachrichten & Bilder", "SL flüstert, zeigt Bilder, TV-Bild"],
     ["boegen", "📜 Charakterbögen", "Bogen am Handy, Werte im eigenen Zug"],
     ["regeln", "📖 Regel-Spickzettel", "Regeln nachschlagen am Handy"],
@@ -153,7 +153,7 @@ const ANLEITUNG = [
     ["<b>📷 Foto vom Papierbogen</b>: wer auf Papier spielt, fotografiert den Bogen im Reiter „📷 Foto“ – du siehst ihn über 📜 an der Figur.", "boegen"],
     ["<b>☀ Bildschirm bleibt an</b>, solange gekämpft wird (abschaltbar im ⚙ am Handy)."],
     ["<b>📝 Notizen</b>: eigene (nur man selbst sieht sie) und 👥 Gruppen-Notizen für alle.", "notizen"],
-    ["<b>Geld</b>: Börse je Charakter + 👥 Gruppenkasse (Fater, Lose, Münzen). Handy-Reiter „Geld“; Beute verteilen im Panel „Geld“.", "geld"],
+    ["<b>Geld</b>: Börse je Charakter + 👥 Gruppenkasse (Fater und Geld in Stufen). Handy-Reiter „Geld“; Beute verteilen im Panel „Geld“.", "geld"],
     ["<b>📖 Regeln</b>: Spickzettel für den eigenen Zug.", "regeln"],
   ] },
   { k: "sichern", titel: "🛟 Sichern & Netzwerk", schritte: [
