@@ -247,11 +247,14 @@ document.addEventListener("click", (e) => {
       App.kontextMenue = { id, x: Math.round(r.right - 340), y: Math.round(r.bottom + 4) };
       render();
     },
-    "leiste-einstellungen": () => { App.leisteEinstellungen = !App.leisteEinstellungen; App.trefferWahl = false; render(); },
-    "leiste-mehr": () => { App.leisteMehr = !App.leisteMehr; if (!App.leisteMehr) App.leisteEinstellungen = false; render(); },
+    // ⋯-Menü, Kampf-Einstellungen und Treffer-/Heilungs-Wahl schweben alle
+    // über der Leiste - immer nur eins offen. Sonst blieb das ⋯-Menü nach
+    // „Kampf-Einstellungen" stehen und verdeckte das Fenster (04.12.2026).
+    "leiste-einstellungen": () => { App.leisteEinstellungen = !App.leisteEinstellungen; App.trefferWahl = false; App.leisteMehr = false; render(); },
+    "leiste-mehr": () => { App.leisteMehr = !App.leisteMehr; App.leisteEinstellungen = false; App.trefferWahl = false; render(); },
     // App.trefferWahl: false | "treffer" | "heil" - dieselbe Ziel-Liste
-    "treffer-wahl": () => { App.trefferWahl = App.trefferWahl === "treffer" ? false : "treffer"; App.trefferSteigerung = 0; App.leisteEinstellungen = false; render(); },
-    "heil-wahl": () => { App.trefferWahl = App.trefferWahl === "heil" ? false : "heil"; App.leisteEinstellungen = false; render(); },
+    "treffer-wahl": () => { App.trefferWahl = App.trefferWahl === "treffer" ? false : "treffer"; App.trefferSteigerung = 0; App.leisteEinstellungen = false; App.leisteMehr = false; render(); },
+    "heil-wahl": () => { App.trefferWahl = App.trefferWahl === "heil" ? false : "heil"; App.leisteEinstellungen = false; App.leisteMehr = false; render(); },
     "treffer-auf": () => {
       const n = target.dataset.n;
       trefferAuf(id, e.shiftKey, n === "s" ? "s" : n == null ? undefined : parseInt(n, 10) || 0);
@@ -600,6 +603,7 @@ document.addEventListener("keydown", (e) => {
     e.preventDefault();
     App.trefferWahl = App.trefferWahl === "treffer" ? false : "treffer";   // „Ziel": wen trifft der Aktive?
     App.leisteEinstellungen = false;
+    App.leisteMehr = false;
     render();
   }
 });
