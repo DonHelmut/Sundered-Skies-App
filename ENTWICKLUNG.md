@@ -49,6 +49,37 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.40 (04.12.2026): Unser Schiff – Steampunk-Luftschiff
+
+Kalle: „Unser Schiff" (am 04.12. gemerkt) noch mal, aber als AAA-Steampunk-
+Luftschiff wie die Hindenburg, nicht als Segelschiff. Vorschläge A Prachtkarte,
+B Bauplan, C Brücke (Bilder `screenshots/luftschiff-2026-12-04/`). Gewählt: **A**
+mit den vier Teilen aus B; Traggas/Kohle/Handling raus („zu kompliziert").
+
+- Server: `server/schiff.py` (prüfen/ändern), `game.schiff` in `data/schiff.json`,
+  in Sicherung + Import, Bild zählt beim Aufräumen als benutzt. SL-Aktion
+  `schiff` (werte / feld+plus / teil+zustand / bild) – wie Geld kein Undo-Ziel
+  und keine „erste Aktion". 🎛-Schalter `schiff`.
+- Felder nach Kalle: Name, Art, Robustheit + Panzer, Tempo, Proviant (Tage),
+  Crew von voll, Lager groß/klein, Schaden. Wie viele Treffer das Schiff aushält,
+  stellt der SL ein (`haelt`, 1–10); Schaden = haelt + 1 heißt Wrack (SWADE:
+  Fahrzeuge haben Wunden, danach Wrack). „Trefferpunkte" und „Schaden" als EINE
+  Leiste gelesen.
+- Teile Hülle/Gondel/Antrieb/Steuer: heil / beschädigt / zerstört, als Marken
+  1–4 direkt am gezeichneten Schiff.
+- `web/static/schiff.js`: Zeppelin + Himmel als SVG (keine Bilddatei; ein
+  eigenes Bild des SL ersetzt die Zeichnung). Risse/Rauch je Schaden, Antrieb
+  raucht wenn nicht heil, Wrack kippt das Schiff. CSS-Präfix `ls-` (`sf-` war
+  schon vom Beitritt-Panel belegt).
+- Handy: Karte im Reiter „Gruppe" unter den Mitspielern, nur Ansehen, erst
+  sichtbar, wenn das Schiff einen Namen hat. SL: Panel „Unser Schiff" (links
+  nach Geld), Zahlen per −/+ oder getippt, Teil antippen → kleine Auswahl.
+- D „Treffer-Moment“ (Kalle: „D übrigens auch gut“): steigt der Schaden, zeigt
+  jedes Handy ~3 s das getroffene Schiff groß („Treffer!“/„Wrack!“, ohne Vibration – Haptik-Muster
+  hatte Kalle früher abgewählt),
+  antippen schließt. Merker ab dem ersten Stand, kein Wiederholen beim Neuladen.
+- Test: `tests/test_schiff.py`, `tests/browser/test_schiff_browser.py`.
+
 ## 2.0.39 (04.12.2026): Einstellungen – Zurück-Knopf, Schrift-Markierung
 
 Kalle nach 2.0.38: „Bei der Schrift-Einstellung muss das Dunkle so markiert

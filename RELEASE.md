@@ -1,4 +1,4 @@
-# 2.0.39 – Einstellungen am Handy: Zurück-Knopf, Schrift-Auswahl sichtbar
+# 2.0.40 – Unser Schiff: Steampunk-Luftschiff der Gruppe
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
@@ -6,9 +6,7 @@
   für die Spieler. Bei jedem Release-PR neu schreiben.
 -->
 
-**Behoben**
-- ⚙ Einstellungen am Handy: großer „‹ Zurück“-Knopf links oben, der beim Scrollen stehen bleibt (vorher nur ein kleines ✕, das wegscrollte).
-- Schrift: die gewählte Stufe ist sofort kräftig dunkel markiert (vorher blieb „Normal“ markiert).
-- Neue Version eines Fremd-Pakets (opentelemetry-api 1.46) ließ den Server jede Anfrage mit Fehler beantworten – auf die alte Version festgelegt.
-- Connex: die 4 Kapseln werden mit SSL-Treiber über ASIO erkannt.
-- Kampf-Einstellungen werden nicht mehr vom ⋯-Menü verdeckt.
+**Neu**
+- 👥 Unser Schiff: das Luftschiff der Gruppe im Reiter „Gruppe“ – Name, Art, Robustheit, Tempo, Crew, Proviant, Lager, Schaden bis zum Wrack und die Teile Hülle, Gondel, Antrieb, Steuer direkt am Schiff.
+- Der Spielleiter stellt alles im neuen Panel „Unser Schiff“ ein, auf Wunsch mit eigenem Bild.
+- Bekommt das Schiff einen Treffer, sehen es alle kurz groß am Handy.

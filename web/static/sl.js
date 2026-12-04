@@ -72,9 +72,10 @@ const PANEL_BAU = {
   aufnahme: () => funktionAn("aufnahme") || Aufn.rec ? renderAufnahmePanel() : "",
   protokolle: () => funktionAn("aufnahme") ? renderProtokollPanel() : "",
   geld: () => funktionAn("geld") ? renderGeldPanel() : "",
+  schiff: () => funktionAn("schiff") ? renderSchiffPanel() : "",
 };
 const STANDARD_ANORDNUNG = {
-  links: ["requests", "zones", "message", "geld", "bibliothek", "connect", "aufnahme", "protokolle"],
+  links: ["requests", "zones", "message", "geld", "schiff", "bibliothek", "connect", "aufnahme", "protokolle"],
   rechts: ["combat"],
 };
 
