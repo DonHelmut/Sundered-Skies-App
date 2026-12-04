@@ -106,7 +106,7 @@ function aufnahmeKopfHtml() {
   // unter die „Verbunden"-Pille in der Mitte.
   return `<span class="pill aufn-kopf" title="Spielabend wird aufgenommen"><span class="aufn-punkt"></span>
       <span class="aufn-zeit">${aufnZeit(aufnLaenge())}</span>
-      <span class="aufn-pegel klein"><i></i></span><span class="aufn-stille muted" style="display:none">kein Ton?</span></span>
+      <span class="aufn-pegel klein"><i></i></span>${aufnKapselnAn() ? kapselRing(26, false) : ""}<span class="aufn-stille muted" style="display:none">kein Ton?</span></span>
     <button class="ghost" data-act="aufn-pause" title="Pause: Aufnahme anhalten – „▶ Weiter“ nimmt danach in derselben Aufnahme auf">⏸</button>
     <button class="ghost" data-act="aufn-marke" title="Diesen Moment fürs Protokoll merken (wird dort besonders erwähnt)">📌 Merken</button>`;
 }
@@ -142,8 +142,7 @@ function renderAufnahmePanel() {
         <button class="ghost bad" data-act="aufn-stop">■ Aufnahme beenden</button>
         ${ABEND_ENDE_KNOPF}
       </div>
-      <div class="muted small hilfe" style="margin-top:6px">Tab offen lassen, Laptop nicht zuklappen.${sp.richtung && sp.richtung.laeuft
-        ? ` <span title="Das Tischmikro liefert seine vier Kapseln einzeln (Immersive): die Mitschrift ordnet Sprecher zusätzlich nach Sitzplatz zu.">Sitzplatz-Erkennung an (4 Kapseln).</span>` : ""}</div>`;
+      <div class="muted small hilfe" style="margin-top:6px">Tab offen lassen, Laptop nicht zuklappen.</div>`;
   } else {
     const wahl = aufnMikroWahl();
     const auswahl = Aufn.geraete.length > 1
@@ -281,6 +280,14 @@ function aufnSitzLaedt(e) {
   return !!(e && e.laden && !e.laden.fehler && e.laden.schritt !== "gestartet");
 }
 function aufnSitzHtml(sp) {
+  // Während der Aufnahme hören die Kapseln mit: groß das Mikro von oben, das
+  // Viertel der lautesten Kapsel leuchtet (Kalle 04.12.2026, Variante B+C).
+  if (aufnKapselnAn()) {
+    return `<div class="aufn-kapseln">${kapselRing(96, true)}
+      <div class="aufn-sitz small"><b>Sitzplatz-Erkennung</b>
+        <span class="aufn-sitz-punkt ok"><i></i>Connex erkannt</span>
+        <span class="aufn-sitz-punkt ok"><i></i>4 Kapseln erkannt</span></div></div>`;
+  }
   const e = sp.richtung && sp.richtung.einrichtung;
   if (!e || !(e.connex || e.laden)) return "";
   const punkt = (ok, text) => `<span class="aufn-sitz-punkt${ok ? " ok" : ""}"><i></i>${text}</span>`;
@@ -316,6 +323,59 @@ function aufnSitzHtml(sp) {
     ${punkt(e.kapseln, e.kapseln ? "4 Kapseln erkannt" : e.stumm ? "4 Kapseln stumm" : "4 Kapseln fehlen")}
     ${rest}</div>`;
 }
+// --- Kapseln live (Kalle 04.12.2026: „sehen, welche Kapsel grad was macht") ---
+// Der Server misst je Kapsel (server/richtung.py, Mithoerer.pegel); der Browser
+// fragt alle 0,2 s nach. Gemalt wird einmal, danach ändern sich nur Attribute
+// der vier Bögen - kein Neuaufbau des Panels, kein Ruckeln.
+Aufn.kapseln = null;
+function aufnKapselnAn() {
+  const r = Aufn.status && Aufn.status.sprache && Aufn.status.sprache.richtung;
+  return !!(Aufn.rec && r && r.laeuft);
+}
+function kapselLauteste(p) {
+  if (!p) return -1;
+  const m = Math.max(...p);
+  return m >= 0.25 ? p.indexOf(m) : -1;
+}
+// Draufsicht: vier Viertelbögen rundum, Kapsel 1 oben, im Uhrzeigersinn.
+function kapselRing(groesse, beschriftet) {
+  const p = Aufn.kapseln, laut = kapselLauteste(p);
+  const bogen = (i) => {
+    const a0 = (-135 + i * 90 + 6) * Math.PI / 180, a1 = a0 + 78 * Math.PI / 180;
+    const pt = (a) => `${(60 + 48 * Math.cos(a)).toFixed(1)},${(60 + 48 * Math.sin(a)).toFixed(1)}`;
+    return `M${pt(a0)} A48,48 0 0 1 ${pt(a1)}`;
+  };
+  const segs = [0, 1, 2, 3].map((i) => {
+    const v = p ? p[i] : 0;
+    return `<path class="kr-bahn" d="${bogen(i)}"/>
+      <path class="kr-schein${i === laut ? " an" : ""}" data-k="${i}" d="${bogen(i)}"/>
+      <path class="kr-seg${i === laut ? " laut" : ""}" data-k="${i}" d="${bogen(i)}" stroke-opacity="${(0.2 + 0.8 * v).toFixed(2)}"/>
+      ${beschriftet ? `<text class="kr-nr${i === laut ? " laut" : ""}" data-k="${i}" x="${(60 + 30 * Math.cos((-90 + i * 90) * Math.PI / 180)).toFixed(1)}" y="${(64 + 30 * Math.sin((-90 + i * 90) * Math.PI / 180)).toFixed(1)}">${i + 1}</text>` : ""}`;
+  }).join("");
+  return `<svg class="kapsel-ring${beschriftet ? "" : " mini"}" viewBox="0 0 120 120" width="${groesse}" height="${groesse}" aria-label="Kapseln">
+    <circle class="kr-koerper" cx="60" cy="60" r="56"/>${segs}
+    ${beschriftet ? `<circle cx="60" cy="60" r="11" fill="none" stroke="#e8e8e8" stroke-width="2"/><text x="60" y="63.5" class="kr-logo">SSL</text>` : ""}</svg>`;
+}
+function kapselnZeigen() {
+  const p = Aufn.kapseln, laut = kapselLauteste(p);
+  document.querySelectorAll(".kapsel-ring [data-k]").forEach((el) => {
+    const i = +el.dataset.k;
+    if (el.classList.contains("kr-seg")) {
+      el.setAttribute("stroke-opacity", (0.2 + 0.8 * (p ? p[i] : 0)).toFixed(2));
+      el.classList.toggle("laut", i === laut);
+    } else el.classList.toggle(el.classList.contains("kr-schein") ? "an" : "laut", i === laut);
+  });
+}
+let kapselnHolt = false;
+async function kapselnHolen() {
+  if (kapselnHolt) return;
+  kapselnHolt = true;
+  try { Aufn.kapseln = (await (await fetch("/api/aufnahme/kapseln")).json()).pegel || null; } catch { Aufn.kapseln = null; }
+  kapselnHolt = false;
+  kapselnZeigen();
+}
+setInterval(() => { if (aufnKapselnAn() && !Aufn.pauseSeit) kapselnHolen(); }, 200);
+
 // Draufsicht aufs Connex: − Logo +, gelber Ring = hier drücken. Gemalt statt
 // Foto, damit Farbe des Logos und Finger-Stelle auf einen Blick stimmen.
 function connexBild(id, logo, { glimmt = false, pm = false, lg = false } = {}) {

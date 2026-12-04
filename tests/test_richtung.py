@@ -245,3 +245,39 @@ def test_uebersicht_meldet_stumme_kapseln(monkeypatch):
     assert R.uebersicht() == {"connex": True, "kapseln": False, "stumm": True}
     monkeypatch.setattr(R, "kapseln_stumm", lambda g: None)      # nicht zu öffnen: nichts behaupten
     assert R.uebersicht() == {"connex": True, "kapseln": True, "stumm": False}
+
+
+def test_mithoerer_pegel_je_kapsel_zeigt_die_laute(tmp_path):
+    """Kalle 04.12.2026: sehen, welche Kapsel gerade was macht."""
+    strom = {}
+
+    def oeffnen(**kw):
+        strom["s"] = _FalscherStrom(**kw)
+        return strom["s"]
+    uhr = {"t": 50.0}
+    mh = R.Mithoerer()
+    assert mh.pegel() is None
+    assert mh.starten(tmp_path / "a-richtung.bin", {"index": 3, "name": "SSL CONNEX", "fs": FS, "kanaele": 6},
+                      oeffnen, lambda: uhr["t"])
+    rng = np.random.default_rng(1)
+    sechs = np.zeros((FS // 2, 6), dtype=np.float32)
+    sechs[:, 2:] = rng.normal(0, 0.001, (FS // 2, 4))      # Raum
+    sechs[:, 4] = rng.normal(0, 0.1, FS // 2)               # Kapsel 3 laut
+    strom["s"].kw["callback"](sechs, FS // 2, None, None)
+    p = mh.pegel()
+    assert len(p) == 4 and max(p) == p[2] and p[2] > 0.6 and p[0] < 0.3
+    uhr["t"] += 5                                            # nichts mehr gekommen
+    assert mh.pegel() is None
+    mh.stoppen()
+    assert mh.pegel() is None
+
+
+def test_kapseln_api_nur_am_laptop(monkeypatch):
+    from fastapi.testclient import TestClient
+    from server import app as A
+    monkeypatch.setattr(A.sprache.mithoerer, "pegel", lambda: [0.1, 0.9, 0.2, 0.0])
+    c = TestClient(A.app)
+    monkeypatch.setattr(A, "_is_loopback", lambda r: True)
+    assert c.get("/api/aufnahme/kapseln").json() == {"pegel": [0.1, 0.9, 0.2, 0.0]}
+    monkeypatch.setattr(A, "_is_loopback", lambda r: False)
+    assert c.get("/api/aufnahme/kapseln").status_code == 403
