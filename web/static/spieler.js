@@ -1381,7 +1381,7 @@ function spielerMenueHtml(mine) {
   const farben = SKINS.map((k) => `<button type="button" class="es-farbe${App.skin === k ? " an" : ""}" data-skin="${k}" title="${SKIN_NAMES[k]}">
       <i class="skin-${k}"></i><span>${SKIN_KURZ[k]}</span></button>`).join("");
   return `<div class="es-griff" aria-hidden="true"></div>
-    <div class="es-kopf"><h3>Einstellungen</h3><button type="button" class="es-zu" data-act="einst-zu" data-zurueck aria-label="Schließen">✕</button></div>
+    <div class="es-kopf">${zurueckKnopf("einst-zu")}<h3>Einstellungen</h3></div>
     ${funktionAn("regeln") ? `<div class="es-karte"><button type="button" class="es-zeile es-link" data-act="regeln-oeffnen">${symbolSvg("book-open")}<span class="es-t">Regeln nachschlagen</span>${pfeil}</button></div>` : ""}
     <div class="es-gruppe">Wenn ich dran bin</div>
     <div class="es-karte">
