@@ -273,11 +273,14 @@ def test_mithoerer_pegel_je_kapsel_zeigt_die_laute(tmp_path):
 
 
 def test_kapseln_api_nur_am_laptop(monkeypatch):
-    from fastapi.testclient import TestClient
+    # Ohne TestClient: der braucht je nach starlette-Version ein Extra-Paket
+    # (in der CI fehlte httpx2) - die Funktion direkt aufrufen reicht.
+    import asyncio
+    import json
     from server import app as A
     monkeypatch.setattr(A.sprache.mithoerer, "pegel", lambda: [0.1, 0.9, 0.2, 0.0])
-    c = TestClient(A.app)
     monkeypatch.setattr(A, "_is_loopback", lambda r: True)
-    assert c.get("/api/aufnahme/kapseln").json() == {"pegel": [0.1, 0.9, 0.2, 0.0]}
+    antwort = asyncio.run(A.aufnahme_kapseln(None))
+    assert json.loads(antwort.body) == {"pegel": [0.1, 0.9, 0.2, 0.0]}
     monkeypatch.setattr(A, "_is_loopback", lambda r: False)
-    assert c.get("/api/aufnahme/kapseln").status_code == 403
+    assert asyncio.run(A.aufnahme_kapseln(None)).status_code == 403
