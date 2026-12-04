@@ -82,6 +82,18 @@ function statusOverlay(st) {
   return out;
 }
 
+// Zusatz-Zustand als Chip. Abgelenkt/Verwundbar mit Ablauf (Server merkt
+// sich in status.bis, wann sie enden) bekommen eine kleine Uhr und „bis
+// Zugende", Betäubt einen Stern - so sieht der SL ohne Nachdenken, was von
+// selbst verschwindet und wer zu Zugbeginn würfeln muss (Werktags-Vorschlag
+// B, Kalle 04.12.2026).
+function zustandChip(st, k, label, klasse) {
+  const bis = st.bis && st.bis[k] != null;
+  if (bis) return `<span class="${klasse} zs-ablauf" title="Endet am Ende des nächsten Zugs"><i class="zs-uhr"></i>${esc(label)}<em>bis Zugende</em></span>`;
+  if (k === "stunned") return `<span class="${klasse} zs-betaeubt" title="Zu Beginn des Zugs: Konstitution"><i class="zs-stern"></i>${esc(label)}</span>`;
+  return `<span class="${klasse}">${esc(label)}</span>`;
+}
+
 function statusBadges(c, ohneKern) {
   const st = c.status;
   if (!st) return "";
@@ -95,7 +107,7 @@ function statusBadges(c, ohneKern) {
     b.push(`<span class="pill bad">🩸 ${st.wounds} Wunde${st.wounds > 1 ? "n" : ""} · −${st.wounds}</span>`);
   }
   const conds = (App.state && App.state.conditions) || {};
-  Object.keys(conds).forEach((k) => { if (st[k]) b.push(`<span class="pill">${esc(conds[k])}</span>`); });
+  Object.keys(conds).forEach((k) => { if (st[k]) b.push(zustandChip(st, k, conds[k], "pill")); });
   return b.join(" ") + effektBadges(c);
 }
 
@@ -228,7 +240,7 @@ function kopfZustand(c) {
   const b = [];
   const mitWunden = funktionAn("wunden");
   if (!mitWunden) {
-    Object.keys(conds).forEach((k) => { if (st[k]) b.push(`<span class="kz kz-cond">${esc(conds[k])}</span>`); });
+    Object.keys(conds).forEach((k) => { if (st[k]) b.push(zustandChip(st, k, conds[k], "kz kz-cond")); });
   } else if (st.out) {
     b.push(`<span class="kz kz-out">☠ Ausgeschaltet</span>`);
   } else {
@@ -237,7 +249,7 @@ function kopfZustand(c) {
       const pips = Array.from({ length: Math.max(3, st.wounds) }, (_, i) => `<i class="pip${i < st.wounds ? " voll" : ""}"></i>`).join("");
       b.push(`<span class="kz kz-wunden" title="${st.wounds} Wunde${st.wounds > 1 ? "n" : ""}"><span class="pips">${pips}</span> ${rollZahl("wund-" + c.id, "−" + st.wounds)}</span>`);
     }
-    Object.keys(conds).forEach((k) => { if (st[k]) b.push(`<span class="kz kz-cond">${esc(conds[k])}</span>`); });
+    Object.keys(conds).forEach((k) => { if (st[k]) b.push(zustandChip(st, k, conds[k], "kz kz-cond")); });
   }
   if (!b.length && mitWunden) b.push(`<span class="kz kz-ok">✓ Gesund</span>`);
   (c.effekte || []).forEach((e) => b.push(`<span class="kz kz-cond">⏱ ${esc(e.name)}${e.runden ? ` · ${e.runden} R.` : ""}</span>`));

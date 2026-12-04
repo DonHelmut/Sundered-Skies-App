@@ -170,6 +170,12 @@ document.addEventListener("click", (e) => {
       handyBereichSchieben(target.getAttribute("data-k"), Number(target.getAttribute("data-dir")));
       render();
     },
+    "schrift": () => {
+      const w = target.getAttribute("data-schrift");
+      try { localStorage.setItem("schrift", w); } catch { /* privates Fenster */ }
+      applySchrift(w);
+      render();
+    },
     "toggle-req-mode": () => { App.reqMode = !App.reqMode; render(); },
     // Münze in der Kopfzeile: erst fragen - ein Tipp aus Versehen beim
     // Scrollen sollte keinen Benny kosten.
@@ -305,6 +311,12 @@ document.addEventListener("click", (e) => {
     "recover": () => gmAction({ type: "recover", id, benny: target.getAttribute("data-benny") === "1" }),
     // Erholungs-Probe verpatzt: bleibt angeschlagen, die Zug-Uhr läuft jetzt los.
     "probe-verpatzt": () => gmActionOrPlayer({ type: "probe_verpatzt", id }),
+    // Betäubt: Konstitutions-Probe zu Zugbeginn (Handy und SL-Leiste).
+    "betaeubt-probe": () => {
+      if (App.role !== "gm") App.betaeubtGetippt = { id, t: Date.now() };
+      gmActionOrPlayer({ type: "betaeubt_probe", id, geschafft: target.getAttribute("data-geschafft") === "1" });
+      render();
+    },
     // Ausgeschaltete Gegner aufräumen (SL) – nur Gegner, nicht Verbündete/Spieler
     "clear-defeated": async () => {
       const n = target.getAttribute("data-n") || "";

@@ -210,7 +210,9 @@ function renderPlayer() {
   // eingreifen. Vorher standen bis zu fünf Knöpfe in der Karte verteilt, und
   // wer weiter unten im Bogen war, musste erst zurückscrollen.
   const daumen = daumenKnopf({ mine, isMyTurn, angriffMoeglich, meinAngriff, angriffZiel, ruhe,
-    canRecover: canRecover && !recoverGemeldet, recoverFreeBtn, recoverBennyBtn, confirmBtn, holdBtn, angriffBtn });
+    canRecover: canRecover && !recoverGemeldet, recoverFreeBtn, recoverBennyBtn, confirmBtn, holdBtn, angriffBtn,
+    // Betäubt (SWADE): zu Beginn des Zugs Konstitution - vor allem anderen.
+    betaeubt: binDran && !!(s.conditions || {}).stunned && mySt.stunned && !mySt.out });
 
   // Goldrand um den ganzen Bildschirm, solange man dran ist (Kalle, Variante
   // 3B): die goldene Leiste oben sah man nur, wenn man oben war - wer im Bogen
@@ -1402,6 +1404,9 @@ function spielerMenueHtml(mine) {
           `<label><input type="checkbox" data-joker="${st}"${jokerAuswahlLaden().includes(st) ? " checked" : ""}> ${Cards.JOKER_NAMEN[st]}</label>`).join("")}</div>
       </details>
     </div>
+    <div class="es-gruppe">Schrift</div>
+    <div class="es-karte"><div class="es-schrift">${[["normal", "Normal"], ["gross", "Groß"], ["sehrgross", "Sehr groß"]].map(([k, n]) =>
+      `<button type="button" class="${schriftSetting() === k ? "an" : ""}" data-act="schrift" data-schrift="${k}"><span>A</span><small>${n}</small></button>`).join("")}</div></div>
     <div class="es-gruppe">Farbe der App</div>
     <div class="es-karte"><div class="es-farben">${farben}</div></div>
     ${liste.length > 1 ? `<div class="es-gruppe">Reihenfolge im Kampf-Reiter</div><div class="es-karte">${zeilen}</div>` : ""}
@@ -1423,7 +1428,16 @@ function daumenKnopf(o) {
   // antwortet. Vorher blieb der Knopf kurz unverändert, dann stand an GENAU
   // der Stelle „Angreifen": wer nochmal tippte, griff ungewollt an.
   const erholWartet = App.erholGetippt && App.erholGetippt.id === mine.id && Date.now() - App.erholGetippt.t < 4000;
-  if (mine.held) {
+  const betaeubtWartet = App.betaeubtGetippt && App.betaeubtGetippt.id === mine.id && Date.now() - App.betaeubtGetippt.t < 4000;
+  if (o.betaeubt && betaeubtWartet) {
+    haupt = `<div class="angriff-wartet">✓ Probe gemeldet ⏳</div>`;
+  } else if (o.betaeubt) {
+    // Betäubt kann nichts tun, bis die Probe gelingt (Werktags-Vorschlag B,
+    // Kalle 04.12.2026). „Nicht geschafft" beendet den Zug gleich mit -
+    // vorher musste man danach noch „Zug beenden" suchen.
+    haupt = `<span class="dl-drei"><button class="primary big" data-act="betaeubt-probe" data-id="${mine.id}" data-geschafft="1">✓ Geschafft</button><button class="ghost big" data-act="betaeubt-probe" data-id="${mine.id}" data-geschafft="0">✗ Nicht geschafft</button></span>`;
+    frage = `✦ Betäubt – Konstitution geschafft?`;
+  } else if (mine.held) {
     haupt = o.holdBtn;                                  // „Jetzt eingreifen! ⚡"
   } else if (o.canRecover && erholWartet) {
     haupt = `<div class="angriff-wartet">✓ Erholung gemeldet ⏳</div>`;

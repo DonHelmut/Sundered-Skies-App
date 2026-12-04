@@ -1246,6 +1246,10 @@ async def handle_message(ws: WebSocket, meta: dict, msg: dict) -> None:
             # „✗ Nicht geschafft": nur die eigene Probe, nur wenn man dran ist.
             game.apply({"type": "probe_verpatzt", "id": own["id"]})
             await hub.broadcast_state()
+        elif atype == "betaeubt_probe" and game.active_id == own["id"]:
+            # Betäubt: Konstitutions-Probe - nur die eigene, nur wenn man dran ist.
+            game.apply({"type": "betaeubt_probe", "id": own["id"], "geschafft": bool(action.get("geschafft"))})
+            await hub.broadcast_state()
         elif atype == "timer_halt":
             # Spieler hat „Angreifen" getippt: eigene Uhr anhalten (nur wenn dran).
             game.apply({"type": "timer_halt", "id": own["id"]})

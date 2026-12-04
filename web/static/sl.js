@@ -957,6 +957,10 @@ function renderAktionsleiste() {
         title="Probe verpatzt: bleibt angeschlagen, die Uhr läuft los">✗</button>
       ${bq ? `<button class="st-btn" data-act="recover" data-id="${active.id}" data-benny="1" ${bq.n > 0 ? "" : "disabled"}
         title="${bq.feind ? `Benny aus dem SL-Pool (${bq.n})` : `Eigenen Benny ausgeben (${bq.n})`} – sofort erholt">🪙</button>` : ""}` : "";
+  // Betäubt: Konstitution zu Zugbeginn - wie die Erholung direkt hier.
+  const betaeubt = (s.conditions || {}).stunned && st.stunned && !st.out && gruppe.length === 1 ? `
+      <button class="st-btn erholt-knopf" data-act="betaeubt-probe" data-id="${active.id}" data-geschafft="1" title="Konstitution geschafft: nicht mehr betäubt, verwundbar bis Ende des nächsten Zugs">✦ geschafft</button>
+      <button class="st-btn" data-act="betaeubt-probe" data-id="${active.id}" data-geschafft="0" title="Nicht geschafft: bleibt betäubt, der Zug ist vorbei">✗</button>` : "";
   const istNsc = active.kind === "npc";
   // Wer kommt danach? Der SL soll nicht suchen müssen, wen er als Nächstes
   // ansagen muss - pausierte und ausgeschiedene Figuren überspringen wir.
@@ -995,7 +999,7 @@ function renderAktionsleiste() {
     </div>
     <div class="al-knoepfe">
       ${mitAngriff && !App.trefferWahl && gegnerzugJetzt(s, active) ? gegnerzugLeisteHtml(active) : ""}
-      ${erholen}
+      ${betaeubt}${erholen}
       ${mitAngriff ? `<button class="st-btn treffer-knopf${App.trefferWahl === "treffer" ? " on" : ""}" data-act="treffer-wahl" title="${esc(active.name)} trifft jemanden: Ziel und Stärke wählen (Taste Z)">🎯<span class="tk-text"> Treffer</span></button>
       <button class="st-btn treffer-knopf${App.trefferWahl === "heil" ? " on" : ""}" data-act="heil-wahl" title="Jemand wird geheilt: Ziel wählen">🩹<span class="tk-text"> Heilung</span></button>` : ""}
       <span class="al-mehr-huelle"><button class="st-btn${App.leisteMehr ? " on" : ""}" data-act="leiste-mehr" title="Mehr: Angeschlagen, K.O., neue Karte, Kampf-Einstellungen">⋯</button>

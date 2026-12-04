@@ -30,6 +30,23 @@ const SKIN_KURZ = {
   sand: "Sand", skies: "Giftnebel", blood: "Blut", dark: "Dunkel",
   glutstein: "Glut", nebelmeer: "Nebel", pergament: "Hell",
 };
+// Schriftgröße am Handy (Werktags-Vorschlag C, Kalle 04.12.2026): am
+// dunklen Spieltisch war vieles zu klein und blass. Gemerkt pro Gerät; die
+// Klasse auf <html> vergrößert per CSS-zoom das ganze #app (Text UND
+// Trefferflächen gleichmäßig - nur rem-Schrift hätte feste Höhen gesprengt).
+const SCHRIFTEN = ["normal", "gross", "sehrgross"];
+function schriftSetting() {
+  let w = null;
+  try { w = localStorage.getItem("schrift"); } catch { /* privates Fenster */ }
+  return SCHRIFTEN.includes(w) ? w : "normal";
+}
+function applySchrift(w) {
+  if (!SCHRIFTEN.includes(w)) w = "normal";
+  document.documentElement.classList.remove("schrift-gross", "schrift-sehrgross");
+  if (w !== "normal") document.documentElement.classList.add("schrift-" + w);
+}
+applySchrift(schriftSetting());
+
 function applySkin(skin) {
   if (!SKINS.includes(skin)) skin = "pergament";
   App.skin = skin;
