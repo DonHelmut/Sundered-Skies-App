@@ -49,7 +49,7 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
-## 2.0.38 (04.12.2026): Nachttest – Talente robuster
+## 04.12.2026: Nachttest – Talente robuster (ohne Versionssprung)
 
 Nachttest: Server-Tests, Browser-Tests und ein Durchspiel (SL + 3 Handys,
 Nahkampf-Überzahl, Zug-Leiste nach Neuladen/Neustart, WLAN weg) grün. Dazu
