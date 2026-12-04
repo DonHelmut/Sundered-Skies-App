@@ -49,6 +49,16 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 04.12.2026: Nachttest – Talente robuster (ohne Versionssprung)
+
+Nachttest: Server-Tests, Browser-Tests und ein Durchspiel (SL + 3 Handys,
+Nahkampf-Überzahl, Zug-Leiste nach Neuladen/Neustart, WLAN weg) grün. Dazu
+alle Aktionen mit Müll-Werten beschossen: Nur `talente_setzen` war vom Handy
+aus angreifbar (Objekt in der Liste → „unhashable", Speichern scheiterte
+still). Jetzt zählen nur Texte; Test in `tests/test_stabilitaet.py`.
+SL-Aktionen mit falschen Typen werfen noch (strip/iter), die schickt aber nur
+der eigene Laptop – Fehler wird geloggt, Verbindung bleibt.
+
 ## 04.12.2026: Weniger rote Test-Mails (ohne Versionssprung)
 
 Kalle bekam oft „Tests: All jobs have failed". Ursache: wacklige Browser-Tests
