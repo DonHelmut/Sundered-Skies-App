@@ -41,6 +41,10 @@ _MAGIC = b"SSRICHT1"
 _SATZ = struct.Struct("<d17f")
 # Das Mikro: Name enthält …, einzelne Kapseln ab Kanal … (0-basiert).
 GERAET_NAME = "connex"
+# SSLs ASIO-Treiber heißt nicht nach dem Mikro, sondern „SSL ASIO Driver 1"
+# (Treiber 5.58, Mini-Jonsbo 04.12.2026). Nur nach „connex" gesucht, fand die
+# App das einzige Gerät mit den Kapseln nie: „Connex erkannt, 4 Kapseln fehlen".
+ASIO_NAME = "ssl"
 KAPSEL_AB, KAPSELN = 2, 4
 
 
@@ -246,8 +250,14 @@ def geraet_finden() -> Optional[dict]:
         return None
     treffer = []
     for i, g in enumerate(geraete):
-        if GERAET_NAME in str(g.get("name", "")).lower() and g.get("max_input_channels", 0) >= KAPSEL_AB + KAPSELN:
-            api = str(apis[g["hostapi"]]["name"]) if g.get("hostapi") is not None else ""
+        name = str(g.get("name", "")).lower()
+        api = str(apis[g["hostapi"]]["name"]) if g.get("hostapi") is not None else ""
+        passt = GERAET_NAME in name or ("ASIO" in api and ASIO_NAME in name)
+        if passt and g.get("max_input_channels", 0) >= KAPSEL_AB + KAPSELN:
+            # fs: der Takt, den das Gerät gerade fährt (für ASIO meldet der SSL-
+            # Treiber den aktuellen). Bloß nicht umstellen: ein ASIO-Strom mit
+            # anderem Takt zieht der laufenden Browser-Aufnahme das Mikro weg
+            # (WASAPI: AUDCLNT_E_DEVICE_INVALIDATED, gemessen 04.12.2026).
             # WASAPI teilt sich das Mikro sicher mit dem Browser; ASIO meist auch,
             # aber nicht bei jedem Treiber - darum WASAPI zuerst versuchen.
             rang = 0 if "WASAPI" in api else 1 if "ASIO" in api else 2
@@ -285,15 +295,21 @@ def kapseln_stumm(geraet: dict, oeffnen: Optional[Callable] = None) -> Optional[
     """Eine halbe Sekunde in die Kapsel-Kanäle hören. True: dort nur Nullen
     (Immersive aus - selbst ein leiser Raum rauscht hörbar über 1e-6).
     None: ließ sich nicht öffnen - dann nichts behaupten."""
-    try:
-        import numpy as np
-        mach = oeffnen or _sd().InputStream
-        with mach(device=geraet["index"], channels=KAPSEL_AB + KAPSELN,
-                  samplerate=geraet["fs"], dtype="float32") as s:
-            daten, _ = s.read(int(geraet["fs"] * 0.5))
-        return float(np.abs(np.asarray(daten)[:, KAPSEL_AB:KAPSEL_AB + KAPSELN]).max()) < 1e-6
-    except Exception:   # noqa: BLE001 - Gerät belegt o.ä.: lieber nichts sagen
-        return None
+    # Zwei Versuche: SSLs ASIO-Treiber braucht beim ersten Öffnen nach einer
+    # Pause so lange, dass PortAudios Lesen abbricht („Wait timed out"); der
+    # zweite Versuch klappt (Mini-Jonsbo, 04.12.2026). Sonst stünde nach dem
+    # Einstecken „4 Kapseln erkannt", ohne dass je hineingehört wurde.
+    for _ in range(2):
+        try:
+            import numpy as np
+            mach = oeffnen or _sd().InputStream
+            with mach(device=geraet["index"], channels=KAPSEL_AB + KAPSELN,
+                      samplerate=geraet["fs"], dtype="float32") as s:
+                daten, _ = s.read(int(geraet["fs"] * 0.5))
+            return float(np.abs(np.asarray(daten)[:, KAPSEL_AB:KAPSEL_AB + KAPSELN]).max()) < 1e-6
+        except Exception:   # noqa: BLE001 - Gerät belegt o.ä.: lieber nichts sagen
+            continue
+    return None
 
 
 def geraete_text() -> str:
