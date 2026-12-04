@@ -56,6 +56,17 @@ def test_leiste_feste_plaetze_und_woerter(tisch):
     assert sl.page.locator(".al-mehr-menue").count() == 1      # bleibt offen
     sl.page.mouse.click(750, 650)                              # leere Fläche
     sl.warte_bis("() => !document.querySelector('.al-mehr-menue')")
+    # Kampf-Einstellungen aus dem ⋯-Menü: das Menü geht zu und verdeckt das
+    # Fenster nicht mehr (Kalle 04.12.2026)
+    sl.klick("[data-act=leiste-mehr]")
+    sl.klick(".al-mehr-menue [data-act=leiste-einstellungen]")
+    sl.warte_bis("() => !!document.querySelector('.al-einstellungen')")
+    assert sl.page.locator(".al-mehr-menue").count() == 0
+    sl.klick("[data-act=leiste-mehr]")                          # ⋯ wieder: Fenster zu
+    sl.warte_bis("() => !document.querySelector('.al-einstellungen')")
+    sl.klick("[data-act=treffer-wahl]")                        # Treffer: Menü zu
+    sl.warte_bis("() => !document.querySelector('.al-mehr-menue')")
+    sl.klick("[data-act=treffer-wahl]")
 
     # 3 ⋯-Feld an der Zeile
     sl.page.locator(".combatant").filter(has_text="Korgo").locator(".actions [data-act=zustand-umschalten]").click()
