@@ -20,7 +20,9 @@ def test_countdown_sl_und_handy(tisch):
         if h.page.locator("[data-act=dismiss-msg]").count():
             h.klick("[data-act=dismiss-msg]")
             h.page.wait_for_timeout(300)
-    leiste = h.page.locator(".dran-leiste").first
+    # Im Kampf-Reiter steht seit 03.12.2026 die Zug-Leiste (Kartenreihe);
+    # der Countdown bekommt darin dieselbe feste zweite Zeile.
+    leiste = h.page.locator("#zugleiste").first
     hoehe_vorher = leiste.bounding_box()["height"]
     karte_vorher = h.js("document.querySelector('.panel').getBoundingClientRect().top")
 
@@ -36,20 +38,21 @@ def test_countdown_sl_und_handy(tisch):
     assert "noch 3 Runden" in sl.page.locator(".sec-title .cd-pille").inner_text()
     _bild(sl, "2_sl_laeuft.png")
 
-    h.warte_bis("() => !!document.querySelector('.dran-leiste .cd-pille')")
-    assert "noch 3" in h.page.locator(".dran-leiste .cd-pille").inner_text()
+    h.warte_bis("() => !!document.querySelector('.zl-cd .cd-pille')")
+    assert "noch 3" in h.page.locator(".zl-cd .cd-pille").inner_text()
     # Variante C (Kalle 29.11.2026): mit Countdown eine feste zweite Zeile
-    # (64 px) – die Leiste wächst einmal, der Rest rückt genau um den Zuwachs.
+    # (Zug-Leiste 82 → 112 px) – die Leiste wächst einmal, der Rest rückt
+    # genau um den Zuwachs.
     hoehe_cd = leiste.bounding_box()["height"]
-    assert hoehe_cd == 64
+    assert hoehe_cd == 112
     assert h.js("document.querySelector('.panel').getBoundingClientRect().top") == karte_vorher + (hoehe_cd - hoehe_vorher)
-    assert h.js("(() => { const p = document.querySelector('.dran-leiste .cd-text'); return p.scrollWidth <= p.clientWidth; })()"), "Countdown-Text abgeschnitten"
+    assert h.js("(() => { const p = document.querySelector('.zl-cd .cd-text'); return p.scrollWidth <= p.clientWidth; })()"), "Countdown-Text abgeschnitten"
     h.kein_waagrechtes_scrollen("Countdown")
     _bild(h, "3_handy.png")
 
     # Neue Runde zählt selbst runter.
     tisch.gm({"type": "new_round", "runde": sl.state()["round"]})
-    h.warte_bis("() => /noch 2/.test(document.querySelector('.dran-leiste .cd-pille').textContent)")
+    h.warte_bis("() => /noch 2/.test(document.querySelector('.zl-cd .cd-pille').textContent)")
     assert leiste.bounding_box()["height"] == hoehe_cd   # Zugwechsel rückt nichts
 
     # Schnellwege: −1 bis 0 → „jetzt!", dann wegnehmen.
@@ -57,7 +60,7 @@ def test_countdown_sl_und_handy(tisch):
         sl.klick("[data-act=countdown]")
         sl.dialog_knopf("−1")
         sl.page.wait_for_timeout(300)
-    h.warte_bis("() => /jetzt!/.test(document.querySelector('.dran-leiste .cd-pille').textContent)")
+    h.warte_bis("() => /jetzt!/.test(document.querySelector('.zl-cd .cd-pille').textContent)")
     _bild(h, "4_handy_jetzt.png")
     sl.klick("[data-act=countdown]")
     sl.dialog_knopf("Wegnehmen")

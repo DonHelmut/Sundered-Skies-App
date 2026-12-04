@@ -193,6 +193,18 @@ function renderPlayer() {
         : binNaechster ? `⏳ Gleich bist du dran <span class="dl-wer">· ${esc(werDran)}</span>` : esc(leisteText) || "&nbsp;"}</span>${countdownPille(s.countdown, true)}</div>`
     : "";
 
+  // Zug-Leiste (Kalle 03.12.2026, Vorschlag A): im ⚔ Kampf-Reiter die
+  // Kartenreihe statt der Textzeile. Nicht in „Mein Zug" (da gilt die goldene
+  // „Du bist dran!"-Leiste) und nicht ohne eigene Karte. Ein ⏳ Countdown
+  // bekommt darin seine eigene Zeile unter den Karten (wie Variante C).
+  zugleisteBereit(s);   // Rundenwechsel immer mitzählen (siehe zugleiste.js)
+  const zugleisteJetzt = dranLeiste && !kurz && !ruhe && !mine.benched && !!mine.card
+    && (handyReiterListe().includes(App.handyReiter) ? App.handyReiter : "kampf") === "kampf";
+  const obenLeiste = zugleisteJetzt
+    ? zugleisteHandyHtml(s, mine, binNaechster ? `⏳ Gleich bist du dran <span class="dl-wer">· ${esc(werDran)}</span>` : esc(leisteText), binNaechster,
+      s.countdown ? countdownPille(s.countdown, true) : "")
+    : dranLeiste;
+
   // Der Daumen-Knopf: EIN großer Knopf unten, immer an derselben Stelle, der
   // das anbietet, was gerade dran ist - Karte aufdecken, erholen, angreifen,
   // eingreifen. Vorher standen bis zu fünf Knöpfe in der Karte verteilt, und
@@ -252,7 +264,7 @@ function renderPlayer() {
     ${msgBanner}
     ${dranRahmen}
     ${handyKopfHtml(s, mine)}
-    ${reiterLeiste || dranLeiste ? `<div class="handy-oben">${reiterLeiste}${dranLeiste}${zustandSchweb}</div>` : ""}
+    ${reiterLeiste || obenLeiste ? `<div class="handy-oben">${reiterLeiste}${obenLeiste}${zustandSchweb}</div>` : ""}
     ${zustandZeile}
     ${reiter === "kampf" ? cardPanel : ""}
     ${inhalt}
@@ -1289,8 +1301,20 @@ function handyBereiche() {
   let liste = [];
   try { liste = JSON.parse(localStorage.getItem("handyBereiche") || "[]"); } catch { /* egal */ }
   liste = (Array.isArray(liste) ? liste : []).filter((k) => HANDY_BEREICHE[k]);
+  // Seit der Zug-Leiste (Kalle 03.12.2026) steht die Reihenfolge oben schon
+  // als Kartenreihe - die ausführliche Liste rückt unter die Kampfzonen.
+  // Einmal auch für gespeicherte Anordnungen umstellen, danach gilt wieder,
+  // was man selbst im ⚙ sortiert.
+  try {
+    if (!localStorage.getItem("handyBereicheZL") && liste.indexOf("order") >= 0 && liste.indexOf("order") < liste.indexOf("zones")) {
+      liste.splice(liste.indexOf("order"), 1);
+      liste.splice(liste.indexOf("zones") + 1, 0, "order");
+      localStorage.setItem("handyBereiche", JSON.stringify(liste));
+    }
+    localStorage.setItem("handyBereicheZL", "1");
+  } catch { /* egal */ }
   // Neue Bereiche (spätere Versionen) hinten anhängen statt sie zu verlieren.
-  ["order", "zones", "bogen", "msgs", "notizen"].forEach((k) => { if (!liste.includes(k)) liste.push(k); });
+  ["zones", "order", "bogen", "msgs", "notizen"].forEach((k) => { if (!liste.includes(k)) liste.push(k); });
   return liste;
 }
 // Die Reiter in fester Reihenfolge; was der SL im 🎛 ausgeschaltet hat, fehlt.

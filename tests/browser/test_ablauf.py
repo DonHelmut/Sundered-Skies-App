@@ -448,6 +448,11 @@ def test_server_neustart_und_fortsetzen(tisch, server):
     assert [c["name"] for c in nachher["combatants"]] == [c["name"] for c in vorher["combatants"]]
     assert nachher["round"] == vorher["round"]
     sl.warte_bis("() => App.state.players.filter(p => p.connected).length === 2", frist=15000)
+    # Solange der Server weg ist, scheitern die Wiederverbindungsversuche – das
+    # meldet Chrome als Konsolenfehler. Hier gewollt (Laptop zu); nur ob es
+    # passiert, hing vom Takt ab (CI Windows 03.12.2026 rot, sonst grün).
+    for s in tisch.seiten:
+        s.fehler[:] = [f for f in s.fehler if "WebSocket connection to" not in f]
 
 
 def test_rueckgaengig_beim_sl(tisch):

@@ -7,7 +7,8 @@
 //   bogen.js → spieler.js → gruppe.js → ereignisse.js → aktionen.js → protokoll.js → regeln.js → start.js
 //   (dazu modi.js, als-app.js, update.js = Update-Hinweis, wach.js = Handy bleibt wach,
 //   symbole.js = Linien-Symbole statt Emoji, steht VOR app.js,
-//   sprueche.js = seltene Seitenhiebe, gleich nach dialoge.js)
+//   sprueche.js = seltene Seitenhiebe, gleich nach dialoge.js,
+//   zugleiste.js = Kartenreihe oben „wer ist dran", gleich nach tisch.js)
 // Klassische <script>-Dateien mit gemeinsamem globalem Bereich (kein Build).
 // Reihenfolge in index.html zählt: Code, der beim LADEN läuft, darf nur auf
 // Dinge aus früheren Dateien zugreifen; Aufrufe in Funktionen/Handlern sind egal.
@@ -97,7 +98,7 @@ function slAnsichtUebernehmen(server) {
   return geaendert;
 }
 
-const ASSET_VERSION = "2.0.36";   // muss mit ?v= in index.html und APP_VERSION (Server) übereinstimmen
+const ASSET_VERSION = "2.0.37";   // muss mit ?v= in index.html und APP_VERSION (Server) übereinstimmen
 
 const $ = (id) => document.getElementById(id);
 
@@ -254,6 +255,11 @@ function revealDauer(style) {
 // Aufdecken mit dem gewählten Stil starten (setzt „revealing" für die Dauer).
 function playReveal(node) {
   const style = (node.className.match(/\brv-(\w+)\b/) || [])[1] || "flip";
+  // Die EIGENE große Karte bekommt Licht, Ring und Glut dazu (Kalle
+  // 03.12.2026: „alte Ideen aufwerten, soll am Handy nicht ruckeln"). Die
+  // kleinen Karten in der Liste bleiben schlicht - da laufen oft sieben
+  // gleichzeitig.
+  if (node.closest("#bigcard")) revealPracht(node, style);
   if (style === "flip") return;
   // Ohne 3D-Drehung darf die (stillstehende) Vorderseite ihren Filter behalten.
   node.classList.remove("flipping", "reveal-pop");
@@ -285,6 +291,59 @@ function playReveal(node) {
       document.documentElement.classList.remove("nebel-laeuft");
     }
   }, dur);
+}
+
+// Aufgewertetes Aufdecken der eigenen Karte: eine Ebene über der Karte mit
+// Ring, aufsteigender Glut und je Stil einem eigenen Akzent (Risse vor dem
+// Zersplittern, Kompassrose bei der Blende, Funkenspur beim Lichtwisch).
+// Alles fest gemalt, bewegt wird nur transform/opacity - der Browser schiebt
+// fertige Ebenen, statt pro Frame neu zu malen (Handy-Lag 25.10.2026).
+// Zeitpunkte: wann die Karte „liegt" (Ring + Glut), je Stil.
+const PRACHT_LANDUNG = { flip: 1250, slide: 620, wipe: 600, shatter: 300, mist: 650, iris: 640 };
+const PRACHT_FARBE = { mist: "gruen" };
+function revealPracht(node, style) {
+  const holder = node.closest(".card-holder") || node;
+  const alt = holder.querySelector(":scope > .pracht");
+  if (alt) alt.remove();
+  const p = document.createElement("div");
+  p.className = `pracht pr-${style}${PRACHT_FARBE[style] ? " pr-" + PRACHT_FARBE[style] : ""}`;
+  p.style.setProperty("--landung", (PRACHT_LANDUNG[style] || 600) + "ms");
+  let html = `<i class="pr-ring"></i><i class="pr-schein"></i>`;
+  // Glut: zufällige Bahnen, aber als CSS-Variablen - die Animation selbst
+  // ist eine einzige Keyframe-Regel für alle Funken.
+  for (let i = 0; i < 16; i++) {
+    const x = 8 + Math.random() * 84, dx = (Math.random() - 0.5) * 70, dy = -(70 + Math.random() * 130);
+    html += `<i class="pr-funke" style="left:${x.toFixed(1)}%;top:${(38 + Math.random() * 52).toFixed(1)}%;--dx:${dx.toFixed(0)}px;--dy:${dy.toFixed(0)}px;--s:${(0.6 + Math.random()).toFixed(2)};--v:${Math.round(Math.random() * 260)}ms"></i>`;
+  }
+  if (style === "shatter") {
+    // Risse leuchten auf, bevor die Scherben wegbrechen.
+    html += `<svg class="pr-risse" viewBox="0 0 100 140" preserveAspectRatio="none">${[
+      "M50 66 L42 52 L46 38 L36 23 L40 6", "M50 66 L62 55 L65 40 L77 30 L81 12", "M50 66 L65 73 L82 70 L94 82",
+      "M50 66 L52 83 L45 99 L51 117 L46 134", "M50 66 L36 75 L22 70 L6 80", "M45 99 L31 107 L22 125"]
+      .map((d, i) => `<path class="pr-r${i % 3}" d="${d}"/>`).join("")}</svg>`;
+  }
+  if (style === "iris") {
+    // Kompassrose: Ring mit Strichen, dreht sich auf und verblasst.
+    let striche = "";
+    for (let i = 0; i < 32; i++) striche += `<line x1="50" y1="${i % 4 ? 6 : 2}" x2="50" y2="10" transform="rotate(${i * 11.25} 50 50)"/>`;
+    html += `<svg class="pr-kompass" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="38" class="pr-k2"/>${striche}
+      <path d="M50 14 L54 50 L50 86 L46 50 Z" class="pr-nadel"/></svg>`;
+  }
+  if (style === "wipe") html += `<i class="pr-spur"></i>`;
+  p.innerHTML = html;
+  holder.appendChild(p);
+  // Glut und Ring ragen über die Karte hinaus: so lange waagerecht abschneiden
+  // wie beim Glutnebel (sonst ließ sich die Seite kurz seitwärts wischen).
+  App._nebel = (App._nebel || 0) + 1;
+  document.documentElement.classList.add("nebel-laeuft");
+  const ende = (PRACHT_LANDUNG[style] || 600) + 1500;
+  setTimeout(() => {
+    p.remove();
+    if (--App._nebel <= 0) {
+      App._nebel = 0;
+      document.documentElement.classList.remove("nebel-laeuft");
+    }
+  }, ende);
 }
 
 // Filter (Schatten/Glühen) sehen im Ruhezustand toll aus und kosten dort nichts –
