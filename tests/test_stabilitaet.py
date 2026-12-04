@@ -196,3 +196,14 @@ def test_notizen_gehen_auch_solange_fortsetzen_offen_ist(fresh_game, monkeypatch
             await t
 
     asyncio.run(ablauf())
+
+
+def test_talente_mit_muell_in_der_liste_werden_trotzdem_gespeichert(fresh_game):
+    """Nachttest 04.12.2026: Ein Objekt in der Talent-Liste (kaputter
+    Handy-Stand) warf „unhashable type" - nichts wurde gespeichert."""
+    g = fresh_game
+    g.apply({"type": "roster_upsert", "name": "Tessa", "isWildCard": True})
+    c = g.add_combatant_from_character(g.roster[-1], "p1")
+    g.talente_setzen(c["id"], [{"x": 1}, "schnell", ["y"], "schnell", 5], True, False)
+    assert g._combatant(c["id"])["talents"] == ["schnell"]
+    assert g._combatant(c["id"])["gluck"] is True
