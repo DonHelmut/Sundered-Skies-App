@@ -72,9 +72,15 @@ function connect() {
   TV.ws = ws;
   ws.onopen = () => { if (TV.ws !== ws) return; TV.lastRecv = Date.now(); setStatus("online");
     clearInterval(tvHeartbeat);
+    TV.pingOffen = 0;
     tvHeartbeat = setInterval(() => {
       if (!TV.ws || TV.ws.readyState !== WebSocket.OPEN) return;
-      if (Date.now() - (TV.lastRecv || 0) > 15000) { try { TV.ws.close(); } catch {} return; }
+      // Erst ein unbeantworteter Ping zählt als tote Leitung, nicht bloße Stille:
+      // in einem Hintergrund-Tab tickt der Timer nur einmal pro Minute (wie app).
+      const jetzt = Date.now();
+      if (TV.pingOffen && (TV.lastRecv || 0) >= TV.pingOffen) TV.pingOffen = 0;
+      if (TV.pingOffen && jetzt - TV.pingOffen > 5000 && jetzt - (TV.lastRecv || 0) > 15000) { try { TV.ws.close(); } catch {} return; }
+      if (!TV.pingOffen) TV.pingOffen = jetzt;
       try { TV.ws.send(JSON.stringify({ type: "ping" })); } catch {}
     }, 5000);
     if (TV.wentOfflineAt) {
