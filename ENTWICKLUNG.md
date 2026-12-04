@@ -71,7 +71,7 @@ das Segelschiff im Mockup „sieht komisch aus".
   nur die Uhr), Stern bei Betäubt.
 - C Schrift: `applySchrift` (start.js, läuft beim Laden), localStorage
   `schrift`, Klasse auf `<html>`; CSS-`zoom` auf `body.player #app` 1.15 /
-  1.28 (nur #app: Dialoge/Blätter rechnen mit vh). Werte-Kacheln ohne
+  1.28 (nur #app: Dialoge/Blätter rechnen mit vh). Kopfleiste per Gegen-zoom normal groß (sonst nur „Te…"), `.handy-oben`/`.wrap`-Abstand dazu umgerechnet. Werte-Kacheln ohne
   Versalien, sonst brach „ROBUSTHEIT" um. ⚙-Blatt: Gruppe „Schrift".
 - Tests: `tests/test_zustaende_ablauf.py`, `tests/browser/test_zustaende_schrift.py`
   (kein waagrechtes Scrollen bei „Sehr groß" auf 375 px in allen Reitern).

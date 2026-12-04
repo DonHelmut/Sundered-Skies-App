@@ -5076,3 +5076,14 @@ html.schrift-sehrgross body.player .zone-band.empty { opacity: 0.8; }
 html.schrift-gross body.player .zk-kachel span,
 html.schrift-sehrgross body.player .zk-kachel span { text-transform: none; letter-spacing: 0; overflow-wrap: normal; white-space: nowrap; font-size: 0.68rem; }
 html.schrift-sehrgross body.player .zk-kachel span { font-size: 0.6rem; }
+/* Kopfleiste wächst nicht mit: bei „Sehr groß" blieb auf kleinen Handys vom
+   Namen nur „Te…" - rechts liegen ⚙ und Protokolle außerhalb von #app (nicht
+   gezoomt), die Leiste hält ihnen festen Platz frei. Name, Bennies und Runde
+   sind dort ohnehin groß genug. zoom verschachtelt sich: 1.15 × 1/1.15 = 1. */
+html.schrift-gross body.player .handy-kopf { zoom: calc(1 / 1.15); }
+html.schrift-sehrgross body.player .handy-kopf { zoom: calc(1 / 1.28); }
+/* Was unter der (nicht gezoomten) Leiste klebt, rechnet in gezoomten px. */
+html.schrift-gross body.player .handy-oben { top: calc(46px / 1.15); }
+html.schrift-sehrgross body.player .handy-oben { top: calc(46px / 1.28); }
+html.schrift-gross body.player.mit-kopf .wrap { padding-top: calc(54px / 1.15); }
+html.schrift-sehrgross body.player.mit-kopf .wrap { padding-top: calc(54px / 1.28); }
