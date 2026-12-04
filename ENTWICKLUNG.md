@@ -49,6 +49,13 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 04.12.2026: Kampf-Einstellungen nicht mehr verdeckt (ohne Versionssprung)
+
+Bug (Kalle): ⋯ → „Kampf-Einstellungen" ließ das ⋯-Menü offen, es lag über
+dem Fenster. Jetzt ist von ⋯-Menü, Kampf-Einstellungen und Treffer-/Heilungs-
+Wahl immer nur eins offen (`ereignisse.js`, auch Taste Z). Test in
+`test_bedienbarkeit_leiste.py`.
+
 ## 2.0.38 (04.12.2026): Zustände mit Ablauf, Betäubt-Probe, Schrift am Handy
 
 Werktags-Vorschläge 04.12. (Bilder `screenshots/vorschlaege-2026-12-04/`):
