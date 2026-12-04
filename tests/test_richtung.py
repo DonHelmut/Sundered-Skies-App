@@ -181,6 +181,26 @@ def test_geraet_finden_nimmt_nur_das_mikro_mit_einzelnen_kapseln(monkeypatch):
     assert R.geraet_finden() is None
 
 
+def test_geraet_finden_erkennt_ssl_asio_treiber_am_echten_namen(monkeypatch):
+    """So sieht es mit SSLs Treiber 5.58 wirklich aus: Windows-Geräte heißen
+    nach dem Connex (2 Kanäle), das ASIO-Gerät mit den Kapseln nur „SSL ASIO
+    Driver 1". Fremde ASIO-Treiber dürfen nicht als Tischmikro gelten."""
+    class SD:
+        @staticmethod
+        def query_devices():
+            return [{"name": "Microphone (SSL Connex)", "max_input_channels": 2, "hostapi": 0, "default_samplerate": 44100},
+                    {"name": "Microphone (SSL Connex)", "max_input_channels": 2, "hostapi": 2, "default_samplerate": 44100},
+                    {"name": "Focusrite USB ASIO", "max_input_channels": 8, "hostapi": 1, "default_samplerate": 48000},
+                    {"name": "SSL ASIO Driver 1", "max_input_channels": 6, "hostapi": 1, "default_samplerate": 44100}]
+
+        @staticmethod
+        def query_hostapis():
+            return [{"name": "MME"}, {"name": "ASIO"}, {"name": "Windows WASAPI"}]
+    monkeypatch.setattr(R, "_sd", lambda: SD)
+    g = R.geraet_finden()
+    assert g == {"index": 3, "name": "SSL ASIO Driver 1", "api": "ASIO", "fs": 44100, "kanaele": 6}
+
+
 def test_kapseln_stumm_erkennt_immersive_aus():
     """Windows' Treiber meldet 6 Kanäle auch ohne Immersive - dann nur Nullen
     auf 3–6. Das darf nicht als „4 Kapseln erkannt" durchgehen."""

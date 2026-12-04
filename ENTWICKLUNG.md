@@ -62,6 +62,25 @@ sein, was man ausgewählt hat. Und es fehlt der Zurück-Button."
   FastAPIs Telemetrie (`get_logger()` TypeError) → jede Anfrage 500, Testserver
   „kam nicht hoch". requirements.txt deckelt `opentelemetry-api<1.46`.
 
+## 04.12.2026: Connex mit SSL-Treiber – Kapseln über ASIO gefunden (ohne Versionssprung)
+
+Kalle (Mini-Jonsbo, SSL-Treiber 5.58): Panel „Connex erkannt", aber „4 Kapseln fehlen".
+Am Gerät gemessen:
+
+- Windows-Geräte (MME/DirectSound/WASAPI) heißen „Microphone (SSL Connex)" und
+  haben mit SSLs Treiber nur **2 Kanäle**. Die Kapseln gibt es nur über ASIO,
+  und das Gerät heißt dort **„SSL ASIO Driver 1"** (6 Kanäle, alle mit Ton,
+  Kapseln 3–6 je etwas anders laut). `geraet_finden` suchte nur „connex" im
+  Namen → fand es nie. Jetzt zählt auch ein ASIO-Gerät mit „ssl" im Namen.
+- ASIO und die Browser-Aufnahme (WASAPI) laufen gleichzeitig – aber nur im
+  selben Takt. Ein ASIO-Strom mit anderem Takt (48 k statt der 44,1 k, die
+  Windows fuhr) warf WASAPI raus (`AUDCLNT_E_DEVICE_INVALIDATED`). Die App
+  nimmt den Takt, den der Treiber meldet – nicht ändern.
+- Erstes Öffnen nach einer Pause: PortAudios blockierendes Lesen bricht ab
+  („Wait timed out"), der zweite Versuch geht. `kapseln_stumm` versucht es
+  darum zweimal.
+- Mithörer am echten Gerät: 30 Rahmen in 3 s, wie es sein soll.
+
 ## 2.0.38 (04.12.2026): Zustände mit Ablauf, Betäubt-Probe, Schrift am Handy
 
 Werktags-Vorschläge 04.12. (Bilder `screenshots/vorschlaege-2026-12-04/`):
