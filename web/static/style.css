@@ -4840,3 +4840,204 @@ body.theme-pergament .st-name { color: #5a1c0a; }
   .gm-strahlen, .gm-funke { animation: none; }
   .gm-brief, .gm-ding, .gm-ueber, .gm-gross, .gm-linie, .gm-von, .gm-rest { animation-duration: .01s; }
 }
+
+/* ---------- Zug-Leiste (Kalle 03.12.2026, Vorschlag A) ----------
+   Kartenreihe „wer ist dran" als Lederband - in jedem Skin gleich, wie die
+   Auswahl-Leiste. Bewegung nur über transform/opacity/width; der Schein um
+   die aktive Karte liegt fest auf ::after und blendet nur über opacity
+   (kein animierter box-shadow/filter, siehe CLAUDE.md). Maße passen zu ZL_MASS
+   in zugleiste.js (Breite + Abstand je Karte). */
+.zugleiste { --zl-gold: #e8c674; position: relative; display: flex; align-items: center; gap: 16px;
+  box-sizing: border-box; color: #f1e2bd; border: 1px solid #160904; border-radius: 14px;
+  background-color: #2a140a;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .25 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #4a2512, #2a140a 60%, #1c0c05);
+  box-shadow: inset 0 0 0 3px #1c0c05, inset 0 0 0 4px rgba(184, 137, 58, 0.55), 0 14px 26px -14px rgba(30, 12, 0, 0.8);
+  animation: zlKommt 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes zlKommt { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.zl-sl { margin: 0 0 10px; padding: 8px 18px 8px 16px; }
+.zl-fenster { position: relative; flex: 1; min-width: 0; overflow: hidden; padding: 8px 4px 2px;
+  -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent); mask-image: linear-gradient(90deg, #000 92%, transparent);
+  transition: opacity 0.5s ease; }
+.zl-fenster.zl-warten { opacity: 0; }
+.zl-spur { display: flex; align-items: flex-end; gap: 12px; width: max-content;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+.zl-z { position: relative; flex: none; width: 64px; height: 104px;
+  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s ease, translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.zl-warten .zl-z { translate: 0 10px; }
+/* Licht hinter der aktiven Karte. */
+.zl-z::before { content: ""; position: absolute; left: -34px; right: -34px; top: -8px; bottom: 0; pointer-events: none;
+  background: radial-gradient(ellipse 50% 55% at 50% 45%, rgba(255, 190, 90, 0.3), transparent 72%);
+  opacity: 0; transition: opacity 0.6s ease; }
+.zl-karte { position: absolute; left: 50%; bottom: 20px; width: 60px; height: 84px; border-radius: 5px;
+  transform: translateX(-50%) scale(0.62); transform-origin: 50% 100%;
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.5);
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.zl-karte svg { display: block; width: 100%; height: 100%; border-radius: 5px; }
+.zl-karte::after { content: ""; position: absolute; inset: -2px; border-radius: 7px; pointer-events: none;
+  box-shadow: 0 0 0 2px var(--zl-gold), 0 0 0 5px rgba(232, 198, 116, 0.2), 0 0 26px 6px rgba(255, 196, 90, 0.5);
+  opacity: 0; transition: opacity 0.6s ease; }
+.zl-name { position: absolute; left: 50%; bottom: 0; max-width: calc(100% + 8px); transform: translateX(-50%); transform-origin: 50% 100%;
+  font: 600 12.5px/1.15 "EB Garamond", Georgia, serif; color: #ead7ae; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.4s ease; }
+.zl-name .verdeckt { filter: blur(2px); }
+/* Seite als feiner Strich unter dem Namen: rot Gegner, grün Verbündete. */
+.zl-z::after { content: ""; position: absolute; left: 18px; right: 18px; bottom: -4px; height: 2px; border-radius: 2px;
+  background: rgba(234, 215, 174, 0.22); }
+.zl-z.feind .zl-name { color: #f1a58c; } .zl-z.feind::after { background: #b8432a; }
+.zl-z.freund .zl-name { color: #a6dcae; } .zl-z.freund::after { background: #4f9a5c; }
+.zl-z.du .zl-name { color: #bcd2ff; font-weight: 700; } .zl-z.du::after { background: #5b8be0; }
+.zl-z.du .zl-karte { box-shadow: 0 0 0 2px #6f9cf0, 0 0 12px rgba(91, 139, 224, 0.55), 0 5px 10px rgba(0, 0, 0, 0.55); }
+
+.zl-z.jetzt { width: 116px; }
+.zl-z.jetzt::before, .zl-z.jetzt .zl-karte::after { opacity: 1; }
+.zl-z.jetzt .zl-karte { transform: translateX(-50%) scale(1); }
+.zl-z.jetzt .zl-name { transform: translateX(-50%) scale(1.22); color: #ffe6a3; font-weight: 700; max-width: 96px; }
+.zl-z.vorbei { opacity: 0.36; }
+.zl-z.raus { opacity: 0.3; } .zl-z.raus .zl-name { text-decoration: line-through; }
+.zl-z.spaeter { opacity: 0.4; }
+
+.zl-runde { flex: none; width: 56px; height: 56px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; text-align: center;
+  background: radial-gradient(circle at 35% 30%, #b8432a, #7a1c0e 55%, #4a0f07);
+  box-shadow: inset 0 0 0 2px #d9ab55, inset 0 0 0 5px #6a160b, inset 0 0 0 6px rgba(217, 171, 85, 0.6), 0 6px 14px rgba(0, 0, 0, 0.55); }
+.zl-runde small { display: block; font: 600 8px/1 "Cinzel", Georgia, serif; letter-spacing: 0.14em; text-transform: uppercase; color: #f3d79a; }
+.zl-runde b { display: block; font: 700 22px/1 "Cinzel", Georgia, serif; color: #fff1cc; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.4); }
+.zl-trenner { flex: none; width: 22px; height: 104px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  color: rgba(232, 198, 116, 0.6); font: 700 11px var(--schrift-titel, Georgia, serif); }
+.zl-trenner i { flex: 1; width: 1px; background: linear-gradient(transparent, rgba(232, 198, 116, 0.5), transparent); }
+.zl-trenner b { font-weight: 700; }
+
+/* Handy: an Stelle der Textzeile in der festen Leiste oben, gleiche Höhe in
+   allen Zuständen (Text vor dem Aufdecken, Reihe danach) - nichts rückt. */
+.zl-handy { height: 82px; margin-top: 6px; padding: 0 6px; border-radius: 12px; animation: none; }
+.zl-handy .zl-fenster { padding: 6px 2px 2px; }
+.zl-handy .zl-spur { gap: 6px; }
+.zl-handy .zl-z { width: 38px; height: 70px; }
+.zl-handy .zl-z::after { left: 10px; right: 10px; bottom: -3px; }
+.zl-handy .zl-z::before { left: -18px; right: -18px; }
+.zl-handy .zl-karte { width: 40px; height: 56px; bottom: 15px; transform: translateX(-50%) scale(0.64); border-radius: 4px; }
+.zl-handy .zl-karte svg { border-radius: 4px; }
+.zl-handy .zl-z.jetzt { width: 60px; }
+.zl-handy .zl-z.jetzt .zl-karte { transform: translateX(-50%) scale(1); }
+.zl-handy .zl-name { font-size: 10.5px; }
+.zl-handy .zl-z.jetzt .zl-name { transform: translateX(-50%) scale(1.14); max-width: 58px; }
+.zl-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 12px;
+  font: 600 1rem var(--schrift-titel, Georgia, serif); color: #f3d79a; white-space: nowrap; overflow: hidden;
+  transition: opacity 0.4s ease; pointer-events: none; }
+.zl-text .dl-wer { font-weight: 600; font-size: 0.85rem; color: #cdb48a; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.zl-handy.gleich .zl-text { color: #ffd36a; }
+.zl-text.weg { opacity: 0; }
+/* ⏳ Countdown: eigene Zeile unter den Karten - die Leiste wächst nur, wenn
+   er kommt oder geht, nicht bei jedem Zug (wie Variante C der Textleiste). */
+.zl-handy.mit-cd { height: 112px; flex-direction: column; align-items: stretch; gap: 0; padding-bottom: 6px; }
+.zl-handy.mit-cd .zl-fenster { flex: none; height: 76px; }
+.zl-handy.mit-cd .zl-text { bottom: 30px; }
+.zl-cd { flex: none; display: flex; justify-content: center; min-width: 0; }
+.zl-cd .cd-pille { max-width: 100%; box-sizing: border-box; margin: 0; font-size: 0.85rem; justify-content: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .zugleiste, .zl-spur, .zl-z, .zl-karte, .zl-name, .zl-fenster, .zl-z::before, .zl-karte::after { animation: none; transition: none; }
+}
+
+/* ---------- Aufdecken aufgewertet (Kalle 03.12.2026) ----------
+   Nur für die eigene große Karte (#bigcard), Ebene .pracht aus revealPracht().
+   Regeln wie überall: Schein fest gemalt, animiert werden transform/opacity. */
+.pracht { position: absolute; inset: 0; pointer-events: none; z-index: 7; --landung: 600ms; --pr-gold: 255, 206, 110; }
+.pracht.pr-gruen { --pr-gold: 110, 240, 180; }
+.pracht i { position: absolute; display: block; }
+/* Ring: läuft vom Kartenrand nach außen, wenn die Karte liegt. */
+.pr-ring { left: 50%; top: 50%; width: 120%; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%;
+  border: 2px solid rgba(var(--pr-gold), 0.9);
+  box-shadow: 0 0 24px rgba(var(--pr-gold), 0.55), inset 0 0 24px rgba(var(--pr-gold), 0.35);
+  opacity: 0; transform: scale(0.45); animation: prRing 0.75s cubic-bezier(0.2, 0.7, 0.3, 1) var(--landung) forwards; }
+@keyframes prRing { 0% { opacity: 0.95; transform: scale(0.45); } 100% { opacity: 0; transform: scale(1.25); } }
+/* Weicher Lichthof hinter der Karte im selben Moment. */
+.pr-schein { inset: -14%; border-radius: 30%; z-index: -1;
+  background: radial-gradient(closest-side, rgba(var(--pr-gold), 0.55), rgba(var(--pr-gold), 0.18) 55%, transparent);
+  opacity: 0; animation: prSchein 1.3s ease-out var(--landung) forwards; }
+@keyframes prSchein { 0% { opacity: 0; transform: scale(0.85); } 22% { opacity: 1; } 100% { opacity: 0; transform: scale(1.08); } }
+/* Glut steigt auf. */
+.pr-funke { width: 6px; height: 6px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, #fff6d4, rgba(var(--pr-gold), 1) 50%, rgba(var(--pr-gold), 0) 72%);
+  animation: prFunke 1.4s cubic-bezier(0.2, 0.7, 0.3, 1) calc(var(--landung) + var(--v)) forwards; }
+@keyframes prFunke {
+  0% { opacity: 0; transform: translate(0, 0) scale(var(--s)); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(calc(var(--s) * 0.35)); }
+}
+/* Zersplittern: Risse glühen auf (in drei Schüben), dann bricht die Rückseite. */
+.pr-risse { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pr-risse path { fill: none; stroke: #ffe09a; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke;
+  opacity: 0; animation: prRiss 0.5s ease-out forwards; }
+.pr-risse .pr-r1 { animation-delay: 70ms; } .pr-risse .pr-r2 { animation-delay: 140ms; }
+@keyframes prRiss { 0% { opacity: 0; } 25% { opacity: 1; } 60% { opacity: 1; } 100% { opacity: 0; } }
+/* Kompass-Blende: Rose dreht sich auf und verblasst. */
+.pr-kompass { position: absolute; left: 50%; top: 50%; width: 92%; aspect-ratio: 1; translate: -50% -50%; overflow: visible;
+  fill: none; stroke: rgba(var(--pr-gold), 0.95); stroke-width: 1.2;
+  opacity: 0; animation: prKompass 1.1s cubic-bezier(0.3, 0.6, 0.2, 1) forwards; }
+.pr-kompass .pr-k2 { stroke-width: 0.6; stroke-dasharray: 2 3; }
+.pr-kompass .pr-nadel { fill: rgba(var(--pr-gold), 0.85); stroke: none; }
+@keyframes prKompass {
+  0% { opacity: 0; transform: rotate(-40deg) scale(0.7); }
+  25% { opacity: 1; }
+  70% { opacity: 0.8; }
+  100% { opacity: 0; transform: rotate(140deg) scale(1.2); }
+}
+/* Lichtwisch: eine Funkenspur folgt der hellen Kante. */
+.pr-spur { top: 0; bottom: 0; left: 0; width: 34%; opacity: 0;
+  background:
+    radial-gradient(circle, #fffbe8 0 1.5px, transparent 2.5px) 0 0/16px 22px,
+    radial-gradient(circle, rgba(var(--pr-gold), 0.9) 0 1px, transparent 2px) 8px 11px/16px 22px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 60%, transparent); mask-image: linear-gradient(90deg, transparent, #000 60%, transparent);
+  animation: prSpur 0.85s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+@keyframes prSpur { 0% { opacity: 0; transform: translateX(-110%); } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateX(300%); } }
+
+/* Umdrehen der großen Karte: anheben, mit Schwung drehen, sanft nachschwingen
+   und landen - statt einer gleichförmigen Drehung. Gleiche Dauer wie vorher
+   (FLIP in revealBigCard), der Endzustand ist derselbe (rotateY 0). */
+#bigcard .flip.rv-flip.reveal-big .flip-inner { animation: prDrehen 1.7s cubic-bezier(0.25, 0.7, 0.25, 1) forwards; }
+@keyframes prDrehen {
+  0%   { transform: rotateY(180deg) translateY(0) scale(1); }
+  18%  { transform: rotateY(172deg) translateY(-12px) scale(1.05); }
+  62%  { transform: rotateY(-10deg) translateY(-12px) scale(1.05); }
+  74%  { transform: rotateY(4deg) translateY(-8px) scale(1.04); }
+  86%  { transform: rotateY(0deg) translateY(0) scale(0.985); }
+  100% { transform: rotateY(0deg) translateY(0) scale(1); }
+}
+/* Abziehen: erst kurz anheben, dann mit Schwung wegziehen (große Karte). */
+#bigcard .flip.rv-slide.revealing .flip-back { animation: prAbziehen 0.95s cubic-bezier(0.35, 0, 0.15, 1) forwards; }
+@keyframes prAbziehen {
+  0%   { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+  24%  { transform: translate(3%, -5%) rotate(2.5deg) scale(1.04); opacity: 1; }
+  100% { transform: translate(-130%, 14%) rotate(-26deg) scale(1.02); opacity: 0; }
+}
+/* Glutnebel: Rückseite zerfließt nach oben statt nur zu verblassen. */
+#bigcard .flip.rv-mist.revealing .flip-back { animation: prNebel 1.35s ease-out forwards; }
+@keyframes prNebel {
+  0%   { opacity: 1; transform: none; }
+  40%  { opacity: 0.7; transform: translateY(-2%) scale(1.03); }
+  100% { opacity: 0; transform: translateY(-9%) scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pracht { display: none; }
+  #bigcard .flip.rv-flip.reveal-big .flip-inner { animation: none; }
+}
+
+/* ---- Nahkampf-Paare + Überzahl (2.0.37, Kalle 03.12.2026 Vorschlag D) ----
+   Seiten als eigene Gruppen mit ⚔ dazwischen; die Überzahl-Plakette liegt
+   absolut am Token, damit nichts rückt, wenn jemand dazukommt oder fällt. */
+.zone-band .nk-seite { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  padding: 7px 6px 3px; border-radius: 14px; min-width: 0; }
+.zone-band .nk-feind { background: rgba(143,36,20,.07); border: 1px solid rgba(143,36,20,.22); }
+.zone-band .nk-freund { background: rgba(47,95,184,.06); border: 1px solid rgba(47,95,184,.2); }
+.zone-band .nk-x { font-size: 1rem; color: #a5402a; line-height: 1; }
+.zone-token .nk-ueber { position: absolute; top: -8px; right: -5px; pointer-events: none;
+  font: 800 10px/15px "EB Garamond", Georgia, serif; color: #fff; white-space: nowrap;
+  padding: 0 5px; border-radius: 999px; box-shadow: 0 1px 3px rgba(0,0,0,.3);
+  background: linear-gradient(180deg, #c0412a, #8f2414); }
+.zone-token.player .nk-ueber { background: linear-gradient(180deg, #4f7fd6, #2f5fb8); }
+.zone-token .nk-ueber::after { content: " Überzahl"; }
+body:not(.sl-ansicht) .zone-band .nk-seite { gap: 4px; padding: 7px 4px 2px; }
+body:not(.sl-ansicht) .zone-token .nk-ueber::after { content: ""; }

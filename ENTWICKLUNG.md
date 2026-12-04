@@ -63,6 +63,45 @@ Reihenfolge) – bei 670 Tests reicht ein Wackler für eine rote Mail. Dazu lief
   (machte `test_server_neustart_und_fortsetzen` zufällig rot).
 - Lokal unverändert: ohne `--reruns` sieht man Wackler direkt.
 
+## 2.0.37 (03.12.2026): Zug-Leiste + Aufdecken aufgewertet
+
+Kalle: „Gibt es offizielle Apps, die so ähnlich sind? Lass dich inspirieren."
+Gezeigt A Zug-Leiste (Shard/Foundry-Karussell), B Rampenlicht (D&D Beyond),
+C Zustand am Handy (Foundry-SWADE-Panel) – Bilder im Projektordner
+`screenshots/inspiration-2026-12-03/`. Kalle wählte **A** („solange sie nicht
+stört, erst nach dem Austeilen, Übergang nicht starr").
+
+- `web/static/zugleiste.js` (neu, nach tisch.js): `zugleisteSlHtml()` unter dem
+  SL-Kopf, `zugleisteHandyHtml()` ersetzt am Handy im ⚔-Reiter die Dran-Zeile
+  (nicht in „Mein Zug", nicht in anderen Reitern). Karten sind `data-rkey`-
+  Knoten → `domAbgleichen` behält sie, Zugwechsel = Klassenwechsel + Verschieben
+  der Spur per `transform` (weich). Glut fest auf `::after`, nur opacity.
+- Erscheinen: `zugleisteBereit` merkt Kampf+Runde; nach Wechsel 2,4 s Pause
+  (Austeilen), wartet zusätzlich auf `revealLockUntil`. Platz steht fest
+  (SL: Reihe nur unsichtbar; Handy: vor dem eigenen Aufdecken der Text in
+  gleicher Höhe 82 px) → nichts rückt. Handy zeigt nur tischweit aufgedeckte
+  Karten in Reihenfolge, fremde verdeckte als Rückseiten hinten (verraten
+  nichts). ⏳ Countdown: zweite Zeile in der Leiste (112 px).
+- Aufdecken (Kalle: „alte Ideen aufwerten, soll nicht ruckeln"): alle 6 Stile
+  an der eigenen Großkarte bekommen `revealPracht()` (app.js): Ring, Lichthof,
+  16 Glutfunken, je Stil ein Akzent (Risse vor Zersplittern, Kompassrose,
+  Funkenspur beim Wisch). Umdrehen mit Anheben/Nachschwingen (`prDrehen`,
+  gleiche 1,7 s), Abziehen hebt an, Glutnebel zerfließt nach oben. Keine
+  Vibration (Vibrationsmuster war abgewählt). Liste/Minis unverändert.
+- Vorher/Nachher-Video: Projektordner `screenshots/aufdecken-2026-12-03/`.
+- Tests: `tests/browser/test_zugleiste.py`; test_design/test_countdown auf die
+  Leiste umgestellt.
+- Kampfzonen-Ideen A–F (Bilder `screenshots/kampfzonen-2026-12-03/`): Kalle
+  wählte **D Nahkampf-Paare**, F Bewegungs-Spur gemerkt (nicht bauen), A/B/E
+  nicht. D: `nahkampfHtml()` in zones.js, Seiten `.nk-feind`/`.nk-freund` mit
+  ⚔, Überzahl = Differenz der stehenden Figuren der ganzen Seite (die Zonen
+  kennen keine Paare), max +4, Plakette `.nk-ueber` absolut (rückt nichts).
+  Test `test_nahkampf_paare.py`.
+- Handy: Bereich „Initiative-Reihenfolge“ steht jetzt unter den Kampfzonen
+  (Kalle: die Leiste oben reicht). Gespeicherte Reihenfolgen werden einmal
+  umgestellt (`localStorage handyBereicheZL`). test_mimi scrollt deshalb zur
+  Reihenfolge statt fest 420 px.
+
 ## 03.12.2026: Durchleuchtung des installierten Ordners (ohne Versionssprung)
 
 Kalles Ordner (Jonsbo, Desktop\SunderedSkies-App) angesehen: 2.0.35, 1,2 GB,

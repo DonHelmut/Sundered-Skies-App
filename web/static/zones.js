@@ -76,6 +76,24 @@
       `${haken}<span class="tdisc${tarnen ? " verdeckt" : ""}">${inner}</span>${nameHtml}</button>`;
   }
 
+  function nahkampfHtml(members, activeId, opts) {
+    const feinde = members.filter(isEnemy), freunde = members.filter((c) => !isEnemy(c));
+    if (!feinde.length || !freunde.length) return "";
+    const steht = (c) => !(c.status && c.status.out);
+    const diff = feinde.filter(steht).length - freunde.filter(steht).length;
+    const bonus = Math.min(4, Math.abs(diff));
+    const seite = (liste, vorn) => liste.map((c) => {
+      let t = tokenChip(c, activeId, opts);
+      if (vorn && bonus && steht(c)) {
+        t = t.replace(/<\/button>$/, `<span class="nk-ueber" title="Überzahl: +${bonus} auf Kämpfen">+${bonus}</span></button>`);
+      }
+      return t;
+    }).join("");
+    return `<span class="nk-seite nk-feind">${seite(feinde, diff > 0)}</span>` +
+      `<span class="nk-x" aria-hidden="true">⚔</span>` +
+      `<span class="nk-seite nk-freund">${seite(freunde, diff < 0)}</span>`;
+  }
+
   // combatants: Array; opts: { zones, activeId, interactive, mover:{id,zone,canMove} }
   function renderTarget(combatants, opts) {
     opts = opts || {};
@@ -93,7 +111,13 @@
       else members = list.filter((c) => !isEnemy(c) && zoneOf(c) === b.z);
 
       const z = zones[b.z];
-      const chips = members.map((c) => tokenChip(c, activeId, opts)).join("");
+      let chips = members.map((c) => tokenChip(c, activeId, opts)).join("");
+      // Nahkampf (Kalle 03.12.2026, Vorschlag D): beide Seiten stehen sich mit
+      // ⚔ gegenüber, und die Überzahl (SWADE: +1 je weiterem Gegner, höchstens
+      // +4) steht gleich am Token der stärkeren Seite. Die Zonen kennen keine
+      // Paare, also zählt die ganze Seite im Nahkampf – sonst müsste der SL
+      // jedes Paar von Hand verbinden. K.O. zählt nicht mit.
+      if (b.side === "melee") chips = nahkampfHtml(members, activeId, opts) || chips;
 
       // Erreichbar per Tipp? Spieler bewegt sich auf seiner Seite / in die Mitte,
       // 1 Schritt gratis, 2 Schritte = Rennen. Nur wenn Budget frei.

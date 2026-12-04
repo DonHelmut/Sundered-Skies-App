@@ -94,7 +94,8 @@ def test_mimi_streiche_stellen_sich_zurueck(tisch):
     h.js("() => window.mimiStreich('muenze')")
     h.warte_bis("() => !!document.querySelector('.muenze.mi-weg')", frist=3000)
     h.warte_bis("() => !document.querySelector('.muenze.mi-weg')", frist=12000)
-    h.js("() => window.scrollTo(0, 420)")
+    # Zur Reihenfolge scrollen (steht am Handy seit 2.0.37 unter den Kampfzonen).
+    h.js("() => document.querySelector('#app .combatant').scrollIntoView({block: 'center'})")
     h.js("() => window.mimiStreich('schubsen')")
     h.warte_bis("() => !!document.querySelector('.mi-schief')", frist=3000)
     h.warte_bis("() => !document.querySelector('.mi-schief')", frist=6000)
