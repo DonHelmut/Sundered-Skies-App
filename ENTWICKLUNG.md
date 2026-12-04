@@ -76,6 +76,19 @@ mit den vier Teilen aus B; Traggas/Kohle/Handling raus („zu kompliziert").
   nach Geld), Zahlen per −/+ oder getippt, Teil antippen → kleine Auswahl.
 - Test: `tests/test_schiff.py`, `tests/browser/test_schiff_browser.py`.
 
+## 2.0.39 (04.12.2026): Einstellungen – Zurück-Knopf, Schrift-Markierung
+
+Kalle nach 2.0.38: „Bei der Schrift-Einstellung muss das Dunkle so markiert
+sein, was man ausgewählt hat. Und es fehlt der Zurück-Button."
+- Das Einstellungen-Blatt (#spieler-menue) wird beim Neuzeichnen nicht
+  erneuert → `applySchrift` setzt `.an` an den Knöpfen selbst (wie applySkin).
+- Kopf des Blatts: `zurueckKnopf("einst-zu")` links statt ✕ rechts, Kopf
+  `position: sticky` (das ✕ scrollte weg). Gewählte Stufe dunkleres Rot.
+- Test `test_schrift_markierung_und_zurueck`.
+- CI hing 45 min: `opentelemetry-api` 1.46.0 (am selben Tag erschienen) bricht
+  FastAPIs Telemetrie (`get_logger()` TypeError) → jede Anfrage 500, Testserver
+  „kam nicht hoch". requirements.txt deckelt `opentelemetry-api<1.46`.
+
 ## 04.12.2026: Kampf-Einstellungen nicht mehr verdeckt (ohne Versionssprung)
 
 Bug (Kalle): ⋯ → „Kampf-Einstellungen" ließ das ⋯-Menü offen, es lag über

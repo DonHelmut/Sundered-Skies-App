@@ -5190,3 +5190,15 @@ html.schrift-sehrgross body.player.mit-kopf .wrap { padding-top: calc(54px / 1.2
 .ls-karte .ls-pip { width: 30px; height: 30px; }
 .ls-karte .ls-wrack { padding: 5px 9px; }
 @media (max-width: 360px) { .ls-karte .ls-teile { grid-template-columns: 1fr; } }
+
+/* Einstellungen am Handy: „‹ Zurück" links oben wie in jedem Fenster, und der
+   Kopf bleibt beim Scrollen stehen - das kleine ✕ rechts war weg, sobald man
+   nach unten gescrollt hatte (Kalle 04.12.2026: „es fehlt der Zurück-Button"). */
+body.player #skinbar.einst-blatt .es-kopf { position: sticky; top: -6px; z-index: 3; justify-content: flex-start; gap: 14px;
+  margin: 0 -16px 8px; padding: 8px 16px 10px; background: var(--flaeche, var(--panel));
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 50%, transparent); }
+body.player #skinbar.einst-blatt .es-kopf h3 { font-family: var(--schrift-titel, Georgia, serif); }
+/* Gewählte Schriftstufe kräftig dunkel, die anderen hell - auch in dunklen Skins. */
+.es-schrift button.an { border-color: #3a0c04; background: linear-gradient(180deg, #8f2414, #5a1209); color: #fff3df;
+  box-shadow: 0 3px 0 #2e0702, inset 0 0 0 2px rgba(255, 230, 190, 0.25); }
+.es-schrift button.an small { color: #f6dcb4; font-weight: 700; }

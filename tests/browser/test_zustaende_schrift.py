@@ -57,3 +57,27 @@ def test_schrift_gross_am_handy(tisch):
     h.klick("[data-act=schrift][data-schrift=normal]")
     h.warte_bis("() => !document.documentElement.className.includes('schrift-')")
     assert not tisch.alle_fehler()
+
+
+def test_schrift_markierung_und_zurueck(tisch):
+    """Kalle 04.12.2026: nach dem Tippen blieb „Normal" markiert, und in den
+    Einstellungen fehlte ein Zurück-Knopf (das ✕ scrollte weg)."""
+    sl, hs = voller_tisch(tisch, handys=(("Tessa", "iphone"),))
+    h = hs[0]
+    _weg_mit_nachrichten(h)
+    h.klick("#skin-gear")
+    h.klick("[data-act=schrift][data-schrift=gross]")
+    an = h.js("() => [...document.querySelectorAll('#spieler-menue [data-act=schrift].an')].map(b => b.dataset.schrift)")
+    assert an == ["gross"]
+    # Zurück-Knopf sichtbar, auch ganz unten im Blatt.
+    h.js("() => { const m = document.querySelector('#skinbar .skin-menu'); m.scrollTop = m.scrollHeight; }")
+    h.page.wait_for_timeout(300)
+    k = h.page.locator("#spieler-menue .zurueck-knopf")
+    assert k.is_visible() and "Zurück" in k.inner_text()
+    frei = h.js("""() => { const b = document.querySelector('#spieler-menue .zurueck-knopf').getBoundingClientRect();
+        const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+        return !!(e && e.closest('.zurueck-knopf')); }""")
+    assert frei
+    k.click()
+    h.warte_bis("() => !document.querySelector('#skinbar.open')")
+    assert not tisch.alle_fehler()
