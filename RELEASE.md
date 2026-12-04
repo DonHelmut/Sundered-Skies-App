@@ -1,4 +1,4 @@
-# 2.0.38 – Zustände laufen von selbst ab, größere Schrift am Handy
+# 2.0.40 – Unser Schiff: Steampunk-Luftschiff der Gruppe
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
@@ -7,9 +7,6 @@
 -->
 
 **Neu**
-- ⏳ Verwundbar und Abgelenkt enden jetzt wie im Regelbuch von selbst: am Ende des nächsten Zugs der Figur. Der Chip zeigt dafür eine kleine Uhr und „bis Zugende“.
-- ✦ Betäubt: Wer dran ist, wird am Handy zuerst gefragt „Konstitution geschafft?“. Geschafft = nicht mehr betäubt, aber verwundbar bis Ende des nächsten Zugs. Nicht geschafft = Zug vorbei. Der Spielleiter hat dieselben Knöpfe unten in der Leiste.
-- 🔠 Schrift am Handy: ⚙ → Schrift → Normal, Groß oder Sehr groß. Alles wird größer, blasse leere Zonen kräftiger – besser lesbar am dunklen Tisch.
-
-**Behoben**
-- Initiative-Talente vom Handy: ein kaputter Eintrag ließ das Speichern still scheitern, jetzt werden die gültigen übernommen.
+- 👥 Unser Schiff: das Luftschiff der Gruppe im Reiter „Gruppe“ – Name, Art, Robustheit, Tempo, Crew, Proviant, Lager, Schaden bis zum Wrack und die Teile Hülle, Gondel, Antrieb, Steuer direkt am Schiff.
+- Der Spielleiter stellt alles im neuen Panel „Unser Schiff“ ein, auf Wunsch mit eigenem Bild.
+- Bekommt das Schiff einen Treffer, sehen es alle kurz groß am Handy.

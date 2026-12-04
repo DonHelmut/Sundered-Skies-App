@@ -68,6 +68,76 @@ Schicksal, je 100).
   `.g-ablage`, `.g-anz`, `.gm-los` gelöscht.
 - Logbuch-Prompt (`aufnahme.py`), Hilfe (`modi.js`), README ohne Lose.
 
+## 2.0.40 (04.12.2026): Unser Schiff – Steampunk-Luftschiff
+
+Kalle: „Unser Schiff" (am 04.12. gemerkt) noch mal, aber als AAA-Steampunk-
+Luftschiff wie die Hindenburg, nicht als Segelschiff. Vorschläge A Prachtkarte,
+B Bauplan, C Brücke (Bilder `screenshots/luftschiff-2026-12-04/`). Gewählt: **A**
+mit den vier Teilen aus B; Traggas/Kohle/Handling raus („zu kompliziert").
+
+- Server: `server/schiff.py` (prüfen/ändern), `game.schiff` in `data/schiff.json`,
+  in Sicherung + Import, Bild zählt beim Aufräumen als benutzt. SL-Aktion
+  `schiff` (werte / feld+plus / teil+zustand / bild) – wie Geld kein Undo-Ziel
+  und keine „erste Aktion". 🎛-Schalter `schiff`.
+- Felder nach Kalle: Name, Art, Robustheit + Panzer, Tempo, Proviant (Tage),
+  Crew von voll, Lager groß/klein, Schaden. Wie viele Treffer das Schiff aushält,
+  stellt der SL ein (`haelt`, 1–10); Schaden = haelt + 1 heißt Wrack (SWADE:
+  Fahrzeuge haben Wunden, danach Wrack). „Trefferpunkte" und „Schaden" als EINE
+  Leiste gelesen.
+- Teile Hülle/Gondel/Antrieb/Steuer: heil / beschädigt / zerstört, als Marken
+  1–4 direkt am gezeichneten Schiff.
+- `web/static/schiff.js`: Zeppelin + Himmel als SVG (keine Bilddatei; ein
+  eigenes Bild des SL ersetzt die Zeichnung). Risse/Rauch je Schaden, Antrieb
+  raucht wenn nicht heil, Wrack kippt das Schiff. CSS-Präfix `ls-` (`sf-` war
+  schon vom Beitritt-Panel belegt).
+- Handy: Karte im Reiter „Gruppe" unter den Mitspielern, nur Ansehen, erst
+  sichtbar, wenn das Schiff einen Namen hat. SL: Panel „Unser Schiff" (links
+  nach Geld), Zahlen per −/+ oder getippt, Teil antippen → kleine Auswahl.
+- D „Treffer-Moment“ (Kalle: „D übrigens auch gut“): steigt der Schaden, zeigt
+  jedes Handy ~3 s das getroffene Schiff groß („Treffer!“/„Wrack!“, ohne Vibration – Haptik-Muster
+  hatte Kalle früher abgewählt),
+  antippen schließt. Merker ab dem ersten Stand, kein Wiederholen beim Neuladen.
+- Test: `tests/test_schiff.py`, `tests/browser/test_schiff_browser.py`.
+
+## 2.0.39 (04.12.2026): Einstellungen – Zurück-Knopf, Schrift-Markierung
+
+Kalle nach 2.0.38: „Bei der Schrift-Einstellung muss das Dunkle so markiert
+sein, was man ausgewählt hat. Und es fehlt der Zurück-Button."
+- Das Einstellungen-Blatt (#spieler-menue) wird beim Neuzeichnen nicht
+  erneuert → `applySchrift` setzt `.an` an den Knöpfen selbst (wie applySkin).
+- Kopf des Blatts: `zurueckKnopf("einst-zu")` links statt ✕ rechts, Kopf
+  `position: sticky` (das ✕ scrollte weg). Gewählte Stufe dunkleres Rot.
+- Test `test_schrift_markierung_und_zurueck`.
+- CI hing 45 min: `opentelemetry-api` 1.46.0 (am selben Tag erschienen) bricht
+  FastAPIs Telemetrie (`get_logger()` TypeError) → jede Anfrage 500, Testserver
+  „kam nicht hoch". requirements.txt deckelt `opentelemetry-api<1.46`.
+
+## 04.12.2026: Kampf-Einstellungen nicht mehr verdeckt (ohne Versionssprung)
+
+Bug (Kalle): ⋯ → „Kampf-Einstellungen" ließ das ⋯-Menü offen, es lag über
+dem Fenster. Jetzt ist von ⋯-Menü, Kampf-Einstellungen und Treffer-/Heilungs-
+Wahl immer nur eins offen (`ereignisse.js`, auch Taste Z). Test in
+`test_bedienbarkeit_leiste.py`.
+
+## 04.12.2026: Connex mit SSL-Treiber – Kapseln über ASIO gefunden (ohne Versionssprung)
+
+Kalle (Mini-Jonsbo, SSL-Treiber 5.58): Panel „Connex erkannt", aber „4 Kapseln fehlen".
+Am Gerät gemessen:
+
+- Windows-Geräte (MME/DirectSound/WASAPI) heißen „Microphone (SSL Connex)" und
+  haben mit SSLs Treiber nur **2 Kanäle**. Die Kapseln gibt es nur über ASIO,
+  und das Gerät heißt dort **„SSL ASIO Driver 1"** (6 Kanäle, alle mit Ton,
+  Kapseln 3–6 je etwas anders laut). `geraet_finden` suchte nur „connex" im
+  Namen → fand es nie. Jetzt zählt auch ein ASIO-Gerät mit „ssl" im Namen.
+- ASIO und die Browser-Aufnahme (WASAPI) laufen gleichzeitig – aber nur im
+  selben Takt. Ein ASIO-Strom mit anderem Takt (48 k statt der 44,1 k, die
+  Windows fuhr) warf WASAPI raus (`AUDCLNT_E_DEVICE_INVALIDATED`). Die App
+  nimmt den Takt, den der Treiber meldet – nicht ändern.
+- Erstes Öffnen nach einer Pause: PortAudios blockierendes Lesen bricht ab
+  („Wait timed out"), der zweite Versuch geht. `kapseln_stumm` versucht es
+  darum zweimal.
+- Mithörer am echten Gerät: 30 Rahmen in 3 s, wie es sein soll.
+
 ## 2.0.38 (04.12.2026): Zustände mit Ablauf, Betäubt-Probe, Schrift am Handy
 
 Werktags-Vorschläge 04.12. (Bilder `screenshots/vorschlaege-2026-12-04/`):

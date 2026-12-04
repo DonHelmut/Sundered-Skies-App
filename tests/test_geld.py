@@ -228,7 +228,7 @@ def test_alter_stand_in_funken_wird_in_stufen_zerlegt():
 
 def test_alte_lose_werden_still_verworfen(fresh_game, tmp_path):
     """Kalle 04.12.2026: „Hab Lose falsch verstanden, nimm Lose ganz raus."
-    Spielstände von vor 2.0.40 haben noch Lose im Stand und Los-Buchungen im
+    Spielstände bis 2.0.40 haben noch Lose im Stand und Los-Buchungen im
     Verlauf: laden ohne Fehler, Lose fallen weg, alles andere bleibt."""
     g = fresh_game
     mira, korgo, m, k = _zwei(g)

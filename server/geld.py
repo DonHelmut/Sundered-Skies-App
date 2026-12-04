@@ -4,7 +4,7 @@ Die Währung im Himmel nach der Barriere:
 
 - **Fater** – Seelenstein, unheimlich viel wert („eine Milliarde"). Sammelbar,
   wird nie umgerechnet.
-- Lose (Scheine mit Teilwert) gab es bis 2.0.39 - Kalle 04.12.2026: „Hab
+- Lose (Scheine mit Teilwert) gab es bis 2.0.40 - Kalle 04.12.2026: „Hab
   Lose falsch verstanden, nimm Lose ganz raus." Alte Stände und Buchungen
   mit Losen werden beim Lesen still verworfen (sonst stünden Werte da, die
   man nirgends mehr bedienen kann).

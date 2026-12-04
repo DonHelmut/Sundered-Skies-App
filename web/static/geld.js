@@ -11,7 +11,7 @@
 //            Bezahlen als Angebot, wenn eine Stufe nicht reicht (W-A), und als
 //            eigene Wechselstube im Blatt (W-B), screenshots/geld-moment-2026-11-28/.
 //   Fater wird nie umgerechnet - Sammelstück. Lose (Scheine mit Teilwert)
-//   gab es bis 2.0.39; Kalle 04.12.2026: „Hab Lose falsch verstanden, nimm
+//   gab es bis 2.0.40; Kalle 04.12.2026: „Hab Lose falsch verstanden, nimm
 //   Lose ganz raus." Alte Los-Buchungen verwirft schon der Server.
 //
 // Eingabe ohne Tastatur, wo es geht (Bedienbarkeit zuerst): Münzen über einen
