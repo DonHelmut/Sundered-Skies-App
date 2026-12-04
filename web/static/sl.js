@@ -21,6 +21,13 @@ function renderGM() {
          </div></div></div>`
     : "";
   const spalte = panelAnordnung();
+  const offen = schubladeOffen(spalte);
+  // Offene Schublade nimmt den Platz der linken Spalte ein – Kampf & Initiative
+  // bleiben, wo und wie sie sind (Kalle 04.12.2026: „nichts darf den Kampf
+  // verdecken"). Liegt das Kampf-Panel selbst links, bleibt es unter der Schublade.
+  const links = offen
+    ? schubladeHtml(offen) + spalte.links.filter((k) => k === "combat").map((k) => PANEL_BAU[k]()).join("")
+    : spalte.links.map((k) => PANEL_BAU[k]()).join("");
 
   return `
     <div class="row spread sl-kopf" style="align-items:center; margin-bottom:10px">
@@ -38,10 +45,11 @@ function renderGM() {
         </span>
       </div>
     </div>
+    ${seitenleisteHtml(spalte, offen)}
     ${resume}
     ${zugleisteSlHtml()}
     <div class="grid2">
-      <div class="sp sp1" data-spalte="links">${spalte.links.map((k) => PANEL_BAU[k]()).join("")}</div>
+      <div class="sp sp1" data-spalte="links">${links}</div>
       <div class="sp sp2" data-spalte="rechts">${spalte.rechts.map((k) => PANEL_BAU[k]()).join("")}</div>
     </div>
     ${renderAktionsleiste()}
@@ -56,28 +64,49 @@ function renderGM() {
 // Jedes Panel laesst sich an seiner Ueberschrift auf einen anderen Platz ziehen,
 // auch in die andere Spalte. Die Anordnung gilt pro Geraet (wie das Auf-/
 // Zuklappen). Schluessel = data-sec des Panels.
+// Ob ein Panel gerade überhaupt da ist (🎛 ausgeschaltete Teile bauen keins).
+// Eigene Prüfung statt PANEL_BAU()-Aufruf, damit die Seitenleiste nicht jedes
+// Panel nur zum Nachsehen zusammenbauen muss (das Schiff malt ein ganzes SVG).
+const PANEL_DA = {
+  requests: () => false,
+  zones: () => funktionAn("zonen"),
+  message: () => funktionAn("nachrichten") || funktionAn("bennies"),
+  // Läuft gerade eine Aufnahme, bleibt das Panel - sonst käme man nach dem
+  // Ausschalten nicht mehr an „■ Beenden".
+  aufnahme: () => funktionAn("aufnahme") || !!Aufn.rec,
+  protokolle: () => funktionAn("aufnahme"),
+  geld: () => funktionAn("geld"),
+  schiff: () => funktionAn("schiff"),
+};
+function panelDa(k) { return !!PANEL_BAU[k] && (!PANEL_DA[k] || PANEL_DA[k]()); }
 const PANEL_BAU = {
   // Kein Panel mehr (schwebt, siehe renderRequestsPanel) - der Schlüssel
   // bleibt, damit gemerkte Anordnungen von früher weiter passen.
   requests: () => "",
   // 🎛 Ausgeschaltete Teile (funktionAn) bauen gar kein Panel - die
   // Anordnung bleibt trotzdem gemerkt, beim Einschalten steht es wieder da.
-  zones: () => funktionAn("zonen") ? renderZonesPanel() : "",
-  message: () => funktionAn("nachrichten") || funktionAn("bennies") ? renderMessagePanel() : "",
+  zones: () => panelDa("zones") ? renderZonesPanel() : "",
+  message: () => panelDa("message") ? renderMessagePanel() : "",
   bibliothek: () => renderBibliothekPanel(),
   connect: () => renderConnectPanel(),
   combat: () => renderOrderPanel(true),
-  // Läuft gerade eine Aufnahme, bleibt das Panel - sonst käme man nach dem
-  // Ausschalten nicht mehr an „■ Beenden".
-  aufnahme: () => funktionAn("aufnahme") || Aufn.rec ? renderAufnahmePanel() : "",
-  protokolle: () => funktionAn("aufnahme") ? renderProtokollPanel() : "",
-  geld: () => funktionAn("geld") ? renderGeldPanel() : "",
-  schiff: () => funktionAn("schiff") ? renderSchiffPanel() : "",
+  aufnahme: () => panelDa("aufnahme") ? renderAufnahmePanel() : "",
+  protokolle: () => panelDa("protokolle") ? renderProtokollPanel() : "",
+  geld: () => panelDa("geld") ? renderGeldPanel() : "",
+  schiff: () => panelDa("schiff") ? renderSchiffPanel() : "",
 };
+// Seitenleiste (Kalle 04.12.2026, Variante B): Panels, die man im Spiel nur
+// ab und zu braucht, liegen als Messingknopf in einer schmalen Leiste links.
+// Ein Klick schiebt sie als Schublade an den Platz der linken Spalte. Vorher
+// standen alle untereinander – mit dem Schiff war die Spalte drei Bildschirme
+// lang, und auch eingeklappt fraßen acht Leisten den Platz.
 const STANDARD_ANORDNUNG = {
-  links: ["requests", "zones", "message", "geld", "schiff", "bibliothek", "connect", "aufnahme", "protokolle"],
+  links: ["requests", "zones", "message"],
   rechts: ["combat"],
+  leiste: ["geld", "schiff", "bibliothek", "connect", "aufnahme", "protokolle"],
 };
+// Kampf & Initiative darf nie in die Leiste – der Kampf bleibt immer sichtbar.
+const NIE_IN_LEISTE = new Set(["combat", "requests"]);
 
 // Gespeicherte Anordnung, bereinigt: unbekannte Panels fliegen raus, neue (aus
 // einer spaeteren Version) kommen an ihren Standardplatz - sonst waere ein neues
@@ -86,12 +115,24 @@ function panelAnordnung() {
   let gespeichert = null;
   try { gespeichert = JSON.parse(localStorage.getItem("panelAnordnung") || "null"); } catch { /* egal */ }
   if (!gespeichert || !Array.isArray(gespeichert.links) || !Array.isArray(gespeichert.rechts)) {
-    return { links: STANDARD_ANORDNUNG.links.slice(), rechts: STANDARD_ANORDNUNG.rechts.slice() };
+    return { links: STANDARD_ANORDNUNG.links.slice(), rechts: STANDARD_ANORDNUNG.rechts.slice(), leiste: STANDARD_ANORDNUNG.leiste.slice() };
+  }
+  // Anordnung von vor der Seitenleiste (kein „leiste"): die selten gebrauchten
+  // Panels wandern einmal in die Leiste, sonst sähe wer schon umsortiert hat
+  // nach dem Update alles wie vorher – lang und voll.
+  if (!Array.isArray(gespeichert.leiste)) {
+    const rein = new Set(STANDARD_ANORDNUNG.leiste);
+    gespeichert = {
+      links: gespeichert.links.filter((k) => !rein.has(k)),
+      rechts: gespeichert.rechts.filter((k) => !rein.has(k)),
+      leiste: STANDARD_ANORDNUNG.leiste.slice(),
+    };
   }
   const gesehen = new Set();
   const sauber = (liste) => liste.filter((k) => PANEL_BAU[k] && !gesehen.has(k) && gesehen.add(k));
-  const erg = { links: sauber(gespeichert.links), rechts: sauber(gespeichert.rechts) };
-  ["links", "rechts"].forEach((sp) => STANDARD_ANORDNUNG[sp].forEach((k) => {
+  const erg = { links: sauber(gespeichert.links), rechts: sauber(gespeichert.rechts),
+    leiste: sauber(gespeichert.leiste.filter((k) => !NIE_IN_LEISTE.has(k))) };
+  ["links", "rechts", "leiste"].forEach((sp) => STANDARD_ANORDNUNG[sp].forEach((k) => {
     if (!gesehen.has(k)) { erg[sp].push(k); gesehen.add(k); }
   }));
   return erg;
@@ -100,15 +141,66 @@ function anordnungIstStandard(a) {
   return JSON.stringify(a) === JSON.stringify(STANDARD_ANORDNUNG);
 }
 function panelVerschieben(key, zielSpalte, vorKey) {
+  if (zielSpalte === "leiste" && NIE_IN_LEISTE.has(key)) return;
   const a = panelAnordnung();
   a.links = a.links.filter((k) => k !== key);
   a.rechts = a.rechts.filter((k) => k !== key);
+  a.leiste = a.leiste.filter((k) => k !== key);
   const liste = a[zielSpalte];
   const i = vorKey ? liste.indexOf(vorKey) : -1;
   if (i >= 0) liste.splice(i, 0, key); else liste.push(key);
   try { localStorage.setItem("panelAnordnung", JSON.stringify(a)); } catch { /* egal */ }
+  // Wer eine Schublade herausholt, will sie offen in der Spalte sehen; wer ein
+  // Panel in die Leiste legt, will es aus dem Weg haben.
+  if (zielSpalte !== "leiste") {
+    if (App.schublade === key) App.schublade = null;
+    App.collapsed[key] = false;
+    try { localStorage.setItem("collapsed", JSON.stringify(App.collapsed)); } catch { /* egal */ }
+  }
   slAnsichtSichern();
   render();
+}
+
+// --- Seitenleiste + Schublade ------------------------------------------------
+// [Symbol, kurzes Wort für den Knopf, Überschrift der Schublade]
+const LEISTE_INFO = {
+  zones: ["target", "Zonen", "Kampfzonen"],
+  message: ["mail", "Nachricht", "Nachricht · Bennies"],
+  geld: ["coins", "Geld", "Geld"],
+  schiff: ["luftschiff", "Schiff", "Unser Schiff"],
+  bibliothek: ["book-open", "Bibliothek", "Bibliothek"],
+  connect: ["qr-code", "Beitritt", "Beitritt"],
+  aufnahme: ["mic", "Aufnahme", "Aufnahme"],
+  protokolle: ["scroll-text", "Chronik", "Chronik der Abende"],
+};
+function schubladeOffen(a) {
+  const k = App.schublade;
+  return k && a.leiste.includes(k) && panelDa(k) ? k : null;
+}
+function seitenleisteHtml(a, offen) {
+  const knoepfe = a.leiste.filter(panelDa);
+  // Auch leer bleibt die Leiste stehen: sie ist das Ziel, auf das man Panels zieht.
+  const knopf = (k) => {
+    const [sym, wort, titel] = LEISTE_INFO[k] || ["layers", k, k];
+    // Roter Punkt: hier läuft gerade etwas, das man nicht vergessen darf.
+    const punkt = k === "aufnahme" && Aufn.rec ? `<i class="sl-punkt" title="Aufnahme läuft"></i>` : "";
+    return `<button type="button" class="sl-knopf${k === offen ? " an" : ""}" data-act="schublade" data-sec="${k}"
+      draggable="true" data-panel-zieh="${k}" title="${esc(titel)}">
+      <span class="sl-knauf">${symbolSvg(sym)}</span><span class="sl-wort">${esc(wort)}</span>${punkt}</button>`;
+  };
+  return `<nav class="seitenleiste" data-spalte="leiste" aria-label="Seitenleiste">${knoepfe.map(knopf).join("")}</nav>`;
+}
+function schubladeHtml(k) {
+  const [sym, , titel] = LEISTE_INFO[k] || ["layers", k, k];
+  // Das Panel selbst, immer offen; seine eigene Überschrift blendet CSS aus –
+  // die Schublade hat eine eigene mit Anheften und Schließen.
+  const panel = PANEL_BAU[k]().replace(/^(\s*<details\b[^>]*?)( open)?>/, "$1 open>");
+  return `<section class="schublade" data-schublade="${k}">
+    <div class="schublade-kopf" draggable="true" data-panel-zieh="${k}">
+      ${symbolSvg(sym)}<span class="schublade-titel">${esc(titel)}</span>
+      <button type="button" class="schublade-knopf" data-act="schublade-anheften" data-sec="${k}" title="In die Spalte holen">${symbolSvg("pin")}</button>
+      <button type="button" class="schublade-knopf" data-act="schublade-zu" title="Schließen">×</button>
+    </div>${panel}</section>`;
 }
 
 function joinUrlHtml() {
@@ -244,6 +336,13 @@ let gezogeneId = null;
 let gezogenesPanel = null;
 
 function panelEinfuegeStelle(e) {
+  const leiste = e.target.closest && e.target.closest(".seitenleiste");
+  if (leiste) {
+    if (NIE_IN_LEISTE.has(gezogenesPanel)) return null;
+    const knoepfe = [...leiste.querySelectorAll(".sl-knopf")].filter((b) => b.dataset.sec !== gezogenesPanel);
+    const vor = knoepfe.find((b) => { const r = b.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; });
+    return { spalte: "leiste", spEl: leiste, vor: vor || null, vorKey: vor ? vor.dataset.sec : null };
+  }
   const sp = e.target.closest && e.target.closest(".grid2 .sp[data-spalte]");
   if (!sp) return null;
   // Das Panel, ueber dessen OBERER Haelfte die Maus steht, bekommt die Linie
@@ -254,7 +353,7 @@ function panelEinfuegeStelle(e) {
     const r = d.getBoundingClientRect();
     return e.clientY < r.top + r.height / 2;
   });
-  return { spalte: sp.dataset.spalte, spEl: sp, vor: vor || null };
+  return { spalte: sp.dataset.spalte, spEl: sp, vor: vor || null, vorKey: vor ? vor.dataset.sec : null };
 }
 function panelLinieWeg() {
   document.querySelectorAll(".einfuege-vor, .einfuege-ende").forEach((x) => x.classList.remove("einfuege-vor", "einfuege-ende"));
@@ -264,7 +363,8 @@ document.addEventListener("dragstart", (e) => {
   const kopf = e.target.closest && e.target.closest("[data-panel-zieh]");
   if (!kopf) return;
   gezogenesPanel = kopf.dataset.panelZieh;
-  kopf.closest("details").classList.add("panel-wird-gezogen");
+  const ganzes = kopf.closest("details, .schublade, .sl-knopf");
+  if (ganzes) ganzes.classList.add("panel-wird-gezogen");
   // Beide Spalten sichtbar machen: eine LEERE Spalte war 0 Pixel hoch und
   // damit kein Ziel mehr - wer das letzte Panel herauszog, bekam nie wieder
   // eines hinein ("man kann nur die linke Seite anpassen").
@@ -295,10 +395,12 @@ document.addEventListener("drop", (e) => {
   gezogenesPanel = null;
   panelLinieWeg();
   panelZiehenEnde();
-  if (stelle) panelVerschieben(key, stelle.spalte, stelle.vor ? stelle.vor.dataset.sec : null);
+  if (stelle) panelVerschieben(key, stelle.spalte, stelle.vorKey);
   // Nach dem Aufklappen ist die Seite wieder lang - das verschobene Panel in
   // Sicht holen und kurz aufleuchten lassen, sonst sucht man es.
-  const da = document.querySelector(`details.section[data-sec="${key}"]`);
+  const da = stelle && stelle.spalte === "leiste"
+    ? document.querySelector(`.sl-knopf[data-sec="${key}"]`)
+    : document.querySelector(`.grid2 details.section[data-sec="${key}"]`);
   if (da) {
     da.scrollIntoView({ block: "nearest" });
     da.classList.add("panel-abgelegt");

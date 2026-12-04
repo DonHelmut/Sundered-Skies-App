@@ -5216,3 +5216,129 @@ body.player #skinbar.einst-blatt .es-kopf h3 { font-family: var(--schrift-titel,
 @keyframes ls-ruck { 0% { transform: translateX(0) scale(.92); } 20% { transform: translateX(-10px) rotate(-1.5deg); }
   40% { transform: translateX(8px) rotate(1deg); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .ls-moment, .ls-moment-karte { animation: none; } }
+
+/* ---- SL-Seitenleiste + Schublade (Kalle 04.12.2026, Variante B „dunkel") ----
+   Selten gebrauchte Panels liegen als Messingknopf in einer Lederleiste links.
+   Ein Klick schiebt das Panel als Schublade an den Platz der linken Spalte –
+   NICHT darüber: Kalle wollte, dass nie etwas den Kampf verdeckt (erste Skizze
+   lag als Overlay drüber und dunkelte ab). Die Schublade trägt den dunklen
+   Schiff-Look, damit alle Schubladen einheitlich wirken. */
+body.sl-ansicht .wrap:has(> .seitenleiste), body.sl-ansicht .wrap:has(.seitenleiste) { padding-left: 94px; }
+.seitenleiste { position: fixed; left: 0; top: 0; bottom: 0; width: 78px; z-index: 50;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 72px 0 110px; overflow-y: auto; scrollbar-width: none;
+  background: linear-gradient(90deg, #3b2312, #4a2c17 60%, #3a2211);
+  border-right: 1px solid #1e1006;
+  box-shadow: inset -1px 0 0 rgba(230, 180, 110, 0.18), 6px 0 18px -8px rgba(30, 15, 0, 0.6); }
+.seitenleiste::-webkit-scrollbar { display: none; }
+.sl-knopf { position: relative; width: 64px; min-height: 0; padding: 8px 0 6px; flex: none;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  border: none; border-radius: 10px; background: transparent; box-shadow: none; color: #e9d3a8; cursor: pointer;
+  font: 600 11px/1.05 var(--schrift-titel, Georgia, serif); font-variant: small-caps; letter-spacing: 0.03em; }
+.sl-knopf:hover { background: rgba(243, 233, 207, 0.07); }
+.sl-knopf:focus-visible { outline: 2px solid #eec24a; outline-offset: -2px; }
+.sl-knauf { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #3a1f08;
+  background: radial-gradient(circle at 35% 30%, #f5dc98, #c89a45 45%, #7d5520 100%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), inset 0 -2px 3px rgba(60, 30, 0, 0.5), 0 2px 4px rgba(0, 0, 0, 0.5);
+  transition: transform 0.15s ease-out; }
+.sl-knopf:hover .sl-knauf { transform: translateY(-1px); }
+.sl-knopf:active .sl-knauf { transform: translateY(1px); }
+.sl-knauf .ic { width: 20px; height: 20px; stroke-width: 1.8; }
+.sl-wort { max-width: 62px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sl-knopf.an { background: rgba(243, 233, 207, 0.1); box-shadow: inset 0 0 0 1px rgba(238, 194, 74, 0.45); }
+.sl-knopf.an::before { content: ""; position: absolute; left: -7px; top: 12px; bottom: 12px; width: 4px;
+  border-radius: 0 3px 3px 0; background: #eec24a; box-shadow: 0 0 8px #eec24a; }
+.sl-punkt { position: absolute; top: 6px; right: 10px; width: 11px; height: 11px; border-radius: 50%;
+  background: #c0392b; box-shadow: 0 0 0 2px #3b2312, 0 0 8px #e74c3c; }
+/* Ziehen: Leiste ist Ziel wie die Spalten. */
+body.panel-zieht .seitenleiste { box-shadow: inset 0 0 0 2px rgba(238, 194, 74, 0.55), 6px 0 18px -8px rgba(30, 15, 0, 0.6); }
+.sl-knopf.einfuege-vor::after { content: ""; position: absolute; left: 8px; right: 8px; top: -4px; height: 3px; border-radius: 2px; background: #eec24a; }
+.seitenleiste.einfuege-ende::after { content: ""; flex: none; width: 48px; height: 3px; border-radius: 2px; background: #eec24a; margin-top: 4px; }
+.sl-knopf.panel-wird-gezogen { opacity: 0.4; }
+.sl-knopf.panel-abgelegt .sl-knauf { animation: knaufAbgelegt 0.6s ease-out; }
+@keyframes knaufAbgelegt { 0% { transform: scale(1.25); } 100% { transform: scale(1); } }
+
+.schublade {
+  /* Farben wie die dunklen Skins, nur hier drin – die Panels darin nutzen sie. */
+  --bg: #241a10; --bg2: #34271a; --panel: #3c2e1e; --panel2: #4a3927; --line: #6b5232; --text: #f3e7cf;
+  --muted: #c6ac82; --accent: #e2b45e; --accent2: #b07d2a; --input-bg: rgba(0, 0, 0, 0.3); --flaeche: rgba(255, 230, 180, 0.05);
+  --foe-name: #f39a83; --friend-name: #8fdcae; --gold: #eec24a; --good: #8fdcae;
+  position: relative; margin: 4px; padding: 16px 16px 18px; border-radius: 14px; color: #f1e2bd;
+  background: radial-gradient(120% 60% at 50% 0%, rgba(200, 150, 80, 0.16), transparent 60%),
+    linear-gradient(180deg, #3a1d0e, #24100a 50%, #170905);
+  box-shadow: 0 0 0 1px #2a1206, 0 0 0 3.5px #c8994a, 0 0 0 4.5px #4a2610, 0 22px 34px -14px rgba(30, 10, 0, 0.85);
+  animation: schubladeRein 180ms ease-out; }
+@keyframes schubladeRein { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+.schublade-kopf { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding-bottom: 12px; cursor: grab;
+  border-bottom: 1px solid rgba(232, 198, 116, 0.25); }
+.schublade-kopf > .ic { width: 20px; height: 20px; color: #e8c674; flex: none; }
+.schublade-titel { flex: 1; min-width: 0; color: #f3d58c; font: 700 17px var(--schrift-titel, Georgia, serif);
+  text-transform: uppercase; letter-spacing: 0.12em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.schublade .schublade-knopf { width: 34px; height: 34px; min-height: 0; padding: 0; flex: none; display: grid; place-items: center;
+  border-radius: 50%; border: 1px solid rgba(232, 198, 116, 0.4); background: transparent; color: #e8c674; font-size: 19px; line-height: 1; }
+.schublade .schublade-knopf:hover { background: rgba(232, 198, 116, 0.12); }
+.schublade .schublade-knopf .ic { width: 16px; height: 16px; }
+/* Das Panel in der Schublade: ohne eigene Hülle und Überschrift. */
+.schublade > details.section { margin: 0 !important; padding: 0 !important; border: none !important; border-radius: 0 !important;
+  background: none !important; box-shadow: none !important; color: inherit; }
+.schublade > details.section::before, .schublade > details.section::after { display: none !important; }
+.schublade > details.section > summary { display: none !important; }
+.schublade > details.section > .panel-body { margin-top: 0 !important; animation: none !important; }
+.schublade .ls-sl { margin: 0 -4px; box-shadow: none; background: none; }
+.schublade .muted, .schublade small { color: #c6ac82; }
+.schublade button.ghost,
+.schublade button:not(.primary):not(.schublade-knopf):not([class*="ls-"]) {
+  color: #f1e2bd; border-color: rgba(232, 198, 116, 0.35); background: rgba(255, 230, 180, 0.05); }
+.schublade input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), .schublade textarea, .schublade select {
+  color: #fff1cc; background: rgba(0, 0, 0, 0.3); border-color: rgba(232, 198, 116, 0.35); }
+.schublade input::placeholder, .schublade textarea::placeholder { color: rgba(241, 226, 189, 0.45); }
+
+/* ---- Kampf-Panels dunkel wie das Schiff (Kalle 04.12.2026, „K2") ----
+   Im Pergament-Skin waren die Panels hell, Schiff, Zug-Leiste und Schubladen
+   dunkel – das wirkte zusammengestückelt. Jetzt tragen alle Panels der SL-Seite
+   denselben dunklen Schiff-Look. Nur Pergament: die anderen Skins sind ohnehin
+   dunkel und haben eigene Farben, die sollen bleiben. Gegner hell-rot,
+   Verbündete grün, Spieler creme – auf dunkel sonst kaum lesbar. */
+body.theme-pergament.sl-ansicht .grid2 > .sp > details.section {
+  --bg: #241a10; --bg2: #34271a; --panel: #3c2e1e; --panel2: #4a3927; --line: #6b5232; --text: #f3e7cf;
+  --muted: #c6ac82; --accent: #e2b45e; --accent2: #b07d2a; --input-bg: rgba(0, 0, 0, 0.3); --flaeche: rgba(255, 230, 180, 0.05);
+  --foe-name: #f39a83; --friend-name: #8fdcae; --gold: #eec24a; --good: #8fdcae;
+  color: #f1e2bd; border: none; border-radius: 14px; margin: 4px;
+  background: radial-gradient(120% 50% at 50% 0%, rgba(200, 150, 80, 0.14), transparent 60%),
+    linear-gradient(180deg, #3a1d0e, #24100a 50%, #170905);
+  box-shadow: 0 0 0 1px #2a1206, 0 0 0 3.5px #c8994a, 0 0 0 4.5px #4a2610, 0 22px 34px -14px rgba(30, 10, 0, 0.85); }
+body.theme-pergament.sl-ansicht .grid2 > .sp > details.section::before,
+body.theme-pergament.sl-ansicht .grid2 > .sp > details.section::after { display: none; }
+body.theme-pergament.sl-ansicht .grid2 > .sp > details.section > .sec-head .sec-title {
+  color: #f3d58c; font-variant: normal; text-transform: uppercase; letter-spacing: 0.12em; }
+body.theme-pergament.sl-ansicht .grid2 > .sp > details.section > .sec-head .sec-caret,
+body.theme-pergament.sl-ansicht .grid2 > .sp > details.section > .sec-head .hilfe-knopf { color: #e8c674; }
+body.theme-pergament.sl-ansicht .grid2 > .sp > details.section[open] > .sec-head { border-bottom: 1px solid rgba(232, 198, 116, 0.22); padding-bottom: 8px; }
+body.theme-pergament.sl-ansicht .grid2 > .sp > details.section > .sec-head::after { display: none; }
+.theme-pergament.sl-ansicht .grid2 details.section button:not(.primary):not([class*="ls-"]):not(.zone-token):not(.zustand-zelle) {
+  color: #f1e2bd; border-color: rgba(232, 198, 116, 0.35); background: rgba(255, 230, 180, 0.05); }
+.theme-pergament.sl-ansicht .grid2 details.section input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.theme-pergament.sl-ansicht .grid2 details.section textarea, .theme-pergament.sl-ansicht .grid2 details.section select {
+  color: #fff1cc; background: rgba(0, 0, 0, 0.3); border-color: rgba(232, 198, 116, 0.35); }
+.theme-pergament.sl-ansicht .grid2 details.section .muted { color: #c6ac82; }
+/* Initiative-Zeilen */
+.theme-pergament.sl-ansicht .grid2 .combatant { background: rgba(255, 230, 180, 0.03); border-color: rgba(232, 198, 116, 0.14); }
+.theme-pergament.sl-ansicht .grid2 .combatant .name { color: #f6e7c4; }
+.theme-pergament.sl-ansicht .grid2 .combatant.enemy .name { color: #f39a83; }
+.theme-pergament.sl-ansicht .grid2 .combatant.ally .name { color: #8fdcae; }
+.theme-pergament.sl-ansicht .grid2 .combatant.active {
+  background: linear-gradient(90deg, rgba(238, 194, 74, 0.2), rgba(238, 194, 74, 0.06));
+  box-shadow: inset 3px 0 0 #eec24a, 0 0 0 1px rgba(238, 194, 74, 0.45); }
+.theme-pergament.sl-ansicht .grid2 .combatant .idx { color: #c6ac82; }
+.theme-pergament.sl-ansicht .grid2 details.section .tag:not([style]) { color: #ecd5a2; border-color: rgba(232, 198, 116, 0.38); background: rgba(0, 0, 0, 0.22); }
+.theme-pergament.sl-ansicht .grid2 .zustand-zelle { background: rgba(0, 0, 0, 0.25); border-color: rgba(232, 198, 116, 0.3); color: #f0c878; }
+.theme-pergament.sl-ansicht .grid2 .z-punkt { border-color: rgba(240, 200, 120, 0.75); }
+/* Kampfzonen */
+.theme-pergament.sl-ansicht .grid2 .zb-label, .theme-pergament.sl-ansicht .grid2 .zb-label * { color: #e6d2a6; opacity: 1; }
+.theme-pergament.sl-ansicht .grid2 .zone-band { background: rgba(255, 230, 180, 0.035); border-color: rgba(232, 198, 116, 0.16); }
+.theme-pergament.sl-ansicht .grid2 .zone-band.band-npc { background: rgba(190, 70, 40, 0.16); }
+.theme-pergament.sl-ansicht .grid2 .zone-band.band-player { background: rgba(90, 120, 170, 0.14); }
+.theme-pergament.sl-ansicht .grid2 .zone-token { background: rgba(0, 0, 0, 0.35); border-color: rgba(232, 198, 116, 0.35); }
+.theme-pergament.sl-ansicht .grid2 .zone-token .tname { color: #f6e7c4; }
+.theme-pergament.sl-ansicht .grid2 .zone-token.enemy .tname { color: #f39a83; }
+.theme-pergament.sl-ansicht .grid2 .zone-token.ally .tname { color: #8fdcae; }

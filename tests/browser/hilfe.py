@@ -161,3 +161,13 @@ def _dialoge_schliessen(seite, annehmen):
         except Exception:  # noqa: BLE001
             page.keyboard.press("Escape")
         page.wait_for_timeout(60)
+
+
+def panel_auf(sl, sec):
+    """SL-Panel sicher öffnen – egal ob es in der Spalte steht (aufklappen)
+    oder seit 2.0.41 in der Seitenleiste liegt (Schublade öffnen)."""
+    sl.js("""(id) => {
+      if (panelAnordnung().leiste.includes(id)) App.schublade = id;
+      else App.collapsed[id] = false;
+      render(); }""", sec)
+    sl.warte_bis("(id) => !!document.querySelector(`details[data-sec='${id}'][open]`)", sec)
