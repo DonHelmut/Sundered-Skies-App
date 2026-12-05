@@ -2967,6 +2967,9 @@ button.aufn-sprecher.benannt { opacity: .9; font-weight: 600; }
   background: var(--bg2); border: 1px solid var(--line); font-weight: 800; color: var(--muted); font-size: 0.85rem; }
 .hallo-chip.bekannt, .hallo-chip.gast { border-style: dashed; }
 .hallo-sitz:hover { background: none; }
+/* body.sl-ansicht button setzt 6px Ecken - die Namen sind Pillen. */
+body .aufn-stimmen button.hallo-chip { border-radius: 999px; }
+body .aufn-stimmen button.hallo-sitz { border-radius: 0; }
 .hallo-chip:hover, .hallo-sitz:hover .hallo-medaille { border-color: var(--accent); }
 
 /* Zwischen den Kämpfen (Handy): ruhige Ansicht statt Kartenrückseite */
@@ -5326,7 +5329,7 @@ body.theme-pergament.sl-ansicht .grid2 > .sp > details.section > .sec-head .sec-
 body.theme-pergament.sl-ansicht .grid2 > .sp > details.section > .sec-head .hilfe-knopf { color: #e8c674; }
 body.theme-pergament.sl-ansicht .grid2 > .sp > details.section[open] > .sec-head { border-bottom: 1px solid rgba(232, 198, 116, 0.22); padding-bottom: 8px; }
 body.theme-pergament.sl-ansicht .grid2 > .sp > details.section > .sec-head::after { display: none; }
-.theme-pergament.sl-ansicht .grid2 details.section button:not(.primary):not([class*="ls-"]):not(.zone-token):not(.zustand-zelle) {
+.theme-pergament.sl-ansicht .grid2 details.section button:not(.primary):not([class*="ls-"]):not(.zone-token):not(.zustand-zelle):not(.hallo-sitz) {
   color: #f1e2bd; border-color: rgba(232, 198, 116, 0.35); background: rgba(255, 230, 180, 0.05); }
 .theme-pergament.sl-ansicht .grid2 details.section input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 .theme-pergament.sl-ansicht .grid2 details.section textarea, .theme-pergament.sl-ansicht .grid2 details.section select {
