@@ -1,5 +1,5 @@
 """💰 Geld (18.11.2026): Börse am Handy, Gruppenkasse, SL gibt Beute.
-Alles über die echten Knöpfe - Zahlenblock, Los-Scheine, Stepper."""
+Alles über die echten Knöpfe - Zahlenblock, Stepper."""
 
 
 def _geld(h):
@@ -10,29 +10,22 @@ def test_boerse_kasse_und_beute(tisch):
     sl = tisch.sl()
     h = tisch.handy("Tessa")
     h.reiter("geld")
+    # Lose gibt es nicht mehr (Kalle 04.12.2026) - weder am Handy noch beim SL.
+    assert h.page.locator("[data-art=los]").count() == 0
+    assert "Los" not in h.page.locator(".g-truhe").inner_text()
     # Spieler kann sich kein Geld geben (Kalle 20.11.2026): kein „Einstecken",
-    # kein Los-Raster - nur der Hinweis, woher Geld kommt.
+    # nur der Hinweis, woher Geld kommt.
     h.klick("[data-act=geld-auf][data-art=muenzen]")
     assert h.page.locator("[data-was=einstecken]").count() == 0
     assert "Neues Geld gibt dir der Spielleiter" in h.text()
     h.klick(".g-x")
-    h.klick("[data-act=geld-auf][data-art=los]")
-    assert h.page.locator("[data-quelle=neu]").count() == 0
-    assert h.page.locator("[data-was=einstecken]").count() == 0
-    h.klick(".g-x")
-    # SL gibt Tessa Münzen und Lose (über die echten Knöpfe).
+    # SL gibt Tessa Münzen (über die echten Knöpfe).
     sl.klick("[data-act=geld-sl-beute]")
     sl.klick("[data-act=geld-sl-art][data-art=muenzen]")
     for t in "340":
         sl.klick(f"[data-act=geld-taste][data-t='{t}']")
     sl.klick("[data-act=geld-buchen][data-was=geben]")
     h.warte_bis("() => App.state.meinGeld.stand.funken === 340")
-    sl.klick("[data-act=geld-sl-beute]")
-    sl.klick("[data-act=geld-los][data-quelle=neu][data-n='1000']")
-    sl.klick("[data-act=geld-anzahl][data-d='1']")
-    sl.klick("[data-act=geld-anzahl][data-d='1']")
-    sl.klick("[data-act=geld-buchen][data-was=geben]")
-    h.warte_bis("() => App.state.meinGeld.stand.lose['1000'] === 3")
     # Handy bezahlt einen Teil der Münzen.
     h.klick("[data-act=geld-auf][data-art=muenzen]")
     for t in "54":
@@ -47,22 +40,9 @@ def test_boerse_kasse_und_beute(tisch):
         h.klick(f"[data-act=geld-taste][data-t='{t}']")
     assert h.page.locator("[data-act=geld-buchen][data-was=bezahlen]").is_disabled()
     h.klick(".g-x")
-    # Lose: eigenes Los antippen, 2 davon bezahlen.
-    h.klick("[data-act=geld-auf][data-art=los]")
-    h.klick("[data-act=geld-los][data-quelle=eigen][data-n='1000']")
-    for _ in range(4):   # bleibt bei 3 stehen (mehr hat sie nicht)
-        h.klick("[data-act=geld-anzahl][data-d='1']")
-    assert "3 von 3" in h.text()
-    h.klick("[data-act=geld-anzahl][data-d='-1']")
-    h.klick("[data-act=geld-buchen][data-was=bezahlen]")
-    h.warte_bis("() => App.state.meinGeld.stand.lose['1000'] === 1")
-    # Letztes Los in die Gruppenkasse legen.
-    h.klick("[data-act=geld-auf][data-art=los]")
-    h.klick("[data-act=geld-los][data-quelle=eigen][data-n='1000']")
-    h.klick("button.g-leicht[data-was=einlegen]")
-    h.warte_bis("() => App.state.gruppenkasse.stand.lose['1000'] === 1 && !App.state.meinGeld.stand.lose['1000']")
     # SL verteilt Beute an jeden + Kasse.
     sl.klick("[data-act=geld-sl-beute]")
+    assert sl.page.locator("[data-act=geld-sl-art][data-art=los]").count() == 0
     sl.klick("[data-act=geld-sl-ziel][data-ziel=gruppe]")
     sl.klick("[data-act=geld-sl-art][data-art=fater]")
     sl.klick("[data-act=geld-buchen][data-was=geben]")
@@ -83,8 +63,8 @@ def test_geld_passt_aufs_kleine_handy(tisch):
     h = tisch.handy("Korgo", "klein")
     h.reiter("geld")
     h.kein_waagrechtes_scrollen("Geld")
-    h.klick("[data-act=geld-auf][data-art=los]")
-    h.kein_waagrechtes_scrollen("Lose-Blatt")
+    h.klick("[data-act=geld-auf][data-art=fater]")
+    h.kein_waagrechtes_scrollen("Fater-Blatt")
     # Unterster Knopf im Blatt erreichbar (Blatt scrollt notfalls selbst).
     h.klick(".g-x")
     h.klick("[data-act=geld-konto][data-k=gruppe]")
@@ -128,8 +108,7 @@ def test_verlauf_eingeklappt(tisch):
 def test_stufen_getrennt_wechseln_auf_wunsch(tisch):
     """Kalle 28.11.2026: Funken → Splitter → Dreher → Schicksal, je 100. Jede
     Stufe für sich, nichts wird von selbst umgerechnet; wechseln geht auf
-    Wunsch - als Angebot beim Bezahlen (W-A) und in der Wechselstube (W-B).
-    Lose auch auf Stufen."""
+    Wunsch - als Angebot beim Bezahlen (W-A) und in der Wechselstube (W-B)."""
     sl = tisch.sl()
     h = tisch.handy("Tessa")
     h.reiter("geld")
@@ -179,22 +158,19 @@ def test_stufen_getrennt_wechseln_auf_wunsch(tisch):
     assert "100 Splitter → 1 Dreher" in h.page.locator(".g-k[data-act=geld-wechseln]").inner_text()
     h.klick(".g-x")
     assert h.js("App.state.meinGeld.verlauf.at(-1).art") == "wechsel"
-    # SL gibt ein Los auf 1/10 Dreher -> Schatz-Moment (M-B).
+    # SL gibt einen Fater -> Schatz-Moment (M-B).
     sl.klick("[data-act=geld-sl-beute]")
-    sl.klick("[data-act=geld-los-stufe][data-st=dreher]")
-    sl.klick("[data-act=geld-los][data-quelle=neu][data-n='10@dreher']")
+    sl.klick("[data-act=geld-sl-art][data-art=fater]")
     sl.klick("[data-act=geld-buchen][data-was=geben]")
-    h.warte_bis("() => App.state.meinGeld.stand.lose['10@dreher'] === 1")
+    h.warte_bis("() => App.state.meinGeld.stand.fater === 1")
     h.warte_bis("() => !!document.querySelector('.gm-schatz-hg')")
-    assert "+1 Los" in h.page.locator(".gm-schatz").inner_text()
+    assert "+1 Fater" in h.page.locator(".gm-schatz").inner_text()
     h.klick(".gm-schatz-hg")
     h.warte_bis("() => !document.querySelector('.gm-schatz-hg')")
-    assert "1/10 Dreher" in " ".join(h.text().split())
-    # Handy bezahlt mit dem Los.
-    h.klick("[data-act=geld-auf][data-art=los]")
-    h.klick("[data-act=geld-los][data-quelle=eigen][data-n='10@dreher']")
+    # Handy bezahlt mit dem Fater.
+    h.klick("[data-act=geld-auf][data-art=fater]")
     h.klick("[data-act=geld-buchen][data-was=bezahlen]")
-    h.warte_bis("() => !App.state.meinGeld.stand.lose['10@dreher']")
+    h.warte_bis("() => App.state.meinGeld.stand.fater === 0")
     assert not tisch.alle_fehler()
 
 

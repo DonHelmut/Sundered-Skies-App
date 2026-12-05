@@ -63,6 +63,25 @@ nicht (nur das Logo), im SSL USB Control Panel nur Regler. Gewählt: B + C.
 - Browser fragt alle 0,2 s; nur Attribute der Bögen ändern sich, kein
   Neuaufbau. Test: `tests/browser/test_kapseln_live.py`.
 
+## 04.12.2026: Lose ganz raus (ohne Versionssprung)
+
+Kalle: „Hab Lose falsch verstanden, nimm Lose ganz raus." Währung jetzt nur
+noch **Fater** (Sammelstück) + **Geld** in Stufen (Funken/Splitter/Dreher/
+Schicksal, je 100).
+
+- `server/geld.py`: `ARTEN` ohne `"los"`, kein `lose` im Stand, `posten`/
+  `geht`/`buchen` ohne Los-Schlüssel. Aktionen mit `art: "los"` (altes Handy)
+  buchen nichts.
+- **Altdaten:** `geld.stand` lässt `lose` weg, `geld.verlauf` lässt Buchungen
+  mit `art: "los"` weg – alte Spielstände, Sicherungen und Gruppenkasse laden
+  ohne Fehler, die Lose sind dann einfach weg (Test
+  `test_alte_lose_werden_still_verworfen`).
+- `geld.js`: Los-Zeile in Börse/Kasse, Los-Blatt (Ablage, Raster, „anderer
+  Wert"), SL-Art „Los", Los im Schatz-Moment/Verlauf entfernt. „＋ Beute
+  verteilen" öffnet jetzt direkt Geld. CSS `.g-los*`, `.g-facher`,
+  `.g-ablage`, `.g-anz`, `.gm-los` gelöscht.
+- Logbuch-Prompt (`aufnahme.py`), Hilfe (`modi.js`), README ohne Lose.
+
 ## 2.0.40 (04.12.2026): Unser Schiff – Steampunk-Luftschiff
 
 Kalle: „Unser Schiff" (am 04.12. gemerkt) noch mal, aber als AAA-Steampunk-
