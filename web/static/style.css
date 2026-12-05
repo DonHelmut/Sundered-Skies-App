@@ -2839,6 +2839,29 @@ body.player #skinbar.open .skin-menu { max-width: min(300px, calc(100vw - 56px))
 .aufn-sitz-punkt.ok > i { background: var(--good); border-color: var(--good); }
 .aufn-sitz-schritte { display: grid; grid-template-columns: 28px 1fr; gap: 10px 6px; align-items: start; text-align: left; line-height: 1.5; }
 .aufn-sitz-ok { color: var(--good); }
+/* Kapseln live: Draufsicht aufs Connex (Panel) und Mini-Ring (Kopfleiste).
+   Nur stroke-opacity/Farbe ändern sich - kein filter, kein box-shadow. */
+.aufn-kapseln { display: flex; align-items: center; gap: 16px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.aufn-kapseln .aufn-sitz { border: 0; padding: 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.kapsel-ring { flex: none; display: block; }
+.kapsel-ring.mini { display: inline-block; vertical-align: middle; }
+/* Farben wie die dunklen Schubladen (Schiff-Verlauf, Messingrand). */
+.kr-koerper { fill: #170905; stroke: #c8994a; stroke-width: 1.5; }
+.kr-bahn, .kr-seg, .kr-schein { fill: none; stroke-width: 11; stroke-linecap: round; }
+.kapsel-ring.mini .kr-bahn, .kapsel-ring.mini .kr-seg, .kapsel-ring.mini .kr-schein { stroke-width: 18; }
+.kr-bahn { stroke: #3a1d0e; }
+/* Oben in der Pille nur die vier Bögen - der dunkle Körper wäre dort ein Klecks. */
+.kapsel-ring.mini .kr-koerper { fill: none; stroke: none; }
+.kapsel-ring.mini .kr-bahn { stroke: rgba(120, 80, 40, 0.25); }
+.kapsel-ring.mini .kr-seg { stroke: #8a6a3e; }
+.kr-seg { stroke: #b89a5e; transition: stroke-opacity .15s linear; }
+.kr-seg.laut { stroke: #f3d58c; }
+.kapsel-ring.mini .kr-seg.laut { stroke: var(--accent2); }
+.kr-schein { stroke: #f3d58c; stroke-width: 20; opacity: 0; transition: opacity .2s linear; }
+.kr-schein.an { opacity: .25; }
+.kr-nr { font: 700 12px Arial, sans-serif; fill: #8a6a3e; text-anchor: middle; }
+.kr-nr.laut { fill: #f3d58c; }
+.kr-logo { font: 800 8px Arial, sans-serif; fill: #e8c674; text-anchor: middle; }
 /* Connex-Anleitung: drei Kacheln nebeneinander, Nummer als Siegel oben links. */
 .cx-schritte { display: flex; justify-content: center; gap: 12px; margin: 4px 0 0; }
 .cx-schritt { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 122px;

@@ -49,6 +49,21 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 04.12.2026: Kapseln live – welche Connex-Kapsel hört was (ohne Versionssprung)
+
+Kalle: „Kann ich beim SSL sehen, welche Kapsel grad was macht?" Am Gerät
+nicht (nur das Logo), im SSL USB Control Panel nur Regler. Gewählt: B + C.
+- Server: `Mithoerer` merkt sich je Kapsel den Pegel (RMS → −60…−15 dB auf
+  0..1, Spitze mit Abklingen), `GET /api/aufnahme/kapseln` (nur Laptop),
+  `None` ohne frische Werte (>1,5 s).
+- Panel: während der Aufnahme mit laufender Sitzplatz-Erkennung das Connex
+  von oben (`kapselRing`), lauteste Kapsel gold (ab 0,25). Kapsel 1 oben,
+  im Uhrzeigersinn – welche Kapsel physisch wo sitzt, ist ungeprüft.
+- Kopfleiste: dieselben vier Bögen klein in der Aufnahme-Pille.
+- Farben wie die dunklen Schubladen (2.0.41): Messingrand, lauteste #f3d58c.
+- Browser fragt alle 0,2 s; nur Attribute der Bögen ändern sich, kein
+  Neuaufbau. Test: `tests/browser/test_kapseln_live.py`.
+
 ## 05.12.2026: Hallo-Runde vor der Aufnahme – Tischrunde (ohne Versionssprung)
 
 Kalle 04.12.: vor der Aufnahme jeder max. ~7 s „Hallo", SL tippt die Person,

@@ -790,6 +790,14 @@ async def aufnahme_live_lesen(request: Request, ab: int = 0):
     return JSONResponse(aufnahmen.live_ab(ab))
 
 
+@app.get("/api/aufnahme/kapseln")
+async def aufnahme_kapseln(request: Request):
+    """Pegel je Connex-Kapsel, für Ring im Panel und Mini-Kompass oben."""
+    if not _is_loopback(request):
+        return JSONResponse({"error": "forbidden"}, status_code=403)
+    return JSONResponse({"pegel": sprache.mithoerer.pegel()})
+
+
 @app.post("/api/aufnahme/prompt-aus/{name}")
 async def aufnahme_prompt_aus(request: Request, name: str, quelle: str = "genau", extra: str = ""):
     """Prompt aus dem gespeicherten Transkript (genau) oder der Live-Mitschrift."""

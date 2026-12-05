@@ -365,6 +365,13 @@ class Mithoerer:
         self.geraet: Optional[dict] = None
         self.fehler: Optional[str] = None
         self.rahmen = 0
+        # Live-Pegel je Kapsel (0..1) für die Anzeige am SL-Laptop (Kalle
+        # 04.12.2026: „sehen, welche Kapsel grad was macht"). Spitze mit
+        # Abklingen wie beim Gesamtpegel - sonst flackert es zwischen den
+        # Abfragen (alle 0,2 s) nur.
+        self._pegel = [0.0] * KAPSELN
+        self._pegel_zeit = 0.0
+        self._uhr: Callable[[], float] = time.time
         # Die letzten ~15 s (Wandzeit ms, 4 Pegel, Energie) für die Hallo-Runde:
         # die Draufsicht zeigt live, aus welcher Ecke gerade gesprochen wird.
         self.neueste: deque = deque(maxlen=150)
@@ -378,6 +385,7 @@ class Mithoerer:
         """oeffnen, uhr: nur für Tests (statt sounddevice.InputStream / Wanduhr)."""
         self.stoppen()
         self.fehler, self.rahmen = None, 0
+        self._pegel, self._pegel_zeit, self._uhr = [0.0] * KAPSELN, 0.0, uhr
         geraet = geraet or geraet_finden()
         if not geraet:
             return False
@@ -404,7 +412,9 @@ class Mithoerer:
                 # Den festen Rest-Versatz (Puffer) gleicht versatz_finden() aus.
                 t0 = takt["anker"] + (takt["gezaehlt"] - rest.shape[1]) / rechner.fs * 1000
                 takt["gezaehlt"] += frames
-                x = np.concatenate([rest, daten[:, KAPSEL_AB:KAPSEL_AB + KAPSELN].T], axis=1)
+                kap = daten[:, KAPSEL_AB:KAPSEL_AB + KAPSELN]
+                self._pegel_merken(np.sqrt((np.asarray(kap, dtype=np.float32) ** 2).mean(0)) if frames else None)
+                x = np.concatenate([rest, kap.T], axis=1)
                 saetze = []
                 a = 0
                 while a + rechner.n <= x.shape[1]:
@@ -432,6 +442,22 @@ class Mithoerer:
             self.stoppen()
             return False
 
+    def _pegel_merken(self, rms) -> None:
+        if rms is None:
+            return
+        import math
+        neu = []
+        for alt, r in zip(self._pegel, rms):
+            # −60 dB (Raum) … −15 dB (laut am Tisch) auf 0..1.
+            db = 20 * math.log10(float(r) + 1e-9)
+            neu.append(max(min(1.0, max(0.0, (db + 60) / 45)), alt * 0.85))
+        self._pegel, self._pegel_zeit = neu, self._uhr()
+
+    def pegel(self) -> Optional[list]:
+        """Pegel je Kapsel 0..1, None ohne frische Werte (aus, Pause, USB weg)."""
+        if not self.laeuft or self._uhr() - self._pegel_zeit > 1.5:
+            return None
+        return [round(v, 3) for v in self._pegel]
     def winkel_seit(self, ab_ms: float) -> Optional[float]:
         """Richtung der Rahmen ab Wandzeit ab_ms (siehe winkel_aus)."""
         return winkel_aus([r[1:] for r in list(self.neueste) if r[0] >= ab_ms])
