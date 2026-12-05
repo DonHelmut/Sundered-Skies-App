@@ -2845,21 +2845,23 @@ body.player #skinbar.open .skin-menu { max-width: min(300px, calc(100vw - 56px))
 .aufn-kapseln .aufn-sitz { border: 0; padding: 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
 .kapsel-ring { flex: none; display: block; }
 .kapsel-ring.mini { display: inline-block; vertical-align: middle; }
-.kr-koerper { fill: #1d1f24; stroke: #555b66; stroke-width: 1.5; }
+/* Farben wie die dunklen Schubladen (Schiff-Verlauf, Messingrand). */
+.kr-koerper { fill: #170905; stroke: #c8994a; stroke-width: 1.5; }
 .kr-bahn, .kr-seg, .kr-schein { fill: none; stroke-width: 11; stroke-linecap: round; }
 .kapsel-ring.mini .kr-bahn, .kapsel-ring.mini .kr-seg, .kapsel-ring.mini .kr-schein { stroke-width: 18; }
-.kr-bahn { stroke: #2b2e34; }
+.kr-bahn { stroke: #3a1d0e; }
 /* Oben in der Pille nur die vier Bögen - der dunkle Körper wäre dort ein Klecks. */
 .kapsel-ring.mini .kr-koerper { fill: none; stroke: none; }
-.kapsel-ring.mini .kr-bahn { stroke: color-mix(in srgb, var(--muted) 30%, transparent); }
-.kr-seg { stroke: var(--good); transition: stroke-opacity .15s linear; }
-.kr-seg.laut { stroke: var(--gold); }
+.kapsel-ring.mini .kr-bahn { stroke: rgba(120, 80, 40, 0.25); }
+.kapsel-ring.mini .kr-seg { stroke: #8a6a3e; }
+.kr-seg { stroke: #b89a5e; transition: stroke-opacity .15s linear; }
+.kr-seg.laut { stroke: #f3d58c; }
 .kapsel-ring.mini .kr-seg.laut { stroke: var(--accent2); }
-.kr-schein { stroke: var(--gold); stroke-width: 20; opacity: 0; transition: opacity .2s linear; }
+.kr-schein { stroke: #f3d58c; stroke-width: 20; opacity: 0; transition: opacity .2s linear; }
 .kr-schein.an { opacity: .25; }
-.kr-nr { font: 700 12px Arial, sans-serif; fill: #8a8f99; text-anchor: middle; }
-.kr-nr.laut { fill: var(--gold); }
-.kr-logo { font: 800 8px Arial, sans-serif; fill: #e8e8e8; text-anchor: middle; }
+.kr-nr { font: 700 12px Arial, sans-serif; fill: #8a6a3e; text-anchor: middle; }
+.kr-nr.laut { fill: #f3d58c; }
+.kr-logo { font: 800 8px Arial, sans-serif; fill: #e8c674; text-anchor: middle; }
 /* Connex-Anleitung: drei Kacheln nebeneinander, Nummer als Siegel oben links. */
 .cx-schritte { display: flex; justify-content: center; gap: 12px; margin: 4px 0 0; }
 .cx-schritt { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 122px;

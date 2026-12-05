@@ -60,6 +60,7 @@ nicht (nur das Logo), im SSL USB Control Panel nur Regler. Gewählt: B + C.
   von oben (`kapselRing`), lauteste Kapsel gold (ab 0,25). Kapsel 1 oben,
   im Uhrzeigersinn – welche Kapsel physisch wo sitzt, ist ungeprüft.
 - Kopfleiste: dieselben vier Bögen klein in der Aufnahme-Pille.
+- Farben wie die dunklen Schubladen (2.0.41): Messingrand, lauteste #f3d58c.
 - Browser fragt alle 0,2 s; nur Attribute der Bögen ändern sich, kein
   Neuaufbau. Test: `tests/browser/test_kapseln_live.py`.
 

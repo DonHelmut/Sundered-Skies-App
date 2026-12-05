@@ -354,7 +354,7 @@ function kapselRing(groesse, beschriftet) {
   }).join("");
   return `<svg class="kapsel-ring${beschriftet ? "" : " mini"}" viewBox="0 0 120 120" width="${groesse}" height="${groesse}" aria-label="Kapseln">
     <circle class="kr-koerper" cx="60" cy="60" r="56"/>${segs}
-    ${beschriftet ? `<circle cx="60" cy="60" r="11" fill="none" stroke="#e8e8e8" stroke-width="2"/><text x="60" y="63.5" class="kr-logo">SSL</text>` : ""}</svg>`;
+    ${beschriftet ? `<circle cx="60" cy="60" r="11" fill="none" stroke="#e8c674" stroke-width="2"/><text x="60" y="63.5" class="kr-logo">SSL</text>` : ""}</svg>`;
 }
 function kapselnZeigen() {
   const p = Aufn.kapseln, laut = kapselLauteste(p);
