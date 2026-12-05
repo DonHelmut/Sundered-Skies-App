@@ -15,19 +15,18 @@ def test_schublade_auf_zu_und_anheften(tisch):
     # Standard-Anordnung (conftest holt sonst alles in die Spalte).
     sl.js("() => { localStorage.setItem('panelAnordnung', JSON.stringify(STANDARD_ANORDNUNG)); render(); }")
     sl.warte_bis("() => !!document.querySelector('.seitenleiste .sl-knopf[data-sec=geld]')")
-    # Standard: Leiste hält Geld, Schiff, Bibliothek, Beitritt, Aufnahme, Chronik;
-    # in der Spalte stehen nur noch Zonen und Nachricht.
+    # Standard: alles außer dem Kampf liegt als Knopf in der Leiste – auch
+    # Zonen und Nachricht (fehlten in 2.0.41–2.0.43).
     knoepfe = sl.js("() => [...document.querySelectorAll('.sl-knopf')].map(b => b.dataset.sec)")
-    assert knoepfe == ["geld", "schiff", "bibliothek", "connect", "aufnahme", "protokolle"]
+    assert knoepfe == ["zones", "message", "geld", "schiff", "bibliothek", "connect", "aufnahme", "protokolle"]
     links = sl.js("() => [...document.querySelectorAll('.sp1 > details.section')].map(d => d.dataset.sec)")
-    assert links == ["zones", "message"]
+    assert links == []
     vorher = _kampf_box(sl)
 
     # Geld auf: Schublade an der Stelle der linken Spalte, Kampf unverändert.
     sl.klick(".sl-knopf[data-sec=geld]")
     sl.warte_bis("() => !!document.querySelector('.sp1 .schublade[data-schublade=geld] .panel-body')")
     assert sl.js("() => document.querySelector('.sl-knopf[data-sec=geld]').classList.contains('an')")
-    assert not sl.js("() => !!document.querySelector('.sp1 > details.section[data-sec=zones]')")
     assert _kampf_box(sl) == vorher
     # Zweiter Klick auf denselben Knopf schließt, × auch.
     sl.klick(".sl-knopf[data-sec=geld]")
@@ -35,7 +34,12 @@ def test_schublade_auf_zu_und_anheften(tisch):
     sl.klick(".sl-knopf[data-sec=schiff]")
     sl.warte_bis("() => !!document.querySelector('.schublade[data-schublade=schiff] .ls-sl')")
     sl.klick("[data-act=schublade-zu]")
-    sl.warte_bis("() => !document.querySelector('.schublade') && !!document.querySelector('.sp1 > details[data-sec=zones]')")
+    sl.warte_bis("() => !document.querySelector('.schublade')")
+    # Nachricht öffnet wie die anderen als Schublade.
+    sl.klick(".sl-knopf[data-sec=message]")
+    sl.warte_bis("() => !!document.querySelector('.sp1 .schublade[data-schublade=message] .panel-body')")
+    assert _kampf_box(sl) == vorher
+    sl.klick("[data-act=schublade-zu]")
 
     # Anheften: Panel wandert in die Spalte (offen), Knopf verschwindet.
     sl.klick(".sl-knopf[data-sec=bibliothek]")
@@ -59,9 +63,29 @@ def test_alte_anordnung_wandert_in_die_leiste(tisch):
     sl.page.reload()
     sl.warte_bis("() => !!document.querySelector('.seitenleiste .sl-knopf')", frist=10000)
     links = sl.js("() => [...document.querySelectorAll('.sp1 > details.section')].map(d => d.dataset.sec)")
-    assert links == ["message", "zones"]          # eigene Reihenfolge bleibt
-    assert sl.js("() => document.querySelectorAll('.sl-knopf').length") == 6
+    assert links == []
+    assert sl.js("() => document.querySelectorAll('.sl-knopf').length") == 8
     # Kampf & Initiative lässt sich nicht in die Leiste legen.
     sl.js("() => panelVerschieben('combat', 'leiste', null)")
     assert sl.js("() => !!document.querySelector('.grid2 details.section[data-sec=combat]')")
+    assert not sl.fehler, sl.fehler
+
+
+def test_anordnung_aus_2041_bekommt_zonen_und_nachricht(tisch):
+    """Mit 2.0.41–2.0.43 gemerkt: Zonen/Nachricht in der Spalte, Leiste ohne
+    sie. Nach dem Update liegen beide einmal vorn in der Leiste – wer sie
+    danach wieder anheftet, behält das."""
+    sl, hs = voller_tisch(tisch)
+    sl.js("""() => localStorage.setItem('panelAnordnung', JSON.stringify({
+      links: ['requests', 'zones', 'message'], rechts: ['combat'],
+      leiste: ['schiff', 'geld', 'bibliothek', 'connect', 'aufnahme', 'protokolle'] }))""")
+    sl.page.reload()
+    sl.warte_bis("() => !!document.querySelector('.seitenleiste .sl-knopf')", frist=10000)
+    knoepfe = sl.js("() => [...document.querySelectorAll('.sl-knopf')].map(b => b.dataset.sec)")
+    assert knoepfe == ["zones", "message", "schiff", "geld", "bibliothek", "connect", "aufnahme", "protokolle"]
+    # Wieder anheften bleibt auch nach dem Neuladen.
+    sl.js("() => panelVerschieben('zones', 'links', null)")
+    sl.page.reload()
+    sl.warte_bis("() => !!document.querySelector('.sp1 > details.section[data-sec=zones]')", frist=10000)
+    assert not sl.js("() => !!document.querySelector('.sl-knopf[data-sec=zones]')")
     assert not sl.fehler, sl.fehler

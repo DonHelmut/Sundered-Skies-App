@@ -66,6 +66,15 @@ Klick, SL alle Schubladen + Handy). `KONTRAST_JS` meldet Schrift unter 3:1
 gegen ihren Untergrund – alle Schubladen + alle „Neu"-Formulare, alle Skins.
 Bilder: Projektordner `screenshots/durchsichtig-2026-12-05/`.
 
+## 05.12.2026: Zonen und Nachricht als Leistenknöpfe (Bugfix, ohne Versionssprung)
+
+Plan B3 sah Zonen und Nachricht auch als Knöpfe der Seitenleiste vor, 2.0.41
+hatte sie in der linken Spalte gelassen – Kalle fand „Nachricht" nicht.
+`STANDARD_ANORDNUNG` hat jetzt alles außer dem Kampf in der Leiste plus `v: 2`.
+Gemerkte Anordnungen ohne `v: 2` (2.0.41–2.0.43) holen Zonen/Nachricht einmal
+vorn in die Leiste; wer sie danach anheftet, behält das. Sonst fehlte kein
+Panel gegenüber vor 2.0.41.
+
 ## 2.0.43 (05.12.2026): Mimi kommt öfter
 
 Kalle: Stufe 0 (jeder zweite Abend ein Blick) zu selten, „eher jede Stunde
