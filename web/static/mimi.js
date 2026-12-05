@@ -12,7 +12,8 @@
 // frühestens nach 10, eher nach 20–30 Abenden.
 //
 // Finden: (A) sie kommt von selbst, manchmal führt erst eine Pfotenspur zum
-// Rand; (B) fünfmal schnell auf den eigenen Namen (Handy) bzw. das Logo (SL)
+// Rand; (B) fünfmal schnell auf den eigenen Namen bzw. die freie Kopfleiste
+// (Handy) oder das Logo (SL)
 // ruft sie – sie kommt aber wie eine Katze nur, wenn sie will (RUF_CHANCE).
 // Lange drücken schickt sie für heute weg.
 //
@@ -32,8 +33,10 @@
   const STUFEN = [0, 10, 30, 60, 100];          // ab diesem Vertrauen gilt Stufe 0..4
   // Besuche je Minute, in der jemand aufs Gerät schaut. Kalle: ein Abend alle
   // zwei Wochen, ~4 h (19:30–0:30), davon grob 1,5 h aufs Handy geschaut.
-  // Stufe 0: etwa jeder zweite Abend ein Blick, Stufe 4: alle ~10 min.
-  const BESUCH_PRO_MIN = [1 / 120, 1 / 70, 1 / 45, 1 / 25, 1 / 10];
+  // Stufe 0: etwa einmal je Stunde Hinschauen, Stufe 4: alle ~8 min. Früher
+  // 1/120 (jeder zweite Abend) - Kalle 05.12.: zu selten, „eher jede Stunde
+  // mal", Kurve sonst gleich, darum alle Stufen anteilig angehoben.
+  const BESUCH_PRO_MIN = [1 / 60, 1 / 40, 1 / 28, 1 / 18, 1 / 8];
   const LUGT_MS = [3500, 6000, 10000, 20000, 45000];        // so lange, bis sie wieder weg ist
   const BLEIBT_MS = [40000, 90000, 240000, 480000, 1200000]; // erwischt: so lange bleibt sie
   const RUF_CHANCE = [0.08, 0.2, 0.4, 0.65, 0.9];
@@ -397,10 +400,15 @@
     if (Math.random() < BESUCH_PRO_MIN[stufe()] / 4) besuch(false);
   }, 15000);
 
-  // Geheimtipp: fünfmal schnell auf den eigenen Namen (Handy) / das Logo (SL).
+  // Geheimtipp: fünfmal schnell auf Name/freie Kopfleiste (Handy) / das Logo (SL).
   let tipps = [];
   document.addEventListener("click", (e) => {
-    const ziel = e.target.closest && e.target.closest(".hk-name, .kopf-marke");
+    // Handy: Name ODER freie Fläche der Kopfleiste. Nur der Name war zu knapp -
+    // daneben liegt das Bild, und ein Fehltipp öffnete die Fotomediathek
+    // (Kalle 05.12.). Bild, Münzen, Runde und Knöpfe bleiben ausgenommen.
+    if (!e.target.closest) return;
+    const ziel = e.target.closest(".kopf-marke") || (e.target.closest(".handy-kopf") &&
+      !e.target.closest(".hk-bild, .muenzen, .hk-rechts, label, button, a, input, [data-act]"));
     if (!ziel) return;
     const jetzt = Date.now();
     tipps = tipps.filter((t) => jetzt - t < 2500).concat(jetzt);

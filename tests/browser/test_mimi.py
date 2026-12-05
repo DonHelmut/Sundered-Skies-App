@@ -48,6 +48,23 @@ def test_mimi_besuch_erwischen_versorgen(tisch):
     assert not tisch.alle_fehler()
 
 
+def test_mimi_ruf_freie_kopfleiste_nicht_bild(tisch):
+    # Rufen geht auch über die freie Kopfleiste; Tipps aufs Bild zählen nicht
+    # (dort öffnet sich die Fotomediathek - Kalle 05.12.).
+    sl, hs = voller_tisch(tisch, handys=(("Tessa", "iphone"),))
+    h = hs[0]
+    _wegklicken(h)
+    h.js("() => { window.mimiVertrauen(100); Math.random = () => 0.01; }")
+    for _ in range(5):
+        h.page.locator(".hk-bild").dispatch_event("click")
+    h.page.wait_for_timeout(4500)
+    assert not h.js("!!document.querySelector('.mimi')")
+    for _ in range(5):
+        h.page.locator(".handy-kopf").dispatch_event("click")
+    h.warte_bis("() => !!document.querySelector('.mimi')", frist=6000)
+    assert not tisch.alle_fehler()
+
+
 def test_mimi_geheimtipp_und_tagesgrenze(tisch):
     sl, hs = voller_tisch(tisch, handys=(("Tessa", "iphone"),))
     h = hs[0]
