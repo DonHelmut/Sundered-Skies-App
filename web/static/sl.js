@@ -100,10 +100,14 @@ const PANEL_BAU = {
 // Ein Klick schiebt sie als Schublade an den Platz der linken Spalte. Vorher
 // standen alle untereinander – mit dem Schiff war die Spalte drei Bildschirme
 // lang, und auch eingeklappt fraßen acht Leisten den Platz.
+// Zonen und Nachricht gehören auch in die Leiste (Plan B3) – 2.0.41 hatte sie
+// vergessen, sie standen weiter offen in der Spalte statt als Knopf.
+// v: Stand der gemerkten Anordnung, damit alte einmal nachgezogen werden.
 const STANDARD_ANORDNUNG = {
-  links: ["requests", "zones", "message"],
+  links: ["requests"],
   rechts: ["combat"],
-  leiste: ["geld", "schiff", "bibliothek", "connect", "aufnahme", "protokolle"],
+  leiste: ["zones", "message", "geld", "schiff", "bibliothek", "connect", "aufnahme", "protokolle"],
+  v: 2,
 };
 // Kampf & Initiative darf nie in die Leiste – der Kampf bleibt immer sichtbar.
 const NIE_IN_LEISTE = new Set(["combat", "requests"]);
@@ -115,7 +119,8 @@ function panelAnordnung() {
   let gespeichert = null;
   try { gespeichert = JSON.parse(localStorage.getItem("panelAnordnung") || "null"); } catch { /* egal */ }
   if (!gespeichert || !Array.isArray(gespeichert.links) || !Array.isArray(gespeichert.rechts)) {
-    return { links: STANDARD_ANORDNUNG.links.slice(), rechts: STANDARD_ANORDNUNG.rechts.slice(), leiste: STANDARD_ANORDNUNG.leiste.slice() };
+    return { links: STANDARD_ANORDNUNG.links.slice(), rechts: STANDARD_ANORDNUNG.rechts.slice(),
+      leiste: STANDARD_ANORDNUNG.leiste.slice(), v: 2 };
   }
   // Anordnung von vor der Seitenleiste (kein „leiste"): die selten gebrauchten
   // Panels wandern einmal in die Leiste, sonst sähe wer schon umsortiert hat
@@ -126,12 +131,24 @@ function panelAnordnung() {
       links: gespeichert.links.filter((k) => !rein.has(k)),
       rechts: gespeichert.rechts.filter((k) => !rein.has(k)),
       leiste: STANDARD_ANORDNUNG.leiste.slice(),
+      v: 2,
+    };
+  }
+  // Gemerkt mit 2.0.41–2.0.43 (Leiste ohne Zonen/Nachricht): beide einmal vorn
+  // in die Leiste – sonst fehlten die Knöpfe bei jedem, der schon umsortiert hat.
+  if (gespeichert.v !== 2) {
+    const neu = ["zones", "message"];
+    gespeichert = {
+      links: gespeichert.links.filter((k) => !neu.includes(k)),
+      rechts: gespeichert.rechts.filter((k) => !neu.includes(k)),
+      leiste: neu.concat(gespeichert.leiste.filter((k) => !neu.includes(k))),
+      v: 2,
     };
   }
   const gesehen = new Set();
   const sauber = (liste) => liste.filter((k) => PANEL_BAU[k] && !gesehen.has(k) && gesehen.add(k));
   const erg = { links: sauber(gespeichert.links), rechts: sauber(gespeichert.rechts),
-    leiste: sauber(gespeichert.leiste.filter((k) => !NIE_IN_LEISTE.has(k))) };
+    leiste: sauber(gespeichert.leiste.filter((k) => !NIE_IN_LEISTE.has(k))), v: 2 };
   ["links", "rechts", "leiste"].forEach((sp) => STANDARD_ANORDNUNG[sp].forEach((k) => {
     if (!gesehen.has(k)) { erg[sp].push(k); gesehen.add(k); }
   }));

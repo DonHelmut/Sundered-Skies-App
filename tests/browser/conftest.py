@@ -230,7 +230,7 @@ class Tisch:
             # Leiste selbst prüft test_seitenleiste.py mit dem Standard.
             s.ctx.add_init_script("""if (!localStorage.getItem('panelAnordnung'))
               localStorage.setItem('panelAnordnung', JSON.stringify({links: ['requests', 'zones', 'message',
-                'geld', 'schiff', 'bibliothek', 'connect', 'aufnahme', 'protokolle'], rechts: ['combat'], leiste: []}));""")
+                'geld', 'schiff', 'bibliothek', 'connect', 'aufnahme', 'protokolle'], rechts: ['combat'], leiste: [], v: 2}));""")
             s.goto(self.url)
             s.warte_bis("() => App.state && App.role === 'gm'")
             self._sl = s
