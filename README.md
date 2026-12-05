@@ -236,9 +236,9 @@ abschalten** – dann sehen die Spieler den Knopf gar nicht erst.
 
 ### Geld
 
-Am Handy im Reiter **Geld**: eigene Börse und 👥 Gruppenkasse mit **Fater**,
-**Losen** (Scheine von ½ bis 1/100.000) und **Münzen** (Name stellt der SL ein).
-Zeile antippen → Münzen über den Zahlenblock, Lose antippen, Fater mit − / +;
+Am Handy im Reiter **Geld**: eigene Börse und 👥 Gruppenkasse mit **Fater**
+und **Geld** in Stufen (Funken, Splitter, Dreher, Schicksal, je 100).
+Zeile antippen → Geld über den Zahlenblock, Fater mit − / +;
 „Bezahlen", in der Kasse „Herausnehmen / Einlegen". Neues Geld gibt nur der
 SL. Jede Buchung
 steht im Verlauf. Der SL sieht im Panel **Vermögen** alle Börsen und verteilt
