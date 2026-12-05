@@ -681,28 +681,85 @@ setInterval(() => {
   document.querySelectorAll(".aufn-groesse").forEach((x) => { x.textContent = aufnGroesseText(); });
 }, 1000);
 
-// --- Stimm-Anmeldung ---------------------------------------------------------------
-// Vorstellungsrunde: jeder sagt einmal ein, zwei Sätze, der SL tippt vorher
-// den Namen. Die Stimme bleibt gespeichert (Stimmprofile) - beim nächsten
-// Abend ist sie 👂 bekannt. Sind alle bekannt, arbeitet die Mitschrift mit
-// FESTEN PLÄTZEN (Kalle 23.11.2026, Variante D): jeder Satz geht an eine der
-// vorgestellten Stimmen, keine erfundenen „S03" mehr, nichts zu raten. Fehlt
-// jemand, sortiert sie frei wie bisher - darum steht hier, wer noch fehlt.
+// --- Hallo-Runde (Stimm-Anmeldung) ---------------------------------------------------
+// Jeder sagt einmal kurz Hallo, der SL tippt vorher den Namen. Die Stimme
+// bleibt gespeichert (Stimmprofile) - beim nächsten Abend ist sie 👂 bekannt.
+// Sind alle bekannt, arbeitet die Mitschrift mit FESTEN PLÄTZEN (Kalle
+// 23.11.2026, Variante D). Seit 04.12.2026 (Kalle, Variante B „Tischrunde"):
+// eine 7-s-Uhr je Person, die von selbst endet - vorher lief das Fenster bis
+// zum nächsten Namen oder 20 s, und das „Wer ist jetzt?" dazwischen zählte
+// zur Stimme. Mit den vier Kapseln des Connex rückt jeder danach in der
+// Draufsicht dorthin, woher sein Hallo kam; die Mitschrift nimmt diese Ecke
+// als festen Sitzplatz.
+const Hallo = { dauer: 7000, figur: null, start: 0, winkel: null, uhr: null, abfrage: 0 };
+
+function halloPlatz(winkel) {
+  // Ellipse um das Mikro, 0° = oben (Kapsel 1), im Uhrzeigersinn.
+  const r = (winkel * Math.PI) / 180;
+  return `left:${(50 + 39 * Math.sin(r)).toFixed(1)}%; top:${(50 - 36 * Math.cos(r)).toFixed(1)}%`;
+}
+
+// Plätze ohne gemessene Richtung (kein Connex) gleichmäßig verteilen, und
+// zwei, die fast aufeinander liegen, auseinanderschieben - sonst verdeckt
+// ein Name den anderen.
+function halloWinkel(sitze) {
+  const ohne = sitze.filter((s) => s.winkel == null);
+  ohne.forEach((s, i) => { s.winkel = (300 + (i * 360) / ohne.length) % 360; });
+  const sortiert = [...sitze].sort((a, b) => a.winkel - b.winkel);
+  const ABSTAND = 34;
+  for (let runde = 0; runde < 4; runde++) {
+    for (let i = 1; i < sortiert.length; i++) {
+      const d = sortiert[i].winkel - sortiert[i - 1].winkel;
+      if (d < ABSTAND) sortiert[i].winkel = sortiert[i - 1].winkel + ABSTAND;
+    }
+  }
+  sortiert.forEach((s) => { s.winkel %= 360; });
+  return sitze;
+}
+
+function halloBogen(winkel) {
+  // Leuchtender Bogen am Mikro-Rand, dreht sich zur Ecke, aus der es kommt.
+  const sicht = winkel == null ? "0" : "1";
+  return `<svg class="hallo-bogen" viewBox="0 0 100 100" style="opacity:${sicht}; transform:rotate(${winkel || 0}deg)">
+    <path d="M 31 9.5 A 44 44 0 0 1 69 9.5" /></svg>`;
+}
+
 function aufnStimmenHtml(st) {
   const figuren = ((App.state && App.state.combatants) || [])
     .filter((c) => c.kind === "player" && !c.benched).map((c) => c.name);
-  const schon = new Set(((st.aktiv || {}).stimmen) || []);
+  const hallo = ((st.aktiv || {}).hallo) || {};
+  const schon = new Set(Object.keys(hallo).filter((n) => hallo[n].fertig || n === Hallo.figur));
   // Gäste (stehen nicht in der Initiative): heute per „+ Gast" vorgestellt.
-  const gaeste = [...schon].filter((n) => n !== "Spielleiter" && !figuren.includes(n));
+  const gaeste = Object.keys(hallo).filter((n) => n !== "Spielleiter" && !figuren.includes(n));
   const namen = ["Spielleiter", ...new Set(figuren), ...gaeste];
   const bekannt = new Set(st.stimmenBekannt || []);
   const fehlt = namen.filter((n) => !schon.has(n) && !bekannt.has(n));
-  const knoepfe = namen.map((n) => {
+  const spieler = (n) => {
     const c = ((App.state && App.state.combatants) || []).find((x) => x.name === n);
-    const wer = c && c.playerName && c.playerName !== n ? ` <span class="muted small">(${esc(c.playerName)})</span>` : "";
-    const zeichen = schon.has(n) ? "✓ " : bekannt.has(n) ? "👂 " : "🎙 ";
-    const titel = !schon.has(n) && bekannt.has(n) ? ` title="Stimme von früher bekannt – nur nochmal vorstellen, wenn es letztes Mal nicht passte"` : "";
-    return `<button type="button" class="${schon.has(n) ? "ghost on" : "ghost"} small${bekannt.has(n) && !schon.has(n) ? " bekannt" : ""}" data-act="aufn-stimme" data-figur="${esc(n)}"${titel}>${zeichen}${esc(n)}${wer}</button>`;
+    return c && c.playerName && c.playerName !== n ? c.playerName : "";
+  };
+  const kuerzel = (n) => (n === "Spielleiter" ? "SL" : esc([...n][0].toUpperCase()));
+  // Am Tisch: wer schon Hallo gesagt hat (oder gerade sagt).
+  const sitze = halloWinkel(namen.filter((n) => schon.has(n)).map((n) => ({
+    n, winkel: n === Hallo.figur ? Hallo.winkel : (hallo[n] || {}).winkel ?? null,
+  })));
+  const sitzHtml = sitze.map((s) => {
+    const an = s.n === Hallo.figur;
+    const vorbei = an ? Date.now() - Hallo.start : 0;
+    const uhr = an ? `<svg class="hallo-uhr" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" class="hallo-uhr-grund"/>
+        <circle cx="50" cy="50" r="46" class="hallo-uhr-lauf" style="animation-duration:${Hallo.dauer}ms; animation-delay:-${vorbei}ms"/></svg>` : "";
+    const sp = spieler(s.n);
+    return `<button type="button" class="hallo-sitz${an ? " an" : " ok"}" data-act="aufn-stimme" data-figur="${esc(s.n)}" data-rkey="hallo-sitz-${esc(s.n)}"
+        style="${halloPlatz(s.winkel)}" title="${an ? "Fertig" : "Nochmal"}">
+        <span class="hallo-medaille">${uhr}<b class="hallo-zahl">${an ? Math.max(1, Math.ceil((Hallo.dauer - vorbei) / 1000)) : kuerzel(s.n)}</b></span>
+        <span class="hallo-name">${esc(s.n)}</span>${sp ? `<span class="hallo-spieler">${esc(sp)}</span>` : ""}</button>`;
+  }).join("");
+  const offen = namen.filter((n) => !schon.has(n)).map((n) => {
+    const sp = spieler(n);
+    const alt = bekannt.has(n);
+    return `<button type="button" class="hallo-chip${alt ? " bekannt" : ""}" data-act="aufn-stimme" data-figur="${esc(n)}" data-rkey="hallo-chip-${esc(n)}"
+        ${alt ? `title="Stimme von früher bekannt"` : ""}><span class="hallo-av">${alt ? "👂" : kuerzel(n)}</span>
+        <span><b>${esc(n)}</b>${sp ? `<small>${esc(sp)}</small>` : ""}</span></button>`;
   }).join("");
   // Bei jeder neuen Aufnahme einmal aufgeklappt, wenn noch jemand fehlt,
   // danach merkt sich die Klappe den Zustand wie alle anderen (data-merk).
@@ -710,39 +767,82 @@ function aufnStimmenHtml(st) {
     App._stimmenAufnahme = Aufn.start;
     if (fehlt.length) App.offeneUnter.add("aufn-stimmen");
   }
+  const fertig = namen.filter((n) => schon.has(n) && n !== Hallo.figur).length;
   const stand = fehlt.length
-    ? `<span class="muted small">· noch ${fehlt.length}</span>`
+    ? `<span class="muted small">· ${fertig} von ${namen.length}</span>`
     : `<span class="small aufn-fest">· ✓ feste Plätze</span>`;
-  const erklaerung = fehlt.length
-    ? `Noch vorstellen: <strong>${fehlt.map(esc).join(", ")}</strong>. Name tippen, dann sagt die Person ein, zwei Sätze
-      („Ich bin Tim und spiele Korgo …“). Einmal reicht, auch für die nächsten Abende. Solange jemand fehlt, rät die Mitschrift selbst, wer spricht.`
-    : `Alle Stimmen bekannt: Die Mitschrift ordnet jeden Satz einem dieser Plätze zu, es gibt keine fremden Sprecher.
-      👂 = Stimme von früher. Passte es letztes Mal nicht, Name nochmal tippen und kurz sprechen.`;
   return `<details class="aufn-stimmen" data-merk="aufn-stimmen"${App.offeneUnter.has("aufn-stimmen") ? " open" : ""}>
-    <summary>🎙 Vorstellungsrunde ${stand}</summary>
-    <div class="muted small" style="margin:4px 0 6px">${erklaerung}</div>
-    <div class="row" style="gap:6px; flex-wrap:wrap">${knoepfe}<button type="button" class="ghost small" data-act="aufn-gast" title="Jemand, der nicht in der Initiative steht">+ Gast</button></div>
+    <summary>🎙 Hallo-Runde ${stand}</summary>
+    <div class="hallo-tisch">
+      <div class="hallo-mikro">${halloBogen(Hallo.figur ? Hallo.winkel : null)}<span class="hallo-ssl">SSL</span></div>
+      ${sitzHtml}
+    </div>
+    <div class="hallo-offen">${offen}<button type="button" class="hallo-chip gast" data-act="aufn-gast"><span class="hallo-av">+</span><span><b>Gast</b></span></button></div>
   </details>`;
 }
 
 async function aufnGast() {
   if (!Aufn.rec) return;
-  const name = await eingabe("Name des Gastes? (Danach spricht der Gast ein, zwei Sätze.)", "", "Vorstellen");
+  const name = await eingabe("Name des Gastes?", "", "Hallo sagen");
   if (name && name.trim()) aufnStimme(name.trim());
 }
 
+function halloNeuZeichnen() { App._letztesHtml = null; render(); }
+
 async function aufnStimme(figur) {
   if (!Aufn.rec || !figur) return;
+  // Den Laufenden nochmal getippt: fertig, bevor die Uhr abläuft.
+  if (Hallo.figur) {
+    const war = Hallo.figur;
+    await halloEnde();
+    if (war === figur) return;
+  }
   try {
     const r = await fetch("/api/aufnahme/stimme", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ figur }) });
     const j = await r.json();
-    if (j && j.ok) {
-      Aufn.status = { ...(Aufn.status || {}), aktiv: j.aktiv, liste: j.liste || (Aufn.status || {}).liste };
-      toast(`🎙 ${figur}: jetzt ein, zwei Sätze sprechen`);
-      App._letztesHtml = null; render();
+    if (!(j && j.ok)) return;
+    Aufn.status = { ...(Aufn.status || {}), aktiv: j.aktiv, liste: j.liste || (Aufn.status || {}).liste };
+  } catch { return; /* Laptop-Server weg - nichts zu tun */ }
+  Object.assign(Hallo, { figur, start: Date.now(), winkel: null });
+  halloNeuZeichnen();
+  Hallo.uhr = setInterval(halloTakt, 250);
+}
+
+// Je Viertelsekunde: Zahl runterzählen, Richtung nachfragen (nur das, kein
+// ganzes Neuzeichnen - sonst springt die Uhr-Animation).
+async function halloTakt() {
+  const rest = Hallo.dauer - (Date.now() - Hallo.start);
+  if (rest <= 0 || !Aufn.rec) { halloEnde(); return; }
+  const zahl = document.querySelector(".hallo-sitz.an .hallo-zahl");
+  if (zahl) zahl.textContent = String(Math.ceil(rest / 1000));
+  if (Hallo.abfrage) return;
+  Hallo.abfrage = 1;
+  try {
+    const j = await (await fetch(`/api/aufnahme/hallo?seit=${Hallo.start - 300}`)).json();
+    if (Hallo.figur && j && typeof j.winkel === "number") {
+      Hallo.winkel = j.winkel;
+      const b = document.querySelector(".hallo-bogen");
+      if (b) { b.style.opacity = "1"; b.style.transform = `rotate(${j.winkel}deg)`; }
+      const s = document.querySelector(".hallo-sitz.an");
+      if (s) s.setAttribute("style", halloPlatz(j.winkel));
     }
-  } catch { /* Laptop-Server weg - nichts zu tun */ }
+  } catch { /* nur Anzeige */ }
+  Hallo.abfrage = 0;
+}
+
+async function halloEnde() {
+  if (!Hallo.figur) return;
+  clearInterval(Hallo.uhr);
+  const seit = Hallo.start - 300;
+  Hallo.figur = null;
+  try {
+    const r = await fetch("/api/aufnahme/stimme", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ende: true, seit }) });
+    const j = await r.json();
+    if (j && j.aktiv) Aufn.status = { ...(Aufn.status || {}), aktiv: j.aktiv };
+  } catch { /* Server weg */ }
+  halloNeuZeichnen();
 }
 
 async function aufnMarke(knopf) {

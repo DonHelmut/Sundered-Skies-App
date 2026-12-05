@@ -26,9 +26,11 @@ sortiert dann nur nach Stimme.
 
 from __future__ import annotations
 
+import math
 import struct
 import threading
 import time
+from collections import deque
 from pathlib import Path
 from typing import Callable, Optional
 
@@ -168,6 +170,35 @@ def versatz_finden(zeiten_s, energie_db, ton, sr: int, max_s: float = 3.0) -> fl
         if c > best:
             best, best_k = c, k
     return best_k * HOP_S if best > 0.3 else 0.0
+
+
+# Kapsel 1 vorn (oben in der Draufsicht), dann im Uhrzeigersinn - so zeigt
+# auch die Draufsicht im Aufnahme-Panel die Kapseln.
+KAPSEL_WINKEL = (0.0, 90.0, 180.0, 270.0)
+
+
+def winkel_aus(rahmen) -> Optional[float]:
+    """Hallo-Runde (Kalle 04.12.2026): grob, aus welcher Ecke die letzten
+    Rahmen kamen - in Grad, 0 = Kapsel 1, im Uhrzeigersinn. Nur für die
+    Draufsicht (wo sitzt wer); die Mitschrift vergleicht weiter ohne Winkel.
+    Pegel je Kapsel als Zeiger addiert, über die lautere Hälfte der Rahmen
+    (Atempausen zeigen irgendwohin). None: zu wenig Ton oder keine Richtung."""
+    laut = [r for r in rahmen if r[4] > -90]
+    if len(laut) < 5:
+        return None
+    laut.sort(key=lambda r: r[4])
+    laut = laut[len(laut) // 2:]
+    x = y = 0.0
+    for r in laut:
+        for k, w in enumerate(KAPSEL_WINKEL):
+            p = 10 ** (r[k] / 10)
+            x += p * math.sin(math.radians(w))
+            y += p * math.cos(math.radians(w))
+    gesamt = sum(10 ** (r[k] / 10) for r in laut for k in range(KAPSELN))
+    # Alle Kapseln gleich laut (Immersive aus, Mischung viermal): keine Richtung.
+    if math.hypot(x, y) < 0.05 * gesamt:
+        return None
+    return round(math.degrees(math.atan2(x, y)) % 360, 1)
 
 
 # --- Datei ---------------------------------------------------------------------------
@@ -334,6 +365,9 @@ class Mithoerer:
         self.geraet: Optional[dict] = None
         self.fehler: Optional[str] = None
         self.rahmen = 0
+        # Die letzten ~15 s (Wandzeit ms, 4 Pegel, Energie) für die Hallo-Runde:
+        # die Draufsicht zeigt live, aus welcher Ecke gerade gesprochen wird.
+        self.neueste: deque = deque(maxlen=150)
 
     @property
     def laeuft(self) -> bool:
@@ -376,6 +410,7 @@ class Mithoerer:
                 while a + rechner.n <= x.shape[1]:
                     w = rechner.rechnen(x[:, a:a + rechner.n])
                     saetze.append(_SATZ.pack(t0 + a / rechner.fs * 1000, *w.tolist()))
+                    self.neueste.append((t0 + a / rechner.fs * 1000, *w[:4].tolist(), float(w[16])))
                     a += rechner.n
                 rest = x[:, a:].copy()
                 if saetze:
@@ -396,6 +431,10 @@ class Mithoerer:
             self.fehler = e.__class__.__name__
             self.stoppen()
             return False
+
+    def winkel_seit(self, ab_ms: float) -> Optional[float]:
+        """Richtung der Rahmen ab Wandzeit ab_ms (siehe winkel_aus)."""
+        return winkel_aus([r[1:] for r in list(self.neueste) if r[0] >= ab_ms])
 
     def stoppen(self) -> None:
         s, self._stream = self._stream, None

@@ -18,6 +18,7 @@ AUSNAHMEN = {
     "wipeOff": "clip-path, einmal 0,85 s beim Aufdecken (Stil Wischen)",
     "jokerRow": "nur TV (Laptop), dort schneidet overflow: hidden eine ::after-Ebene ab",
     "panelAbgelegt": "nur SL-Laptop, einmal 1,2 s nach dem Verschieben eines Panels",
+    "hallo-uhr": "nur SL-Laptop, 7-s-Uhr der Hallo-Runde (ein kleiner SVG-Strich), einmal je Person",
 }
 
 

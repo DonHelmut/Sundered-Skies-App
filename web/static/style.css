@@ -2922,8 +2922,52 @@ button.aufn-sprecher.benannt { opacity: .9; font-weight: 600; }
 /* Stimm-Anmeldung im Aufnahme-Panel */
 .aufn-stimmen { margin-top: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; }
 .aufn-stimmen summary { cursor: pointer; font-weight: 700; }
-.aufn-stimmen button.on { border-color: var(--good); color: var(--good); }
 .aufn-stimmen .aufn-fest { color: var(--good); font-weight: 700; }
+/* Hallo-Runde (Kalle 04.12.2026, Variante B „Tischrunde"): Draufsicht aufs
+   Mikro, wer Hallo gesagt hat, sitzt rundherum dort, woher die Stimme kam. */
+.hallo-tisch { position: relative; height: 290px; margin: 6px 0 4px; }
+.hallo-mikro { position: absolute; left: 50%; top: 50%; width: 112px; height: 112px; transform: translate(-50%, -50%);
+  border-radius: 50%; background: radial-gradient(circle at 50% 38%, #3b4150, #1f232b 72%);
+  border: 2px solid #545a68; box-shadow: inset 0 0 0 7px rgba(139, 174, 75, 0.45), 0 8px 22px rgba(0, 0, 0, 0.45); }
+.hallo-ssl { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 30px; height: 30px;
+  border-radius: 50%; border: 2px solid #e8e2d4; display: grid; place-items: center; font: 900 9px/1 system-ui, sans-serif; color: #e8e2d4; }
+.hallo-bogen { pointer-events: none; position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px);
+  transition: transform 0.45s ease, opacity 0.3s; }
+.hallo-bogen path { fill: none; stroke: var(--gold); stroke-width: 7; stroke-linecap: round; }
+/* translate statt transform: button:active setzt transform und schob den
+   Platz beim Drücken um die halbe Größe weg - der Klick ging daneben. */
+.hallo-sitz { position: absolute; translate: -50% -50%; display: flex; flex-direction: column; align-items: center;
+  gap: 1px; background: none; border: 0; padding: 4px; min-width: 64px; color: var(--text); cursor: pointer;
+  transition: left 0.45s ease, top 0.45s ease; }
+.hallo-medaille { position: relative; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(180deg, var(--panel2), var(--bg2)); border: 2px solid var(--line); }
+.hallo-medaille b { font-size: 1.05rem; font-weight: 900; color: var(--muted); }
+.hallo-sitz.ok .hallo-medaille { border-color: var(--good); }
+.hallo-sitz.ok .hallo-medaille b { color: var(--good); }
+.hallo-sitz.ok .hallo-medaille::after { content: "✓"; position: absolute; right: -5px; bottom: -5px; width: 19px; height: 19px;
+  border-radius: 50%; background: var(--good); color: #1d2410; font-size: 12px; font-weight: 900; display: grid; place-items: center; }
+.hallo-sitz.an .hallo-medaille { border-color: transparent; }
+.hallo-sitz.an .hallo-medaille b { color: var(--gold); font-size: 1.3rem; }
+.hallo-sitz.an .hallo-name { color: var(--gold); margin-top: 7px; }
+.hallo-uhr { pointer-events: none; position: absolute; inset: -7px; width: calc(100% + 14px); height: calc(100% + 14px); transform: rotate(-90deg); }
+.hallo-uhr circle { fill: none; stroke-width: 7; }
+.hallo-uhr-grund { stroke: var(--line); }
+.hallo-uhr-lauf { stroke: var(--gold); stroke-linecap: round; stroke-dasharray: 289; stroke-dashoffset: 0;
+  animation-name: hallo-uhr; animation-timing-function: linear; animation-fill-mode: forwards; }
+@keyframes hallo-uhr { to { stroke-dashoffset: 289; } }
+.hallo-name { font-weight: 800; font-size: 0.92rem; line-height: 1.1; }
+.hallo-spieler { font-size: 0.75rem; color: var(--muted); line-height: 1.1; }
+.hallo-offen { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding-bottom: 4px; }
+.hallo-chip { display: inline-flex; align-items: center; gap: 9px; padding: 6px 14px 6px 6px; border-radius: 999px;
+  border: 1px solid var(--line); background: linear-gradient(180deg, var(--panel2), var(--panel)); color: var(--text);
+  min-height: 46px; text-align: left; cursor: pointer; }
+.hallo-chip b { display: block; font-size: 0.95rem; }
+.hallo-chip small { display: block; color: var(--muted); font-size: 0.75rem; }
+.hallo-av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: var(--bg2); border: 1px solid var(--line); font-weight: 800; color: var(--muted); font-size: 0.85rem; }
+.hallo-chip.bekannt, .hallo-chip.gast { border-style: dashed; }
+.hallo-sitz:hover { background: none; }
+.hallo-chip:hover, .hallo-sitz:hover .hallo-medaille { border-color: var(--accent); }
 
 /* Zwischen den Kämpfen (Handy): ruhige Ansicht statt Kartenrückseite */
 .panel.ruhe { padding: 12px; }
@@ -3042,7 +3086,6 @@ button.tm-loeschen { color: var(--bad); border-color: var(--bad); margin-right: 
 .gz-art.gz-nah { color: var(--bad); border-color: var(--bad); }
 .gz-weg { opacity: 0.55; }
 /* Stimm-Anmeldung: Stimme von früher bekannt */
-.aufn-stimmen button.bekannt { color: var(--muted); border-style: dashed; }
 
 /* 🎛 „Was nutzen wir heute?" + 📖 Anleitung (modi.js, Kalle 08.11.2026).
    Ein Hintergrund, ein Fenster - wie die Tastenkürzel-Übersicht. Schalter
