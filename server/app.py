@@ -18,6 +18,7 @@ import re
 import threading
 import time
 from pathlib import Path
+from typing import Optional
 from urllib.parse import urlsplit
 
 import qrcode
@@ -755,8 +756,31 @@ async def aufnahme_stimme(request: Request):
         body = await request.json()
     except ValueError:
         body = {}
-    ok = aufnahmen.stimme(str((body or {}).get("figur") or ""))
+    body = body if isinstance(body, dict) else {}
+    if body.get("ende"):
+        # Hallo-Uhr abgelaufen: Fenster schließen, Richtung aus den Kapseln dazu.
+        ok = aufnahmen.stimme_ende(_hallo_winkel(body.get("seit")))
+    else:
+        ok = aufnahmen.stimme(str(body.get("figur") or ""))
     return JSONResponse({"ok": ok, **aufnahmen.status()})
+
+
+def _hallo_winkel(seit) -> Optional[float]:
+    """Woher kam der Ton seit Wandzeit seit (ms)? None ohne Kapseln."""
+    if not isinstance(seit, (int, float)) or not sprache.mithoerer.laeuft:
+        return None
+    try:
+        return sprache.mithoerer.winkel_seit(float(seit))
+    except Exception:   # noqa: BLE001 - nur Anzeige, nie die Aufnahme stören
+        return None
+
+
+@app.get("/api/aufnahme/hallo")
+async def aufnahme_hallo(request: Request, seit: float = 0):
+    """Hallo-Runde: Richtung des laufenden Hallos, für die Draufsicht live."""
+    if not _is_loopback(request):
+        return JSONResponse({"error": "forbidden"}, status_code=403)
+    return JSONResponse({"winkel": _hallo_winkel(seit), "kapseln": sprache.mithoerer.laeuft})
 
 
 @app.get("/api/aufnahme/live")

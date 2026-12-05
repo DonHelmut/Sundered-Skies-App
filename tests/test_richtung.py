@@ -284,3 +284,27 @@ def test_kapseln_api_nur_am_laptop(monkeypatch):
     assert json.loads(antwort.body) == {"pegel": [0.1, 0.9, 0.2, 0.0]}
     monkeypatch.setattr(A, "_is_loopback", lambda r: False)
     assert asyncio.run(A.aufnahme_kapseln(None)).status_code == 403
+# --- Hallo-Runde: grobe Richtung für die Draufsicht ---------------------------------
+
+def test_winkel_aus_lautester_kapsel():
+    # Kapsel 2 (rechts, 90°) deutlich lauter, dazwischen Atempausen.
+    laut = [(-3.0, 6.0, -3.0, -6.0, 20.0)] * 8
+    leise = [(9.0, -9.0, 0.0, 0.0, -95.0)] * 8
+    w = R.winkel_aus(laut + leise)
+    assert w is not None and 60 < w < 100
+    # Zwischen Kapsel 3 (180°) und 4 (270°).
+    w = R.winkel_aus([(-6.0, -6.0, 4.0, 4.0, 10.0)] * 6)
+    assert 215 < w < 235
+
+
+def test_winkel_aus_ohne_richtung():
+    assert R.winkel_aus([]) is None
+    assert R.winkel_aus([(0.0, 0.0, 0.0, 0.0, 20.0)] * 10) is None     # alle gleich laut
+    assert R.winkel_aus([(0.0, 9.0, 0.0, 0.0, -120.0)] * 10) is None   # nur Stille
+
+
+def test_mithoerer_merkt_die_letzten_rahmen():
+    m = R.Mithoerer()
+    m.neueste.extend([(1000.0 + i * 100, -3.0, 6.0, -3.0, -6.0, 20.0) for i in range(20)])
+    assert m.winkel_seit(2500) is not None
+    assert m.winkel_seit(99_999) is None

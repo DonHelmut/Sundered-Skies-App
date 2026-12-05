@@ -64,6 +64,30 @@ nicht (nur das Logo), im SSL USB Control Panel nur Regler. Gewählt: B + C.
 - Browser fragt alle 0,2 s; nur Attribute der Bögen ändern sich, kein
   Neuaufbau. Test: `tests/browser/test_kapseln_live.py`.
 
+## 05.12.2026: Hallo-Runde vor der Aufnahme – Tischrunde (ohne Versionssprung)
+
+Kalle 04.12.: vor der Aufnahme jeder max. ~7 s „Hallo", SL tippt die Person,
+Uhr endet von selbst, abgehakt, nächster. Varianten A Namensreihe / B
+Tischrunde / C Bühne (`/mnt/project-files/screenshots/hallo-kalibrierung-2026-12-04/`),
+**B gewählt**. Baut auf der Vorstellungsrunde (23.11., feste Plätze) auf:
+
+- `aufnahme.js` „🎙 Hallo-Runde": Draufsicht aufs Mikro, offene Namen als Chips
+  darunter, wer fertig ist, sitzt mit ✓ rundherum. Name tippen → 7-s-Uhr
+  (`Hallo.dauer`), endet selbst; nochmal tippen = sofort fertig, fertigen Platz
+  tippen = nochmal. Mit Connex dreht ein Bogen am Mikro live zur Ecke, aus der
+  gesprochen wird, und der Platz rückt dorthin (`GET /api/aufnahme/hallo`).
+  Ohne Kapseln: Plätze gleichmäßig verteilt.
+- Server: `stimme_ende` setzt `bis` + `winkel` am Ereignis (POST
+  `/api/aufnahme/stimme` mit `ende`). `stimm_fenster`: Fenster endet an der Uhr
+  (+0,5 s) statt nach 20 s/nächstem Namen. `richtung.winkel_aus`: grober
+  Winkel aus den Kapsel-Pegeln (Kapsel 1 = oben, Uhrzeigersinn), nur Anzeige;
+  `Mithoerer.neueste` hält die letzten ~15 s.
+- Mitschrift: `fest_zuordnen(anker=…)` – die Richtungs-Merkmale aus dem
+  Hallo-Fenster sind ab der ersten Runde die Ecke des Platzes (vorher fand ein
+  Platz seine Ecke nur über die Stimme; ähnliche Stimmen zogen sich falsch).
+- Ungeprüft am echten Connex: Kapsel-Reihenfolge/Winkel in der Draufsicht.
+  Der Winkel ist nur Anzeige, die Zuordnung nutzt die Merkmale direkt.
+
 ## 2.0.41 (04.12.2026): SL-Seite aufgeräumt – Seitenleiste mit Schubladen, alles dunkel
 
 Kalle: mit dem Schiff wurde die SL-Seite „immer unübersichtlicher und größer",
