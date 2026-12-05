@@ -1,4 +1,4 @@
-# 2.0.42 – Kapsel-Ring und Hallo-Runde
+# 2.0.43 – Mimi kommt öfter
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
@@ -6,6 +6,5 @@
   für die Spieler. Bei jedem Release-PR neu schreiben.
 -->
 
-**Neu (Spielleiter)**
-- Kapsel-Ring: Während der Aufnahme zeigt die Aufnahme-Schublade das Connex von oben – die Kapsel, die gerade am lautesten hört, leuchtet gold. Klein auch oben in der Aufnahme-Anzeige.
-- Hallo-Runde vor der Aufnahme: Name tippen, jeder sagt ~7 s „Hallo“, die Uhr endet von selbst. Mit Connex rückt der Platz in die Ecke, aus der gesprochen wurde – die Mitschrift kennt die Sitzplätze dann von Anfang an.
+- Mimi schaut öfter vorbei: anfangs etwa einmal pro Stunde, mit viel Vertrauen alle paar Minuten.
+- Mimi rufen am Handy: fünfmal schnell auf den Namen oder die freie Fläche der Kopfleiste. Das Bild daneben zählt nicht mehr mit (öffnete die Fotos).

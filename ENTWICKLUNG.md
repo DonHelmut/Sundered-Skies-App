@@ -49,6 +49,18 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.43 (05.12.2026): Mimi kommt öfter
+
+Kalle: Stufe 0 (jeder zweite Abend ein Blick) zu selten, „eher jede Stunde
+mal", Kurve sonst passend. `BESUCH_PRO_MIN` in `mimi.js` von
+`[1/120, 1/70, 1/45, 1/25, 1/10]` auf `[1/60, 1/40, 1/28, 1/18, 1/8]`
+(je Hinschau-Minute). Ruf-Chance, Lug-/Bleibezeiten unverändert.
+
+Rufen am Handy: bisher nur 5× auf `.hk-name` – direkt daneben das Bild
+(`label` mit Datei-Eingabe), Fehltipps öffneten die Fotomediathek. Jetzt zählt
+auch die freie Kopfleiste; Bild, Münzen, Runde, Knöpfe sind ausgenommen.
+Test: `test_mimi_ruf_freie_kopfleiste_nicht_bild`.
+
 ## 04.12.2026: Kapseln live – welche Connex-Kapsel hört was (ohne Versionssprung)
 
 Kalle: „Kann ich beim SSL sehen, welche Kapsel grad was macht?" Am Gerät
