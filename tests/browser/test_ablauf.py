@@ -8,7 +8,7 @@ import urllib.request
 
 import pytest
 
-from hilfe import voller_tisch
+from hilfe import voller_tisch, panel_auf
 
 
 def _meine(h):
@@ -41,8 +41,7 @@ def _panel_auf(sl, sec):
     """SL-Panel sicher aufklappen. Ein Klick auf die Überschrift klappt ein
     schon offenes Panel ZU - und ob es offen ist, hängt vom gemerkten Zustand
     ab (in der CI anders als lokal)."""
-    sl.js("(id) => { App.collapsed[id] = false; render(); }", sec)
-    sl.warte_bis("(id) => !!document.querySelector(`details[data-sec='${id}'][open]`)", sec)
+    panel_auf(sl, sec)
 
 
 # --- Kampf, Karten, Initiative ------------------------------------------------
