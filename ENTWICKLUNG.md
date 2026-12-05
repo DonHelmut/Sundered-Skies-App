@@ -49,6 +49,23 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.44 (05.12.2026): Deckende Menüs und lesbare Formulare
+
+Kalle: ▾-Fenster „In den Kampf" in der Bibliothek fast durchsichtig, „Neuer
+Gegner" ausgeblichen. Ursache beides aus 2.0.41 (dunkle Schiff-Palette in
+`.schublade` und den Pergament-SL-Panels): `--flaeche` stand auf 5 %
+Deckkraft – alles Schwebende malt sich mit `--flaeche`. Und Formulare sind
+`.panel`-Kästen, im Pergament-Skin hell wie Papier, die Schrift aber hell aus
+der dunklen Palette. Fix: `--flaeche` dort deckend (#2c190d), `.bib-pop` mit
+Messingrand, `.panel` in dunklen Panels dunkel (Ende style.css).
+
+Prüfung für überall (`tests/browser/test_deckend.py`, Helfer in `hilfe.py`):
+`DURCHSICHTIG_JS` sucht schwebende Fenster mit Bedienelementen ohne deckenden
+Hintergrund (auch als `kriechen(..., durchsicht_pruefen=True)` nach jedem
+Klick, SL alle Schubladen + Handy). `KONTRAST_JS` meldet Schrift unter 3:1
+gegen ihren Untergrund – alle Schubladen + alle „Neu"-Formulare, alle Skins.
+Bilder: Projektordner `screenshots/durchsichtig-2026-12-05/`.
+
 ## 05.12.2026: Zonen und Nachricht als Leistenknöpfe (Bugfix, ohne Versionssprung)
 
 Plan B3 sah Zonen und Nachricht auch als Knöpfe der Seitenleiste vor, 2.0.41

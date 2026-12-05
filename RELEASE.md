@@ -1,4 +1,4 @@
-# 2.0.43 – Mimi kommt öfter
+# 2.0.44 – Deckende Menüs und lesbare Formulare
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
@@ -6,5 +6,5 @@
   für die Spieler. Bei jedem Release-PR neu schreiben.
 -->
 
-- Mimi schaut öfter vorbei: anfangs etwa einmal pro Stunde, mit viel Vertrauen alle paar Minuten.
-- Mimi rufen am Handy: fünfmal schnell auf den Namen oder die freie Fläche der Kopfleiste. Das Bild daneben zählt nicht mehr mit (öffnete die Fotos).
+- Aufklapp-Fenster in der Bibliothek (▾ „In den Kampf", ⋯-Menü) sind wieder deckend und lesbar.
+- Formulare „Neuer Gegner", „Neuer Charakter", „Neuer Verbündeter" in der dunklen Bibliothek: dunkel statt hell-auf-hell.
