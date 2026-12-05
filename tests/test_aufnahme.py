@@ -579,3 +579,35 @@ def test_protokoll_ohne_gemini_marken_und_codeblock():
     from server.game import protokoll_saeubern
     roh = "```markdown\n# Sturm über Krauzern\n\n[cite_start]Die Gruppe floh.[cite: 12] Weiter.[cite: 3, 4]\n```"
     assert protokoll_saeubern(roh) == "# Sturm über Krauzern\n\nDie Gruppe floh. Weiter."
+
+
+# --- Hallo-Runde (Kalle 04.12.2026) --------------------------------------------------
+
+def test_hallo_uhr_schliesst_das_fenster_mit_winkel(tmp_path):
+    a = A.Aufnahmen(tmp_path)
+    assert not a.stimme_ende(90)
+    meta = a.starten("audio/webm")
+    assert not a.stimme_ende(90)          # niemand angemeldet
+    a.stimme("Korgo")
+    st = a.aktiv["ereignisse"][-1]
+    assert a.stimme_ende(123.4)
+    assert not a.stimme_ende(10)          # zweimal Ende zählt nicht
+    assert st["winkel"] == 123.4 and st["bis"] >= st["t"]
+    hallo = a.status()["aktiv"]["hallo"]
+    assert hallo == {"Korgo": {"winkel": 123.4, "fertig": True}}
+    # Fenster endet an der Uhr (+ Nachlauf), nicht erst nach 20 s.
+    st["t"], st["bis"] = 10_000, 16_000
+    a.stimme("Tessa")
+    a.aktiv["ereignisse"][-1]["t"] = 40_000
+    assert A.stimm_fenster(a.aktiv)[0] == (10.0, 16.5, "Korgo", 123.4)
+    assert A.stimm_fenster(a.aktiv)[1][:2] == (40.0, 60.0)
+    a.stoppen()
+    assert a._meta(meta["name"])["ereignisse"][0]["bis"] == 16_000
+
+
+def test_hallo_ohne_kapseln_kein_winkel(tmp_path):
+    a = A.Aufnahmen(tmp_path)
+    a.starten("audio/webm")
+    a.stimme("Korgo")
+    assert a.stimme_ende(None) and "winkel" not in a.aktiv["ereignisse"][-1]
+    assert a.status()["aktiv"]["hallo"]["Korgo"] == {"winkel": None, "fertig": True}

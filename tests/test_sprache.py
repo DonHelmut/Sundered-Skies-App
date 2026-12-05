@@ -569,3 +569,22 @@ def test_schleifen_des_erkenners_weg():
     assert text_sauber("Hier so ein langer, " + "so ein langer, " * 40) == "Hier so ein langer,"
     assert text_sauber("Ja, ich glaub, " + "ich glaub, " * 30 + "ic") == "Ja, ich glaub, ic"
     assert text_sauber("nein nein nein, das geht nicht") == "nein nein nein, das geht nicht"
+
+
+def test_hallo_richtung_haelt_aehnliche_stimmen_auseinander():
+    # Hallo-Runde (Kalle 04.12.2026): zwei fast gleiche Stimmen, aber zwei
+    # Plätze. Die Ecke aus dem Hallo zählt von Anfang an mit.
+    np = pytest.importorskip("numpy")
+    rng = np.random.default_rng(7)
+    v, wer = _stimmen(np, 2, [80, 80], 0.9, seed=7)
+    mitten = np.stack([v[wer == i].mean(0) for i in range(2)])
+    gleich = mitten.mean(0)
+    profile = np.stack([gleich + 0.02 * (mitten[0] - gleich), gleich + 0.02 * (mitten[1] - gleich)])
+    ecken = np.array([[2.0] * 10, [-2.0] * 10])
+    f = ecken[wer] + 0.3 * rng.normal(size=(len(wer), 10))
+    richtung = (f, np.ones(len(wer), dtype=bool))
+    mit = np.array(SP.fest_zuordnen(v, profile, richtung, anker=[ecken[0], ecken[1]]))
+    assert (mit == wer).mean() > 0.95
+    # Nur einer hat ein Hallo mit Richtung: geht trotzdem, der andere passt sich an.
+    halb = np.array(SP.fest_zuordnen(v, profile, richtung, anker=[ecken[0], None]))
+    assert (halb == wer).mean() > 0.9

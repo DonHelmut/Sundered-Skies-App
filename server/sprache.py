@@ -1001,15 +1001,26 @@ FEST_HEUTE = 0.5         # Gewicht des heutigen Mittels gegen die gespeicherte S
 FEST_MIN_FENSTER = 6     # so viele Fenster braucht ein Platz, um sich anzupassen
 
 
-def fest_zuordnen(vektoren, profile: list, richtung=None, runden: int = FEST_RUNDEN) -> list[int]:
+def fest_zuordnen(vektoren, profile: list, richtung=None, runden: int = FEST_RUNDEN,
+                  anker: Optional[list] = None) -> list[int]:
     """Fenster-Abdrücke (Länge 1) -> Platz-Nummer (Index in profile) je Fenster.
-    profile: je Platz ein Stimmabdruck. richtung wie bei sortieren."""
+    profile: je Platz ein Stimmabdruck. richtung wie bei sortieren. anker: je
+    Platz die Richtungs-Merkmale aus seinem Hallo (oder None)."""
     import numpy as np
     v = np.asarray(vektoren, dtype=np.float64)
     p = np.asarray(profile, dtype=np.float64)
     p = p / (np.linalg.norm(p, axis=1, keepdims=True) + 1e-9)
     f = np.asarray(richtung[0], dtype=np.float64) if richtung is not None else None
-    lab = np.argmax(v @ p.T, axis=1)
+    # Hallo-Runde (Kalle 04.12.2026): wo jemand Hallo gesagt hat, sitzt er.
+    # Diese Ecke zählt von Anfang an mit - vorher fand der Platz seine Ecke
+    # erst über die Stimme, und zwei ähnliche Stimmen zogen sich gegenseitig
+    # in die falsche.
+    mit_anker = [j for j in range(len(p)) if f is not None and anker and j < len(anker) and anker[j] is not None]
+    lab = v @ p.T
+    if mit_anker:
+        lab[:, mit_anker] += RICHT_NACH * _richt_naehe(f, np.stack([np.asarray(anker[j], dtype=np.float64)
+                                                                   for j in mit_anker]))
+    lab = np.argmax(lab, axis=1)
     for _ in range(runden):
         neu_mitten = p.copy()
         for j in range(len(p)):
@@ -1022,9 +1033,16 @@ def fest_zuordnen(vektoren, profile: list, richtung=None, runden: int = FEST_RUN
         nah = v @ neu_mitten.T
         if f is not None:
             # Sitzplatz zählt mit - nur für Plätze, die heute schon genug haben.
-            da = [j for j in range(len(p)) if (lab == j).sum() >= FEST_MIN_FENSTER]
+            da = [j for j in range(len(p)) if (lab == j).sum() >= FEST_MIN_FENSTER or j in mit_anker]
+
+            def ecke(j):
+                heute = np.median(f[lab == j], axis=0) if (lab == j).sum() >= FEST_MIN_FENSTER else None
+                if j not in mit_anker:
+                    return heute
+                a = np.asarray(anker[j], dtype=np.float64)
+                return a if heute is None else (a + heute) / 2
             if da:
-                ecken = np.stack([np.median(f[lab == j], axis=0) for j in da])
+                ecken = np.stack([ecke(j) for j in da])
                 nah[:, da] = nah[:, da] + RICHT_NACH * _richt_naehe(f, ecken)
         neu = np.argmax(nah, axis=1)
         if (neu == lab).all():
@@ -1106,7 +1124,16 @@ def plaetze_sortieren(ton, stuecke: list[tuple[float, float]], modelle: Path, pl
         else:
             return None       # jemand ohne Stimme -> nicht fest, sonst landet er bei anderen
         namen.append(wer)
-    lab = fest_zuordnen(vektoren, profile, r)
+    anker = None
+    if r is not None:
+        import numpy as np
+        f, da = np.asarray(r[0]), np.asarray(r[1])
+        anker = []
+        for wer in namen:
+            drin = [i for i, (a, b) in enumerate(fenster) if da[i] and any(
+                n == wer and a >= ab - 0.5 and b <= bis + 0.5 for ab, bis, n in anmeldungen)]
+            anker.append(np.median(f[drin], axis=0) if len(drin) >= 2 else None)
+    lab = fest_zuordnen(vektoren, profile, r, anker=anker)
     # Einzelne Ausreißer zwischen zwei gleichen Nachbarn glätten (wie nachschaerfen).
     for i in range(1, len(lab) - 1):
         if lab[i - 1] == lab[i + 1] != lab[i] and fenster[i + 1][0] - fenster[i - 1][1] < 0.1:

@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import html
 import json
+import math
 import re
 import time
 from pathlib import Path
@@ -352,6 +353,22 @@ class Aufnahmen:
         self._meta_schreiben(self.aktiv)
         return True
 
+    def stimme_ende(self, winkel: Optional[float] = None) -> bool:
+        """Hallo-Runde (Kalle 04.12.2026): die 7-s-Uhr ist abgelaufen. Ab
+        jetzt endet das Fenster dieser Anmeldung hier statt erst beim nächsten
+        Namen oder nach 20 s - sonst zählte das Gemurmel danach („Wer ist
+        jetzt?") zur Stimme. winkel: woher das Hallo kam (Draufsicht)."""
+        if not self.aktiv:
+            return False
+        offen = [e for e in self.aktiv["ereignisse"] if e.get("art") == "stimme"]
+        if not offen or "bis" in offen[-1]:
+            return False
+        offen[-1]["bis"] = max(offen[-1]["t"], ton_ms(self.aktiv, now_ms()))
+        if isinstance(winkel, (int, float)) and math.isfinite(winkel):
+            offen[-1]["winkel"] = round(float(winkel) % 360, 1)
+        self._meta_schreiben(self.aktiv)
+        return True
+
     def _ereignis(self, e: dict, zeit_ms: Optional[int] = None) -> None:
         t = ton_ms(self.aktiv, zeit_ms if zeit_ms is not None else now_ms())
         self.aktiv["ereignisse"].append({"t": max(0, t), **e})
@@ -456,6 +473,9 @@ class Aufnahmen:
                 "momente": [{"t": e.get("t", 0), "text": e.get("text", "")}
                             for e in a["ereignisse"] if e.get("art") == "marke"],
                 "stimmen": [e.get("figur") for e in a["ereignisse"] if e.get("art") == "stimme"],
+                # Hallo-Runde: je Person die letzte Anmeldung - Platz in der Draufsicht.
+                "hallo": {e.get("figur"): {"winkel": e.get("winkel"), "fertig": "bis" in e}
+                          for e in a["ereignisse"] if e.get("art") == "stimme"},
             },
             "stimmenBekannt": sorted(self.stimmprofile()),
             "liste": self.liste(),
@@ -733,14 +753,11 @@ class Aufnahmen:
         beides, (None, …): dann sortiert die Mitschrift frei wie bisher -
         sonst landete diese Person stumm bei einer anderen."""
         meta = self._meta(name) or {}
-        marken = [(e["t"] / 1000, profil_schluessel(e.get("figur"))) for e in meta.get("ereignisse", [])
-                  if e.get("art") == "stimme" and e.get("figur")]
         anmeldungen = []
-        for k, (ab, wer) in enumerate(marken):
-            bis = min(ab + STIMM_FENSTER_S, marken[k + 1][0] if k + 1 < len(marken) else ab + STIMM_FENSTER_S)
+        for ab, bis, wer, _ in stimm_fenster(meta):
             # Gleich danach ein anderer Name getippt (vertippt): zählt nicht.
             if bis - ab >= STIMM_MIN_S:
-                anmeldungen.append((ab, bis, wer))
+                anmeldungen.append((ab, bis, profil_schluessel(wer)))
         leute = [SPIELLEITER] + sorted(f for f in (meta.get("personen") or {}) if f)
         leute += [w for _, _, w in anmeldungen if w and w not in leute]
         profile = self.stimmprofile()
@@ -976,16 +993,30 @@ STIMM_FENSTER_S = 20
 STIMM_MIN_S = 3          # kürzer vorgestellt (gleich der nächste Name) zählt nicht
 
 
+def stimm_fenster(meta: dict) -> list[tuple[float, float, str, Optional[float]]]:
+    """Anmeldungen -> [(ab_s, bis_s, Figur, Winkel)]. Ende: die Hallo-Uhr
+    („bis", seit 04.12.2026), sonst der nächste Name oder 20 s."""
+    marken = [e for e in meta.get("ereignisse", []) if e.get("art") == "stimme" and e.get("figur")]
+    erg = []
+    for k, e in enumerate(marken):
+        ab = e["t"] / 1000
+        bis = ab + STIMM_FENSTER_S
+        if k + 1 < len(marken):
+            bis = min(bis, marken[k + 1]["t"] / 1000)
+        if isinstance(e.get("bis"), (int, float)):
+            # Etwas Nachlauf: das letzte Wort klingt noch, wenn die Uhr endet.
+            bis = min(bis, e["bis"] / 1000 + 0.5)
+        erg.append((ab, bis, e.get("figur"), e.get("winkel")))
+    return erg
+
+
 def stimmen_zuordnen(zeilen: list[tuple], meta: dict) -> dict:
     """Stimm-Anmeldung auswerten: {Sprecher: Figur}. zeilen wie in
     sprecher_raten [(sekunde, sprecher, text)]. Ein Sprecher braucht im
     Fenster klar die meiste Rede (zwei Drittel), sonst bleibt es offen -
     redet jemand dazwischen, lieber nicht zuordnen als falsch."""
-    marken = [(e["t"] / 1000, e.get("figur")) for e in meta.get("ereignisse", [])
-              if e.get("art") == "stimme" and e.get("figur")]
     erg: dict[str, str] = {}
-    for k, (ab, f) in enumerate(marken):
-        bis = min(ab + STIMM_FENSTER_S, marken[k + 1][0] if k + 1 < len(marken) else ab + STIMM_FENSTER_S)
+    for ab, bis, f, _ in stimm_fenster(meta):
         rede: dict[str, int] = {}
         # Etwas Spielraum nach vorn: der Tipp kommt oft, wenn sie schon spricht.
         for t0, sp, text in zeilen:
