@@ -224,6 +224,13 @@ class Tisch:
         """Der SL-Laptop (einmal pro Tisch)."""
         if self._sl is None:
             s = self._neue_seite("SL", {"width": breite, "height": hoehe}, False, False)
+            # Seit 2.0.41 liegen selten gebrauchte Panels in der Seitenleiste.
+            # Die älteren Tests bedienen die Panels direkt in der Spalte – für
+            # sie alles in die Spalte holen (geht auch in der App: 📌). Die
+            # Leiste selbst prüft test_seitenleiste.py mit dem Standard.
+            s.ctx.add_init_script("""if (!localStorage.getItem('panelAnordnung'))
+              localStorage.setItem('panelAnordnung', JSON.stringify({links: ['requests', 'zones', 'message',
+                'geld', 'schiff', 'bibliothek', 'connect', 'aufnahme', 'protokolle'], rechts: ['combat'], leiste: []}));""")
             s.goto(self.url)
             s.warte_bis("() => App.state && App.role === 'gm'")
             self._sl = s

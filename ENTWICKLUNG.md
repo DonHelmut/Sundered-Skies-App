@@ -49,6 +49,34 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.41 (04.12.2026): SL-Seite aufgeräumt – Seitenleiste mit Schubladen, alles dunkel
+
+Kalle: mit dem Schiff wurde die SL-Seite „immer unübersichtlicher und größer",
+auch eingeklappt fraßen acht Panel-Leisten den Platz. Er wollte selbst Dinge
+wegräumen können. Gezeigt: A Mappe mit Karteireitern, B Seitenleiste, C eigene
+Seiten (Kampf/Reise/Vorbereitung), D Beitritt/Aufnahme als Kopf-Knöpfe
+(Bilder `screenshots/sl-aufraeumen-2026-12-04/`). Gewählt: **B**, aber „nichts
+darf den Kampf verdecken" und Schubladen „dunkel wie das Schiff"; dazu **K2**:
+alle Panels der SL-Seite im dunklen Schiff-Look. D nicht gewählt.
+
+- **Seitenleiste** (`sl.js`, `seitenleisteHtml`): Lederleiste links mit
+  Messingknöpfen (Geld, Schiff, Bibliothek, Beitritt, Aufnahme, Chronik).
+  Klick → **Schublade** an der Stelle der linken Spalte (`schubladeHtml`),
+  Kampf & Initiative bleiben unverändert (erste Skizze lag als Overlay drüber –
+  verworfen; Kampf zur Seite schieben quetschte die Namen – verworfen).
+  Roter Punkt am Aufnahme-Knopf, solange aufgenommen wird.
+- **Selbst aufräumen:** Panel-Überschrift auf die Leiste ziehen = ablegen;
+  Knopf oder Schubladen-Kopf in eine Spalte ziehen bzw. 📌 = herausholen.
+  Gespeichert in `panelAnordnung` als dritte Liste `leiste` (wird wie bisher
+  zum Laptop gesichert). Alte Anordnungen ohne `leiste` werden einmal
+  umgeräumt, sonst sähe wer schon sortiert hat alles wie vorher.
+  Kampf & Initiative darf nie in die Leiste (`NIE_IN_LEISTE`).
+- `PANEL_DA` sagt, ob ein Panel gerade da ist (🎛), ohne es zu bauen.
+- **Dunkel (K2):** nur im Pergament-Skin (die anderen sind schon dunkel und
+  behalten ihre Farben); Farb-Variablen werden in den Panels lokal auf eine
+  dunkle Palette gesetzt, Gegner hell-rot, Verbündete grün.
+- Test: `tests/browser/test_seitenleiste.py`.
+
 ## 04.12.2026: Lose ganz raus (ohne Versionssprung)
 
 Kalle: „Hab Lose falsch verstanden, nimm Lose ganz raus." Währung jetzt nur
