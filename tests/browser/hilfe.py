@@ -104,20 +104,104 @@ _DRUECKEN_JS = "(sig) => {" + _BASIS_JS + r"""
 }"""
 
 
-def kriechen(seite, max_klicks=250, annehmen=False, verboten=NIE, breite_pruefen=False):
+# Schwebende Fenster (Aufklapp-Menüs, Popover, Blätter, Dialoge), die man
+# durch-sieht. Kalle 05.12.2026: das ▾-Fenster „In den Kampf" in der dunklen
+# Bibliothek war fast durchsichtig – die dunkle Palette hatte --flaeche auf
+# 5 % Deckkraft gesetzt, und alles Schwebende malt sich mit --flaeche.
+# Gesucht: schwebend (absolute/fixed), anklickbar, mit Bedienelement darin,
+# kein Vollbild-Hintergrund, und weder Farbe noch Verlauf decken.
+DURCHSICHTIG_JS = r"""() => {
+  const alpha = (farbe) => {
+    const m = farbe.match(/rgba?\(([^)]+)\)/);
+    if (!m) return farbe === 'transparent' ? 0 : 1;
+    const t = m[1].split(/[ ,\/]+/).filter(Boolean);
+    return t.length > 3 ? parseFloat(t[3]) : 1;
+  };
+  const vw = innerWidth, vh = innerHeight, aus = [];
+  for (const e of document.body.querySelectorAll('*')) {
+    const st = getComputedStyle(e);
+    if (st.position !== 'absolute' && st.position !== 'fixed') continue;
+    if (st.pointerEvents === 'none' || st.visibility === 'hidden' || st.display === 'none') continue;
+    const r = e.getBoundingClientRect();
+    if (r.width * r.height < 6000 || (r.width >= vw * 0.9 && r.height >= vh * 0.9)) continue;
+    if (!e.querySelector('button, select, input, textarea, [data-act]')) continue;
+    if (st.backgroundImage !== 'none' || alpha(st.backgroundColor) >= 0.9) continue;
+    if (parseFloat(st.opacity) < 1) continue;   // blendet gerade ein
+    aus.push((e.className && e.className.baseVal === undefined ? '.' + String(e.className).trim().split(/ +/).join('.') : e.tagName)
+             + ' ' + st.backgroundColor);
+  }
+  return aus;
+}"""
+
+
+# Schrift, die man auf ihrem Untergrund kaum lesen kann (Kalle 05.12.2026:
+# „Neuer Gegner" in der dunklen Bibliothek – helle Schrift der dunklen
+# Palette auf dem hellen Pergament-Kasten des Formulars). Untergrund = erster
+# Vorfahre mit deckender Farbe oder deckendem Verlauf (dessen Farben gemittelt).
+# Grenze 3:1 (WCAG für große Schrift) – darunter ist es wirklich „ausgeblichen".
+KONTRAST_JS = r"""(wurzel) => {
+  const farben = (t) => [...t.matchAll(/rgba?\(([^)]+)\)/g)].map(m => {
+    const z = m[1].split(/[ ,\/]+/).filter(Boolean).map(parseFloat);
+    return [z[0], z[1], z[2], z.length > 3 ? z[3] : 1]; });
+  const hell = ([r, g, b]) => { const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  const grund = (e) => {
+    for (let a = e; a && a.nodeType === 1; a = a.parentElement) {
+      const st = getComputedStyle(a);
+      const bg = farben(st.backgroundColor)[0];
+      if (bg && bg[3] >= 0.6) return bg;
+      if (st.backgroundImage.includes('gradient')) {
+        const fs = farben(st.backgroundImage).filter(f => f[3] >= 0.6);
+        if (fs.length) return [0, 1, 2].map(i => fs.reduce((s, f) => s + f[i], 0) / fs.length);
+      }
+    }
+    return null;
+  };
+  const aus = [];
+  const start = wurzel ? document.querySelector(wurzel) : document.body;
+  if (!start) return aus;
+  const gang = document.createTreeWalker(start, NodeFilter.SHOW_TEXT);
+  const gesehen = new Set();
+  while (gang.nextNode()) {
+    const t = gang.currentNode, e = t.parentElement;
+    if (!t.textContent.trim() || !e || gesehen.has(e)) continue;
+    gesehen.add(e);
+    if (e.closest('[disabled], option, script, style, svg, .ls-sl')) continue;
+    const r = e.getBoundingClientRect();
+    if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) continue;
+    const st = getComputedStyle(e);
+    if (st.visibility === 'hidden' || st.color === 'transparent') continue;
+    let deck = 1;   // versteckte Haken u. ä. (opacity 0) zählen nicht
+    for (let a = e; a && a.nodeType === 1; a = a.parentElement) deck *= parseFloat(getComputedStyle(a).opacity);
+    if (deck < 0.5) continue;
+    const vg = farben(st.color)[0], hg = grund(e);
+    if (!vg || !hg || vg[3] < 0.3) continue;
+    const a = hell(vg), b = hell(hg);
+    const k = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    if (k < 3) aus.push(`${t.textContent.trim().slice(0, 30)} [${e.tagName.toLowerCase()}.${String(e.className).trim().split(/ +/).join('.')}] (${k.toFixed(1)}:1, ${st.color} auf rgb(${hg.map(Math.round)}))`);
+  }
+  return aus;
+}"""
+
+
+def kriechen(seite, max_klicks=250, annehmen=False, verboten=NIE, breite_pruefen=False,
+             durchsicht_pruefen=False):
     """Drückt nacheinander JEDEN sichtbaren Knopf der Seite (auch die, die erst
     nach einem Klick auftauchen) und schließt aufgehende Rückfragen wieder.
     ``annehmen``: Rückfragen mit OK bestätigen (Eingaben mit „Test" füllen)
     statt abbrechen. Gibt die gedrückten Signaturen zurück. JS-Fehler sammelt
     die Seite selbst (Seite.fehler). ``breite_pruefen``: nach jedem Klick
     nachsehen, ob die Seite breiter als der Bildschirm wurde (Handy) - Funde
-    landen in ``seite.zu_breit_nach``."""
+    landen in ``seite.zu_breit_nach``. ``durchsicht_pruefen``: nach jedem
+    Klick schwebende Fenster suchen, durch die man hindurchsieht - Funde in
+    ``seite.durchsichtig_nach``."""
     page = seite.page
     gedrueckt: list[str] = []
     besucht: set[str] = set()
     page.on("filechooser", lambda fc: None)
     seite.nicht_klickbar = []
     seite.zu_breit_nach = []
+    seite.durchsichtig_nach = []
     for _ in range(max_klicks):
         _dialoge_schliessen(seite, annehmen)
         sigs = page.evaluate(_KANDIDATEN_JS)
@@ -139,6 +223,11 @@ def kriechen(seite, max_klicks=250, annehmen=False, verboten=NIE, breite_pruefen
             b = page.evaluate("[document.documentElement.scrollWidth, window.innerWidth]")
             if b[0] > b[1] + 1:
                 seite.zu_breit_nach.append((sig, b[0], seite.zu_breit()))
+        if durchsicht_pruefen:
+            page.wait_for_timeout(180)   # Einblend-Animationen (opacity) abwarten
+            funde = page.evaluate(DURCHSICHTIG_JS)
+            if funde:
+                seite.durchsichtig_nach.append((sig, funde))
     _dialoge_schliessen(seite, annehmen)
     return gedrueckt
 
