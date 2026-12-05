@@ -1,4 +1,4 @@
-# 2.0.41 – SL-Seite aufgeräumt: Seitenleiste mit Schubladen, alles dunkel
+# 2.0.42 – Kapsel-Ring und Hallo-Runde
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
@@ -7,9 +7,5 @@
 -->
 
 **Neu (Spielleiter)**
-- Seitenleiste links: Geld, Schiff, Bibliothek, Beitritt, Aufnahme und Chronik liegen als Knöpfe bereit. Ein Klick öffnet sie als Schublade an der Stelle der linken Spalte – der Kampf bleibt immer frei sichtbar.
-- Selbst aufräumen: Panel-Überschrift auf die Leiste ziehen legt es ab, 📌 in der Schublade holt es zurück in die Spalte.
-- Alle Panels der Spielleiter-Seite im dunklen Schiff-Look, Gegner hell-rot, Verbündete grün.
-
-**Geändert**
-- Lose entfernt: Geld gibt es nur noch als Fater und in Stufen (Funken, Splitter, Dreher, Schicksal). Alte Lose verschwinden still aus Börse und Gruppenkasse.
+- Kapsel-Ring: Während der Aufnahme zeigt die Aufnahme-Schublade das Connex von oben – die Kapsel, die gerade am lautesten hört, leuchtet gold. Klein auch oben in der Aufnahme-Anzeige.
+- Hallo-Runde vor der Aufnahme: Name tippen, jeder sagt ~7 s „Hallo“, die Uhr endet von selbst. Mit Connex rückt der Platz in die Ecke, aus der gesprochen wurde – die Mitschrift kennt die Sitzplätze dann von Anfang an.

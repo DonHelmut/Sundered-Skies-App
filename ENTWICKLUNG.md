@@ -64,6 +64,11 @@ nicht (nur das Logo), im SSL USB Control Panel nur Regler. Gewählt: B + C.
 - Browser fragt alle 0,2 s; nur Attribute der Bögen ändern sich, kein
   Neuaufbau. Test: `tests/browser/test_kapseln_live.py`.
 
+## 2.0.42 (05.12.2026): Kapsel-Ring und Hallo-Runde
+
+Release-PR ohne eigenen Code: bündelt PR #110 (Kapsel-Ring) und #112
+(Hallo-Runde). Version an den üblichen Stellen + RELEASE.md.
+
 ## 05.12.2026: Hallo-Runde vor der Aufnahme – Tischrunde (ohne Versionssprung)
 
 Kalle 04.12.: vor der Aufnahme jeder max. ~7 s „Hallo", SL tippt die Person,
