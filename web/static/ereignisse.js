@@ -391,6 +391,15 @@ document.addEventListener("click", (e) => {
     "effekt-weg": () => gmAction({ type: "effect_remove", id, effekt: target.getAttribute("data-effekt") }),
     "effekt-plus": () => gmAction({ type: "effect_adjust", id, effekt: target.getAttribute("data-effekt"), delta: 1 }),
     "effekt-minus": () => gmAction({ type: "effect_adjust", id, effekt: target.getAttribute("data-effekt"), delta: -1 }),
+    // Seitenleiste: Knopf öffnet die Schublade, zweiter Klick schließt sie.
+    "schublade": () => {
+      const k = target.getAttribute("data-sec");
+      App.schublade = App.schublade === k ? null : k;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    "schublade-zu": () => { App.schublade = null; render(); },
+    "schublade-anheften": () => panelVerschieben(target.getAttribute("data-sec"), "links", null),
     "anordnung-zuruecksetzen": () => {
       try { localStorage.removeItem("panelAnordnung"); } catch { /* egal */ }
       slAnsichtSichern();
