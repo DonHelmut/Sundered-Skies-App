@@ -70,6 +70,15 @@ gewählt B + Auftragsbrett aus C. Nicht gewählt: Beute+Eigentum als ein Reiter
 - Server `_notiz_eintrag`: alte eigene Themen „⚓ Schiff", „📜 Auftrag" …
   werden zum festen Thema (`FESTE_THEMEN`), sonst zwei Reiter für dasselbe.
 - Tests: `tests/browser/test_notizen_eigentum.py`, `tests/test_runde2.py`.
+## 2.0.46 (06.12.2026): KI-Anleitung für Kämpfe kürzer und eindeutiger
+
+Kalle: Prompt „Anleitung für die KI kopieren" (Bibliothek → Kämpfe → Aus Text
+einfügen) kürzer und eindeutiger. `kampf_import.anleitung()` neu: Pflicht nur
+KAMPF/GEGNER/ANZAHL, Zusatzfelder je eine eigene Zeile mit festen Werten
+(`ZONE: Nahkampf | Nahbereich | …`, `VERDECKT: ja`), „kein Fett, kein
+Codeblock", „Nichts erfinden". Vorher standen WILDCARD/PARADE/… mit „·" in
+einer Zeile – KIs schrieben sie so zusammen. Leser unverändert (gnädig).
+Szenen-Idee (Kacheln/Schublade/Abendplan) verworfen: Kämpfe vorbereiten reicht.
 
 ## 2.0.45 (06.12.2026): Markierte Gruppe deutlich (Variante A „Lapis-Plakette")
 
