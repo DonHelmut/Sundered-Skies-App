@@ -325,3 +325,19 @@ def test_notiz_steckbrief_felder(tmp_path, monkeypatch):
     gross = [{"id": f"n{i}", "text": "T", "felder": [[f"F{k}", "x" * 500] for k in range(12)]} for i in range(20)]
     passt = gm.MAX_NOTIZEN // gm._notiz_groesse(gm._notiz_eintrag(gross[0], 0))
     assert len(gm._notizen_liste(gross)) == passt < 20
+
+
+def test_alte_eigene_themen_werden_feste_themen(fresh_game):
+    """Aufträge, Eigentum, Schiff sind seit 06.12.2026 feste Themen: selbst
+    angelegte „⚓ Schiff" o. Ä. landen im festen Reiter statt in einem zweiten."""
+    g = fresh_game
+    mira, _ = _mira(g)
+    cid = _figur(g, "Mira")["id"]
+    g.notizen_setzen(cid, [
+        {"id": "a", "text": "Hülle", "thema": "⚓ Schiff"},
+        {"id": "b", "text": "Fracht", "thema": "📜 Auftrag"},
+        {"id": "c", "text": "Kanone", "thema": "eigentum"},
+        {"id": "d", "text": "Rubin", "thema": "💰 Beute"},
+        {"id": "e", "text": "Wrack", "thema": "Schiffsteile"},
+    ])
+    assert [e["thema"] for e in g.notizen_fuer(mira["id"])] == ["Schiff", "Aufträge", "Eigentum", "Beute", "Schiffsteile"]

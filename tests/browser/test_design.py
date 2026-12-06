@@ -325,10 +325,11 @@ def test_studio_optik_schrift_symbole_startflaeche(tisch):
     tabs = h.js("() => [...document.querySelectorAll('.handy-reiter button')].map(b => [!!b.querySelector('svg.ic, svg.g-fater'), b.textContent.trim()])")
     assert tabs and all(svg for svg, _ in tabs), tabs
     assert not any("⚔" in t or "📜" in t for _, t in tabs)
-    # Notiz-Themen-Chips behalten das selbst gewählte Emoji.
-    h.js("""() => gmAction({type: 'notizen_setzen', eintraege: [{id: 'n1', text: 'Schuld', thema: '📜 Aufträge'}]})""")
+    # Notiz-Themen-Chips behalten das selbst gewählte Emoji. (Bis 2.0.46 stand
+    # hier „📜 Aufträge" - das ist seit 2.0.47 ein festes Thema mit Linien-Symbol.)
+    h.js("""() => gmAction({type: 'notizen_setzen', eintraege: [{id: 'n1', text: 'Schuld', thema: '💎 Seelensteine'}]})""")
     h.reiter("notizen")
-    h.warte_bis("() => [...document.querySelectorAll('.notiz-reiter')].some(b => b.textContent.includes('📜'))")
+    h.warte_bis("() => [...document.querySelectorAll('.notiz-reiter')].some(b => b.textContent.includes('💎'))")
     h.kein_waagrechtes_scrollen("Notizen")
 
 

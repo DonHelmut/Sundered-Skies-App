@@ -32,10 +32,11 @@ def test_erledigte_auswaehlen_loeschen_und_zurueck(tisch):
     h.warte_bis("() => App.state.gruppenNotizen.length === 4 && (App.state.meineNotizen || []).length === 2")
     h.reiter("notizen")
     h.klick("[data-act=notiz-erl]")
-    oben = h.js("document.querySelector('ul.zeilen.erledigt').getBoundingClientRect().top")
+    oben = h.js("document.querySelector('ul.zeilen.erledigt').getBoundingClientRect().top + scrollY")
     h.klick("[data-act=notiz-wahl-an]")
-    # Nichts springt: Liste bleibt an ihrer Stelle.
-    assert h.js("document.querySelector('ul.zeilen.erledigt').getBoundingClientRect().top") == oben
+    # Nichts springt: Liste bleibt an ihrer Stelle (auf der Seite gemessen -
+    # seit es mehr Themen-Kacheln gibt, scrollt der Klick die Liste ins Bild).
+    assert h.js("document.querySelector('ul.zeilen.erledigt').getBoundingClientRect().top + scrollY") == oben
     assert h.page.locator("[data-act=notiz-wahl-loeschen]").is_disabled()
     h.klick(".zeile.wahl[data-id=g1] .zt")
     h.klick(".zeile.wahl[data-id=n2] button.haken")

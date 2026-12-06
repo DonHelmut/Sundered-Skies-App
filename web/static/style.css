@@ -5490,3 +5490,76 @@ body.theme-pergament.sl-ansicht .grid2 > .sp > details.section .panel {
 .g-stein-blatt .g-wofuer { background: rgba(0,0,0,.35); color: #f6e6c2; border-color: rgba(226,194,125,.35); }
 .g-stein-blatt .g-wofuer::placeholder { color: #a8916c; }
 .g-stein-blatt .g-k.ab { background: rgba(226,194,125,.12); color: #f2d9a6; box-shadow: inset 0 0 0 1px rgba(226,194,125,.45); }
+/* ===== Notizen: Auftragsbrett + 👥 Unser Eigentum (Kalle 06.12.2026) =====
+   Brett und Truhe bringen ihre eigenen Farben mit (Holz, Papier, Messing) -
+   so sehen sie in jedem Skin gleich aus. Nichts davon ist animiert. */
+.ab-brett { list-style: none; margin: 12px 0 0; padding: 18px 12px 8px; border-radius: 14px; display: grid; gap: 18px;
+  background: repeating-linear-gradient(90deg, transparent 0 58px, rgba(0,0,0,.18) 58px 60px), linear-gradient(180deg, #6b4423, #4e2f16);
+  box-shadow: inset 0 2px 8px rgba(0,0,0,.5), 0 0 0 1px #3a2010; }
+.ab-brett > .zeile.bearbeiten { background: #f6ecd5; color: #2b1a0c; }
+.ab-zettel { position: relative; transform: rotate(var(--dreh, 0deg)); color: #2b1a0c;
+  background: radial-gradient(ellipse at 80% 10%, rgba(255,255,255,.35), transparent 50%), linear-gradient(180deg, #f6ead0, #ead7ad);
+  clip-path: polygon(0 1%, 4% 0, 30% 1.2%, 62% 0, 100% .8%, 99.4% 40%, 100% 99%, 70% 100%, 35% 99%, 1% 100%, 0 60%); }
+.ab-blatt { position: relative; padding: 20px 16px 4px; cursor: pointer; }
+.ab-nagel { position: absolute; top: 7px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #e8e0d0, #6b6358 60%, #2b2620); box-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.ab-kopf { display: flex; gap: 10px; align-items: flex-start; }
+.ab-kopf b { flex: 1; min-width: 0; overflow-wrap: anywhere; font-family: "Cinzel", Georgia, serif; font-size: 1.15rem; line-height: 1.2; letter-spacing: .02em; }
+.ab-lohn { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 82px; height: 82px; margin: -6px -4px 0 0;
+  padding: 0 6px; box-sizing: border-box; border-radius: 50%; text-align: center; overflow: hidden; overflow-wrap: anywhere;
+  font-family: "EB Garamond", Georgia, serif; font-weight: 700; font-size: .9rem; line-height: 1.05; color: #fff3d0;
+  background: radial-gradient(circle at 35% 30%, #c0392b, #8e1e14 60%, #5a0e08); box-shadow: 0 0 0 3px rgba(142,30,20,.35), 0 3px 6px rgba(0,0,0,.4); }
+.ab-lohn small { font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.ab-wer { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-top: 4px; font-family: "EB Garamond", Georgia, serif;
+  font-variant: small-caps; letter-spacing: .06em; font-size: 1rem; color: #7a4a22; }
+.ab-stempel { display: inline-block; transform: rotate(-7deg); padding: 1px 9px; border: 3px double #a3241a; border-radius: 6px;
+  font-family: "Cinzel", Georgia, serif; font-variant: normal; font-weight: 700; font-size: .85rem; letter-spacing: .1em; text-transform: uppercase; color: #a3241a; }
+.ab-text { margin-top: 8px; font-family: "EB Garamond", Georgia, serif; font-size: 1.06rem; font-style: italic; overflow-wrap: anywhere; }
+.ab-stand { display: grid; grid-template-columns: 1fr 1.4fr 1fr; margin: 10px 16px 14px; border: 1.5px solid #8a6a3f; border-radius: 10px; overflow: hidden; }
+.ab-stand button { min-height: 44px; padding: 0 4px; background: transparent; border: 0; border-left: 1px solid #b99a6a; border-radius: 0;
+  font-family: "EB Garamond", Georgia, serif; font-size: 1rem; font-weight: 600; color: #5a3a1a; box-shadow: none; }
+.ab-stand button:first-child { border-left: 0; }
+.ab-stand button.an { background: #5a2a12; color: #fff1cc; }
+/* Beute → Eigentum */
+button.nk-eigentum { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; margin-top: 12px; min-height: 48px; border-radius: 12px;
+  font-size: 1.05rem; font-weight: 700; color: #fff3d0; background: linear-gradient(180deg, #7a4a1e, #4a2810); border: 1.5px solid #c8994a;
+  box-shadow: 0 3px 8px -2px rgba(60,25,0,.5), inset 0 1px 0 rgba(255,220,150,.35); }
+button.nk-eigentum .ic { width: 20px; height: 20px; color: #f0c96a; }
+.nk-haltung.angenommen { color: #a3241a; background: rgba(163, 36, 26, 0.11); }
+/* Am Schiff (Schiffkarte) */
+button.eig-plus { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -6px; padding: 0; border-radius: 50%;
+  background: rgba(255,230,170,.08); border: 1px solid rgba(232,198,116,.4); color: #f0d38c; box-shadow: none; }
+button.eig-plus .ic { width: 20px; height: 20px; }
+.eig-am-schiff { padding: 0 16px 14px; display: grid; gap: 7px; }
+.eig-am-schiff button { display: block; width: 100%; text-align: left; padding: 9px 12px; border-radius: 10px; background: rgba(255,230,170,.06);
+  border: 1px solid rgba(232,198,116,.18); box-shadow: none; font-family: "EB Garamond", Georgia, serif; font-size: 1.02rem; color: #d9c49a; }
+.eig-am-schiff b { display: block; color: #fff1cc; font-size: 1.08rem; overflow-wrap: anywhere; }
+.eig-am-schiff span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Truhe */
+.eig-wrap { margin-top: 26px; }
+.eig-truhe { position: relative; margin: 0 4px; padding-bottom: 12px; border-radius: 14px; overflow: hidden; color: #f1e2bd;
+  background: repeating-linear-gradient(90deg, transparent 0 46px, rgba(0,0,0,.22) 46px 48px), linear-gradient(180deg, #5a3418, #3c210f 40%, #28150a);
+  box-shadow: 0 0 0 1px #2a1206, 0 0 0 3.5px #c8994a, 0 0 0 4.5px #4a2610, 0 22px 34px -14px rgba(30,10,0,.85); }
+.eig-deckel { position: relative; height: 26px; background: linear-gradient(180deg, #e4bb64, #a8752a 55%, #6b4512); box-shadow: inset 0 -2px 0 rgba(0,0,0,.4); }
+.eig-schloss { position: absolute; left: 50%; top: 6px; z-index: 2; width: 30px; height: 34px; margin-left: -15px; border-radius: 6px 6px 9px 9px;
+  background: radial-gradient(circle at 50% 42%, #1a0d05 0 3px, transparent 3.5px), linear-gradient(180deg, #fff0b8, #d9a84c 40%, #7a5018); box-shadow: 0 3px 6px rgba(0,0,0,.6); }
+.eig-truhe button { box-shadow: none; }
+button.eig-kasse { display: flex; align-items: center; gap: 10px; width: calc(100% - 24px); margin: 22px 12px 6px; padding: 12px 14px; border-radius: 12px; text-align: left;
+  background: radial-gradient(ellipse at 30% 0%, rgba(255,220,140,.16), transparent 70%), rgba(0,0,0,.28); border: 1px solid rgba(232,198,116,.35); color: inherit; }
+.eig-l { flex: 1; font-family: "EB Garamond", Georgia, serif; font-variant: small-caps; letter-spacing: .09em; font-size: 1.08rem; color: #e8c674; }
+.eig-geld { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; font-family: "EB Garamond", Georgia, serif; font-size: 1.15rem; color: #fff1cc; }
+.eig-geld .g-st { display: inline-flex; align-items: center; gap: 3px; }
+.eig-chev .ic { width: 18px; height: 18px; color: #c9a35a; }
+button.eig-ding { display: flex; align-items: center; gap: 12px; width: calc(100% - 24px); min-height: 62px; margin: 0 12px; padding: 6px 4px; text-align: left;
+  background: transparent; border: 0; border-top: 1px solid rgba(232,198,116,.14); border-radius: 0; color: inherit; }
+.eig-kasse + .eig-ding { border-top: 0; }
+.eig-ic { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(180deg, #f0c96a, #9a6a22); color: #2a1408; box-shadow: 0 2px 4px rgba(0,0,0,.5); }
+.eig-ic .ic { width: 22px; height: 22px; }
+.eig-n { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.eig-n b { font-family: "EB Garamond", Georgia, serif; font-size: 1.2rem; font-weight: 600; color: #fff1cc; overflow-wrap: anywhere; }
+.eig-n small { font-family: "EB Garamond", Georgia, serif; font-size: .98rem; color: #c9b083; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eig-w { max-width: 34%; text-align: right; font-family: "EB Garamond", Georgia, serif; font-size: .98rem; color: #e8c674; overflow-wrap: anywhere; }
+button.eig-neu { display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 24px); min-height: 50px; margin: 8px 12px 0; border-radius: 12px;
+  background: transparent; border: 1.5px dashed rgba(232,198,116,.55); color: #f0d38c; font-family: "EB Garamond", Georgia, serif; font-size: 1.15rem; font-weight: 600; }
+.eig-neu .ic { width: 18px; height: 18px; }
+.eig-truhe > .eig-deckel + .eig-neu, .eig-truhe > .eig-deckel + .eig-ding { margin-top: 18px; }
