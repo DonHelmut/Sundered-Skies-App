@@ -24,6 +24,7 @@ const MODUS_SCHALTER = {
     ["notizen", "📝 Notizen", "Eigene und Gruppen-Notizen am Handy"],
     ["geld", "Geld", "Börse je Charakter und Gruppenkasse (Fater und Geld in Stufen)"],
     ["schiff", "Unser Schiff", "Luftschiff der Gruppe: Werte, Schaden, Lager"],
+    ["karte", "Himmelskarte", "Reiseroute der Gruppe, Orte zum Antippen"],
     ["nachrichten", "✉ Nachrichten & Bilder", "SL flüstert, zeigt Bilder, TV-Bild"],
     ["boegen", "📜 Charakterbögen", "Bogen am Handy, Werte im eigenen Zug"],
     ["regeln", "📖 Regel-Spickzettel", "Regeln nachschlagen am Handy"],

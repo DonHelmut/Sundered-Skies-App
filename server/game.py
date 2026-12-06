@@ -19,7 +19,7 @@ import uuid
 from pathlib import Path
 from typing import Any, Optional
 
-from . import engine, geld, kampf_import, schiff
+from . import engine, geld, kampf_import, karte, schiff
 from .paths import BASE_DIR
 
 # Standard: data/ neben der .exe. Über SWI_DATA_DIR umlegbar (z. B. für Tests).
@@ -63,6 +63,7 @@ PROTOKOLLE_FILE = DATA_DIR / "protokolle.json"  # Spielabend-Protokolle (SL füg
 GRUPPEN_NOTIZEN_FILE = DATA_DIR / "gruppen_notizen.json"  # 👥 Notizen, die alle Spieler sehen
 GRUPPENKASSE_FILE = DATA_DIR / "gruppenkasse.json"  # 👥 Geld der Gruppe (Stand + Verlauf)
 SCHIFF_FILE = DATA_DIR / "schiff.json"  # 👥 Unser Luftschiff (stellt der SL ein)
+KARTE_FILE = DATA_DIR / "karte.json"  # 🗺 Himmelskarte: Lage der Orte + Reiseroute
 SESSION_FILE = DATA_DIR / "session.json"
 SETTINGS_FILE = DATA_DIR / "settings.json"   # dauerhafte SL-Voreinstellungen
 # Zug-Uhr im Kampf. Früher 6 s – Kalle (29.11.2026): zu kurz, 10 s als
@@ -535,7 +536,7 @@ def _notizen_liste(wert) -> list:
 # beim Wiedereinschalten wieder da. Zusatz-Zustände und Spieler-Anfragen haben
 # ihre alten eigenen Schalter (conditionsEnabled/requestsEnabled) behalten.
 FUNKTIONEN = ("zonen", "timer", "angriff", "wunden", "bennies",
-              "aufnahme", "notizen", "nachrichten", "boegen", "regeln", "geld", "schiff")
+              "aufnahme", "notizen", "nachrichten", "boegen", "regeln", "geld", "schiff", "karte")
 
 
 
@@ -576,6 +577,8 @@ class Game:
         self.gruppenkasse: dict = geld.kasse(_read_json(GRUPPENKASSE_FILE))
         # 👥 Unser Schiff: ebenso dauerhaft - das Schiff überlebt jeden Kampf.
         self.schiff: dict = schiff.sauber(_read_json(SCHIFF_FILE))
+        # 🗺 Himmelskarte: auch dauerhaft - die Reise geht über alle Abende.
+        self.karte: dict = karte.sauber(_read_json(KARTE_FILE))
         self.combatants: list[dict] = []
         self.players: list[dict] = []
         self.messages: list[dict] = []
@@ -838,6 +841,9 @@ class Game:
     def save_schiff(self) -> None:
         _write_json(SCHIFF_FILE, self.schiff, backup=True)
 
+    def save_karte(self) -> None:
+        _write_json(KARTE_FILE, self.karte, backup=True)
+
     def export_data(self) -> dict:
         """Alles Dauerhafte (Charaktere + Bibliotheken + Begegnungen + Einstellungen)
         in einem Objekt – für die Sicherung."""
@@ -849,6 +855,7 @@ class Game:
             "gruppenNotizen": self.gruppen_notizen,
             "gruppenkasse": self.gruppenkasse,
             "schiff": self.schiff,
+            "karte": self.karte,
             # ALLE Einstellungen des Tisches. Bis 2.0.6 nur die ersten vier:
             # nach einem Laptop-Umzug waren Spielmodus (🎛), Hausregeln und
             # Kartenrückseite wieder auf Anfang (Durchleuchtung 10.11.2026).
@@ -931,6 +938,11 @@ class Game:
             self.schiff = schiff.sauber(data["schiff"])
             self.save_schiff()
             bericht["uebernommen"]["Schiff"] = 1
+            touched = True
+        if isinstance(data.get("karte"), dict):
+            self.karte = karte.sauber(data["karte"])
+            self.save_karte()
+            bericht["uebernommen"]["Himmelskarte"] = 1
             touched = True
         s = data.get("settings")
         if isinstance(s, dict):
@@ -1336,6 +1348,7 @@ class Game:
             "muenzName": self.muenz_name,
             "gruppenNotizen": self.gruppen_notizen,
             "schiff": self.schiff,
+            "karte": self.karte,
             "bestiary": [] if fuer_spieler else self.bestiary,
             # Vorbereitung des SL geht die Handys nichts an: gespeicherte
             # Begegnungen verrieten sonst geplante Kämpfe samt echter Namen
@@ -1438,6 +1451,11 @@ class Game:
             if neu is not None:
                 self.schiff = neu
                 self.save_schiff()
+            return
+        # 🗺 Himmelskarte: dauerhaft wie das Schiff - kein Undo-Ziel, keine
+        # „erste Aktion".
+        if t == "karte":
+            self.karte_sl(action)
             return
         if t == "set_muenz_name":
             self.muenz_name = geld.muenz_name(action.get("name"))
@@ -2903,6 +2921,33 @@ class Game:
         char["notizen"] = liste
         self.save_roster()
         return True
+
+    def karte_sl(self, a: dict) -> None:
+        """🗺 SL ändert die Himmelskarte. „neu" legt zuerst eine 👥 Orte-Notiz
+        an (der SL ist keine Figur, gruppen_notiz geht für ihn nicht) und
+        reist dann hin – „Weiterreisen nach …" an einen Ort, den es noch nicht
+        gibt, ist ein Schritt, nicht zwei."""
+        if a.get("op") == "neu":
+            name = " ".join(str(a.get("name") or "").split())[:80] if isinstance(a.get("name"), str) else ""
+            if not name:
+                return
+            vorhanden = next((e for e in self.gruppen_notizen if e.get("thema") == "Orte"
+                              and e["text"].split("\n")[0].strip().lower() == name.lower()), None)
+            if vorhanden is None:
+                if len(self.gruppen_notizen) >= MAX_NOTIZ_EINTRAEGE:
+                    return
+                if sum(_notiz_groesse(x) for x in self.gruppen_notizen) + len(name) + 200 > MAX_NOTIZEN:
+                    return
+                vorhanden = {"id": _new_id("ort"), "text": name, "thema": "Orte", "erledigt": False,
+                             "von": "Spielleiter", "ts": now_ms(), "geaendert": now_ms()}
+                self.gruppen_notizen.insert(0, vorhanden)
+                self.save_gruppen_notizen()
+            a = {"op": "reisen", "id": vorhanden["id"]}
+        ids = {e["id"] for e in self.gruppen_notizen if e.get("thema") == "Orte"}
+        neu = karte.aendern(self.karte, a, lambda nid: nid in ids)
+        if neu is not None:
+            self.karte = neu
+            self.save_karte()
 
     def notizen_fuer(self, player_id: Optional[str]) -> list:
         if not player_id:

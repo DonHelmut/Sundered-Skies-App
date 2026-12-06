@@ -18,7 +18,7 @@ def test_schublade_auf_zu_und_anheften(tisch):
     # Standard: alles außer dem Kampf liegt als Knopf in der Leiste – auch
     # Zonen und Nachricht (fehlten in 2.0.41–2.0.43).
     knoepfe = sl.js("() => [...document.querySelectorAll('.sl-knopf')].map(b => b.dataset.sec)")
-    assert knoepfe == ["zones", "message", "geld", "schiff", "bibliothek", "connect", "aufnahme", "protokolle"]
+    assert knoepfe == ["zones", "message", "geld", "schiff", "karte", "bibliothek", "connect", "aufnahme", "protokolle"]
     links = sl.js("() => [...document.querySelectorAll('.sp1 > details.section')].map(d => d.dataset.sec)")
     assert links == []
     vorher = _kampf_box(sl)
@@ -64,7 +64,7 @@ def test_alte_anordnung_wandert_in_die_leiste(tisch):
     sl.warte_bis("() => !!document.querySelector('.seitenleiste .sl-knopf')", frist=10000)
     links = sl.js("() => [...document.querySelectorAll('.sp1 > details.section')].map(d => d.dataset.sec)")
     assert links == []
-    assert sl.js("() => document.querySelectorAll('.sl-knopf').length") == 8
+    assert sl.js("() => document.querySelectorAll('.sl-knopf').length") == 9
     # Kampf & Initiative lässt sich nicht in die Leiste legen.
     sl.js("() => panelVerschieben('combat', 'leiste', null)")
     assert sl.js("() => !!document.querySelector('.grid2 details.section[data-sec=combat]')")
@@ -82,7 +82,7 @@ def test_anordnung_aus_2041_bekommt_zonen_und_nachricht(tisch):
     sl.page.reload()
     sl.warte_bis("() => !!document.querySelector('.seitenleiste .sl-knopf')", frist=10000)
     knoepfe = sl.js("() => [...document.querySelectorAll('.sl-knopf')].map(b => b.dataset.sec)")
-    assert knoepfe == ["zones", "message", "schiff", "geld", "bibliothek", "connect", "aufnahme", "protokolle"]
+    assert knoepfe == ["zones", "message", "schiff", "geld", "bibliothek", "connect", "aufnahme", "protokolle", "karte"]
     # Wieder anheften bleibt auch nach dem Neuladen.
     sl.js("() => panelVerschieben('zones', 'links', null)")
     sl.page.reload()

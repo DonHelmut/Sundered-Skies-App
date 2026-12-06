@@ -5434,6 +5434,82 @@ body.theme-pergament.sl-ansicht .grid2 > .sp > details.section .panel {
   border: 1px solid rgba(232, 198, 116, 0.32); border-radius: 10px;
   box-shadow: inset 0 1px 0 rgba(255, 230, 180, 0.06); }
 
+/* ===== 🗺 Himmelskarte (karte.js, Kalle 06.12.2026, Variante A Pergament) ===== */
+.hm-wrap { margin-top: 26px; }
+.hm-rahmen { position: relative; margin: 0 4px; border-radius: 14px; overflow: hidden; background: #e6cf9e;
+  box-shadow: 0 0 0 1px #2a1206, 0 0 0 3.5px #c8994a, 0 0 0 4.5px #4a2610, 0 22px 34px -14px rgba(30, 10, 0, 0.85); }
+.hm-svg { display: block; width: 100%; height: auto; -webkit-user-select: none; user-select: none; }
+.hm-svg .hm-name { font-family: "IM Fell English", "EB Garamond", Georgia, serif; font-size: 13.5px; fill: #3a1a08;
+  stroke: #f1e1bc; stroke-width: 3px; paint-order: stroke; pointer-events: none; }
+.hm-svg .hm-name.fremd { fill: #7a5a36; font-style: italic; }
+.hm-svg .hm-barriere { font-family: "IM Fell English", Georgia, serif; font-style: italic; font-size: 12px; fill: #4a2a6a; }
+.hm-svg .hm-nr { pointer-events: none; }
+.hm-svg .hm-nr circle { fill: #7a1c0e; stroke: #f1e1bc; stroke-width: 1.5px; }
+.hm-svg .hm-nr text { font-family: Cinzel, Georgia, serif; font-size: 9.5px; font-weight: 700; fill: #fff1d8; }
+.hm-svg .hm-insel { cursor: pointer; }
+.hm-svg .hm-insel.fremd { opacity: 0.55; }
+.hm-svg .hm-schiff { pointer-events: none; }
+.hm-unter { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px;
+  background: linear-gradient(180deg, #e6cf9e, #d6b87e); color: #3a1a08; border-top: 1px solid #8a6436;
+  font-family: "EB Garamond", Georgia, serif; }
+.hm-unter b { display: block; font-family: Cinzel, Georgia, serif; font-size: 1.2rem; letter-spacing: 0.04em; line-height: 1.15; }
+.hm-wo { display: block; font-variant: small-caps; letter-spacing: 0.08em; font-size: 1rem; opacity: 0.8; }
+.hm-halt { font-size: 1.02rem; opacity: 0.85; white-space: nowrap; }
+
+/* Blatt mit dem Steckbrief (Handy) */
+.hm-schleier { position: fixed; inset: 0; z-index: 900; background: rgba(10, 4, 0, 0.45); animation: hm-ein 0.2s ease-out; }
+.hm-bogen { position: fixed; left: 0; right: 0; bottom: 0; z-index: 901; max-height: 82vh; overflow-y: auto;
+  padding: 4px 16px calc(18px + env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0;
+  color: #f1e2bd; font-family: "EB Garamond", Georgia, serif;
+  background: linear-gradient(180deg, #3a1d0e, #24100a 50%, #170905);
+  box-shadow: 0 -2px 0 #c8994a, 0 -22px 40px rgba(0, 0, 0, 0.55); animation: hm-hoch 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes hm-ein { from { opacity: 0; } }
+@keyframes hm-hoch { from { transform: translateY(40%); opacity: 0; } }
+.hm-griff { display: block; width: 100%; height: 26px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.hm-griff i { display: block; width: 44px; height: 5px; border-radius: 3px; margin: 0 auto; background: rgba(232, 198, 116, 0.45); }
+.hm-kopf { display: flex; gap: 14px; align-items: center; }
+.hm-kopf .hm-med { width: 76px; height: 76px; flex: none; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6)); }
+.hm-kopf b { display: block; font-family: Cinzel, Georgia, serif; font-size: 1.5rem; line-height: 1.1; letter-spacing: 0.04em; color: #fbeccb; }
+.hm-kopf small { display: block; margin-top: 3px; font-variant: small-caps; letter-spacing: 0.08em; font-size: 1rem; color: #e8c674; }
+.hm-felder { margin-top: 14px; border-top: 1px solid rgba(232, 198, 116, 0.16); }
+.hm-feld { padding: 10px 0; border-bottom: 1px solid rgba(232, 198, 116, 0.16); font-size: 1.12rem; line-height: 1.35; color: #fbf0d4; }
+.hm-feld > span { display: block; font-variant: small-caps; letter-spacing: 0.08em; font-size: 0.95rem; color: #e8c674; }
+.hm-feld .notiz-verweis { margin: 3px 4px 0 0; }
+.hm-knopf { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; width: 100%; margin-top: 14px;
+  border-radius: 12px; font: inherit; font-size: 1.1rem; cursor: pointer;
+  background: rgba(232, 198, 116, 0.1); border: 1px solid rgba(232, 198, 116, 0.4); color: #f6e2b0; }
+.hm-knopf svg { width: 18px; height: 18px; }
+.hm-knopf.gold { background: linear-gradient(180deg, #f3d78a, #c8994a 55%, #9a6a24); color: #2a1206; font-weight: 600; border-color: #6a4512; }
+.hm-knopf.gold.an { box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35); }
+
+/* SL: Schublade „Karte" */
+.hm-sl { display: grid; gap: 12px; padding: 4px 2px 6px; font-family: "EB Garamond", Georgia, serif; color: #f1e2bd; }
+.hm-sl-karte { margin: 4px 4px 2px; }
+.hm-sl-karte .hm-insel { cursor: grab; touch-action: none; }
+.hm-sl-karte .hm-insel.zieht { cursor: grabbing; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.35)); }
+.hm-sl-knoepfe { display: flex; gap: 8px; }
+.hm-sl-knoepfe .hm-knopf { margin: 0; min-height: 48px; }
+.hm-sl-knoepfe .hm-knopf:not(.gold) { width: 56px; flex: none; }
+.hm-reise { display: grid; gap: 6px; padding: 10px; border-radius: 12px; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(232, 198, 116, 0.25); }
+.hm-neu { width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 10px; font: inherit; font-size: 1.08rem;
+  color: #fbf0d4; background: #170905; border: 1px solid rgba(232, 198, 116, 0.45); }
+.hm-neu::placeholder { color: #b89c6c; }
+.hm-ziel { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 4px 8px; border-radius: 10px; text-align: left;
+  font: inherit; font-size: 1.08rem; color: #f6e2b0; background: transparent; border: 1px solid transparent; cursor: pointer; }
+.hm-ziel:hover { background: rgba(232, 198, 116, 0.12); border-color: rgba(232, 198, 116, 0.35); }
+.hm-ziel .hm-med, .hm-sl-ort .hm-med { width: 36px; height: 36px; flex: none; }
+.hm-sl-liste { display: grid; gap: 2px; }
+.hm-sl-ort { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 3px 6px; border-radius: 10px; font-size: 1.06rem; }
+.hm-sl-ort.ab { opacity: 0.7; }
+.hm-sl-ort .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-nr-pille { min-width: 24px; height: 24px; border-radius: 12px; display: grid; place-content: center; padding: 0 6px;
+  font-family: Cinzel, Georgia, serif; font-size: 0.78rem; font-weight: 700; color: #fff1d8;
+  background: radial-gradient(circle at 35% 30%, #e0603a, #9a2412 60%, #5a0e06); }
+.hm-klein { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-content: center; padding: 0; cursor: pointer;
+  font-size: 1.2rem; color: #f6e2b0; background: transparent; border: 1px solid rgba(232, 198, 116, 0.35); }
+.hm-klein:hover { background: rgba(232, 198, 116, 0.14); }
+
+
 /* --- Fater-Vitrine (Kalle 06.12.2026, Variante A) -------------------------------
    Glas mit violettem Samt-Dunkel, Spotlicht je Stein, Messingsockel und
    Messingschild mit der Herkunft. Alles feste Verläufe - nichts animiert außer
