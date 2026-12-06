@@ -70,6 +70,16 @@ project-files `screenshots/himmelskarte-2026-12-06/`), A gewählt.
   CSS-Präfix `hm-` (`hk-` ist die Handy-Kopfleiste!). 🎛 Funktion `karte`.
 - Tests: `tests/test_karte.py`, `tests/browser/test_karte_browser.py`.
 
+## 2.0.46 (06.12.2026): KI-Anleitung für Kämpfe kürzer und eindeutiger
+
+Kalle: Prompt „Anleitung für die KI kopieren" (Bibliothek → Kämpfe → Aus Text
+einfügen) kürzer und eindeutiger. `kampf_import.anleitung()` neu: Pflicht nur
+KAMPF/GEGNER/ANZAHL, Zusatzfelder je eine eigene Zeile mit festen Werten
+(`ZONE: Nahkampf | Nahbereich | …`, `VERDECKT: ja`), „kein Fett, kein
+Codeblock", „Nichts erfinden". Vorher standen WILDCARD/PARADE/… mit „·" in
+einer Zeile – KIs schrieben sie so zusammen. Leser unverändert (gnädig).
+Szenen-Idee (Kacheln/Schublade/Abendplan) verworfen: Kämpfe vorbereiten reicht.
+
 ## 2.0.45 (06.12.2026): Markierte Gruppe deutlich (Variante A „Lapis-Plakette")
 
 Kalle: markierte Gruppe muss deutlich erkennbar sein, beim Verschieben in einen
