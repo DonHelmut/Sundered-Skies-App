@@ -49,6 +49,27 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.47 (06.12.2026): Notizen-Themen Aufträge/Beute/Eigentum/Schiff + Truhe (Variante B + Brett aus C)
+
+Kalle wollte Notizen-Kategorien Schiff, Aufträge, Beute und „unser Eigentum".
+Varianten A/B/C (Bilder in project-files `screenshots/notizen-eigentum-2026-12-06/`),
+gewählt B + Auftragsbrett aus C. Nicht gewählt: Beute+Eigentum als ein Reiter
+„Besitz" mit „Wem gehört's?".
+- `spieler.js`: `NOTIZ_THEMEN`/`NOTIZ_THEMA_SYMBOL`/`NOTIZ_STECKBRIEF` um
+  Aufträge (Auftraggeber, Wo, Lohn; mit Haken), Beute (Wert, Wer hat's),
+  Eigentum (Wert, Wo ist es), Schiff (frei). Neues Symbol `truhe` in `symbole.js`.
+- Auftragsbrett (`auftragsBrettHtml`, CSS `ab-`): nur im Reiter Aufträge.
+  Stand „Angenommen" = Feld `Stand` (wie Haltung kein Textfeld, Liste
+  `NOTIZ_FELD_KNOPF`), „Erledigt" = normaler Haken `erledigt`.
+- Beute → „In unser Eigentum" (`notiz-eigentum`): Thema wird Eigentum,
+  „Wer hat's" wird „Wo ist es", eigene Beute wandert in die 👥 Notizen.
+- `eigentum.js` (neu): Truhe „Unser Eigentum" im Gruppe-Reiter (Gruppenkasse →
+  Geld-Reiter, Eigentum-Einträge = 👥 Notizen) und „Am Schiff" auf der
+  Schiffkarte (👥 Notizen Thema Schiff, ＋ legt eine an). Keine eigene Liste am
+  Server – ein Tipp springt in die Notizen.
+- Server `_notiz_eintrag`: alte eigene Themen „⚓ Schiff", „📜 Auftrag" …
+  werden zum festen Thema (`FESTE_THEMEN`), sonst zwei Reiter für dasselbe.
+- Tests: `tests/browser/test_notizen_eigentum.py`, `tests/test_runde2.py`.
 ## 2.0.46 (06.12.2026): KI-Anleitung für Kämpfe kürzer und eindeutiger
 
 Kalle: Prompt „Anleitung für die KI kopieren" (Bibliothek → Kämpfe → Aus Text

@@ -210,6 +210,7 @@ function schiffKarteHtml() {
       <div class="ls-zeile"><span class="ls-l">Lager</span><span class="ls-lager">
         <span class="ls-wert">${schiffKiste(true)} ${s.lagerGross} <small>groß</small></span>
         <span class="ls-wert">${schiffKiste(false)} ${s.lagerKlein} <small>klein</small></span></span></div>
+      ${eigAmSchiffHtml()}
     </div></div>`;
 }
 

@@ -366,7 +366,10 @@ function ruhePanelHtml(s, mine) {
 // mehrere Handys gleichzeitig schreiben.
 // „Leute" hieß bis 2.0.19 „NSC" – Kalle (22.11.2026): klang zu technisch, eher
 // etwas Menschliches. Alte Einträge benennt der Server beim Lesen um.
-const NOTIZ_THEMEN = [["Leute", "👤"], ["Orte", "🗺"], ["Beute", "💰"], ["Offen", "❓"]];
+// Aufträge, Eigentum, Schiff kamen 06.12.2026 dazu (Kalle). Viele hatten sie
+// schon als eigenes Thema („⚓ Schiff") - der Server benennt die beim Lesen um
+// (game.py, _notiz_eintrag), sonst stünden zwei Reiter für dasselbe da.
+const NOTIZ_THEMEN = [["Leute", "👤"], ["Orte", "🗺"], ["Aufträge", "📜"], ["Beute", "💰"], ["Eigentum", "🧰"], ["Schiff", "⛵"], ["Offen", "❓"]];
 const NOTIZ_GRUPPE = "\u0001gruppe";   // Reiter „👥 Gruppe" (kein echtes Thema)
 const NOTIZ_SUCHE_AB = 4;              // ab so vielen Notizen gibt es die 🔎 (oben im Kopf)
 // Feste Themen als Linien-Symbol mit leisem Farbton (Studio-Runde Notizen,
@@ -374,6 +377,7 @@ const NOTIZ_SUCHE_AB = 4;              // ab so vielen Notizen gibt es die 🔎 
 // aus und bissen sich mit den Linien-Symbolen vom Rest der App. Eigene Themen
 // behalten ihr Emoji (das wählen die Spieler selbst).
 const NOTIZ_THEMA_SYMBOL = { Leute: ["user", "#b0652a"], Orte: ["map-pin", "#4f8a5b"], Beute: ["gem", "#b8901a"],
+  "Aufträge": ["scroll-text", "#3f6fa8"], Eigentum: ["truhe", "#8a5a2b"], Schiff: ["luftschiff", "#56748c"],
   Offen: ["circle-help", "#8f6cc4"], "\u0001gruppe": ["users", "#2f7f9a"], "": ["tag", "#8a7a60"] };
 // Eigene Themen tragen ihr Emoji vorne im Namen („💎 Seelensteine") - so kommt
 // es mit jeder Notiz mit, auch bei Gruppen-Notizen auf fremden Handys, ohne
@@ -478,10 +482,16 @@ function notizNeueId() { return `n${Date.now().toString(36)}${Math.random().toSt
 // angelegte - die merkt sich das Handy, sonst wäre ein neues Thema ohne
 // Eintrag beim nächsten Neuzeichnen wieder weg).
 function notizThemenAlle(liste) {
-  const eigene = notizSpeicherLesen("notizEigeneThemen", []).filter((t) => t !== "NSC");
+  const eigene = notizSpeicherLesen("notizEigeneThemen", []).filter((t) => t !== "NSC" && !notizFestesThema(t));
   const namen = NOTIZ_THEMEN.map(([n]) => n);
   [...eigene, ...liste.map((e) => e.thema)].forEach((t) => { if (t && !namen.includes(t)) namen.push(t); });
   return namen;
+}
+// „⚓ Schiff", „📜 Auftrag" … = festes Thema? (wie FESTE_THEMEN in game.py)
+const NOTIZ_FEST_ALIAS = { schiff: "Schiff", "aufträge": "Aufträge", auftraege: "Aufträge", auftrag: "Aufträge", eigentum: "Eigentum", beute: "Beute" };
+function notizFestesThema(t) {
+  const roh = String(t || "").replace(/^[^\p{L}\p{N}]+/u, "").trim().toLowerCase();
+  return NOTIZ_FEST_ALIAS[roh] && NOTIZ_FEST_ALIAS[roh] !== t ? NOTIZ_FEST_ALIAS[roh] : "";
 }
 // Text mit markierten Suchtreffern (erst escapen, dann <mark> drumherum).
 function notizMarkiert(text, q) {
@@ -545,18 +555,24 @@ function notizVorschlagZeigen(feld, text) {
 const NOTIZ_STECKBRIEF = {
   Orte: { felder: ["Exportschlager", "Was wir dort tun können", "Leute"], text: "Infos", neu: "Ort" },
   Leute: { felder: ["Wer ist das?", "Wo", "Haltung"], text: "Infos", neu: "Person" },
+  "Aufträge": { felder: ["Auftraggeber", "Wo", "Lohn"], text: "Worum geht's", neu: "Auftrag" },
+  Beute: { felder: ["Wert", "Wer hat's"], text: "Infos", neu: "Beute" },
+  Eigentum: { felder: ["Wert", "Wo ist es"], text: "Infos", neu: "Besitz" },
 };
 const NOTIZ_HALTUNG = [["Freund", "gut"], ["Neutral", "neutral"], ["Feind", "boese"]];
+// Felder, die als Knöpfe statt als Text bearbeitet werden: Haltung (Leute)
+// und Stand (Aufträge: „Angenommen"; erledigt = der normale Haken).
+const NOTIZ_FELD_KNOPF = ["Haltung", "Stand"];
 const NOTIZ_ZULETZT = 5;   // „Alle": so viele frisch geänderte Einträge unter den Kacheln
 function notizKey(e) { return `${e.gruppe ? "g" : "e"}:${e.id}`; }
 function notizTitel(e) { return String(e.text || "").split("\n")[0]; }
 function notizKoerper(e) { return String(e.text || "").split("\n").slice(1).join("\n").trim(); }
 function notizFelder(e) { return Array.isArray(e.felder) ? e.felder.filter((f) => Array.isArray(f) && f.length === 2) : []; }
 function notizFeld(e, name) { const f = notizFelder(e).find(([k]) => k === name); return f ? f[1] : ""; }
-function notizHatDetails(e) { return !!notizKoerper(e) || notizFelder(e).some(([k]) => k !== "Haltung"); }
+function notizHatDetails(e) { return !!notizKoerper(e) || notizFelder(e).some(([k]) => !NOTIZ_FELD_KNOPF.includes(k)); }
 // Abhaken nur, wo es etwas zu erledigen gibt: einen Ort hakt niemand ab.
 // Schon Erledigte behalten den Haken, sonst kämen sie nie zurück.
-function notizMitHaken(e) { return !!e.erledigt || !e.thema || e.thema === "Offen"; }
+function notizMitHaken(e) { return !!e.erledigt || !e.thema || e.thema === "Offen" || e.thema === "Aufträge"; }
 function notizZeit(e) { return e.geaendert || e.ts || 0; }
 function notizAuf() { return App.notizAuf || (App.notizAuf = new Set()); }
 function notizHaltungKlasse(w) { const h = NOTIZ_HALTUNG.find(([n]) => n === w); return h ? h[1] : "neutral"; }
@@ -569,7 +585,7 @@ function notizSymbolHtml(thema) {
 }
 // Zugeklappt eine Zeile darunter: die ersten Feld-Werte, sonst der Text.
 function notizUnter(e) {
-  const teile = notizFelder(e).filter(([k]) => k !== "Haltung").map(([, v]) => v.split("\n")[0]);
+  const teile = notizFelder(e).filter(([k]) => !NOTIZ_FELD_KNOPF.includes(k)).map(([, v]) => v.split("\n")[0]);
   const k = notizKoerper(e);
   if (k) teile.push(k.split("\n")[0]);
   return teile.slice(0, 2).join(" · ");
@@ -623,20 +639,25 @@ function notizZeileHtml(e, mitThema, q, ziele) {
   const rechts = [
     mitThema && haken && e.thema ? notizThemaHtml(e.thema, "ttag") : "",
     haltung ? `<span class="nk-haltung ${notizHaltungKlasse(haltung)}">${esc(haltung)}</span>` : "",
+    notizFeld(e, "Stand") && !e.erledigt ? `<span class="nk-haltung angenommen">${esc(notizFeld(e, "Stand"))}</span>` : "",
     e.gruppe ? notizThemaHtml(NOTIZ_GRUPPE, "ttag nur-symbol") : "",
     auf ? `<button type="button" class="nk-stift" data-act="notiz-stift" ${daten} aria-label="Bearbeiten" title="Bearbeiten">${symbolSvg("pencil")}</button>`
       : details ? `<span class="nk-chev">${symbolSvg("chevron-right")}</span>` : "",
   ].join("");
   const sb = NOTIZ_STECKBRIEF[e.thema];
-  const felder = auf ? notizFelder(e).filter(([k]) => k !== "Haltung").map(([k, v]) =>
+  const felder = auf ? notizFelder(e).filter(([k]) => !NOTIZ_FELD_KNOPF.includes(k)).map(([k, v]) =>
     `<div class="nk-feld"><div class="nk-label">${esc(k)}</div><div class="nk-wert">${notizWertHtml(v, q, ziele, key)}</div></div>`).join("") : "";
   const koerper = auf && notizKoerper(e)
     ? `<div class="nk-feld${sb ? "" : " ohne-label"}">${sb ? `<div class="nk-label">${esc(sb.text)}</div>` : ""}<div class="nk-wert">${notizWertHtml(notizKoerper(e), q, ziele, key)}</div></div>` : "";
   const wer = auf || !details ? notizWerHtml(e) : "";
+  // Beute, die die Gruppe behält, mit einem Tipp in „Unser Eigentum" (Kalle
+  // 06.12.2026, Variante B) - statt sie dort noch mal abzutippen.
+  const insEigentum = auf && e.thema === "Beute" && !e.erledigt
+    ? `<button type="button" class="nk-eigentum" data-act="notiz-eigentum" ${daten}>${symbolSvg("truhe")} In unser Eigentum</button>` : "";
   return `<li class="zeile karte${auf ? " auf" : ""}${e.erledigt ? " erl" : ""}${e.gruppe ? " gruppe" : ""}" data-id="${id}">
     <div class="nk-kopf">${vorne}<div class="zt" data-act="notiz-bearbeiten" ${daten} role="button"${details ? ` aria-expanded="${auf}"` : ` aria-label="Bearbeiten"`}>
       <span class="nk-titel">${notizMarkiert(notizTitel(e), q)}</span>${unter ? `<span class="nk-unter">${notizMarkiert(unter, q)}</span>` : ""}</div>${rechts}</div>
-    ${felder || koerper ? `<div class="nk-inhalt">${felder}${koerper}</div>` : ""}${wer}
+    ${felder || koerper || insEigentum ? `<div class="nk-inhalt">${felder}${koerper}${insEigentum}</div>` : ""}${wer}
   </li>`;
 }
 // Feste Felder eines Steckbriefs ergänzen (leer). Gespeichert werden nur
@@ -668,7 +689,7 @@ function notizFeldVorschlaege(ed) {
 function notizEditHtml(ed) {
   const sb = NOTIZ_STECKBRIEF[ed.thema];
   const hoehe = (id) => { const h = App.notizHoehe && App.notizHoehe[id]; return h ? ` style="height:${h}px"` : ""; };
-  const felder = ed.felder.map(([k, v], i) => `<div class="nk-feld-edit">
+  const felder = ed.felder.map(([k, v], i) => k === "Stand" ? "" : `<div class="nk-feld-edit">
       <div class="nk-label-z"><label class="nk-label" for="notiz-feld-${i}">${esc(k)}</label><button type="button" class="nk-x" data-act="notiz-feld-weg" data-i="${i}" aria-label="Feld ${esc(k)} entfernen" title="Feld entfernen">✕</button></div>
       ${k === "Haltung"
         ? `<div class="notiz-chips">${NOTIZ_HALTUNG.map(([n, kl]) => `<button type="button" class="notiz-chip nk-haltung-wahl ${kl}${v === n ? " on" : ""}" data-act="notiz-haltung" data-wert="${n}">${n}</button>`).join("")}</div>`
@@ -695,6 +716,35 @@ function notizEditHtml(ed) {
       <button type="button" class="primary small" data-act="notiz-fertig" data-zurueck>✓ Fertig</button>
     </div>
   </li>`;
+}
+// Auftragsbrett (Kalle 06.12.2026, aus Variante C): jeder offene Auftrag als
+// angenagelter Zettel mit Lohn-Siegel und Offen/Angenommen/Erledigt. Ein Tipp
+// auf den Zettel bearbeitet ihn. Leicht schief (fest je Eintrag, nicht
+// zufällig - sonst wackelte das Brett bei jedem Neuzeichnen).
+function auftragsZettelHtml(e) {
+  const daten = `data-id="${esc(e.id)}" data-gruppe="${e.gruppe ? "1" : ""}"`;
+  let h = 0;
+  for (const c of String(e.id)) h = (h * 31 + c.charCodeAt(0)) % 997;
+  const dreh = ((h % 25) - 12) / 10;
+  const stand = e.erledigt ? "fertig" : notizFeld(e, "Stand") ? "an" : "offen";
+  const lohn = notizFeld(e, "Lohn").split("\n")[0];
+  const wer = [notizFeld(e, "Auftraggeber"), notizFeld(e, "Wo")].map((v) => v.split("\n")[0]).filter(Boolean);
+  const text = notizKoerper(e);
+  const knopf = (w, name) => `<button type="button" class="${stand === w ? "an" : ""}" data-act="notiz-stand" data-wert="${w}" ${daten} aria-pressed="${stand === w}">${name}</button>`;
+  return `<li class="ab-zettel ${stand}" data-id="${esc(e.id)}" style="--dreh:${dreh}deg">
+    <div class="ab-blatt" data-act="notiz-stift" ${daten} role="button" aria-label="${esc(notizTitel(e))} bearbeiten">
+      <span class="ab-nagel"></span>
+      <div class="ab-kopf"><b>${esc(notizTitel(e))}</b>${lohn ? `<span class="ab-lohn"><small>Lohn</small>${esc(lohn)}</span>` : ""}</div>
+      ${wer.length || stand === "an" ? `<div class="ab-wer">${esc(wer.join(" · "))}${stand === "an" ? `<span class="ab-stempel">Angenommen</span>` : ""}</div>` : ""}
+      ${text ? `<div class="ab-text">${esc(text).replace(/\n/g, "<br>")}</div>` : ""}
+    </div>
+    <div class="ab-stand" role="group" aria-label="Stand">${knopf("offen", "Offen")}${knopf("an", "Angenommen")}${knopf("fertig", "Erledigt")}</div>
+  </li>`;
+}
+function auftragsBrettHtml(offen, zeile) {
+  const ed = App.notizEdit;
+  return `<ul class="ab-brett">${offen.map((e) => ed && !ed.neu && ed.id === e.id && ed.gruppe === e.gruppe
+    ? zeile(e) : auftragsZettelHtml(e)).join("")}</ul>`;
 }
 // „Alle" als Inhaltsverzeichnis (Variante C): eine Kachel je Thema mit den
 // ersten Namen, darunter die zuletzt geänderten Einträge. Die festen Themen
@@ -780,7 +830,9 @@ function notizenPanelHtml() {
   // „Gruppe" = nach Thema unterteilt, ein Thema = nur seine Einträge.
   const karten = (l) => `<ul class="zeilen karten">${l.map(zeile).join("")}</ul>`;
   let offenHtml;
-  if (q || (filter !== null && filter !== NOTIZ_GRUPPE)) {
+  if (!q && filter === "Aufträge" && offen.length) {
+    offenHtml = `${neuKarte ? `<ul class="zeilen karten">${neuKarte}</ul>` : ""}${auftragsBrettHtml(offen, zeile)}`;
+  } else if (q || (filter !== null && filter !== NOTIZ_GRUPPE)) {
     offenHtml = offen.length || neuKarte ? `<ul class="zeilen karten">${neuKarte}${offen.map(zeile).join("")}</ul>`
       : `<div class="notizen-leer klein">Alles abgehakt ✓</div>`;
   } else if (filter === null) {
@@ -1052,6 +1104,39 @@ document.addEventListener("click", async (e) => {
       App.notizWahl = null;     // zugeklappt = Auswahl vorbei
       render();
       break;
+    case "notiz-stand": {
+      // Auftragsbrett: Offen / Angenommen / Erledigt. Erledigt ist der
+      // normale Haken (klappt unter „erledigt" weg), Angenommen ein Feld.
+      const n = notizFinden(id, gruppe);
+      if (!n) break;
+      const w = t.dataset.wert;
+      const felder = notizFelder(n).filter(([k]) => k !== "Stand").concat(w === "an" ? [["Stand", "Angenommen"]] : []);
+      const erledigt = w === "fertig";
+      if (gruppe) { gruppenNotizSchicken({ op: "aendern", id, erledigt, felder }); break; }
+      notizenSpeichern(notizenListe().map((x) => x.id === id ? { ...x, erledigt, felder, geaendert: Date.now() } : x));
+      break;
+    }
+    case "notiz-eigentum": {
+      const n = notizFinden(id, gruppe);
+      if (!n) break;
+      // „Wer hat's" heißt bei Eigentum „Wo ist es" (Korgo hat es / Am Schiff).
+      const felder = notizFelder(n).map(([k, v]) => [k === "Wer hat's" ? "Wo ist es" : k, v]);
+      if (gruppe) {
+        gruppenNotizSchicken({ op: "aendern", id, thema: "Eigentum", felder });
+      } else {
+        // Eigentum gehört allen: eigene Beute wandert in die 👥 Notizen.
+        const eintrag = notizNormal({ ...n, thema: "Eigentum", felder, erledigt: false, geaendert: Date.now() });
+        if (notizenZuViel([...gruppenNotizen(), eintrag])) { notizVollMelden(true); break; }
+        gruppenNotizSchicken({ op: "neu", eintrag });
+        notizenSpeichern(notizenListe().filter((x) => x.id !== id));
+      }
+      // Gleich hinterher: sonst wäre die Beute einfach weg, ohne dass man sieht wohin.
+      App.notizFilter = "Eigentum";
+      notizSpeicherSchreiben("notizFilter", App.notizFilter);
+      notizAuf().add(notizKey({ id, gruppe: true }));
+      render();
+      break;
+    }
     case "notiz-haken": {
       const n = notizFinden(id, gruppe);
       if (!n) break;
