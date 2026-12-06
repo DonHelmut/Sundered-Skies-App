@@ -449,6 +449,10 @@ def _notiz_eintrag(e, i: int) -> Optional[dict]:
     # Reiter für dasselbe da.
     if thema.lower() == "nsc":
         thema = "Leute"
+    # Aufträge, Eigentum, Schiff sind seit 06.12.2026 feste Themen. Wer sie
+    # vorher selbst angelegt hatte („⚓ Schiff", „📜 Auftrag"), bekommt sie hier
+    # umbenannt - sonst stünden zwei Reiter für dasselbe da.
+    thema = FESTE_THEMEN.get(re.sub(r"^[\W_]+", "", thema).strip().lower(), thema)
     eintrag = {"id": nid, "text": text, "thema": thema, "erledigt": bool(e.get("erledigt"))}
     # Woher (z. B. SL-Nachricht, „📝 Merken") - damit dort „✓ In Notizen" steht.
     if isinstance(e.get("quelle"), str) and e["quelle"]:
@@ -467,6 +471,10 @@ def _notiz_eintrag(e, i: int) -> Optional[dict]:
     if felder:
         eintrag["felder"] = felder
     return eintrag
+
+
+FESTE_THEMEN = {"schiff": "Schiff", "aufträge": "Aufträge", "auftraege": "Aufträge", "auftrag": "Aufträge",
+                "eigentum": "Eigentum", "beute": "Beute"}
 
 
 def _notiz_felder(wert) -> list:

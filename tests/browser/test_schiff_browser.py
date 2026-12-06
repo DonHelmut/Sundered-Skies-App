@@ -58,7 +58,8 @@ def test_schiff_sl_und_handy(tisch):
         assert teil in text, teil
     assert h.js("() => document.querySelectorAll('.ls-karte .ls-pip').length") == 4
     assert h.js("() => document.querySelectorAll('.ls-karte .ls-pip.voll').length") == 2
-    assert not h.js("() => !!document.querySelector('.ls-karte button, .ls-karte input')")
+    # Werte stellt nur der SL ein. Die Knöpfe unter „Am Schiff" sind 👥 Notizen (eigentum.js).
+    assert not h.js("() => !!document.querySelector('.ls-karte button:not([data-act^=eig-]), .ls-karte input')")
     if BILDER:
         h.page.set_viewport_size({"width": 390, "height": 1700})
         h.js("() => window.scrollTo(0, document.querySelector('.ls-wrap').getBoundingClientRect().top + scrollY - 120)")
