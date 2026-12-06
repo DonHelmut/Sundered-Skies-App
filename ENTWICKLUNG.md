@@ -69,6 +69,7 @@ Kalle: „Gesammelte Fater als leuchtende Steine mit Herkunft." Mockups A/B/C in
   Herausnehmen). `faterSvg(px, ton)` malt die Farbe fest ins SVG (kein filter
   über dem atmenden Rauch).
 - Undo des SL lässt `faterSteine` stehen (wie `geld`).
+
 ## 2.0.46 (06.12.2026): KI-Anleitung für Kämpfe kürzer und eindeutiger
 
 Kalle: Prompt „Anleitung für die KI kopieren" (Bibliothek → Kämpfe → Aus Text
