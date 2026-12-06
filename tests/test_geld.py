@@ -254,3 +254,74 @@ def test_alte_lose_werden_still_verworfen(fresh_game, tmp_path):
     assert not g.geld_spieler(m, {"was": "bezahlen", "art": "los", "nenner": 1000, "anzahl": 1})
     g.apply({"type": "geld", "was": "geben", "ziele": ["char_mira"], "art": "los", "nenner": 10, "anzahl": 1})
     assert "lose" not in g.geld_fuer(mira["id"])["stand"]
+
+
+# --- Fater-Vitrine (Kalle 06.12.2026): jeder Stein mit Herkunft ---------------------
+
+def _steine(g, pid):
+    return g.geld_fuer(pid)["steine"]
+
+
+def test_fater_steine_tragen_herkunft_und_weg(fresh_game):
+    g = fresh_game
+    mira, korgo, m, k = _zwei(g)
+    _gib(g, "char_mira", "fater", 1, "Aus dem Wrack der Morgenröte")
+    _gib(g, "char_mira", "fater", 2, "Lohn von Vela")
+    st = _steine(g, mira["id"])
+    assert [s["herkunft"] for s in st] == ["Aus dem Wrack der Morgenröte", "Lohn von Vela", "Lohn von Vela"]
+    assert all(s["von"] == "Spielleiter" and s["weg"] == ["Mira"] for s in st)
+    assert [s["ton"] for s in st] == [0, 1, 2]   # nebeneinander verschiedene Farben
+    wrack = st[0]["id"]
+    # Den angetippten Stein in die Kasse legen: Herkunft bleibt, Weg wächst.
+    assert g.geld_spieler(m, {"was": "einlegen", "art": "fater", "anzahl": 1, "steine": [wrack]})
+    assert [s["id"] for s in g.gruppenkasse["steine"]] == [wrack]
+    assert g.gruppenkasse["steine"][0]["weg"] == ["Mira", "Gruppenkasse"]
+    assert len(_steine(g, mira["id"])) == 2
+    # Korgo nimmt ihn heraus.
+    assert g.geld_spieler(k, {"was": "herausnehmen", "art": "fater", "anzahl": 1})
+    s = _steine(g, korgo["id"])[0]
+    assert s["id"] == wrack and s["herkunft"] == "Aus dem Wrack der Morgenröte"
+    assert s["weg"] == ["Mira", "Gruppenkasse", "Korgo"]
+    # Bezahlen mit einem bestimmten Stein.
+    vela = _steine(g, mira["id"])[0]["id"]
+    assert g.geld_spieler(m, {"was": "bezahlen", "art": "fater", "anzahl": 1, "steine": [vela]})
+    assert vela not in [x["id"] for x in _steine(g, mira["id"])]
+    assert _stand(g, mira["id"])["fater"] == len(_steine(g, mira["id"])) == 1
+    # SL zieht ab: ohne Wahl der neueste.
+    g.apply({"type": "geld", "was": "nehmen", "ziele": ["char_korgo"], "art": "fater", "anzahl": 1})
+    assert _steine(g, korgo["id"]) == []
+    # Spieler sieht die Steine anderer nicht, der SL schon.
+    _gib(g, "char_korgo", "fater", 1, "Geheim")
+    spieler = g.snapshot(fuer_spieler=True, player_id=mira["id"])
+    assert "Geheim" not in json.dumps(spieler)
+    assert g.snapshot()["geldAlle"]["char_korgo"]["steine"][0]["herkunft"] == "Geheim"
+
+
+def test_alter_stand_bekommt_steine_aus_dem_verlauf(fresh_game):
+    """Fater von vor der Vitrine: Herkunft aus den Fater-Buchungen holen."""
+    g = fresh_game
+    mira, korgo, m, k = _zwei(g)
+    _gib(g, "char_mira", "fater", 1, "Seelenschmiede")
+    _gib(g, "char_mira", "fater", 1)
+    r = next(r for r in g.roster if r["id"] == "char_mira")
+    r.pop("faterSteine")
+    st = _steine(g, mira["id"])
+    assert [s["herkunft"] for s in st] == ["Seelenschmiede", ""]
+    # Mehr gezählt als im Verlauf: Rest ohne Herkunft; nie mehr Steine als Fater.
+    r["geld"]["fater"] = 3
+    assert [s["herkunft"] for s in _steine(g, mira["id"])] == ["", "Seelenschmiede", ""]
+    r["geld"]["fater"] = 1
+    assert len(_steine(g, mira["id"])) == 1
+    assert G.steine("Unsinn", 0, []) == []
+    assert G.steine([{"id": "x", "herkunft": 5, "weg": "kaputt", "ts": "?"}], 1, [])[0] == \
+        {"id": "x", "herkunft": "5", "ts": 0, "von": "", "weg": [], "ton": 0}
+
+
+def test_kasse_steine_nach_neustart(fresh_game):
+    g = fresh_game
+    _zwei(g)
+    _gib(g, "gruppe", "fater", 1, "Vom Spielleiter")
+    assert g.gruppenkasse["steine"][0]["herkunft"] == ""
+    _gib(g, "gruppe", "fater", 1, "Beute aus der Festung")
+    neu = Game()
+    assert [s["herkunft"] for s in neu.gruppenkasse["steine"]] == ["", "Beute aus der Festung"]

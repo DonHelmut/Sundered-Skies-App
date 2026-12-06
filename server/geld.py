@@ -36,6 +36,7 @@ MAX_FUNKEN = 10 ** 13             # 1.000 Schicksal; bleibt in JS eine genaue Za
 MAX_VERLAUF = 200                 # Buchungen je Börse bzw. Kasse (älteste fallen raus)
 MAX_WOFUER = 80
 MUENZ_NAME_STANDARD = "Münzen"
+KASSE_NAME = "Gruppenkasse"
 
 
 def _ganz(x: Any, mn: int = 0, mx: int = MAX_BESTAND) -> Optional[int]:
@@ -97,7 +98,8 @@ def verlauf(roh: Any) -> list:
 def kasse(roh: Any) -> dict:
     """Gruppenkasse aus der Datei: {"stand": …, "verlauf": […]}."""
     roh = roh if isinstance(roh, dict) else {}
-    return {"stand": stand(roh.get("stand")), "verlauf": verlauf(roh.get("verlauf"))}
+    st, vl = stand(roh.get("stand")), verlauf(roh.get("verlauf"))
+    return {"stand": st, "verlauf": vl, "steine": steine(roh.get("steine"), st["fater"], vl, KASSE_NAME)}
 
 
 def bestand(s: dict, art: str) -> int:
@@ -177,3 +179,102 @@ def wechseln(s: dict, liste: list, a: dict, von_name: str, vonId: str = "") -> b
 def muenz_name(roh: Any) -> str:
     name = " ".join(str(roh or "").split())[:24]
     return name or MUENZ_NAME_STANDARD
+
+
+# --- Fater-Vitrine (Kalle 06.12.2026) ------------------------------------------
+# Jeder Fater ist ein eigener Stein mit Herkunft: woher er kam (was der SL beim
+# Geben unter „Woher?" schreibt), seit wann, von wem, und durch wessen Hände er
+# ging. Der Stand zählt weiter nur die Zahl („fater") - die Steine liegen
+# daneben in einer eigenen Liste, damit alles, was nur zählt (Verlauf, Wechseln,
+# Logbuch, alte Sicherungen), unverändert weiterläuft. Die Liste wird beim
+# Lesen immer auf genau so viele Steine gebracht, wie der Stand zählt.
+MAX_HERKUNFT = 80
+MAX_WEG = 12
+# Texte, die die App selbst in den Verlauf schreibt - keine echte Herkunft.
+_KEINE_HERKUNFT = ("Vom Spielleiter", "Aus der Gruppenkasse", "In die Gruppenkasse",
+                   "Eingelegt", "Herausgenommen", "Eingesteckt", "Bezahlt")
+
+
+def herkunft(roh: Any) -> str:
+    t = " ".join(str(roh or "").split())[:MAX_HERKUNFT]
+    return "" if t.startswith(_KEINE_HERKUNFT) else t
+
+
+TOENE = 6   # Aderfarben der Steine (web/static/geld.js FATER_TOENE)
+
+
+def neuer_stein(herk: str, von: str, bei: str, ton: int = 0) -> dict:
+    return {"id": uuid.uuid4().hex[:10], "herkunft": herkunft(herk), "ts": int(time.time() * 1000),
+            "von": (von or "")[:60], "weg": [bei[:60]] if bei else [], "ton": ton % TOENE}
+
+
+def naechster_ton(liste: list) -> int:
+    """Farbe für einen neuen Stein: die nach der des jüngsten - so glühen
+    nebeneinanderliegende Steine verschieden (Zufall gab oft dreimal Gold)."""
+    return (liste[-1]["ton"] + 1) % TOENE if liste else 0
+
+
+def _stein(roh: Any) -> Optional[dict]:
+    if not isinstance(roh, dict):
+        return None
+    sid = str(roh.get("id") or "")[:16]
+    if not sid:
+        return None
+    ts = _ganz(roh.get("ts"), 0, 10 ** 14) or 0
+    weg = [str(w)[:60] for w in roh.get("weg") or [] if isinstance(w, str) and w.strip()][-MAX_WEG:] \
+        if isinstance(roh.get("weg"), list) else []
+    return {"id": sid, "herkunft": herkunft(roh.get("herkunft")), "ts": ts,
+            "von": str(roh.get("von") or "")[:60], "weg": weg, "ton": (_ganz(roh.get("ton"), 0, TOENE - 1) or 0)}
+
+
+def steine(roh: Any, anzahl: int, verl: list, bei: str = "") -> list:
+    """Steinliste bereinigen und auf ``anzahl`` bringen. Fehlen Steine (alter
+    Stand von vor der Vitrine, Handbearbeitung), wird ihre Herkunft aus den
+    Fater-Buchungen im Verlauf geholt - die neuesten zuerst, denn die älteren
+    sind eher schon ausgegeben. Zu viele: die neuesten fallen weg."""
+    aus, ids = [], set()
+    for r in roh if isinstance(roh, list) else []:
+        s = _stein(r)
+        if s and s["id"] not in ids:
+            ids.add(s["id"])
+            aus.append(s)
+    fehlt = anzahl - len(aus)
+    if fehlt > 0:
+        quellen = []
+        for e in verl or []:
+            if isinstance(e, dict) and e.get("art") == "fater" and (_ganz(e.get("n"), 1) or 0) > 0:
+                quellen += [e] * min(int(e["n"]), anzahl)
+        quellen = [{}] * max(0, fehlt - len(quellen)) + quellen[-fehlt:]
+        nachgeholt = []
+        for i, e in enumerate(quellen):
+            s = neuer_stein(e.get("wofuer", ""), "Spielleiter" if e.get("vonId") == "sl" else e.get("von", ""), bei,
+                            len(aus) + i)
+            s["ts"] = _ganz(e.get("ts"), 0, 10 ** 14) or 0
+            nachgeholt.append(s)
+        aus = nachgeholt + aus
+    aus.sort(key=lambda s: s["ts"])
+    return aus[:max(0, anzahl)]
+
+
+def steine_nehmen(liste: list, n: int, wahl: Any = None) -> list:
+    """n Steine herausnehmen: erst die gewählten (IDs), dann die neuesten.
+    Gibt die entnommenen zurück (Liste wird geändert)."""
+    gewaehlt = [str(x) for x in wahl if isinstance(x, str)] if isinstance(wahl, list) else []
+    raus = []
+    for sid in gewaehlt:
+        s = next((x for x in liste if x["id"] == sid), None)
+        if s and len(raus) < n:
+            liste.remove(s)
+            raus.append(s)
+    while len(raus) < n and liste:
+        raus.append(liste.pop())
+    return raus
+
+
+def steine_ablegen(liste: list, neu: list, bei: str) -> None:
+    """Steine in eine andere Börse/Kasse legen; der neue Halter kommt an den Weg."""
+    for s in neu:
+        if bei and (not s["weg"] or s["weg"][-1] != bei):
+            s["weg"] = (s["weg"] + [bei[:60]])[-MAX_WEG:]
+        liste.append(s)
+    liste.sort(key=lambda s: s["ts"])
