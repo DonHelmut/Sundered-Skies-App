@@ -18,7 +18,7 @@ def test_schublade_auf_zu_und_anheften(tisch):
     # Standard: alles außer dem Kampf liegt als Knopf in der Leiste – auch
     # Zonen und Nachricht (fehlten in 2.0.41–2.0.43).
     knoepfe = sl.js("() => [...document.querySelectorAll('.sl-knopf')].map(b => b.dataset.sec)")
-    assert knoepfe == ["zones", "message", "geld", "schiff", "bibliothek", "connect", "aufnahme", "protokolle"]
+    assert knoepfe == ["zones", "message", "geld", "schiff", "karte", "bibliothek", "connect", "aufnahme", "protokolle"]
     links = sl.js("() => [...document.querySelectorAll('.sp1 > details.section')].map(d => d.dataset.sec)")
     assert links == []
     vorher = _kampf_box(sl)

@@ -1,4 +1,4 @@
-# 2.0.45 – Markierte Gruppe deutlich beim Auswählen und Ziehen
+# 2.0.49 – Himmelskarte mit Reiseroute
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
@@ -6,8 +6,7 @@
   für die Spieler. Bei jedem Release-PR neu schreiben.
 -->
 
-- Ausgewählte Figuren im Zonen-Board sind jetzt gefüllte blaue Plaketten mit Goldhaken statt nur einem dünnen Rand.
-- Leere Auswahl-Kreise erscheinen nur noch beim Drüberfahren – die gewählten stechen heraus.
-- Beim Ziehen in eine Zone färbt sich die Ziel-Bahn und zeigt „＋3"; alle Mitgehenden bleiben als gestrichelte Lücke stehen.
-- Am Mauszeiger hängt ein aufgefächerter Stapel aller Mitgehenden.
-- Eine Gruppe ohne Auswahl ziehen: die ganze Gruppe zeigt in ihrer Farbe, dass sie mitgeht.
+- Neu im Reiter „Gruppe": die Himmelskarte – gezeichnete Pergament-Karte mit der Reiseroute seit der Barriere, nummerierten Halten und unserem Luftschiff am jetzigen Ort.
+- Ort antippen: sein Steckbrief (Exportschlager, was man dort tun kann, Leute, Infos) kommt unten hoch, „Zur Notiz" springt in die Notizen.
+- Spielleiter: neuer Knopf „Karte" in der Seitenleiste. „Weiterreisen nach …" – vorhandenen Ort wählen oder neuen Namen tippen (wird gleich 👥 Orte-Notiz). Inseln liegen von selbst neben dem letzten Halt und lassen sich ziehen; ↶ nimmt den letzten Halt zurück.
+- Im 🎛 Spielmodus abschaltbar.

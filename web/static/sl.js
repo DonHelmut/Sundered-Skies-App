@@ -77,6 +77,7 @@ const PANEL_DA = {
   protokolle: () => funktionAn("aufnahme"),
   geld: () => funktionAn("geld"),
   schiff: () => funktionAn("schiff"),
+  karte: () => funktionAn("karte"),
 };
 function panelDa(k) { return !!PANEL_BAU[k] && (!PANEL_DA[k] || PANEL_DA[k]()); }
 const PANEL_BAU = {
@@ -94,6 +95,7 @@ const PANEL_BAU = {
   protokolle: () => panelDa("protokolle") ? renderProtokollPanel() : "",
   geld: () => panelDa("geld") ? renderGeldPanel() : "",
   schiff: () => panelDa("schiff") ? renderSchiffPanel() : "",
+  karte: () => panelDa("karte") ? renderKartePanel() : "",
 };
 // Seitenleiste (Kalle 04.12.2026, Variante B): Panels, die man im Spiel nur
 // ab und zu braucht, liegen als Messingknopf in einer schmalen Leiste links.
@@ -106,7 +108,7 @@ const PANEL_BAU = {
 const STANDARD_ANORDNUNG = {
   links: ["requests"],
   rechts: ["combat"],
-  leiste: ["zones", "message", "geld", "schiff", "bibliothek", "connect", "aufnahme", "protokolle"],
+  leiste: ["zones", "message", "geld", "schiff", "karte", "bibliothek", "connect", "aufnahme", "protokolle"],
   v: 2,
 };
 // Kampf & Initiative darf nie in die Leiste – der Kampf bleibt immer sichtbar.
@@ -185,6 +187,7 @@ const LEISTE_INFO = {
   message: ["mail", "Nachricht", "Nachricht · Bennies"],
   geld: ["coins", "Geld", "Geld"],
   schiff: ["luftschiff", "Schiff", "Unser Schiff"],
+  karte: ["map", "Karte", "Himmelskarte"],
   bibliothek: ["book-open", "Bibliothek", "Bibliothek"],
   connect: ["qr-code", "Beitritt", "Beitritt"],
   aufnahme: ["mic", "Aufnahme", "Aufnahme"],

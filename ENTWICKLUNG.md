@@ -49,6 +49,27 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.49 (06.12.2026): Himmelskarte mit Reiseroute (Variante A „Pergament")
+
+Kalle: Reiseroute der Gruppe auf einer Karte, Orte zum Antippen; Orte dynamisch
+hinzufügen. Varianten A Pergament / B Reise-Pfad / C Nachthimmel (Bilder in
+project-files `screenshots/himmelskarte-2026-12-06/`), A gewählt.
+- Ein Ort auf der Karte IST eine 👥 Gruppen-Notiz mit Thema „Orte" – die
+  Karte (`server/karte.py`, `data/karte.json`) speichert nur Lage
+  `{orte: {id: [x, y]}}` und Reihenfolge `route: [id, …]`. Notiz gelöscht =
+  Insel und Halt verschwinden beim Zeichnen (nicht in den Daten).
+- SL-Aktion `{"type": "karte", "op": reisen|zurueck|setzen|weg|neu}`. `neu`
+  legt eine Orte-Notiz an (von „Spielleiter", gleicher Name = vorhandene) und
+  reist hin. Neue Orte bekommen von selbst einen freien Platz neben dem letzten
+  Halt (`freier_platz`), `setzen` ohne x/y ebenso. Kein Undo-Ziel, keine
+  „erste Aktion" (dauerhaft wie das Schiff), mit Sicherung exportiert.
+- Client `web/static/karte.js`: SVG-Karte (Inseln aus der Notiz-ID gewürfelt,
+  immer gleich), Handy im Reiter „Gruppe" unter dem Schiff, Blatt mit Steckbrief
+  (`karteBogenHtml`, Zurück-Geste über `data-zurueck`), SL-Schublade „Karte"
+  mit Ziehen per Pointer-Events (erst beim Loslassen an den Server).
+  CSS-Präfix `hm-` (`hk-` ist die Handy-Kopfleiste!). 🎛 Funktion `karte`.
+- Tests: `tests/test_karte.py`, `tests/browser/test_karte_browser.py`.
+
 ## 2.0.45 (06.12.2026): Markierte Gruppe deutlich (Variante A „Lapis-Plakette")
 
 Kalle: markierte Gruppe muss deutlich erkennbar sein, beim Verschieben in einen
