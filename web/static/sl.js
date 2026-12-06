@@ -449,47 +449,87 @@ document.addEventListener("dragover", (e) => {
   if (d) window.scrollBy(0, Math.round(d / 2.5));
 });
 
+// Wer geht beim Ablegen mit? Eine gesammelte Auswahl schlägt alles; sonst
+// zieht eine Figur in eine ZONE ihre ganze Gruppe mit (group_move), in ein
+// Gruppenfeld aber nur sich selbst. Muss zur drop-Logik unten passen - sonst
+// zeigt das Board etwas anderes, als dann passiert.
+function ziehGefolge(id, ziel) {
+  if (App.auswahl.size && App.auswahl.has(id)) return { ids: [...App.auswahl], gruppe: null };
+  const c = (App.state.combatants || []).find((x) => x.id === id);
+  if (c && c.groupId && ziel && ziel.hasAttribute("data-zone")) {
+    const ids = App.state.combatants
+      .filter((x) => x.groupId === c.groupId && !(x.status && x.status.out) && !x.benched).map((x) => x.id);
+    if (!ids.includes(id)) ids.push(id);
+    return { ids, gruppe: c.groupId };
+  }
+  return { ids: [id], gruppe: null };
+}
+// Die Mitgehenden bleiben als gestrichelte Lücke stehen (Kalle 06.12.2026:
+// „deutlicher, dass es die Gruppe ist") - vorher verblassten sie nur, oder
+// bei einer Gruppe ohne Auswahl sogar nur die eine gezogene Figur.
+function gefolgeZeigen(g) {
+  const ids = new Set(g.ids);
+  document.querySelectorAll(".zones-target .zone-token[data-id]").forEach((x) => {
+    x.classList.toggle("geht-mit", ids.has(x.dataset.id));
+  });
+}
 document.addEventListener("dragstart", (e) => {
   const el = e.target.closest && e.target.closest("[data-drag-id]");
   if (!el) return;
   gezogeneId = el.dataset.dragId;
   el.classList.add("wird-gezogen");
-  // Gehört die Figur zur Strg-Auswahl, zeigen ALLE ausgewählten, dass sie
-  // mitgehen - sonst glaubt man, nur die eine wandert.
-  if (App.auswahl.has(gezogeneId)) {
-    document.querySelectorAll("[data-drag-id]").forEach((x) => {
-      if (App.auswahl.has(x.dataset.dragId)) x.classList.add("wird-gezogen");
-    });
-  }
   try { e.dataTransfer.setData("text/plain", gezogeneId); e.dataTransfer.effectAllowed = "move"; } catch { /* egal */ }
-  // Mehrere unterwegs: am Mauszeiger hängt ein Stapel mit der Zahl - sonst
-  // sieht man nur die eine Figur fliegen (Kalle 29.11.2026: „deutlicher").
-  const n = App.auswahl.has(gezogeneId) ? App.auswahl.size : 1;
-  if (n > 1 && e.dataTransfer && e.dataTransfer.setDragImage) {
+  // Zieh-Bild: die Mitgehenden als aufgefächerter Stapel blauer Plaketten
+  // (bzw. in Gruppenfarbe) mit Siegel - sonst fliegt sichtbar nur eine Figur.
+  // Ohne Auswahl steht beim Losziehen noch nicht fest, ob es in eine Zone
+  // (ganze Gruppe) oder ein Gruppenfeld (nur sie) geht; der Stapel zeigt den
+  // Zonenfall, den häufigeren. Das Feld darunter sagt dann die genaue Zahl.
+  const g = ziehGefolge(gezogeneId, { hasAttribute: (a) => a === "data-zone" });
+  const farbe = g.gruppe ? gruppenFarben()[g.gruppe] : null;
+  if (g.ids.length > 1 && e.dataTransfer && e.dataTransfer.setDragImage) {
     const geist = document.createElement("div");
-    geist.className = "zieh-geist";
-    geist.appendChild(el.cloneNode(true));
-    geist.insertAdjacentHTML("beforeend", `<span class="zg-n">${n}</span>`);
-    document.body.appendChild(geist);
-    e.dataTransfer.setDragImage(geist, 20, 20);
+    geist.className = "zieh-geist" + (farbe ? " grp" + farbe : "");
+    const vorne = [gezogeneId, ...g.ids.filter((x) => x !== gezogeneId)].slice(0, 3);
+    vorne.reverse().forEach((id, i, arr) => {
+      const t = document.querySelector(`.zones-target .zone-token[data-id="${CSS.escape(id)}"]`);
+      if (!t) return;
+      const k = t.cloneNode(true);
+      k.classList.remove("wird-gezogen", "geht-mit");
+      k.classList.add("zg-karte");
+      const tiefe = arr.length - 1 - i;            // 0 = vorderste
+      k.style.left = (6 + tiefe * 9) + "px";
+      k.style.top = (10 + tiefe * 9) + "px";
+      k.style.transform = `rotate(${tiefe * 4}deg)`;
+      geist.appendChild(k);
+    });
+    geist.insertAdjacentHTML("beforeend", `<span class="zg-n">${g.ids.length}</span>`);
+    // Ins Zonen-Panel hängen: dort gelten Schrift und dunkle Farben.
+    (el.closest("details.section") || document.body).appendChild(geist);
+    e.dataTransfer.setDragImage(geist, 30, 32);
     setTimeout(() => geist.remove(), 0);
   }
-  ziehZahl = n;
+  ziehZahl = g.ids.length;
   // Gruppenfelder groß machen - erst im nächsten Takt: ändert sich das
   // Layout noch IN dragstart, bricht Chrome das Ziehen gern sofort ab.
-  setTimeout(() => { if (gezogeneId) document.body.classList.add("figur-zieht"); }, 0);
+  setTimeout(() => {
+    if (!gezogeneId) return;
+    document.body.classList.add("figur-zieht");
+    gefolgeZeigen(g);
+  }, 0);
 });
 let ziehZahl = 1;
 
 function ablageMarkierungWeg() {
-  document.querySelectorAll(".ablage-aktiv").forEach((x) => { x.classList.remove("ablage-aktiv"); x.removeAttribute("data-plus"); });
+  document.querySelectorAll(".ablage-aktiv").forEach((x) => {
+    x.classList.remove("ablage-aktiv"); x.removeAttribute("data-plus"); x.style.removeProperty("--mz");
+  });
   document.querySelectorAll(".grp-leuchtet").forEach((x) => x.classList.remove("grp-leuchtet"));
 }
 
 document.addEventListener("dragend", () => {
   gezogeneId = null;
   document.body.classList.remove("figur-zieht");
-  document.querySelectorAll(".wird-gezogen").forEach((x) => x.classList.remove("wird-gezogen"));
+  document.querySelectorAll(".wird-gezogen, .geht-mit").forEach((x) => x.classList.remove("wird-gezogen", "geht-mit"));
   ablageMarkierungWeg();
 });
 
@@ -507,8 +547,17 @@ document.addEventListener("dragover", (e) => {
   if (!ziel.classList.contains("ablage-aktiv")) {
     ablageMarkierungWeg();
     ziel.classList.add("ablage-aktiv");
+    const g = ziehGefolge(gezogeneId, ziel);
+    ziehZahl = g.ids.length;
+    gefolgeZeigen(g);
+    // Zone: die Bahn färbt sich (bei einer Gruppe in deren Farbe) und trägt
+    // „＋3" - vorher zeigte sie beim Drüberziehen gar nichts.
+    if (ziel.hasAttribute("data-zone")) {
+      if (ziehZahl > 1) ziel.setAttribute("data-plus", `＋${ziehZahl}`);
+      const nr = g.gruppe ? gruppenFarben()[g.gruppe] : null;
+      if (nr) ziel.style.setProperty("--mz", `var(--grp${nr}-farbe)`);
     // Über einer Gruppe: „＋3" am Feld, und wer schon drin ist, leuchtet mit.
-    if (ziel.classList.contains("grp-ablage") && !ziel.hasAttribute("data-group-neu")) {
+    } else if (ziel.classList.contains("grp-ablage") && !ziel.hasAttribute("data-group-neu")) {
       const gid = ziel.dataset.group;
       ziel.setAttribute("data-plus", `${gid ? "＋" : "−"}${ziehZahl}`);
       if (gid) document.querySelectorAll(`.zone-token[data-grp="${CSS.escape(gid)}"]`).forEach((x) => x.classList.add("grp-leuchtet"));

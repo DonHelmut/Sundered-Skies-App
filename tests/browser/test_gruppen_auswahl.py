@@ -158,3 +158,80 @@ def test_ziehen_in_gruppe(tisch):
     assert not sl.js("() => document.body.classList.contains('figur-zieht')")
     assert sl.page.locator(".grp-leuchtet, .ablage-aktiv, [data-plus]").count() == 0
     assert sl.js("() => App.auswahl.size") == 0
+
+
+def _zone_ziehen(sl, figur, zone):
+    """Wie _ziehe, aber auf eine Zonen-Bahn statt ein Gruppenfeld."""
+    sl.js("""(f) => {
+      window._dt = new DataTransfer();
+      const t = [...document.querySelectorAll('.zones-target .zone-token')].find(t => t.textContent.includes(f));
+      t.dispatchEvent(new DragEvent('dragstart', {bubbles: true, cancelable: true, dataTransfer: window._dt}));
+    }""", figur)
+    sl.warte_bis("() => document.body.classList.contains('figur-zieht')")
+    sl.js("""(z) => {
+      const b = document.querySelector(`.zones-target .zone-band[data-zone="${z}"]`);
+      b.dispatchEvent(new DragEvent('dragover', {bubbles: true, cancelable: true, dataTransfer: window._dt}));
+    }""", zone)
+
+
+def _zone_loslassen(sl):
+    sl.js("""() => {
+      const b = document.querySelector('.zone-band.ablage-aktiv');
+      b.dispatchEvent(new DragEvent('drop', {bubbles: true, cancelable: true, dataTransfer: window._dt}));
+      document.dispatchEvent(new DragEvent('dragend', {bubbles: true}));
+    }""")
+
+
+def _mitgehend(sl):
+    return sorted(sl.js("() => [...document.querySelectorAll('.zones-target .zone-token.geht-mit .tname')].map(t => t.textContent)"))
+
+
+def test_gruppe_deutlich_markiert_und_gezogen(tisch):
+    """Kalle 06.12.2026: markierte Gruppe deutlich; beim Ziehen in eine Zone
+    sichtbar, dass die ganze Gruppe mitgeht (Variante A Lapis-Plakette)."""
+    from hilfe import KONTRAST_JS
+    sl = _tisch(tisch)
+    for n in ("Pirat 4", "Pirat 5", "Möwe"):
+        _token(sl, n).hover()
+        _token(sl, n).locator(".t-haken").click()
+        sl.page.wait_for_timeout(150)
+    sl.page.mouse.move(5, 5)
+    sl.page.wait_for_timeout(300)
+    # Gewählt = gefüllte Plakette, nicht nur ein Rand.
+    bg = sl.js("() => getComputedStyle([...document.querySelectorAll('.zone-token.ausgewaehlt')][0]).backgroundImage")
+    assert "gradient" in bg
+    # Nicht Gewählte zeigen ihren leeren Kreis nur beim Drüberfahren - sonst
+    # gehen die gewählten Haken im Kreise-Meer unter.
+    assert float(sl.js("() => getComputedStyle([...document.querySelectorAll('.zone-token:not(.ausgewaehlt)')][0].querySelector('.t-haken')).opacity")) < 0.1
+    funde = [f for f in sl.js(KONTRAST_JS, "details.section[data-sec=zones] .zones-target") if "Pirat" in str(f) or "Möwe" in str(f)]
+    assert not funde, funde
+    _bild(sl, "5_markiert.png")
+
+    # Auswahl in eine Zone ziehen: alle drei als Lücke, Bahn mit ＋3.
+    _zone_ziehen(sl, "Pirat 4", 3)
+    assert _mitgehend(sl) == ["Möwe", "Pirat 4", "Pirat 5"]
+    assert sl.js("() => document.querySelector('.zone-band.ablage-aktiv').getAttribute('data-plus')") == "＋3"
+    sl.page.wait_for_timeout(600)
+    _bild(sl, "6_auswahl_ziehen.png")
+    _zone_loslassen(sl)
+    sl.warte_bis("""() => ['Pirat 4','Pirat 5','Möwe'].every(n => App.state.combatants.find(c => c.name === n).zone === 3)""")
+    assert sl.page.locator(".geht-mit, .ablage-aktiv, [data-plus]").count() == 0
+
+    # Gruppe ohne Auswahl: in eine Zone geht die GANZE Gruppe mit (in ihrer Farbe) ...
+    _zone_ziehen(sl, "Pirat 1", 2)
+    assert _mitgehend(sl) == ["Pirat 1", "Pirat 2", "Pirat 3"]
+    assert sl.js("() => document.querySelector('.zone-band.ablage-aktiv').style.getPropertyValue('--mz')") != ""
+    sl.page.wait_for_timeout(600)
+    _bild(sl, "7_gruppe_ziehen.png")
+    # ... auf ein Gruppenfeld aber nur sie selbst (so verhält sich auch das Ablegen).
+    sl.js("""() => {
+      const f = [...document.querySelectorAll('.grp-ablage[data-group]')].find(x => x.textContent.includes('Wache'));
+      f.dispatchEvent(new DragEvent('dragover', {bubbles: true, cancelable: true, dataTransfer: window._dt}));
+    }""")
+    assert _mitgehend(sl) == ["Pirat 1"]
+    assert sl.js("() => document.querySelector('.grp-ablage.ablage-aktiv').getAttribute('data-plus')") == "＋1"
+    # zurück auf die Zone und ablegen: ganze Gruppe wandert.
+    sl.js("""() => document.querySelector('.zones-target .zone-band[data-zone="2"]').dispatchEvent(
+      new DragEvent('dragover', {bubbles: true, cancelable: true, dataTransfer: window._dt}))""")
+    _zone_loslassen(sl)
+    sl.warte_bis("""() => ['Pirat 1','Pirat 2','Pirat 3'].every(n => App.state.combatants.find(c => c.name === n).zone === 2)""")

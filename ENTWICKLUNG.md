@@ -49,6 +49,24 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.45 (06.12.2026): Markierte Gruppe deutlich (Variante A „Lapis-Plakette")
+
+Kalle: markierte Gruppe muss deutlich erkennbar sein, beim Verschieben in einen
+Bereich deutlicher, dass die Gruppe mitgeht. Varianten A/B/C (Bilder in
+project-files `screenshots/gruppe-deutlich-2026-12-06/`), A gebaut.
+- Gewählt = gefüllte Lapis-Plakette + Goldmünze mit Haken (`style.css`,
+  `.zones-target .zone-token.ausgewaehlt`, mit `!important`, weil die
+  dunklen SL-Skins spezifischer sind). Leere Kreise nur noch bei `:hover`.
+- Ziehen (`sl.js`): `ziehGefolge(id, ziel)` sagt, wer beim Ablegen mitgeht –
+  Auswahl; sonst bei Zone die ganze Gruppe (wie `group_move`), bei Gruppenfeld
+  nur die Figur. Muss zur drop-Logik passen. Mitgehende bekommen `.geht-mit`
+  (gestrichelte Lücke, Gruppenfarbe über `--gf`), Zonen-Bahn `.ablage-aktiv`
+  mit `--mz` und Siegel `data-plus`. Vorher hatte die Zonen-Bahn beim Ziehen
+  gar keine Markierung.
+- Zieh-Bild: Fächer aus bis zu 3 Plaketten + Zahl, im Zonen-Panel erzeugt
+  (dort gelten Schrift/Farben).
+- Test: `test_gruppen_auswahl.py::test_gruppe_deutlich_markiert_und_gezogen`.
+
 ## 2.0.44 (05.12.2026): Deckende Menüs und lesbare Formulare
 
 Kalle: ▾-Fenster „In den Kampf" in der Bibliothek fast durchsichtig, „Neuer
