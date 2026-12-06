@@ -49,7 +49,7 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
-## 06.12.2026: Fater-Vitrine – jeder Stein mit Herkunft (Variante A „Glasvitrine")
+## 2.0.48 (06.12.2026): Fater-Vitrine – jeder Stein mit Herkunft (Variante A „Glasvitrine")
 
 Kalle: „Gesammelte Fater als leuchtende Steine mit Herkunft." Mockups A/B/C in
 `screenshots/fater-vitrine-2026-12-06/` (Projektordner).
