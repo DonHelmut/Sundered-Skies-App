@@ -1805,12 +1805,15 @@ body.panel-zieht .grid2 .sp.leer::after {
 .auswahl-leiste .al-x:hover { border-color: color-mix(in srgb, var(--al-messing) 55%, transparent); background: rgba(255, 235, 190, 0.08); }
 
 /* Gewählte Figur: Lapisring um die Marke, Name in Lapis, zarte Tönung. */
-.zone-token.ausgewaehlt { outline: none; border-color: var(--auswahl);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--auswahl) 10%, var(--panel)), color-mix(in srgb, var(--auswahl) 18%, var(--panel)));
-  box-shadow: 0 0 0 1px var(--auswahl), 0 0 0 4px color-mix(in srgb, var(--auswahl) 22%, transparent), 0 4px 10px -4px color-mix(in srgb, var(--auswahl) 60%, transparent); }
-.zone-token.ausgewaehlt .tdisc { box-shadow: 0 0 0 2px var(--auswahl); }
-.zone-token.ausgewaehlt .tname { color: var(--lapis-tief); font-weight: 800; }
-body:not(.theme-pergament) .zone-token.ausgewaehlt .tname { color: var(--lapis-hell); }
+/* Gewählt = gefüllte Lapis-Plakette mit Goldrand (Kalle 06.12.2026: „muss
+   deutlich erkennbar sein") - vorher nur ein dünner blauer Rand, der neben
+   den roten/grünen Figurenrändern unterging. */
+.zones-target .zone-token.ausgewaehlt { outline: none; transform: translateY(-1px);
+  border-color: #e0b768 !important; color: #fff;
+  background: linear-gradient(180deg, var(--lapis-hell), var(--auswahl) 52%, #1e468f) !important;
+  box-shadow: 0 0 0 1.5px #c8994a, 0 0 0 5px color-mix(in srgb, var(--lapis-hell) 30%, transparent), 0 6px 14px -6px rgba(0, 0, 0, 0.8) !important; }
+.zones-target .zone-token.ausgewaehlt .tdisc { border-color: #f3dfa8; box-shadow: 0 0 0 1px #8a6420; }
+.zones-target .zone-token.ausgewaehlt .tname { color: #fff !important; font-weight: 800; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4); }
 
 /* Haken-Münze an jeder Figur (nur SL): beim Drüberfahren sichtbar, und
    sobald etwas gewählt ist, an allen. Klick darauf wählt statt Karte. */
@@ -1824,11 +1827,16 @@ body:not(.theme-pergament) .zone-token.ausgewaehlt .tname { color: var(--lapis-h
 .zone-token .t-haken::after { content: ""; position: absolute; inset: 4px; background: transparent;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6.4l2.4 2.4 5.2-5.6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6.4l2.4 2.4 5.2-5.6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
-.zone-token:hover .t-haken, .zones-target.waehlt .zone-token .t-haken { opacity: 1; transform: none; }
+.zone-token:hover .t-haken { opacity: 1; transform: none; }
 .zone-token .t-haken:hover::after { background: color-mix(in srgb, var(--auswahl) 55%, transparent); }
-.zone-token.ausgewaehlt .t-haken, .zone-token.lasso-drin .t-haken { opacity: 1; transform: none;
+.zone-token.lasso-drin .t-haken { opacity: 1; transform: none;
   background: radial-gradient(circle at 35% 30%, var(--lapis-hell), var(--auswahl) 55%, var(--lapis-tief)); }
-.zone-token.ausgewaehlt .t-haken::after, .zone-token.lasso-drin .t-haken::after { background: #fff; }
+.zone-token.lasso-drin .t-haken::after { background: #fff; }
+/* Gewählt: Goldmünze mit Lapis-Haken auf der blauen Plakette. */
+.zone-token.ausgewaehlt .t-haken { opacity: 1; transform: none; width: 23px; height: 23px; left: -9px; top: -9px;
+  background: radial-gradient(circle at 35% 30%, #fff6d8, #e8c56e 55%, #a87a2c);
+  box-shadow: 0 0 0 1.5px #6e4a14, 0 2px 5px rgba(0, 0, 0, 0.45); }
+.zone-token.ausgewaehlt .t-haken::after { background: var(--lapis-tief); }
 @media (hover: none) { .zone-token .t-haken { opacity: 0.9; transform: none; } }
 
 /* Lasso: feiner Lapisrahmen mit Eckwinkeln, wie ein Zuschnitt. */
@@ -1881,13 +1889,41 @@ body.figur-zieht .grp-ablage.ablage-aktiv .muted { color: rgba(255, 255, 255, 0.
   box-shadow: 0 0 0 2px var(--messing, #b8893c), 0 3px 6px rgba(0, 0, 0, 0.4); }
 .zone-token.grp-leuchtet { border-color: var(--gf, var(--accent2));
   box-shadow: 0 0 0 2px var(--gf, var(--accent2)), 0 0 0 5px color-mix(in srgb, var(--gf, var(--accent2)) 25%, transparent); }
+/* Ziehen (Kalle 06.12.2026: „deutlicher, dass es die Gruppe ist"): Wer
+   mitgeht, bleibt als gestrichelte Lücke stehen - in Lapis bei einer Auswahl,
+   in Gruppenfarbe bei einer Gruppe. Vorher verblasste nur die eine Figur. */
+:root { --grp1-farbe: #e2703a; --grp2-farbe: #4aa3df; --grp3-farbe: #7cbf5a;
+  --grp4-farbe: #c46bd4; --grp5-farbe: #d9b23c; --grp6-farbe: #56c8bd; }
 body.figur-zieht .zone-token.wird-gezogen { opacity: 0.3; }
-/* Zieh-Bild bei mehreren: Figur auf einem kleinen Stapel, Siegel mit der Zahl. */
-.zieh-geist { position: fixed; left: -1000px; top: -1000px; padding: 12px 14px 10px 6px; display: inline-flex; }
-.zieh-geist .zone-token { background: var(--panel);
-  box-shadow: 4px 4px 0 -1px var(--panel2), 4px 4px 0 0 var(--line), 8px 8px 0 -1px var(--panel2), 8px 8px 0 0 var(--line), 0 12px 20px -6px rgba(0, 0, 0, 0.45); }
-.zieh-geist .zone-token .t-haken { display: none; }
-.zieh-geist .zg-n { position: absolute; right: 0; top: 0; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 999px;
+body.figur-zieht .zone-token.geht-mit { --mz: var(--auswahl); opacity: 1; transform: none;
+  background: transparent !important; box-shadow: none !important; border: 1.5px dashed var(--mz) !important; }
+body.figur-zieht .zone-token.geht-mit.grp:not(.ausgewaehlt) { --mz: var(--gf, var(--auswahl)); }
+body.figur-zieht .zone-token.geht-mit > * { opacity: 0.28; }
+body.figur-zieht .zone-token.geht-mit .t-haken { display: none; }
+body.figur-zieht .zone-token.geht-mit::before { display: none; }
+/* Ziel-Zone unter der Maus: Bahn füllt sich, Siegel „＋3" am rechten Rand. */
+/* !important: die Skin-Regeln für Bahnen (dunkles SL-Panel) sind spezifischer. */
+.zone-band[data-zone].ablage-aktiv { --mz: var(--auswahl); position: relative; opacity: 1; outline: none; min-height: 50px !important; border: 2px solid var(--mz) !important;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--mz) 45%, transparent), color-mix(in srgb, var(--mz) 18%, transparent)) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3), 0 0 0 4px color-mix(in srgb, var(--mz) 18%, transparent); }
+.zone-band[data-zone].ablage-aktiv .zb-name { color: #fff; }
+body.theme-pergament .zones-target .zone-band[data-zone].ablage-aktiv .zb-name { color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5); }
+.zone-band[data-zone][data-plus]::after { content: attr(data-plus); position: absolute; right: -12px; top: 50%; margin-top: -15px;
+  min-width: 30px; height: 30px; padding: 0 8px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+  color: #fff; font: 700 1rem/1 var(--schrift, Georgia, serif);
+  background: radial-gradient(circle at 35% 30%, var(--lapis-hell), var(--auswahl) 55%, var(--lapis-tief));
+  box-shadow: 0 0 0 2px var(--messing, #c8994a), 0 3px 6px rgba(0, 0, 0, 0.4); }
+/* Zieh-Bild bei mehreren: aufgefächerter Stapel Plaketten, Siegel mit Zahl. */
+.zieh-geist { position: fixed; left: -1000px; top: -1000px; width: 200px; height: 80px; --mzf: var(--auswahl); }
+.zieh-geist.grp1, .zieh-geist.grp2, .zieh-geist.grp3, .zieh-geist.grp4, .zieh-geist.grp5, .zieh-geist.grp6 { --mzf: var(--gf); border: 0; }
+.zieh-geist .zone-token.zg-karte { position: absolute; width: max-content; white-space: nowrap; transform-origin: 15% 120%; transition: none;
+  border-color: #e0b768 !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--mzf) 72%, #fff), var(--mzf) 52%, color-mix(in srgb, var(--mzf) 62%, #000)) !important;
+  box-shadow: 0 0 0 1.5px #c8994a, 0 6px 12px -4px rgba(0, 0, 0, 0.6) !important; }
+.zieh-geist .zone-token.zg-karte .tname { color: #fff !important; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4); }
+.zieh-geist .zone-token.zg-karte .tdisc { border-color: #f3dfa8; }
+.zieh-geist .zone-token .t-haken, .zieh-geist .zone-token::before { display: none; }
+.zieh-geist .zg-n { position: absolute; left: 112px; top: 2px; z-index: 5; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 999px;
   display: inline-flex; align-items: center; justify-content: center; color: #fff;
   font: 700 0.95rem/1 var(--schrift, Georgia, serif);
   background: radial-gradient(circle at 35% 30%, var(--lapis-hell), var(--auswahl) 55%, var(--lapis-tief));
