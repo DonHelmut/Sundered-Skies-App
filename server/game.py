@@ -707,7 +707,7 @@ class Game:
         # seitdem gespeichert hatte, war still weg (Stresstest 04.11.2026).
         # Geld genauso: jede Buchung steht im Verlauf, ein ↶ des SL soll sie
         # nicht still wegnehmen (Fehlbuchung = Gegenbuchung).
-        spieler_felder = ("notizen", "bogen", "rueckseite", "geld", "geldVerlauf", "steckbrief")
+        spieler_felder = ("notizen", "bogen", "rueckseite", "geld", "geldVerlauf", "faterSteine", "steckbrief")
         eigen_roster = {r.get("id"): {f: r[f] for f in spieler_felder if f in r}
                         for r in self.roster if isinstance(r, dict)}
         eigen_figur = {c.get("id"): {f: c[f] for f in ("bogen", "rueckseite") if f in c}
@@ -1320,7 +1320,7 @@ class Game:
             # Auch nicht an den SL: am Handy steht „nur du siehst das".
             # Geld ebenso: die eigene Börse kommt einzeln als „meinGeld", die
             # Börsen aller sieht nur der SL („geldAlle").
-            "roster": [{k: v for k, v in r.items() if k not in ("notizen", "geld", "geldVerlauf")} for r in self.roster],
+            "roster": [{k: v for k, v in r.items() if k not in ("notizen", "geld", "geldVerlauf", "faterSteine")} for r in self.roster],
             "meineNotizen": self.notizen_fuer(player_id) if fuer_spieler else [],
             "meinGeld": self.geld_fuer(player_id) if fuer_spieler else None,
             "geldAlle": {} if fuer_spieler else {r["id"]: self._geld_von(r) for r in self.roster if isinstance(r, dict) and r.get("id")},
@@ -1510,7 +1510,7 @@ class Game:
             "image": a.get("image", (prev or {}).get("image")),
         }
         # Gemerkte Bennies und den Charakterbogen der Spieler ebenso.
-        for feld in ("bennies", "bogen", "rueckseite", "notizen", "geld", "geldVerlauf", "steckbrief"):
+        for feld in ("bennies", "bogen", "rueckseite", "notizen", "geld", "geldVerlauf", "faterSteine", "steckbrief"):
             if prev and feld in prev:
                 entry[feld] = prev[feld]
         for i, r in enumerate(self.roster):
@@ -2972,7 +2972,9 @@ class Game:
     @staticmethod
     def _geld_von(char: Optional[dict]) -> dict:
         char = char or {}
-        return {"stand": geld.stand(char.get("geld")), "verlauf": geld.verlauf(char.get("geldVerlauf"))}
+        st, vl = geld.stand(char.get("geld")), geld.verlauf(char.get("geldVerlauf"))
+        return {"stand": st, "verlauf": vl,
+                "steine": geld.steine(char.get("faterSteine"), st["fater"], vl, char.get("name", ""))}
 
     def _char_von_figur(self, cid: Optional[str]) -> Optional[dict]:
         c = self._combatant(cid) if cid else None
@@ -2990,6 +2992,21 @@ class Game:
         char["geld"] = geld.stand(char.get("geld"))
         char["geldVerlauf"] = geld.verlauf(char.get("geldVerlauf"))
         return char["geld"], char["geldVerlauf"]
+
+    def _steine(self, char: Optional[dict]) -> list:
+        """Fater-Steine eines Charakters bzw. (None) der Gruppenkasse zum
+        Ändern - auf den Stand gebracht (siehe geld.steine)."""
+        if char is None:
+            k = self.gruppenkasse
+            k["steine"] = geld.steine(k.get("steine"), k["stand"]["fater"], k["verlauf"], geld.KASSE_NAME)
+            return k["steine"]
+        # _boerse NICHT erneut aufrufen: es legt neue Objekte an, und die
+        # Aufrufer buchen gerade auf den alten (die Buchung wäre still weg).
+        if not isinstance(char.get("geld"), dict) or not isinstance(char.get("geldVerlauf"), list):
+            self._boerse(char)
+        st, vl = geld.stand(char["geld"]), char["geldVerlauf"]
+        char["faterSteine"] = geld.steine(char.get("faterSteine"), st["fater"], vl, char.get("name", ""))
+        return char["faterSteine"]
 
     def geld_spieler(self, cid: Optional[str], a: dict) -> bool:
         """Handy bucht in der eigenen Börse bzw. mit der Gruppenkasse.
@@ -3025,10 +3042,17 @@ class Game:
         name, cid_char = char.get("name", ""), char.get("id", "")
         kasse_s, kasse_v = self.gruppenkasse["stand"], self.gruppenkasse["verlauf"]
         eigen_s, eigen_v = self._boerse(char)
+        # Fater: welche Steine? Das Handy schickt die IDs des angetippten
+        # Steins mit (Vitrine); ohne Wahl gehen die zuletzt dazugekommenen.
+        fater, wahl = art == "fater", a.get("steine")
+        if fater:
+            eigen_st, kasse_st = self._steine(char), self._steine(None)
         if was == "bezahlen":
             if not geld.geht(eigen_s, art, -n):
                 return False
             geld.buchen(eigen_s, eigen_v, art, -n, name, text, cid_char)
+            if fater:
+                geld.steine_nehmen(eigen_st, n, wahl)
             self.save_roster()
             return True
         if was in ("einlegen", "herausnehmen"):
@@ -3039,6 +3063,10 @@ class Game:
                         text or ("Aus der Gruppenkasse" if d > 0 else "In die Gruppenkasse"), cid_char)
             geld.buchen(kasse_s, kasse_v, art, -d, name,
                         text or ("Herausgenommen" if d > 0 else "Eingelegt"), cid_char)
+            if fater and d > 0:
+                geld.steine_ablegen(eigen_st, geld.steine_nehmen(kasse_st, n, wahl), name)
+            elif fater:
+                geld.steine_ablegen(kasse_st, geld.steine_nehmen(eigen_st, n, wahl), geld.KASSE_NAME)
             self.save_roster()
             self.save_gruppenkasse()
             return True
@@ -3046,6 +3074,8 @@ class Game:
             if not geld.geht(kasse_s, art, -n):
                 return False
             geld.buchen(kasse_s, kasse_v, art, -n, name, text, cid_char)
+            if fater:
+                geld.steine_nehmen(kasse_st, n, wahl)
             self.save_gruppenkasse()
             return True
         return False
@@ -3060,20 +3090,33 @@ class Game:
             return False
         art, n = p
         d = n if a["was"] == "geben" else -n
-        konten = []
+        konten, halter = [], []
         for z in dict.fromkeys(ziele):
             if z == "gruppe":
                 konten.append((self.gruppenkasse["stand"], self.gruppenkasse["verlauf"]))
+                halter.append(None)
                 continue
             char = next((r for r in self.roster if isinstance(r, dict) and r.get("id") == z), None)
             if char is None:
                 return False
             konten.append(self._boerse(char))
+            halter.append(char)
         if not all(geld.geht(st, art, d) for st, _ in konten):
             return False
         text = geld.wofuer(a) or ("Vom Spielleiter" if d > 0 else "Vom Spielleiter abgezogen")
-        for st, vl in konten:
+        for (st, vl), wer in zip(konten, halter):
+            # Fater: Steine VOR der Buchung holen - sonst würden sie aus der
+            # neuen Verlaufszeile „nachgeholt" und dann doppelt angelegt.
+            liste = self._steine(wer) if art == "fater" else None
             geld.buchen(st, vl, art, d, "Spielleiter", text, "sl")
+            if liste is None:
+                continue
+            bei = geld.KASSE_NAME if wer is None else wer.get("name", "")
+            if d > 0:
+                for _ in range(d):
+                    liste.append(geld.neuer_stein(text, "Spielleiter", bei, geld.naechster_ton(liste)))
+            else:
+                geld.steine_nehmen(liste, -d, a.get("steine"))
         self.save_roster()
         if "gruppe" in ziele:
             self.save_gruppenkasse()

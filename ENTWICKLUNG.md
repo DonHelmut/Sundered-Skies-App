@@ -49,6 +49,27 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 06.12.2026: Fater-Vitrine – jeder Stein mit Herkunft (Variante A „Glasvitrine")
+
+Kalle: „Gesammelte Fater als leuchtende Steine mit Herkunft." Mockups A/B/C in
+`screenshots/fater-vitrine-2026-12-06/` (Projektordner).
+
+- **Server** (`server/geld.py`): Jeder Fater ist ein Stein `{id, herkunft, ts,
+  von, weg, ton}`. Der Stand zählt weiter nur `fater`; die Steine liegen am
+  Charakter (`faterSteine`) bzw. in der Kasse (`gruppenkasse.steine`). `steine()`
+  bringt die Liste beim Lesen immer auf die Zahl im Stand – alte Stände holen
+  die Herkunft aus den Fater-Buchungen im Verlauf. Herkunft = „Woher?" des SL
+  beim Geben (App-eigene Texte wie „Vom Spielleiter" zählen nicht). Einlegen/
+  Herausnehmen schiebt den Stein mit, der Weg wächst („Korgo → Kasse").
+  Handy schickt `steine: [id]` mit; ohne Wahl geht der jüngste. `ton` = Aderfarbe,
+  der Server vergibt sie reihum, damit Nachbarn verschieden glühen.
+- **Handy** (`geld.js`): Vitrine statt Fater-Zeile (ab 1 Fater), je 3 Steine
+  ein Regalboden unter Spotlicht, Messingschild mit Herkunft + Datum. Stein
+  antippen → dunkles Blatt (Seit/Von/Weg, Bezahlen / In die Kasse bzw.
+  Herausnehmen). `faterSvg(px, ton)` malt die Farbe fest ins SVG (kein filter
+  über dem atmenden Rauch).
+- Undo des SL lässt `faterSteine` stehen (wie `geld`).
+
 ## 2.0.45 (06.12.2026): Markierte Gruppe deutlich (Variante A „Lapis-Plakette")
 
 Kalle: markierte Gruppe muss deutlich erkennbar sein, beim Verschieben in einen
