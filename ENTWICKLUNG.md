@@ -69,6 +69,15 @@ Kalle: „Gesammelte Fater als leuchtende Steine mit Herkunft." Mockups A/B/C in
   Herausnehmen). `faterSvg(px, ton)` malt die Farbe fest ins SVG (kein filter
   über dem atmenden Rauch).
 - Undo des SL lässt `faterSteine` stehen (wie `geld`).
+## 2.0.46 (06.12.2026): KI-Anleitung für Kämpfe kürzer und eindeutiger
+
+Kalle: Prompt „Anleitung für die KI kopieren" (Bibliothek → Kämpfe → Aus Text
+einfügen) kürzer und eindeutiger. `kampf_import.anleitung()` neu: Pflicht nur
+KAMPF/GEGNER/ANZAHL, Zusatzfelder je eine eigene Zeile mit festen Werten
+(`ZONE: Nahkampf | Nahbereich | …`, `VERDECKT: ja`), „kein Fett, kein
+Codeblock", „Nichts erfinden". Vorher standen WILDCARD/PARADE/… mit „·" in
+einer Zeile – KIs schrieben sie so zusammen. Leser unverändert (gnädig).
+Szenen-Idee (Kacheln/Schublade/Abendplan) verworfen: Kämpfe vorbereiten reicht.
 
 ## 2.0.45 (06.12.2026): Markierte Gruppe deutlich (Variante A „Lapis-Plakette")
 

@@ -321,21 +321,25 @@ def anleitung(talente: dict) -> str:
     """Text für die KI: einmal kopieren, in Gemini einfügen (oder als „Gem"
     speichern), dann nur noch den Kampf beschreiben."""
     namen = ", ".join(m.get("label", k) for k, m in talente.items())
-    return f"""Du hilfst mir, Kämpfe für Savage Worlds (Sundered Skies) vorzubereiten. Ich sage dir kurz, was passiert (z. B. „Kampf: Überfall der Wolkenpiraten, Gegner Wolkenpirat, Anzahl 4"). Du antwortest NUR mit diesem Textblock – ohne Einleitung, ohne Erklärung danach:
+    # Kürzer und eindeutiger (Kalle 06.12.2026): jedes Feld eine eigene Zeile
+    # mit festen Werten statt „ja/nein · …" in einer Zeile - sonst schrieb die
+    # KI Felder zusammen oder erfand Werte, die keiner genannt hatte.
+    return f"""Du schreibst Kämpfe für meine Initiative-App (Savage Worlds, Sundered Skies). Antworte NUR mit dem Block – keine Einleitung, kein Fett, kein Codeblock.
 
-KAMPF: <Name des Kampfes>
+KAMPF: <Name>
 GEGNER: <Name>
-ANZAHL: <Zahl>
-ZONE: <Nahkampf, Nahbereich, Fernbereich oder Weitbereich – nur wenn ich es sage>
+ANZAHL: <Zahl, sonst 1>
 
-Regeln:
-- Für jede Gegnersorte ein eigener GEGNER-Block. Verbündete mit VERBÜNDETER: statt GEGNER:.
-- Erfinde nichts dazu. Nur wenn ich es ausdrücklich nenne, kommen diese Zeilen in den Block:
-  NOTIZ: <Hinweis für den Spielleiter> (gehört unter KAMPF)
-  WILDCARD: ja/nein · PARADE: <Zahl> · ROBUSTHEIT: <Zahl inkl. Panzer> (<Panzer>) · VERDECKT: ja/nein
-  TALENTE: <nur aus: {namen}>
-  WERTE: <Attribute, Fertigkeiten, Angriffe – Savage Worlds auf Deutsch>
-- Fehlt die Anzahl, schreib ANZAHL: 1.
-- Mehrere Kämpfe: jeden mit einer eigenen KAMPF-Zeile beginnen.
+Jede Gegnersorte ein eigener GEGNER-Block. Verbündete als VERBÜNDETER: <Name>. Mehrere Kämpfe: jeder beginnt mit KAMPF.
 
-Steht unter dieser Anleitung schon ein Kampf, leg gleich los. Sonst antworte nur „Bereit." und warte."""
+Nur wenn ich es nenne, als eigene Zeile darunter:
+NOTIZ: <Hinweis für mich, unter KAMPF>
+ZONE: Nahkampf | Nahbereich | Fernbereich | Weitbereich
+VERDECKT: ja
+WILDCARD: ja
+PARADE: <Zahl>
+ROBUSTHEIT: <Zahl mit Panzer> (<Panzer>)
+TALENTE: <nur aus: {namen}>
+WERTE: <Attribute, Fertigkeiten, Angriffe>
+
+Nichts erfinden. Kommt kein Kampf mit, antworte nur „Bereit.“"""
