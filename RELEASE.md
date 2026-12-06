@@ -1,4 +1,4 @@
-# 2.0.46 – Notizen: Aufträge, Beute, Eigentum, Schiff + Truhe im Gruppe-Reiter
+# 2.0.47 – Notizen: Aufträge, Beute, Eigentum, Schiff + Truhe im Gruppe-Reiter
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release

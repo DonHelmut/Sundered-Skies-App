@@ -49,7 +49,7 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
-## 2.0.46 (06.12.2026): Notizen-Themen Aufträge/Beute/Eigentum/Schiff + Truhe (Variante B + Brett aus C)
+## 2.0.47 (06.12.2026): Notizen-Themen Aufträge/Beute/Eigentum/Schiff + Truhe (Variante B + Brett aus C)
 
 Kalle wollte Notizen-Kategorien Schiff, Aufträge, Beute und „unser Eigentum".
 Varianten A/B/C (Bilder in project-files `screenshots/notizen-eigentum-2026-12-06/`),
