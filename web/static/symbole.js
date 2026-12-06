@@ -100,6 +100,7 @@ const SYMBOL_PFADE = {
   // Eigene Form im Lucide-Strich - vorher Lucides „annoyed"-Gesicht, das las
   // sich eher als „genervt".
   // Seitenleiste des SL (04.12.2026): Geld, Luftschiff, Beitritt.
+  "truhe": "<path d=\"M4 10V8a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2\"/> <rect x=\"3\" y=\"10\" width=\"18\" height=\"10\" rx=\"1.5\"/> <path d=\"M3 13h18\"/> <rect x=\"10.5\" y=\"11.5\" width=\"3\" height=\"3.5\" rx=\".6\"/>",
   "coins": "<circle cx=\"8\" cy=\"8\" r=\"6\"/> <path d=\"M18.09 10.37A6 6 0 1 1 10.34 18\"/> <path d=\"M7 6h1v4\"/> <path d=\"m16.71 13.88.7.71-2.82 2.82\"/>",
   "luftschiff": "<path d=\"M3.5 9.5c0-2.6 4-4.5 9-4.5s8 1.9 8 4.5-3 4.5-8 4.5-9-1.9-9-4.5z\"/> <path d=\"M3.5 9.5h17\"/> <path d=\"M20.5 9.5 23 7v5z\"/> <path d=\"M10 14l.5 3h4l.5-3\"/> <path d=\"M9.5 17h6\"/>",
   "qr-code": "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/> <rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/> <rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/> <path d=\"M14 14h3v3h-3zM21 14v.01M14 21h.01M17.5 21H21v-3.5\"/>",
