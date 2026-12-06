@@ -5434,6 +5434,62 @@ body.theme-pergament.sl-ansicht .grid2 > .sp > details.section .panel {
   border: 1px solid rgba(232, 198, 116, 0.32); border-radius: 10px;
   box-shadow: inset 0 1px 0 rgba(255, 230, 180, 0.06); }
 
+/* --- Fater-Vitrine (Kalle 06.12.2026, Variante A) -------------------------------
+   Glas mit violettem Samt-Dunkel, Spotlicht je Stein, Messingsockel und
+   Messingschild mit der Herkunft. Alles feste Verläufe - nichts animiert außer
+   dem Rauch im Stein (opacity/transform). In der Truhe statt der Fater-Zeile. */
+.g-vitrine { padding: 8px 0 12px; position: relative; }
+.g-vitrine::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(226,194,125,.45), transparent); }
+.g-vit-kopf { display: flex; justify-content: center; align-items: baseline; gap: 10px; padding: 6px 0 10px; }
+.g-vit-kopf b { font: 700 1.6rem/1 Georgia, serif; color: #f8e9c6; font-variant-numeric: lining-nums tabular-nums; }
+.g-vit-kopf span { font: 600 .85rem/1 Georgia, serif; letter-spacing: .32em; text-transform: uppercase; color: #e2c27d; }
+.g-vit-glas { position: relative; border-radius: 12px; overflow: hidden; margin: 0 -4px;
+  background: radial-gradient(120% 90% at 50% 0%, #2a1d3e 0%, #150d20 45%, #0a0610 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,240,210,.18), inset 0 -30px 40px rgba(0,0,0,.6); }
+.g-vit-glas + .g-vit-glas { margin-top: 8px; }
+/* Spiegelung auf dem Glas */
+.g-vit-glas::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 20%, rgba(255,255,255,.07) 24%, rgba(255,255,255,.02) 34%, transparent 36%, transparent 70%, rgba(255,255,255,.05) 72%, transparent 76%); }
+.g-vit-boden { display: flex; justify-content: center; position: relative; padding: 4px 4px 0;
+  background: linear-gradient(180deg, transparent 128px, #3b1220 128px, #24080f 100%); }
+.g-vit-boden::before { content: ""; position: absolute; left: 0; right: 0; top: 128px; height: 3px;
+  background: linear-gradient(90deg, #6d4a1c, #e9c57a, #6d4a1c); opacity: .8; }
+.g-vit-fach { all: unset; box-sizing: border-box; position: relative; flex: 0 0 33.333%; display: flex; flex-direction: column;
+  align-items: center; padding: 14px 3px 12px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.g-vit-fach:focus-visible { outline: 2px solid #e9c57a; outline-offset: -4px; border-radius: 10px; }
+.g-vit-licht { position: absolute; top: -4px; left: 50%; width: 92px; height: 124px; transform: translateX(-50%); pointer-events: none;
+  background: radial-gradient(50% 100% at 50% 0%, rgba(255,236,190,.28), transparent 70%); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); }
+.g-vit-stein { display: grid; place-items: center; height: 84px; transition: transform .14s ease; }
+.g-vit-fach:active .g-vit-stein { transform: scale(.94) !important; }
+.g-vit-sockel { width: 54px; height: 10px; margin-top: -2px; border-radius: 50%; background: radial-gradient(#e3bf72, #7a5420 70%);
+  box-shadow: 0 4px 8px rgba(0,0,0,.6); }
+.g-vit-schild { flex: 1; margin-top: 16px; width: 94%; box-sizing: border-box; padding: 6px 5px 5px; border-radius: 4px; text-align: center;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 3px;
+  background: linear-gradient(180deg, #f1d38d, #b98b3e); box-shadow: inset 0 0 0 1px rgba(255,250,230,.6), 0 2px 4px rgba(0,0,0,.5); color: #3b2508; }
+.g-vit-schild b { display: block; font: 700 .76rem/1.18 Georgia, serif; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.g-vit-schild small { font: 600 .68rem/1 Georgia, serif; color: #5a3d12; min-height: .68rem; }
+.g-kasse .g-vit-glas { background: radial-gradient(120% 90% at 50% 0%, #1d3e3a 0%, #0d201e 45%, #061010 100%); }
+
+/* Ein Stein groß: dunkles Blatt, sonst glüht nichts. */
+.g-stein-blatt { text-align: center; color: #f6e6c2;
+  background: radial-gradient(120% 60% at 50% 0%, #2c1f3f 0%, #170e22 55%, #0b0711 100%);
+  box-shadow: inset 0 1px 0 rgba(226,194,125,.6), 0 -10px 40px rgba(0,0,0,.5); }
+.g-stein-blatt .g-griff { background: rgba(226,194,125,.5); }
+.g-stein-blatt .g-x { position: absolute; z-index: 2; right: 14px; top: 14px; background: rgba(226,194,125,.15); color: #f6e6c2; }
+.g-stein-buehne { position: relative; height: 200px; display: grid; place-items: center; margin-top: 4px; }
+.g-stein-schein { position: absolute; inset: 0 30px; background: radial-gradient(50% 60% at 50% 50%, rgba(170,140,255,.28), transparent 70%); }
+.g-stein-buehne svg { position: relative; }
+.g-stein-name { font: 700 1.4rem/1.2 Georgia, serif; color: #f8e9c6; margin: 2px 8px 12px; overflow-wrap: anywhere; }
+.g-stein-felder { display: flex; gap: 8px; justify-content: center; }
+.g-stein-felder span { flex: 1 1 0; min-width: 0; border-radius: 12px; padding: 8px 4px; background: rgba(226,194,125,.08);
+  box-shadow: inset 0 0 0 1px rgba(226,194,125,.3); }
+.g-stein-felder small { display: block; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: #c9b08a; }
+.g-stein-felder b { font: 700 .95rem Georgia, serif; color: #f8e9c6; overflow-wrap: anywhere; }
+.g-stein-blatt .g-wofuer { background: rgba(0,0,0,.35); color: #f6e6c2; border-color: rgba(226,194,125,.35); }
+.g-stein-blatt .g-wofuer::placeholder { color: #a8916c; }
+.g-stein-blatt .g-k.ab { background: rgba(226,194,125,.12); color: #f2d9a6; box-shadow: inset 0 0 0 1px rgba(226,194,125,.45); }
 /* ===== Notizen: Auftragsbrett + 👥 Unser Eigentum (Kalle 06.12.2026) =====
    Brett und Truhe bringen ihre eigenen Farben mit (Holz, Papier, Messing) -
    so sehen sie in jedem Skin gleich aus. Nichts davon ist animiert. */

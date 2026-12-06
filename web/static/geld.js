@@ -70,6 +70,11 @@ function geldSymbole(f, px = 16) {
 (function geldDefs() {
   const svg = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
     <radialGradient id="gf-schein" cx="50%" cy="60%" r="50%"><stop offset="0" stop-color="#a99cff" stop-opacity=".5"/><stop offset=".6" stop-color="#6a58c8" stop-opacity=".14"/><stop offset="1" stop-color="#6a58c8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gf-schein-1" cx="50%" cy="60%" r="50%"><stop offset="0" stop-color="#ffd27a" stop-opacity=".45"/><stop offset=".6" stop-color="#c8862a" stop-opacity=".12"/><stop offset="1" stop-color="#c8862a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gf-schein-2" cx="50%" cy="60%" r="50%"><stop offset="0" stop-color="#7ff5ea" stop-opacity=".45"/><stop offset=".6" stop-color="#2a9e96" stop-opacity=".12"/><stop offset="1" stop-color="#2a9e96" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gf-schein-3" cx="50%" cy="60%" r="50%"><stop offset="0" stop-color="#ff9a8a" stop-opacity=".45"/><stop offset=".6" stop-color="#c0402e" stop-opacity=".12"/><stop offset="1" stop-color="#c0402e" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gf-schein-4" cx="50%" cy="60%" r="50%"><stop offset="0" stop-color="#a8dcff" stop-opacity=".45"/><stop offset=".6" stop-color="#3a7ab8" stop-opacity=".12"/><stop offset="1" stop-color="#3a7ab8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gf-schein-5" cx="50%" cy="60%" r="50%"><stop offset="0" stop-color="#d8f59a" stop-opacity=".42"/><stop offset=".6" stop-color="#6e9a2a" stop-opacity=".12"/><stop offset="1" stop-color="#6e9a2a" stop-opacity="0"/></radialGradient>
     <radialGradient id="gf-stein" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="#5d576f"/><stop offset=".3" stop-color="#25212f"/><stop offset=".72" stop-color="#0b0a10"/><stop offset="1" stop-color="#020203"/></radialGradient>
     <linearGradient id="gf-rauch" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#8d889c" stop-opacity=".75"/><stop offset=".6" stop-color="#8d889c" stop-opacity=".3"/><stop offset="1" stop-color="#8d889c" stop-opacity="0"/></linearGradient>
     <filter id="gf-weich" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2"/></filter>
@@ -87,16 +92,24 @@ function geldSymbole(f, px = 16) {
 // Fater nach Kalles Bild: schwarzer Glanzstein, Rauch, violett glühende Adern,
 // Lichtfunke. Klein (< 30 px) ohne Rauch und Schein - sonst nur Matsch.
 // Der Rauch „atmet" über opacity/transform (kein animierter filter, s. CLAUDE.md).
-function faterSvg(px) {
+// ton: Farbe der Adern (Vitrine, 06.12.2026) - jeder Stein glüht in seiner
+// eigenen, damit man ihn wiedererkennt. Fest im SVG statt hue-rotate: ein
+// filter über dem atmenden Rauch würde jedes Frame neu gemalt.
+// Reihenfolge = server/geld.py TOENE (der Server vergibt die Nummer).
+const FATER_TOENE = [["#9d8cff", "#d6ceff", "gf-schein"], ["#e8b65a", "#ffe7b0", "gf-schein-1"],
+  ["#4fd6d0", "#c8fff8", "gf-schein-2"], ["#ff7a6a", "#ffd2c8", "gf-schein-3"],
+  ["#8fd3ff", "#e2f4ff", "gf-schein-4"], ["#c9f07a", "#f0ffd0", "gf-schein-5"]];
+function faterSvg(px, ton = 0) {
   const klein = px < 30;
+  const [glut, hell, schein] = FATER_TOENE[ton] || FATER_TOENE[0];
   return `<svg class="g-fater" width="${px}" height="${px}" viewBox="0 0 64 64" aria-hidden="true">
-${klein ? "" : `<circle cx="32" cy="40" r="27" fill="url(#gf-schein)"/>
+${klein ? "" : `<circle cx="32" cy="40" r="27" fill="url(#${schein})"/>
 <g class="g-rauch" filter="url(#gf-weich)" fill="none" stroke="url(#gf-rauch)" stroke-linecap="round">
 <path d="M22 26c-6-4-2-9-6-13s1-8-2-12" stroke-width="4"/><path d="M41 23c5-4 1-8 5-12s-1-7 2-10" stroke-width="3.5"/><path d="M31 19c-3-5 3-7 0-12" stroke-width="3"/></g>`}
 <path d="M31 18c11-1 19 8 19 20 0 11-8 19-18 19-11 0-19-7-18-19 1-11 7-19 17-20z" fill="url(#gf-stein)"/>
 <g clip-path="url(#gf-form)" fill="none" stroke-linecap="round">
-<g stroke="#9d8cff" stroke-width="2.4" opacity=".55" filter="url(#gf-glut)"><path d="M18 42c5-5 9-1 14-6s8-3 11-1"/><path d="M23 50c5-3 9 1 14-4"/></g>
-<g stroke="#d6ceff" stroke-width=".8" opacity=".75"><path d="M18 42c5-5 9-1 14-6s8-3 11-1"/><path d="M23 50c5-3 9 1 14-4"/><path d="M39 26c-3 3-1 6-5 8"/></g></g>
+<g stroke="${glut}" stroke-width="2.4" opacity=".55" filter="url(#gf-glut)"><path d="M18 42c5-5 9-1 14-6s8-3 11-1"/><path d="M23 50c5-3 9 1 14-4"/></g>
+<g stroke="${hell}" stroke-width=".8" opacity=".75"><path d="M18 42c5-5 9-1 14-6s8-3 11-1"/><path d="M23 50c5-3 9 1 14-4"/><path d="M39 26c-3 3-1 6-5 8"/></g></g>
 <ellipse cx="25" cy="27" rx="6.5" ry="3.4" fill="#fff" opacity=".42" transform="rotate(-30 25 27)" filter="url(#gf-glut)"/>
 <g transform="translate(25.5 26.5)"><circle r="${klein ? 4 : 6}" fill="#eef0ff" opacity=".5" filter="url(#gf-glut)"/>
 <path d="M0-9 1-1 9 0 1 1 0 9-1 1-9 0-1-1z" fill="#fff" transform="scale(${klein ? 0.75 : 1})"/></g></svg>`;
@@ -171,18 +184,71 @@ function geldVerlaufHtml(liste, mitWem, key) {
 // --- Handy: Reiter „Geld" ---------------------------------------------------------
 function geldReiterLabel() { return `${faterSvg(18)} Geld`; }
 
-function geldTruheHtml(stand, act, ziel, kasse = false) {
+function geldTruheHtml(stand, act, ziel, kasse = false, steine = null) {
   const zeile = (art, bild, zahl, name, unter) => `<button type="button" class="g-zeile" data-act="${act}" data-art="${art}"${ziel ? ` data-ziel="${esc(ziel)}"` : ""}>
       <span class="g-bild${Number(String(zahl).replace(/\D/g, "")) ? "" : " null"}">${bild}</span><span class="g-txt"><b>${rollZahl(`g-${act}-${ziel || App.geld.konto || "ich"}-${art}`, zahl)}<em>${esc(name)}</em></b><small>${esc(unter)}</small></span><span class="g-pf" aria-hidden="true">›</span></button>`;
   // Gruppenkasse sichtbar anders (Bedienbarkeit 25.11.2026): Börse und Kasse
   // sahen gleich aus - man verwechselte leicht, wessen Geld man ausgibt.
   return `<div class="g-truhe${kasse ? " g-kasse" : ""}">
     ${kasse ? `<div class="g-kasse-kopf">👥 Gruppenkasse · gehört allen</div>` : ""}
-    ${zeile("fater", faterSvg(62), stand.fater || 0, "Fater", GELD_STEINTEXT)}
+    ${steine && steine.length ? faterVitrineHtml(steine, kasse ? "gruppe" : "ich")
+      : zeile("fater", faterSvg(62), stand.fater || 0, "Fater", GELD_STEINTEXT)}
     <button type="button" class="g-zeile g-geld" data-act="${act}" data-art="muenzen"${ziel ? ` data-ziel="${esc(ziel)}"` : ""}>
       <span class="g-bild${geldWert(stand) ? "" : " null"}">${muenzStapel(34, stand)}</span><span class="g-txt"><span class="g-geld-chips">${geldChips(stand)}</span></span><span class="g-pf" aria-hidden="true">›</span></button>
     ${act === "geld-auf" && geldStufen(stand).length ? `<button type="button" class="g-wechsel-link" data-act="geld-wechsel-auf">⇄ Wechseln</button>` : ""}
   </div>`;
+}
+
+// --- Fater-Vitrine (Kalle 06.12.2026, Variante A) --------------------------------
+// Jeder Fater ein eigener Stein unter Spotlicht, darunter ein Messingschild mit
+// seiner Herkunft. Je drei auf einem Regalboden, mehr Steine = weitere Böden
+// (keine waagrechte Wischliste: die fand am Handy keiner). Antippen öffnet den
+// Stein groß mit Herkunft, Seit, Von, Weg - und dort bezahlt man mit genau
+// diesem Stein oder legt ihn in die Kasse. Mockups: screenshots/fater-vitrine-2026-12-06/.
+function faterHash(id) {
+  let h = 0;
+  for (const c of String(id || "")) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h;
+}
+const faterTon = (st) => (Number.isInteger(st.ton) ? st.ton : faterHash(st.id)) % FATER_TOENE.length;
+const faterDreh = (st) => (faterHash(st.id) >> 3) % 15 - 7;   // leicht schief, wie hingelegt
+function faterDatum(ts) {
+  return ts ? new Date(ts).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) : "";
+}
+function faterVitrineHtml(steine, konto) {
+  const fach = (st) => `<button type="button" class="g-vit-fach" data-act="geld-stein" data-id="${esc(st.id)}" data-k="${konto}" aria-label="${esc(st.herkunft || "Fater")}">
+      <span class="g-vit-licht"></span><span class="g-vit-stein" style="transform:rotate(${faterDreh(st)}deg)">${faterSvg(70, faterTon(st))}</span><span class="g-vit-sockel"></span>
+      <span class="g-vit-schild"><b>${esc(st.herkunft || "Fater")}</b><small>${faterDatum(st.ts)}</small></span></button>`;
+  const boeden = [];
+  for (let i = 0; i < steine.length; i += 3) boeden.push(steine.slice(i, i + 3));
+  return `<div class="g-vitrine">
+    <div class="g-vit-kopf"><b>${rollZahl(`gv-${konto}`, steine.length)}</b><span>Fater</span></div>
+    ${boeden.map((b) => `<div class="g-vit-glas"><div class="g-vit-boden">${b.map(fach).join("")}</div></div>`).join("")}
+  </div>`;
+}
+function faterSteinFinden(konto, id) {
+  return (geldKonto(konto).steine || []).find((x) => x.id === id) || null;
+}
+// Blatt für EINEN Stein. Dunkel wie die Vitrine - der Stein glüht nur auf Dunkel.
+function faterSteinHtml() {
+  const w = App.geld.stein;
+  const st = w && faterSteinFinden(w.konto, w.id);
+  if (!st) return "";
+  const kasse = w.konto === "gruppe";
+  const weg = (st.weg || []).map((x) => (x === "Gruppenkasse" ? "Kasse" : x));
+  const feld = (t, wert) => wert ? `<span><small>${t}</small><b>${esc(wert)}</b></span>` : "";
+  const knopf = (was, text, klasse) => `<button type="button" class="g-k ${klasse}" data-act="geld-stein-buchen" data-was="${was}">${text}</button>`;
+  return `<div class="g-blatt-hg" data-act="geld-stein-zu"></div>
+    <div class="g-blatt g-stein-blatt" role="dialog" aria-label="${esc(st.herkunft || "Fater")}">
+      <div class="g-griff"></div>
+      <button type="button" class="g-x" data-act="geld-stein-zu" data-zurueck aria-label="Schließen">✕</button>
+      <div class="g-stein-buehne"><span class="g-stein-schein"></span>${faterSvg(150, faterTon(st))}</div>
+      <div class="g-stein-name">${esc(st.herkunft || "Fater")}</div>
+      <div class="g-stein-felder">${feld("Seit", faterDatum(st.ts))}${feld("Von", st.von)}${weg.length > 1 ? feld("Weg", weg.slice(-3).join(" → ")) : ""}</div>
+      <input id="geld-wofuer" class="g-wofuer" maxlength="80" placeholder="Wofür? (optional)" autocomplete="off" enterkeyhint="done" value="${esc(w.wofuer || "")}" aria-label="Wofür">
+      <div class="g-zwei">${kasse ? knopf("kasse_bezahlen", "− Bezahlen", "ab") + knopf("herausnehmen", "↙ Herausnehmen", "zu")
+        : knopf("bezahlen", "− Bezahlen", "ab") + knopf("einlegen", "↗ In die Kasse", "zu")}</div>
+    </div>`;
 }
 
 // „2 ◎ Schicksal  14 ◆ Dreher …" - nur die Stufen, die man hat.
@@ -203,7 +269,7 @@ function geldSeiteHtml() {
       <button type="button" class="${konto === "ich" ? "on" : ""}" data-act="geld-konto" data-k="ich" role="tab" aria-selected="${konto === "ich"}">Meine Börse</button>
       <button type="button" class="${konto === "gruppe" ? "on" : ""}" data-act="geld-konto" data-k="gruppe" role="tab" aria-selected="${konto === "gruppe"}">👥 Gruppenkasse</button>
     </div>
-    ${geldTruheHtml(k.stand, "geld-auf", undefined, konto === "gruppe")}
+    ${geldTruheHtml(k.stand, "geld-auf", undefined, konto === "gruppe", k.steine)}
     <div class="g-ueber">Verlauf${geldVlKnopf(k.verlauf, konto)}</div>
     ${geldVerlaufHtml(k.verlauf, konto === "gruppe", konto)}
   </div>`;
@@ -290,6 +356,7 @@ function slZiele() {   // Wer steht in der SL-Liste? (Charaktere am Tisch, sonst
 function hatGeld(st) { return !!(st.fater || geldWert(st)); }
 
 function geldBlattHtml() {
+  if (App.geld.stein && App.role !== "gm") return faterSteinHtml();
   const b = App.geld.blatt;
   if (!b || !App.state) return "";
   if (App.role !== "gm" && !App.state.meinGeld) return "";
@@ -384,7 +451,7 @@ function geldBlattHtml() {
       ${sl ? `<div class="g-seg g-art">${[["fater", `${faterSvg(22)} Fater`], ["muenzen", `${stufeSvg("dreher", 18)} Geld`]].map(([a, t]) =>
         `<button type="button" class="${b.art === a ? "on" : ""}" data-act="geld-sl-art" data-art="${a}">${t}</button>`).join("")}</div>` : ""}
       <div class="g-blatt-inhalt">${mitte}</div>
-      ${wechselModus ? "" : `<input id="geld-wofuer" class="g-wofuer" maxlength="80" placeholder="Wofür? (optional)" autocomplete="off" enterkeyhint="done" value="${esc(b.wofuer || "")}" aria-label="Wofür">`}
+      ${wechselModus ? "" : `<input id="geld-wofuer" class="g-wofuer" maxlength="80" placeholder="${sl && b.art === "fater" ? "Woher? (optional)" : "Wofür? (optional)"}" autocomplete="off" enterkeyhint="done" value="${esc(b.wofuer || "")}" aria-label="Wofür">`}
       ${knoepfe}
     </div>`;
 }
@@ -447,8 +514,10 @@ function geldBuchen(was) {
 
 document.addEventListener("input", (e) => {
   if (e.target && e.target.id === "geld-wofuer" && App.geld.blatt) App.geld.blatt.wofuer = e.target.value;
+  if (e.target && e.target.id === "geld-wofuer" && App.geld.stein) App.geld.stein.wofuer = e.target.value;
 });
 document.addEventListener("keydown", (e) => {
+  if (App.geld.stein && e.key === "Escape") { e.preventDefault(); App.geld.stein = null; render(); return; }
   const b = App.geld.blatt;
   if (!b) return;
   if (e.key === "Escape") { e.preventDefault(); geldBlattZu(); return; }
@@ -490,6 +559,17 @@ document.addEventListener("click", async (e) => {
       break;
     }
     case "geld-zu": geldBlattZu(); break;
+    case "geld-stein": App.geld.stein = { id: t.dataset.id, konto: t.dataset.k }; render(); break;
+    case "geld-stein-zu": App.geld.stein = null; render(); break;
+    case "geld-stein-buchen": {
+      const w = App.geld.stein;
+      if (!w) break;
+      const wofuer = (($("geld-wofuer") || {}).value || w.wofuer || "").trim();
+      gmAction({ type: "geld", was: t.dataset.was, art: "fater", anzahl: 1, steine: [w.id], wofuer });
+      App.geld.stein = null;
+      render();
+      break;
+    }
     case "geld-taste": if (b) geldTaste(t.dataset.t); break;
     case "geld-anzahl": {
       if (!b) break;

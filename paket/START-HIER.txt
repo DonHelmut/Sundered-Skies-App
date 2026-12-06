@@ -1,4 +1,4 @@
-Sundered Skies – Initiative  (Version 2.0.47)
+Sundered Skies – Initiative  (Version 2.0.48)
 ==========================================
 
 Du brauchst NICHTS zu installieren. Kein Python, keine Zusatzpakete –

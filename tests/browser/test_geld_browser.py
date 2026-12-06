@@ -50,8 +50,9 @@ def test_boerse_kasse_und_beute(tisch):
     assert h.js("App.state.meinGeld.verlauf.at(-1).von") == "Spielleiter"
     # Gruppenkasse am Handy: Fater herausnehmen.
     h.klick("[data-act=geld-konto][data-k=gruppe]")
-    h.klick("[data-act=geld-auf][data-art=fater]")
-    h.klick("[data-act=geld-buchen][data-was=herausnehmen]")
+    # Fater liegen seit 06.12.2026 einzeln in der Vitrine.
+    h.klick(".g-vit-fach")
+    h.klick("[data-act=geld-stein-buchen][data-was=herausnehmen]")
     h.warte_bis("() => App.state.meinGeld.stand.fater === 2 && App.state.gruppenkasse.stand.fater === 0")
     # Spieler sieht keine fremden Börsen.
     assert h.js("Object.keys(App.state.geldAlle || {}).length") == 0
@@ -168,8 +169,8 @@ def test_stufen_getrennt_wechseln_auf_wunsch(tisch):
     h.klick(".gm-schatz-hg")
     h.warte_bis("() => !document.querySelector('.gm-schatz-hg')")
     # Handy bezahlt mit dem Fater.
-    h.klick("[data-act=geld-auf][data-art=fater]")
-    h.klick("[data-act=geld-buchen][data-was=bezahlen]")
+    h.klick(".g-vit-fach")
+    h.klick("[data-act=geld-stein-buchen][data-was=bezahlen]")
     h.warte_bis("() => App.state.meinGeld.stand.fater === 0")
     assert not tisch.alle_fehler()
 
@@ -186,4 +187,39 @@ def test_stufen_passen_aufs_kleine_handy(tisch):
     h.kein_waagrechtes_scrollen("Geld-Blatt mit Stufen")
     h.klick("[data-act=geld-modus][data-m=wechseln]")
     h.kein_waagrechtes_scrollen("Wechselstube")
+    assert not tisch.alle_fehler()
+
+
+def test_fater_vitrine_stein_mit_herkunft(tisch):
+    """Kalle 06.12.2026 (Variante A): jeder Fater ein Stein in der Vitrine mit
+    Herkunft; antippen → Blatt, mit genau diesem Stein bezahlen/einlegen."""
+    sl = tisch.sl()
+    h = tisch.handy("Korgo", "klein")
+    # SL gibt über die echten Knöpfe, „Woher?" statt „Wofür?".
+    for woher in ("Wrack der Morgenröte", "Lohn von Vela"):
+        sl.klick("[data-act=geld-sl-beute]")
+        sl.klick("[data-act=geld-sl-art][data-art=fater]")
+        assert sl.page.locator("#geld-wofuer").get_attribute("placeholder").startswith("Woher")
+        sl.fill("#geld-wofuer", woher)
+        sl.klick("[data-act=geld-buchen][data-was=geben]")
+    h.warte_bis("() => App.state.meinGeld.stand.fater === 2")
+    h.page.reload()
+    h.warte_bis("() => App.state && App.state.meinGeld && App.state.meinGeld.stand.fater === 2", frist=15000)
+    h.reiter("geld")
+    schilder = h.page.locator(".g-vit-schild b").all_inner_texts()
+    assert schilder == ["Wrack der Morgenröte", "Lohn von Vela"]
+    h.kein_waagrechtes_scrollen("Vitrine")
+    h.klick(".g-vit-fach >> nth=0")
+    assert "Wrack der Morgenröte" in h.page.locator(".g-stein-name").inner_text()
+    h.kein_waagrechtes_scrollen("Stein-Blatt")
+    h.klick("[data-act=geld-stein-buchen][data-was=einlegen]")
+    h.warte_bis("() => App.state.gruppenkasse.stand.fater === 1 && App.state.meinGeld.stand.fater === 1")
+    assert h.js("App.state.gruppenkasse.steine[0].herkunft") == "Wrack der Morgenröte"
+    assert h.js("App.state.meinGeld.steine[0].herkunft") == "Lohn von Vela"
+    # In der Kasse: Weg steht im Blatt.
+    h.klick("[data-act=geld-konto][data-k=gruppe]")
+    h.klick(".g-vit-fach >> nth=0")
+    assert "Korgo → Kasse" in h.page.locator(".g-stein-felder").inner_text()
+    h.klick(".g-stein-blatt .g-x")
+    assert h.page.locator(".g-stein-blatt").count() == 0
     assert not tisch.alle_fehler()
