@@ -230,3 +230,38 @@ def test_nachricht_mit_nan_wird_verworfen():
     assert A._endlich({"a": [1, 2.5, {"b": "x"}], "c": None})
     assert not A._endlich({"action": {"anzahl": float("inf")}})
     assert not A._endlich([{"x": [float("nan")]}])
+
+
+def test_nachttest_0712b_liste_als_id_legt_den_stand_nicht_lahm(fresh_game):
+    """Eine Liste als „id" landete per roster_upsert im Spielstand - danach
+    scheiterte jedes Verteilen des Stands und das Fortsetzen (unhashable)."""
+    g = fresh_game
+    g.apply({"type": "roster_upsert", "id": ["x", {"a": 1}], "name": "Müll"})
+    g.apply({"type": "group_create", "ids": -5})
+    g.apply({"type": "add_npc", "name": -5})
+    g.apply({"type": "message", "text": 1e308})
+    g.apply({"type": "bestiary_upsert", "name": {"x": 1}})
+    assert all(isinstance(r["id"], str) for r in g.roster)
+    json.dumps(g.snapshot(), allow_nan=False)
+    json.dumps(g.snapshot(fuer_spieler=True), allow_nan=False)
+    g.save_session()
+    assert G.Game().resume_session() in (True, False)
+
+
+def test_beitritt_mit_zahl_als_name_wirft_nicht(fresh_game, monkeypatch):
+    monkeypatch.setattr(A, "game", fresh_game)
+    monkeypatch.setattr(A, "hub", A.Hub())
+    fehler = []
+    monkeypatch.setattr(A.diag, "log", lambda s: fehler.append(s) if "FEHLER" in s else None)
+    fresh_game.resume_available = False
+
+    async def ablauf():
+        l = Leitung()
+        t = asyncio.create_task(A.websocket_endpoint(l))
+        await l.rein.put({"type": "join", "name": 5, "neuerCharakter": ["x"]})
+        await l.bis("joinError")
+        await l.rein.put(None)
+        await t
+
+    asyncio.run(ablauf())
+    assert not fehler

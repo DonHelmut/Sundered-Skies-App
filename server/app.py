@@ -1060,6 +1060,10 @@ async def handle_message(ws: WebSocket, meta: dict, msg: dict) -> None:
         return
 
     if mtype == "join":
+        # Name/neuer Charakter sind Texte - sonst warf .strip() mitten im
+        # Beitritt (Nachttest 07.12.2026, Zufalls-Nachrichten).
+        msg = {**msg, **{k: None for k in ("name", "neuerCharakter")
+                         if msg.get(k) is not None and not isinstance(msg.get(k), str)}}
         # Fremde Spieler-ID ohne den passenden Geräte-Schlüssel: nicht dieses
         # Gerät (siehe Game.schluessel_passt). Still beitreten geht dann nicht,
         # ein Beitritt per Tipp läuft wie bei einem neuen Gerät - mit dem
