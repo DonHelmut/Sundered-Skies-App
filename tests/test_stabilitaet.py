@@ -207,3 +207,26 @@ def test_talente_mit_muell_in_der_liste_werden_trotzdem_gespeichert(fresh_game):
     g.talente_setzen(c["id"], [{"x": 1}, "schnell", ["y"], "schnell", 5], True, False)
     assert g._combatant(c["id"])["talents"] == ["schnell"]
     assert g._combatant(c["id"])["gluck"] is True
+
+
+def test_nachttest_0712_unendlich_und_listen_werfen_nicht(fresh_game):
+    """Nachttest 07.12.2026 (Zufalls-Eingaben auf Geld/Schiff/Karte/Notizen):
+    „Infinity" (liest Python aus JSON) warf OverflowError, eine Liste als
+    Schiff-Feld „unhashable type". Jetzt: nichts passiert, nichts wirft."""
+    from server import geld, schiff
+    assert geld._ganz(float("inf")) is None
+    assert schiff._ganz(float("inf")) is None
+    g = fresh_game
+    vorher = dict(g.schiff)
+    g.apply({"type": "schiff", "plus": float("inf"), "feld": "schaden"})
+    g.apply({"type": "schiff", "plus": 1, "feld": ["schaden"]})
+    g.apply({"type": "schiff", "plus": 1, "feld": {}})
+    assert g.schiff == vorher
+
+
+def test_nachricht_mit_nan_wird_verworfen():
+    """NaN/Infinity kommen nie vom Browser - so eine Nachricht erreicht das
+    Spiel gar nicht erst (sonst ungültiges JSON an alle Geräte)."""
+    assert A._endlich({"a": [1, 2.5, {"b": "x"}], "c": None})
+    assert not A._endlich({"action": {"anzahl": float("inf")}})
+    assert not A._endlich([{"x": [float("nan")]}])

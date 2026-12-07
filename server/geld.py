@@ -45,7 +45,7 @@ def _ganz(x: Any, mn: int = 0, mx: int = MAX_BESTAND) -> Optional[int]:
         return None
     try:
         n = int(x)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):   # OverflowError: „Infinity" im JSON
         return None
     if isinstance(x, float) and x != n:
         return None
