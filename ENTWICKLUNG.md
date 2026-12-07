@@ -49,6 +49,24 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.50 (07.12.2026): Nachttest – robuster gegen kaputte Nachrichten
+
+Zufalls-Eingaben (30 000 Stück) auf Geld/Schiff/Karte/👥 Notizen, SL und Handy:
+Handy-Wege alle sauber. Gefunden nur am SL-Weg bzw. mit „Infinity" im JSON
+(liest Python, schreibt kein Browser):
+- `schiff.aendern`: Liste/Objekt als `feld` → „unhashable type" (Set-Suche);
+  jetzt erst `isinstance(feld, str)`.
+- `_ganz` in `schiff.py`/`geld.py`: `int(inf)` → OverflowError; wird abgefangen.
+- Grundsätzlich: `websocket_endpoint` verwirft Nachrichten mit NaN/Infinity
+  (`_endlich` in `server/app.py`). Viele `int()`-Prüfungen im Code fangen nur
+  TypeError/ValueError – statt alle einzeln anzufassen, kommt so etwas gar
+  nicht erst hinein. Im Spielstand gelandet hätte Starlette ungültiges JSON
+  (`NaN`) an alle Geräte geschickt.
+- Rundgang ganzer Abend als Test: `tests/browser/test_rundgang_0712.py`
+  (Geld, Fater, Schiff, Karte, alle Reiter/Panels, Offline, Neuladen,
+  Server-Neustart + Fortsetzen, Kampf beenden; prüft auch das Server-Log).
+
+
 ## 2.0.49 (06.12.2026): Himmelskarte mit Reiseroute (Variante A „Pergament")
 
 Kalle: Reiseroute der Gruppe auf einer Karte, Orte zum Antippen; Orte dynamisch

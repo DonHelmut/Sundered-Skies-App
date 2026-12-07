@@ -1,4 +1,4 @@
-# 2.0.49 – Himmelskarte mit Reiseroute
+# 2.0.50 – Nachttest: robuster gegen kaputte Nachrichten
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
@@ -6,7 +6,6 @@
   für die Spieler. Bei jedem Release-PR neu schreiben.
 -->
 
-- Neu im Reiter „Gruppe": die Himmelskarte – gezeichnete Pergament-Karte mit der Reiseroute seit der Barriere, nummerierten Halten und unserem Luftschiff am jetzigen Ort.
-- Ort antippen: sein Steckbrief (Exportschlager, was man dort tun kann, Leute, Infos) kommt unten hoch, „Zur Notiz" springt in die Notizen.
-- Spielleiter: neuer Knopf „Karte" in der Seitenleiste. „Weiterreisen nach …" – vorhandenen Ort wählen oder neuen Namen tippen (wird gleich 👥 Orte-Notiz). Inseln liegen von selbst neben dem letzten Halt und lassen sich ziehen; ↶ nimmt den letzten Halt zurück.
-- Im 🎛 Spielmodus abschaltbar.
+- Nachrichten mit NaN/Infinity werden am Eingang verworfen (Browser schicken so etwas nie; im Spielstand hätte es ungültiges JSON an alle Geräte gegeben).
+- Unser Schiff: falsche Eingaben (Liste als Feld, „Infinity") werfen keinen Fehler mehr, Geld ebenso.
+- Neuer Rundgang-Test: ganzer Abend mit SL + 3 Handys inkl. Offline, Neuladen, Server-Neustart.

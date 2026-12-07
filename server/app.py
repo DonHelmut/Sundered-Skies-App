@@ -13,6 +13,7 @@ import hashlib
 import io
 from contextlib import asynccontextmanager
 import json
+import math
 import os
 import re
 import threading
@@ -983,6 +984,13 @@ async def websocket_endpoint(ws: WebSocket):
     try:
         while True:
             msg = await ws.receive_json()
+            # NaN/Infinity: Python liest sie aus dem JSON, ein Browser schreibt
+            # sie nie. Kämen sie in den Spielstand, schickte der Server
+            # ungültiges JSON an ALLE Geräte (JSON.parse scheitert) und viele
+            # int()-Prüfungen werfen OverflowError (Nachttest 07.12.2026).
+            if not _endlich(msg):
+                diag.log(f"NACHRICHT verworfen ({meta['role']} ip={client_ip}): NaN/Infinity")
+                continue
             # Ein fehlerhaftes Einzel-Kommando darf die Verbindung NICHT kappen.
             try:
                 await handle_message(ws, meta, msg)
@@ -1016,6 +1024,19 @@ async def websocket_endpoint(ws: WebSocket):
             game.set_player_connected(pid, False)
             game.save_session()
         await hub.broadcast_state()
+
+
+def _endlich(x, tiefe: int = 0) -> bool:
+    """Keine NaN/Infinity irgendwo in der Nachricht (siehe websocket_endpoint)."""
+    if isinstance(x, float):
+        return math.isfinite(x)
+    if tiefe > 40:
+        return True
+    if isinstance(x, dict):
+        return all(_endlich(v, tiefe + 1) for v in x.values())
+    if isinstance(x, list):
+        return all(_endlich(v, tiefe + 1) for v in x)
+    return True
 
 
 async def handle_message(ws: WebSocket, meta: dict, msg: dict) -> None:

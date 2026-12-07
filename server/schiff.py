@@ -45,7 +45,7 @@ def _ganz(x: Any) -> Optional[int]:
         return None
     try:
         n = int(x)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):   # OverflowError: „Infinity" im JSON
         return None
     if isinstance(x, float) and x != n:
         return None
@@ -110,7 +110,9 @@ def aendern(alt: dict, a: dict) -> Optional[dict]:
         roh.update({k: v for k, v in werte.items() if k not in ("teile", "bild")})
         neu = sauber(roh)
     feld, plus = a.get("feld"), _ganz(a.get("plus"))
-    if plus is not None and (feld in ZAHLEN or feld == "schaden"):
+    # isinstance zuerst: eine Liste/ein Objekt als Feld warf sonst beim
+    # Nachschlagen im Set „unhashable type" (Nachttest 07.12.2026).
+    if plus is not None and isinstance(feld, str) and (feld in ZAHLEN or feld == "schaden"):
         neu[feld] = neu[feld] + plus
         neu = sauber(neu)
     if a.get("teil") in TEILE and a.get("zustand") in TEIL_ZUSTAENDE:
