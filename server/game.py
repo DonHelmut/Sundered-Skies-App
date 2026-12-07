@@ -549,6 +549,33 @@ def protokoll_saeubern(text: str) -> str:
     zeilen = [z for z in text.split("\n") if not re.match(r"\s*```", z)]
     return "\n".join(zeilen).strip()
 
+
+# Kennungen sind immer Texte, Namen auch. Eine Liste als „id" (nur von Hand
+# gebaute Nachrichten, kein Browser schickt so etwas) landete sonst z. B. per
+# roster_upsert im Spielstand - danach scheiterte JEDES Verteilen des Stands
+# („unhashable type") und auch das Fortsetzen nach dem Neustart: die App war
+# für alle tot, bis jemand roster.json von Hand reparierte (Nachttest 07.12.2026).
+_ID_FELDER = ("id", "combatantId", "activeId", "vonId", "characterId", "targetId", "groupId")
+_TEXT_FELDER = ("name", "text", "label")
+
+
+def _aktion_sauber(action) -> Optional[dict]:
+    if not isinstance(action, dict):
+        return None
+    for f in _ID_FELDER:
+        if f in action and action[f] is not None and not isinstance(action[f], str):
+            return None
+    if action.get("ids") is not None and not isinstance(action["ids"], list):
+        return None
+    if action.get("ids") and not all(isinstance(x, str) for x in action["ids"]):
+        action = {**action, "ids": [x for x in action["ids"] if isinstance(x, str)]}
+    for f in _TEXT_FELDER:
+        v = action.get(f)
+        if v is not None and not isinstance(v, str):
+            # Zahl als Name geht (str), Listen/Objekte sind Müll.
+            action = {**action, f: str(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None}
+    return action
+
 class Game:
     def __init__(self) -> None:
         # Darf NIE den Start verhindern - ohne Schreibrechte laeuft die Runde
@@ -1375,6 +1402,9 @@ class Game:
 
     def apply(self, action: dict) -> None:
         """Führt eine SL-Aktion aus. ``action['type']`` bestimmt das Verhalten."""
+        action = _aktion_sauber(action)
+        if action is None:
+            return
         t = action.get("type")
 
         if t == "undo":

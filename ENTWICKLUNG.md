@@ -49,6 +49,23 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.51 (07.12.2026): Nachttest-Extra – falsche Kennungen
+
+Zweiter Lauf am 07.12. (Kalle wollte sofort noch einen), andere Bereiche als
+nachts: Zufalls-Eingaben auf ALLE `_do_*`-Aktionen (Kampf, Gruppen, Heilen,
+Countdown, Bibliothek), den Handy-Weg über `websocket_endpoint`, das
+Einspielen von Sicherungen und die Kampf-Import-Vorschau. Nach jeder Aktion
+`snapshot` als strenges JSON, alle 100 Aktionen Speichern + Fortsetzen.
+- Gefunden: `roster_upsert` mit Liste als `id` legte den Eintrag so an; danach
+  warf JEDES `snapshot` („unhashable") und auch `resume_session` – die App war
+  für alle tot, bis roster.json von Hand repariert ist. Kommt nur von Hand
+  gebaut, aber die Folge ist zu teuer. Jetzt prüft `_aktion_sauber` am Anfang
+  von `Game.apply`: Kennungen (`id`, `combatantId` …) sind Texte, sonst wird
+  die Aktion verworfen; `ids` nur Liste von Texten; `name`/`text`/`label`
+  aus Zahlen werden Text, Listen/Objekte fallen weg (vorher `.strip()`-Fehler).
+- `join` mit Zahl/Liste als `name`/`neuerCharakter` warf mitten im Beitritt.
+- Sonst sauber: Handy-Weg, Sicherung-Einspielen, Kampf-Import.
+
 ## 2.0.50 (07.12.2026): Nachttest – robuster gegen kaputte Nachrichten
 
 Zufalls-Eingaben (30 000 Stück) auf Geld/Schiff/Karte/👥 Notizen, SL und Handy:

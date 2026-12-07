@@ -1,4 +1,4 @@
-# 2.0.50 – Nachttest: robuster gegen kaputte Nachrichten
+# 2.0.51 – Nachttest: Spielstand übersteht falsche Kennungen
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
@@ -6,6 +6,6 @@
   für die Spieler. Bei jedem Release-PR neu schreiben.
 -->
 
-- Nachrichten mit NaN/Infinity werden am Eingang verworfen (Browser schicken so etwas nie; im Spielstand hätte es ungültiges JSON an alle Geräte gegeben).
-- Unser Schiff: falsche Eingaben (Liste als Feld, „Infinity") werfen keinen Fehler mehr, Geld ebenso.
-- Neuer Rundgang-Test: ganzer Abend mit SL + 3 Handys inkl. Offline, Neuladen, Server-Neustart.
+- Eine Aktion mit Liste statt Text als Kennung konnte den Spielstand so beschädigen, dass er an kein Gerät mehr ging und auch das Fortsetzen scheiterte. Solche Aktionen werden jetzt verworfen.
+- Beitritt mit Zahl oder Liste als Name wirft keinen Fehler mehr.
+- Zufalls-Eingaben auf Kampf, Bibliothek, Handy-Weg, Sicherung-Einspielen und Kampf-Import geprüft: sonst sauber.
