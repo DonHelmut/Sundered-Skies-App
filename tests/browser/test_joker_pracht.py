@@ -1,8 +1,8 @@
-"""Joker-Prachtkarte (2.0.54): alle 10 Stile im Spiel, Messingrahmen,
+"""Joker-Prachtkarte (2.0.54): alle 12 Stile im Spiel, Messingrahmen,
 Foil-Glanz, Bild ohne Lichtschleier, alte Auswahl (4 Stile) = alle."""
 
 ALLE = ["riss", "siegel", "glyphen", "orbit", "ritual", "zerrissen", "entladung",
-        "blitz", "splitter", "aura"]
+        "blitz", "splitter", "aura", "schwingen", "astrolab"]
 
 
 def test_alle_stile_im_spiel(tisch):

@@ -378,14 +378,80 @@ function jokerEntladung(uid, p, image) {
     ${jokerStern(p, CARD_W - 26, 300)}`;
 }
 
+// --- Schwingen – zwei Lichtflügel ------------------------------------
+// Kalle 08.12.2026 (aus A/B/C gewählt): Flügel aus Lichtfedern ragen links und
+// rechts hinter der Karte hervor und schlagen langsam (rotate um den Ansatz).
+// Liegen außen (joker-aussen), das Charakterbild bleibt frei.
+function jokerSchwingen(uid, p, image) {
+  const feder = (i, n) => {
+    const w = -58 + i * (82 / (n - 1));            // Fächerwinkel
+    const len = 165 - i * 14;
+    return `<g transform="rotate(${w.toFixed(1)})">
+      <path d="M0 0 C ${len * 0.25} -13, ${len * 0.8} -16, ${len} -1 C ${len * 0.72} 7, ${len * 0.3} 9, 0 0 Z"
+        fill="url(#${uid}fe)" stroke="${p.hot}" stroke-width="0.9" stroke-opacity="0.7"/>
+      <path d="M4 0 L${len - 8} -3" stroke="${p.hot}" stroke-width="0.6" opacity="0.6"/></g>`;
+  };
+  const fluegel = (seite) => `<g transform="translate(${seite < 0 ? 40 : 200} 120) scale(${seite < 0 ? -1 : 1} 1)">
+      <g><animateTransform attributeName="transform" type="rotate" values="6;-8;6" dur="3.6s" repeatCount="indefinite"/>
+        ${Array.from({ length: 7 }, (_, i) => feder(i, 7)).join("")}
+        ${Array.from({ length: 4 }, (_, i) => `<g transform="rotate(${-40 + i * 16}) scale(0.62)">${feder(i, 4).replace(/^<g transform="rotate\([^)]*\)">/, "<g>")}</g>`).join("")}
+      </g></g>`;
+  return `
+    <defs><linearGradient id="${uid}fe" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="${p.hot}" stop-opacity="0.95"/><stop offset="45%" stop-color="${p.glow}" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="${p.glow}" stop-opacity="0.05"/></linearGradient></defs>
+    <g class="joker-aussen">
+      <ellipse cx="120" cy="140" rx="190" ry="90" fill="url(#${uid}kranz)" opacity="0.5">
+        <animate attributeName="opacity" values="0.3;0.6;0.3" dur="3.6s" repeatCount="indefinite"/></ellipse>
+      ${fluegel(-1)}${fluegel(1)}
+    </g>
+    ${jokerMotiv(uid, p, image)}
+    <rect x="4" y="4" width="${CARD_W - 8}" height="${CARD_H - 8}" fill="url(#${uid}rand)" clip-path="url(#${uid}k)"/>
+    ${jokerFunken(p, [[30, 140, 110, 1.6, 3.4, 0.2], [210, 130, 120, 1.8, 3.8, 1.3], [120, 250, 130, 1.4, 4.2, 2.1]])}
+    ${jokerTitel(uid, p)}
+    ${jokerRahmen(uid, p)}`;
+}
+
+// --- Astrolab – Messingringe hinter der Karte -------------------------
+// Kalle 08.12.2026: wie ein Navigationsgerät auf dem Luftschiff - zwei
+// Messingringe (Skala, römische Ziffern) drehen gegeneinander, ein Zeiger läuft
+// außen um. Messing aus jokerDefs (${uid}ms), alles nur rotate.
+function jokerAstrolab(uid, p, image) {
+  const striche = (r, n, lang) => Array.from({ length: n }, (_, i) =>
+    `<line x1="0" y1="${-r}" x2="0" y2="${-r + (i % 5 ? lang * 0.5 : lang)}" transform="rotate(${(i * 360) / n})"/>`).join("");
+  const zeichen = (r) => ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"].map((t, i) =>
+    `<text transform="rotate(${i * 30}) translate(0 ${-r})" font-size="9" text-anchor="middle" dominant-baseline="central"
+      font-family="Cinzel, Georgia, serif" fill="#3a2508">${t}</text>`).join("");
+  const ring = (r, breite, dur, richtung, inhalt) => `<g><animateTransform attributeName="transform" type="rotate" values="0;${360 * richtung}" dur="${dur}s" repeatCount="indefinite"/>
+      <circle r="${r}" fill="none" stroke="#2a1a06" stroke-width="${breite + 2.5}"/>
+      <circle r="${r}" fill="none" stroke="url(#${uid}ms)" stroke-width="${breite}"/>
+      ${inhalt}</g>`;
+  return `
+    <g class="joker-aussen" transform="translate(120 160)">
+      <circle r="200" fill="url(#${uid}kranz)" opacity="0.3"><animate attributeName="opacity" values="0.2;0.45;0.2" dur="4s" repeatCount="indefinite"/></circle>
+      ${ring(184, 9, 60, 1, `<g stroke="#3a2508" stroke-width="1">${striche(184, 72, 7)}</g>`)}
+      ${ring(168, 12, 44, -1, zeichen(168))}
+      <g><animateTransform attributeName="transform" type="rotate" values="0;360" dur="20s" repeatCount="indefinite"/>
+        <path d="M-4 -196 L0 -212 L4 -196 Z M-4 196 L0 212 L4 196 Z" fill="url(#${uid}ms)" stroke="#2a1a06" stroke-width="0.8"/>
+        <circle cx="0" cy="-203" r="3" fill="${p.glow}"/></g>
+    </g>
+    ${jokerMotiv(uid, p, image)}
+    <rect x="4" y="4" width="${CARD_W - 8}" height="${CARD_H - 8}" fill="url(#${uid}rand)" clip-path="url(#${uid}k)"/>
+    ${jokerFunken(p, [[60, 240, 110, 1.5, 3.6, 0.3], [180, 230, 120, 1.7, 4, 1.6]])}
+    ${jokerTitel(uid, p)}
+    ${jokerRahmen(uid, p)}`;
+}
+
 // Anmelden: alle Stile sind wählbar (⚙ → Joker), neu Angehakte gelten sofort.
 Object.assign(JOKER_BAU, {
   ritual: jokerRitual, zerrissen: jokerZerrissen, entladung: jokerEntladung,
   blitz: jokerBlitz, splitter: jokerSplitter, aura: jokerAura,
+  schwingen: jokerSchwingen, astrolab: jokerAstrolab,
 });
 Object.assign(JOKER_NAMEN, {
   ritual: "🔮 Ritual", zerrissen: "📜 Zerrissen", entladung: "🌩️ Entladung",
   blitz: "⚡ Blitz", splitter: "🔷 Splitter", aura: "🌟 Aura",
+  schwingen: "🪽 Schwingen", astrolab: "🧭 Astrolab",
 });
-JOKER_STILE.push("ritual", "zerrissen", "entladung", "blitz", "splitter", "aura");
+JOKER_STILE.push("ritual", "zerrissen", "entladung", "blitz", "splitter", "aura", "schwingen", "astrolab");
 Cards.setJokerAuswahl(null);   // Standard = alle (vorher nur die ersten vier)

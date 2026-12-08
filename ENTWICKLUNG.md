@@ -77,7 +77,10 @@ dann „alle alten im neuen Stil, mit Bild nicht ausgeblichen" → „Ja mit C, 
   (index.html, tv.html). Alle 10 Stile in `JOKER_STILE`. Fater-Stil war kurz
   drin, Kalle: „sieht nicht so gut aus … wieder raus" (Mockup-Code in
   `screenshots/joker-2026-12-08/mockup-skript/fater.js`). `JOKER_FARBEN` (eigene
-  Farben je Stil) bleibt für künftige Stile. Aura ohne eigenes Band/Edelsteine/Holo.
+  Farben je Stil) bleibt für künftige Stile.
+- Neu `schwingen` (Lichtflügel außen, schlagen) und `astrolab` (Messingringe
+  drehen hinter der Karte) – aus A/B/C (`screenshots/joker-neu-2026-12-08/`),
+  C Sternbild nicht gewählt. Jetzt 12 Stile. Aura ohne eigenes Band/Edelsteine/Holo.
 - `jokerAuswahlErweitern`: gemerkte Auswahl genau der alten vier = „alle"
   (sonst sähen Geräte, auf denen alles angehakt war, die neuen nie).
 - Test: `tests/browser/test_joker_pracht.py`.
