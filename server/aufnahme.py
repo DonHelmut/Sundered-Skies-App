@@ -530,6 +530,44 @@ class Aufnahmen:
         erg.sort(key=lambda x: (x.get("start") or 0, len(x["name"])), reverse=True)
         return erg
 
+    def unterbrochene_abschliessen(self) -> list[str]:
+        """Beim Programmstart: Aufnahmen, die nie beendet wurden (Absturz,
+        Laptop aus, App mitten im Abend neu gestartet), sauber abschließen und
+        die zurückgeben, denen die genaue Mitschrift fehlt. Vorher wartete so
+        eine Aufnahme nur im Speicher auf ihre Mitschrift - nach dem Neustart
+        war sie vergessen, und es gab nur den Live-Text (Nachttest 08.12.2026,
+        App-Neustart mitten in der Aufnahme)."""
+        erg = []
+        if not self.ordner.exists():
+            return erg
+        for p in sorted(self.ordner.glob("*.json")):
+            meta = self._meta_lesen(p.stem)
+            if not meta or not name_gueltig(meta.get("name")) or meta.get("ende"):
+                continue
+            name = meta["name"]
+            if self.aktiv and self.aktiv["name"] == name:
+                continue
+            pfade = self.audio_pfade(name)
+            if not pfade:
+                continue
+            try:
+                ende = int(max(q.stat().st_mtime for q in pfade) * 1000)
+            except OSError:
+                continue
+            ende = max(ende, int(meta.get("start") or 0))
+            for pause in meta.get("pausen") or []:
+                if isinstance(pause, list) and len(pause) == 2 and pause[1] is None:
+                    pause[1] = max(pause[0], ende)
+            meta["ende"] = ende
+            try:
+                meta["dauerMs"] = max(int(meta.get("dauerMs") or 0), ton_ms(meta, ende))
+            except (TypeError, ValueError):
+                pass
+            self._meta_schreiben(meta)
+            if not (self.ordner / f"{name}-transkript.txt").exists():
+                erg.append(name)
+        return erg
+
     def loeschen(self, name: str) -> bool:
         if not name_gueltig(name) or (self.aktiv and self.aktiv["name"] == name):
             return False

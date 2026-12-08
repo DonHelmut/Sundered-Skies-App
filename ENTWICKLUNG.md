@@ -49,6 +49,24 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.53 (08.12.2026): Extra-Prüfung – Update-Balken, unterbrochene Aufnahmen
+
+Geprüft, was der Nachttest noch nicht angefasst hatte:
+- **Updater-Ablauf** echt durchgespielt (`aktualisieren.main` gegen lokalen
+  Server: normal, Zip ohne Unterordner, halber Download, HTML statt Zip, 404,
+  schon neueste) – `data` bleibt immer, Fehler immer „Nichts kaputt".
+  Bug: zeigte der Hinweis X und kam vor dem Klick noch Y dazu, holt der
+  Updater Y – `update.js` wartete aber auf X und zeigte ewig „App ist kurz
+  aus". Jetzt zählt auch `schritt=fertig` mit `version == neu`.
+- **Aufnahme mit echtem Ton** (Chromium mit Ton-Datei als Mikro, echte
+  Modelle, deutscher Satz): Pause/Teil 2, Neuladen, Server-Neustart. Bug:
+  nach einem Neustart mitten in der Aufnahme blieb sie offen (`ende: null`)
+  und bekam nie die genaue Mitschrift (die Warteliste lebt nur im Speicher).
+  Jetzt `Aufnahmen.unterbrochene_abschliessen` + `Sprache.unterbrochene_nachholen`
+  beim Serverstart.
+- **Mehrere Verbindungen desselben Spielers** (2 Tabs, 30 gleichzeitig,
+  fremdes Gerät mit geklauter ID, Flüstern, Tabs nacheinander zu): sauber.
+
 ## 2.0.52 (08.12.2026): Nachttest – kaputte Dateien in data/
 
 Neue Bereiche (bisher nie geprüft): alle HTTP-Routen mit Zufalls-Eingaben

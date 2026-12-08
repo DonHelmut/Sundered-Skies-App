@@ -136,7 +136,10 @@ async def _lebenszyklus(_app: FastAPI):
     wache = asyncio.create_task(_stille_verbindungen_pruefen())
     sichern = asyncio.create_task(_auto_sicherung())
     # Eigener Thread: der erste sherpa-Import dauert eine halbe Sekunde.
-    threading.Thread(target=sprache.genauer_nachholen, daemon=True, name="genauer").start()
+    def _sprache_beim_start() -> None:
+        sprache.genauer_nachholen()
+        sprache.unterbrochene_nachholen()
+    threading.Thread(target=_sprache_beim_start, daemon=True, name="genauer").start()
     # Ebenso: nachsehen, was der Sitzplatz-Erkennung fehlt (Geräte abfragen dauert).
     threading.Thread(target=sprache.richtung_pruefen, daemon=True, name="sitzplatz").start()
     yield

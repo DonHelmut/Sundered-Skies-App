@@ -1825,6 +1825,17 @@ class Sprache:
         if pakete_da() and self.bereit() and not genau_komplett(self.modelle):
             self.modelle_holen()
 
+    def unterbrochene_nachholen(self) -> None:
+        """Beim Serverstart: Aufnahmen, die nie sauber beendet wurden, jetzt
+        abschließen und genau transkribieren (siehe
+        Aufnahmen.unterbrochene_abschliessen) - wie nach ■ Beenden, ohne Klick."""
+        try:
+            namen = self.aufnahmen.unterbrochene_abschliessen()
+        except Exception:  # noqa: BLE001 - darf den Start nie stören
+            return
+        for name in namen:
+            self.nach_aufnahme(name)
+
     def _laedt(self) -> bool:
         return bool(self.laden and not self.laden["fehler"])
 

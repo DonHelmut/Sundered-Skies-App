@@ -611,3 +611,42 @@ def test_hallo_ohne_kapseln_kein_winkel(tmp_path):
     a.stimme("Korgo")
     assert a.stimme_ende(None) and "winkel" not in a.aktiv["ereignisse"][-1]
     assert a.status()["aktiv"]["hallo"]["Korgo"] == {"winkel": None, "fertig": True}
+
+
+def test_unterbrochene_aufnahme_wird_beim_start_abgeschlossen(tmp_path):
+    # Nachttest 08.12.2026: App mitten in der Aufnahme neu gestartet - die
+    # Aufnahme blieb „offen" und bekam nie ihre genaue Mitschrift.
+    import os
+    a = A.Aufnahmen(tmp_path)
+    meta = a.starten("audio/webm;codecs=opus")
+    a.stueck(meta["name"], b"abc")
+    a.pause(True)                                    # in der Pause abgestürzt
+    ende = meta["start"] + 60000
+    os.utime(a.audio_pfad(meta["name"]), (ende / 1000, ende / 1000))
+    fertig = a.starten("audio/webm")                 # zweite, sauber beendet
+    a.stueck(fertig["name"], b"x")
+    a.stoppen()
+    (tmp_path / f"{fertig['name']}-transkript.txt").write_text("schon da")
+
+    neu = A.Aufnahmen(tmp_path)                      # = Programmstart
+    m = neu._meta_lesen(meta["name"])
+    m["ende"] = None                                 # wie nach dem Absturz
+    neu._meta_schreiben(m)
+    assert neu.unterbrochene_abschliessen() == [meta["name"]]
+    m = neu._meta_lesen(meta["name"])
+    assert m["ende"] and m["pausen"][-1][1] is not None
+    assert neu.unterbrochene_abschliessen() == []    # nur einmal
+
+
+def test_unterbrochene_nachholen_startet_mitschrift(tmp_path, monkeypatch):
+    from server import sprache as S
+    a = A.Aufnahmen(tmp_path)
+    meta = a.starten("audio/webm")
+    a.stueck(meta["name"], b"abc")
+    m = a._meta_lesen(meta["name"])
+    a.aktiv = None                                   # Absturz
+    sp = S.Sprache(tmp_path / "modelle", A.Aufnahmen(tmp_path))
+    gerufen = []
+    monkeypatch.setattr(sp, "nach_aufnahme", gerufen.append)
+    sp.unterbrochene_nachholen()
+    assert gerufen == [m["name"]]

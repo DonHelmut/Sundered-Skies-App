@@ -1,11 +1,10 @@
-# 2.0.52 – Nachttest: App übersteht kaputte Dateien
+# 2.0.53 – Extra-Prüfung: Update-Balken und unterbrochene Aufnahmen
+- Update: kam zwischen Hinweis und Klick noch eine neuere Version dazu, blieb der Balken bei „App ist kurz aus“ stehen. Jetzt fertig wie gewohnt.
+- Aufnahme: App mitten in der Aufnahme neu gestartet (Absturz, Laptop aus) – die Aufnahme wird beim nächsten Start abgeschlossen und bekommt ihre genaue Mitschrift von selbst.
+- Geprüft ohne Befund: Updater-Ablauf (kaputter/halber Download, 404, schon neueste), echter Ton mit Pause und Teil 2, mehrere Verbindungen desselben Spielers.
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
   (.github/workflows/release.yml). Erste Zeile = Titel, Rest = Release-Notizen
   für die Spieler. Bei jedem Release-PR neu schreiben.
 -->
-
-- Strom weg oder Platte voll mitten im Speichern: Eine Datei mit Bytes, die kein Text sind, ließ die App beim Start abstürzen. Jetzt nimmt sie die Sicherung (.bak) bzw. Standardwerte.
-- Kaputte Einstellungen der Mitschrift ließen das Aufnahme-Fenster leer und „Aufnahme starten“ scheitern. Behoben.
-- Kaputte Nebendateien bei den Aufnahmen, eine kaputte Mitschrift-Datei, der Update-Ladebalken und die stündliche Sicherung sind jetzt ebenso robust.
