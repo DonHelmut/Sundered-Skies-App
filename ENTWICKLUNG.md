@@ -49,6 +49,57 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.54 (08.12.2026): Chronik als Buch (Werktags-Vorschläge, C)
+
+Kalle wählte aus A Erschöpfung / B Fater-Joker / C Chronik als Buch nur **C**
+(Bilder `screenshots/vorschlaege-2026-12-08/`). Vorher: Liste „Abend 2: … ▸",
+drei Tipps bis zum Text, Titel stand im Text noch einmal.
+- `protokollLeseHtml` (protokoll.js): offener Abend = Kapitel-Karte
+  (`buch-kap buch-offen`: „Kapitel II", Titel ohne „Abend 2:"-Vorsatz via
+  `kapitelTitel`, Datum, Zierlinie, Initiale per `::first-letter`, Band am
+  neuesten). Zu = Medaillon-Zeile mit erstem Satz (`kapitelAnfang`, holt dafür
+  die Texte aller Abende). „Alles am Stück" wandert nach unten.
+- CSS-Präfix `buch-` (NICHT `kb-` – das ist der Kampf-Baukasten). Farben aus den
+  Skin-Variablen; Initiale/Band/Medaillon fest (Leder/Bronze), sieht in allen
+  Skins gleich aus.
+- Test: `tests/browser/test_chronik_buch.py`.
+
+**Dazu Joker-Prachtkarte (gleiches Release):** Kalle: Joker „müssen hochwertiger
+werden" → Varianten A Prachtkarte / B Fater / C Foil (`screenshots/joker-2026-12-08/`),
+dann „alle alten im neuen Stil, mit Bild nicht ausgeblichen" → „Ja mit C, alle rein".
+- `cards.js`: `jokerMotiv` (ohne Bild: Sterne, Strahlen, ferne Inseln,
+  `jokerLuftschiff`, `jokerWolke`; mit Bild: Bild pur auf Schwarz), `jokerTitel`
+  = Messing-Plakette (Cinzel), `jokerRahmen` = Messing + Filigran-Ecken + Stein,
+  `jokerStern` malt nichts mehr, `jokerFoil` über jedem Stil (Lichtstreif,
+  Regenbogen-Hauch, Funkeln; nur transform/opacity). `jokerDefs(uid, p, image)`:
+  mit Bild Vignette statt Glow-Saum (`rand`) und schwarze Bande (`band`).
+- `joker-archiv.js` → `joker-stile.js`, lädt im Spiel direkt nach cards.js
+  (index.html, tv.html). Alle 10 Stile in `JOKER_STILE`. Fater-Stil war kurz
+  drin, Kalle: „sieht nicht so gut aus … wieder raus" (Mockup-Code in
+  `screenshots/joker-2026-12-08/mockup-skript/fater.js`). `JOKER_FARBEN` (eigene
+  Farben je Stil) bleibt für künftige Stile.
+- Neu `schwingen` (Lichtflügel außen, schlagen) und `astrolab` (Messingringe
+  drehen hinter der Karte) – aus A/B/C (`screenshots/joker-neu-2026-12-08/`),
+  C Sternbild nicht gewählt.
+- **Aussieben + Überarbeiten** (Bilder `screenshots/joker-alt-2026-12-08/`,
+  Mockup `mockup-skript/joker4.js`): Kalle behält **7 Stile**: Riss, Siegel,
+  Glyphen, Orbit, Blitz, Schwingen, Astrolab. Ritual ging im Siegel auf,
+  Zerrissen/Entladung/Splitter/Aura sind raus (Code gelöscht; gemerkte Auswahl
+  filtert `setJokerAuswahl`).
+  - Siegel: Messing-Runenkreis flach unter der Karte + 5 Kerzen (`kerze`,
+    Flamme flackert per scale, Rauch steigt).
+  - Blitz: alle 3,2 s Einschlag von oben in den Stein, Licht läuft beidseitig
+    um den Rahmen (`stroke-dashoffset` auf pathLength 100), kurzes Knistern.
+  - Glyphen: Design wie gehabt, oben in der Runenreihe getarnt „FCK AFD"
+    (`GLYPHEN_OBEN`: ᚢ F < K ✱ A F Þ ᚢ – Kalles Wunsch, soll nicht auffallen;
+    vorher las man dort zufällig „AFN…").
+  - **Kontrast-Regel** (Kalle: „sieht ausgeblichen aus"): Aufblitzen nur als
+    Randlicht (`randLichtDefs` → `rl`), nie flach `p.hot` über das Bild;
+    Bodenlicht halb; dunkle `VIGNETTE`. Für künftige Stile beibehalten.
+- `jokerAuswahlErweitern`: gemerkte Auswahl genau der alten vier = „alle"
+  (sonst sähen Geräte, auf denen alles angehakt war, die neuen nie).
+- Test: `tests/browser/test_joker_pracht.py`.
+
 ## 2.0.53 (08.12.2026): Extra-Prüfung – Update-Balken, unterbrochene Aufnahmen
 
 Geprüft, was der Nachttest noch nicht angefasst hatte:

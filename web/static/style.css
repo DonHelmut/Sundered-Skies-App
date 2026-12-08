@@ -5639,3 +5639,41 @@ button.eig-neu { display: flex; align-items: center; justify-content: center; ga
   background: transparent; border: 1.5px dashed rgba(232,198,116,.55); color: #f0d38c; font-family: "EB Garamond", Georgia, serif; font-size: 1.15rem; font-weight: 600; }
 .eig-neu .ic { width: 18px; height: 18px; }
 .eig-truhe > .eig-deckel + .eig-neu, .eig-truhe > .eig-deckel + .eig-ding { margin-top: 18px; }
+
+/* Chronik als Buch (08.12.2026, Vorschlag C): neuester Abend liegt offen wie
+   ein Kapitel, ältere als Medaillon-Zeilen. Farben aus den Skin-Variablen,
+   damit es in Sand, Pergament und den dunklen Skins gleich gut liest; nur
+   Initiale, Band und Medaillon sind feste „Gegenstände" (Leder, Bronze). */
+.buch-kap { position: relative; margin: 12px 0 16px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: color-mix(in srgb, var(--panel2) 55%, var(--panel)); box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.55); }
+.buch-kap::before { content: ""; position: absolute; inset: 5px; border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  border-radius: 7px; pointer-events: none; }
+.buch-offen { padding: 20px 18px 8px; }
+.buch-kopf { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; background: none; border: 0;
+  padding: 0 34px; color: inherit; cursor: pointer; text-align: center; }
+.buch-nr { font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 0.72rem; letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--accent); }
+.buch-titel { font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 1.45rem; line-height: 1.15; color: var(--text);
+  text-wrap: balance; }
+.buch-dat { font-style: italic; font-size: 0.85rem; color: var(--muted); }
+.buch-orn { display: flex; align-items: center; gap: 10px; align-self: stretch; margin: 8px 6px 12px; color: var(--accent); font-size: 0.85rem; }
+.buch-orn::before, .buch-orn::after { content: ""; flex: 1; height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 70%, transparent), transparent); }
+.buch-offen .buch-text { font-family: "EB Garamond", Georgia, serif; line-height: 1.62; display: flow-root; padding: 0 2px 10px; }
+.buch-offen .buch-text > p:first-child::first-letter { float: left; font-family: Cinzel, Georgia, serif; font-weight: 700;
+  font-size: 3.1em; line-height: 0.82; color: #f7e7c0; padding: 8px 8px 6px; margin: 4px 10px 0 0; border-radius: 6px;
+  background: radial-gradient(circle at 35% 30%, #9b2c18, #5e1309); box-shadow: 0 0 0 2px #e0b25a, 0 0 0 4px #6b1f12; }
+.buch-band { position: absolute; top: -6px; right: 20px; width: 24px; height: 50px; z-index: 1;
+  background: linear-gradient(#b3261a, #7d140c); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+.buch-zu { margin: 10px 0; }
+.buch-zeile { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; width: 100%;
+  padding: 14px 16px; min-height: 72px; background: none; border: 0; color: inherit; cursor: pointer; text-align: left; }
+.buch-roem { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-family: Cinzel, Georgia, serif;
+  font-weight: 700; font-size: 0.95rem; color: #f5e3b8; background: radial-gradient(circle at 35% 30%, #7a4a1c, #3d220b);
+  box-shadow: 0 0 0 2px #d6aa5a; }
+.buch-zt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.buch-zt b { font-family: Cinzel, Georgia, serif; font-size: 1.02rem; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.buch-zt small { color: var(--muted); font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.buch-pf { color: var(--accent); font-size: 1.4rem; }
+.buch-nurdu { color: var(--warn); letter-spacing: 0.05em; }
+.buch-stueck { display: block; margin: 4px auto 10px; }

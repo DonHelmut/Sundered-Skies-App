@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- ENTWICKLER-MUSTERSEITE – nicht Teil des Spiels.
      Aufruf bei laufendem Server: http://localhost:8000/static/_lab.html
-     Zeigt alle Joker-Stile (im Spiel + geparkt aus joker-archiv.js), die
+     Zeigt alle Joker-Stile (cards.js + joker-stile.js), die
      Wertigkeits-Stufen, die Rueckseite und eine Demo der Talent-Wechsel – zum
      Iterieren, ohne durchs Spiel zu klicken. Testbilder: _lab_hell.jpg /
      _lab_dunkel.jpg. Alles mit _lab* wird beim Paketbau aus der .exe gefiltert. -->
@@ -51,7 +51,7 @@
   <div class="row" id="special"></div>
 
   <script src="/static/cards.js"></script>
-  <script src="/static/joker-archiv.js"></script>
+  <script src="/static/joker-stile.js"></script>
   <script>
     function cell(html, cap) {
       return '<div class="cell"><div class="card-holder">' + html + '</div><div class="cap">' + cap + '</div></div>';
@@ -119,7 +119,7 @@
     // Wie in der App: Karte liegt offen in .card-holder > .flip > .flip-front.
     const offen = (svg) => '<div class="card-holder"><div class="flip revealed"><div class="flip-inner">'
       + '<div class="flip-face flip-front">' + svg + '</div><div class="flip-face flip-back"></div></div></div></div>';
-    const ALLE = Cards.JOKER_STILE.concat(window.JOKER_ARCHIV || []);
+    const ALLE = Cards.JOKER_STILE;
     document.getElementById("joker").innerHTML = ALLE.map((stil) => {
       Cards.setJokerStil(stil);
       const DUNKEL = "/static/_lab_dunkel.jpg";   // Stellvertreter fuer duestere Charakterbilder
@@ -127,8 +127,7 @@
         .map(([c, img, cap]) => '<div class="jcell">' + offen(Cards.renderCardSVG(c, img)) + '<div class="cap">' + cap + '</div></div>').join("");
       const minis = [[JR, KORGO], [JS, null]]
         .map(([c, img]) => '<div class="combatant" style="padding:0;border:0;background:none"><div class="mini">' + offen(Cards.renderCardSVG(c, img)) + '</div></div>').join("");
-      const geparkt = !Cards.JOKER_STILE.includes(stil);
-      return '<div class="jtitel">' + (geparkt ? 'GEPARKT · ' : 'IM SPIEL · ') + NAMEN[stil] + '</div><div class="jrow">' + karten + '</div>'
+      return '<div class="jtitel">' + NAMEN[stil] + '</div><div class="jrow">' + karten + '</div>'
         + '<div class="jminis"><span style="font-size:.75rem;opacity:.7">als Listenkarte:</span>' + minis + '</div>';
     }).join("");
     Cards.setJokerStil(null);   // wieder normale Auswahl
