@@ -166,4 +166,6 @@ def fortschritt() -> dict:
             daten = json.loads(STAND_DATEI.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             daten = {}
+        if not isinstance(daten, dict):
+            daten = {}
     return {**daten, "version": APP_VERSION}

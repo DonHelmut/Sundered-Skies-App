@@ -1709,11 +1709,19 @@ class Sprache:
             e = json.loads(self.einst_pfad.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             e = {}
+        if not isinstance(e, dict):
+            # „null" oder eine Liste in der Datei legte sonst Aufnahme-Panel
+            # und Start der Aufnahme lahm (Nachttest 08.12.2026).
+            e = {}
+        try:
+            personen = max(0, min(12, int(e.get("personen") or 0)))
+        except (TypeError, ValueError, OverflowError):
+            personen = 0
         b = e.get("begriffe")
         # Live standardmäßig aus (seit 1.5.30): Kalle will nur das beste
         # Ergebnis, und das kommt vom genauen Durchgang danach - live ist
         # gröber und kostet beim Spielen Rechenzeit.
-        return {"live": bool(e.get("live", False)), "personen": int(e.get("personen") or 0),
+        return {"live": bool(e.get("live", False)), "personen": personen,
                 "begriffe": [x for x in b if isinstance(x, str)] if isinstance(b, list) else []}
 
     def einstellen(self, live: Optional[bool] = None, personen: Optional[int] = None,
