@@ -1,4 +1,4 @@
-# 2.0.54 – Chronik als Buch
+# 2.0.54 – Chronik als Buch, Joker als Prachtkarten
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
@@ -11,3 +11,9 @@
 - Ältere Abende stehen darunter als Medaillon mit ihrem ersten Satz; antippen
   klappt sie auf.
 - Der Titel steht nicht mehr doppelt über dem Text.
+- 🃏 Alle Joker als Prachtkarte: Messingrahmen mit Filigran-Ecken, geprägte
+  JOKER-Plakette, Himmel mit Sternen, Wolken und Luftschiff.
+- ✨ Foil-Glanz wie bei seltenen Sammelkarten.
+- Mit Charakterbild bleiben die Farben kräftig (kein heller Schleier mehr).
+- Alle 11 Joker-Stile sind jetzt im Spiel, neu dabei: 🜂 Fater, der glühende
+  Seelenstein.

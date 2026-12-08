@@ -66,7 +66,7 @@ function jokerAuswahlLaden() {
   try {
     const liste = JSON.parse(localStorage.getItem("jokerStile") || "null");
     if (Array.isArray(liste)) {
-      const gut = liste.filter((s) => Cards.JOKER_STILE.includes(s));
+      const gut = Cards.jokerAuswahlErweitern(liste).filter((s) => Cards.JOKER_STILE.includes(s));
       if (gut.length) return gut;
     }
   } catch { /* ignore */ }

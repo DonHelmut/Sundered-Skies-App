@@ -44,8 +44,8 @@ LAN-Adresse.
   Bereich, kein Build. Reihenfolge in `index.html` zählt: Code, der beim Laden
   läuft, nur auf frühere Dateien zugreifen lassen. Neue Datei → Script-Tag mit
   `?v=` in `index.html`.
-- Joker: `cards.js` (`JOKER_STILE`, `JOKER_NAMEN`, `JOKER_BAU`). Geparkte Stile
-  in `web/static/joker-archiv.js`, das Spiel lädt sie nicht. Leitlinien in
+- Joker: `cards.js` (`JOKER_STILE`, `JOKER_NAMEN`, `JOKER_BAU`). Weitere Stile
+  in `web/static/joker-stile.js` (lädt direkt nach cards.js). Leitlinien in
   ENTWICKLUNG.md.
 - Dateien mit `_lab*` in `web/static/` sind Entwickler-Werkzeuge und werden beim
   Paketbau herausgefiltert.

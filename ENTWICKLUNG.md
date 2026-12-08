@@ -64,6 +64,22 @@ drei Tipps bis zum Text, Titel stand im Text noch einmal.
   Skins gleich aus.
 - Test: `tests/browser/test_chronik_buch.py`.
 
+**Dazu Joker-Prachtkarte (gleiches Release):** Kalle: Joker „müssen hochwertiger
+werden" → Varianten A Prachtkarte / B Fater / C Foil (`screenshots/joker-2026-12-08/`),
+dann „alle alten im neuen Stil, mit Bild nicht ausgeblichen" → „Ja mit C, alle rein".
+- `cards.js`: `jokerMotiv` (ohne Bild: Sterne, Strahlen, ferne Inseln,
+  `jokerLuftschiff`, `jokerWolke`; mit Bild: Bild pur auf Schwarz), `jokerTitel`
+  = Messing-Plakette (Cinzel), `jokerRahmen` = Messing + Filigran-Ecken + Stein,
+  `jokerStern` malt nichts mehr, `jokerFoil` über jedem Stil (Lichtstreif,
+  Regenbogen-Hauch, Funkeln; nur transform/opacity). `jokerDefs(uid, p, image)`:
+  mit Bild Vignette statt Glow-Saum (`rand`) und schwarze Bande (`band`).
+- `joker-archiv.js` → `joker-stile.js`, lädt im Spiel direkt nach cards.js
+  (index.html, tv.html). Alle Stile in `JOKER_STILE` + neu `fater`
+  (eigene Farben über `JOKER_FARBEN`). Aura ohne eigenes Band/Edelsteine/Holo.
+- `jokerAuswahlErweitern`: gemerkte Auswahl genau der alten vier = „alle"
+  (sonst sähen Geräte, auf denen alles angehakt war, die neuen nie).
+- Test: `tests/browser/test_joker_pracht.py`.
+
 ## 2.0.53 (08.12.2026): Extra-Prüfung – Update-Balken, unterbrochene Aufnahmen
 
 Geprüft, was der Nachttest noch nicht angefasst hatte:
