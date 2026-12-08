@@ -83,6 +83,28 @@ def test_update_ladebalken_schritte_und_fehler(browser, tmp_path, monkeypatch):
         srv.stop()
 
 
+def test_update_neueres_release_als_angezeigt(browser, tmp_path, monkeypatch):
+    # Nachttest 08.12.2026: Hinweis sagte 99.0.0, zwischendurch kam noch ein
+    # Release - der Updater holt das neueste. Läuft danach eine andere Version
+    # als „ziel", muss der Balken trotzdem fertig werden (sonst ewig „kurz aus").
+    import json
+    from server.paths import APP_VERSION
+    srv = C.Server(tmp_path / "data").start()
+    tisch = C.Tisch(browser, srv)
+    stand = tmp_path / "data" / "update-stand.json"
+    try:
+        sl = tisch.sl()
+        stand.write_text(json.dumps({"schritt": "fertig", "neu": APP_VERSION}))
+        sl.js("() => { window._neu = 0; window.addEventListener('beforeunload', () => {}); "
+              "sessionStorage.setItem('updateZiel', JSON.stringify({neu: '0.0.1', titel: ''})); updateLaufZeigen('0.0.1'); }")
+        sl.warte_bis("() => document.querySelector('.upd-lauf li.jetzt') && "
+                     "document.querySelector('.upd-lauf li.jetzt').textContent.includes('neu starten')")
+        assert json.loads(sl.js("() => sessionStorage.getItem('updateZiel')"))["neu"] == APP_VERSION
+    finally:
+        tisch.schliessen()
+        srv.stop()
+
+
 def test_update_dialog_kommt_nicht_mitten_im_kampf(browser, tmp_path, monkeypatch):
     monkeypatch.setenv("SWI_NEUESTE_VERSION", "99.0.0")
     srv = C.Server(tmp_path / "data").start()

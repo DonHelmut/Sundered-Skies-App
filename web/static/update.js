@@ -205,9 +205,16 @@ function updateLaufZeigen(ziel) {
       const lange = Date.now() - ausSeit > 180000;
       updMalen(titel, updSchritteHtml(1, updBalken(null, "App ist kurz aus", lange ? "dauert länger als sonst …" : "gleich wieder da"))
         + `<div class="upd-fuss">${lange ? "Kommt sie nicht wieder: App über START.bat neu starten – Spielstand bleibt." : UPD_FUSS}</div>`);
-    } else if (ziel && st.version === ziel) {
+    } else if ((ziel && st.version === ziel) || (st.schritt === "fertig" && st.neu && st.version === st.neu)) {
       // Die neue App antwortet. Die Seite lädt sich gleich selbst neu
       // (veraltetNeuLaden, über die Verbindung) - zur Sicherheit auch hier.
+      // Zweiter Fall: zwischen Hinweis und Klick kam noch ein Release dazu -
+      // der Updater holt immer das neueste, also läuft danach nicht „ziel",
+      // sondern st.neu (Nachttest 08.12.2026: sonst stand „App ist kurz aus"
+      // für immer da, und nach F5 ging es von vorn los).
+      if (st.version !== ziel) {
+        try { sessionStorage.setItem("updateZiel", JSON.stringify({ neu: st.version, titel: "" })); } catch { /* egal */ }
+      }
       updMalen(titel, updSchritteHtml(2, updBalken(null, "Startet …", "")) + `<div class="upd-fuss">${UPD_FUSS}</div>`);
       setTimeout(() => location.reload(), 800);
       return;
