@@ -180,9 +180,18 @@ class Aufnahmen:
 
     def _meta_lesen(self, name: str) -> Optional[dict]:
         try:
-            return json.loads(self._meta_pfad(name).read_text(encoding="utf-8"))
+            meta = json.loads(self._meta_pfad(name).read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return None
+        # Neben den Abend-Dateien liegen weitere .json (Stimmen, Einstellungen);
+        # ist eine davon kaputt (Liste/Zahl), warf die Aufnahme-Liste und das
+        # ganze Aufnahme-Panel blieb leer (Nachttest 08.12.2026).
+        if not isinstance(meta, dict):
+            return None
+        for liste in ("ereignisse", "teile", "pausen"):
+            if liste in meta and not isinstance(meta[liste], list):
+                meta[liste] = []
+        return meta
 
     def _meta_schreiben(self, meta: dict) -> None:
         # Nach jeder Marke sofort schreiben: Laptop aus, Akku leer - die
@@ -561,7 +570,7 @@ class Aufnahmen:
     def _text(self, name: str, quelle: str) -> Optional[str]:
         datei = f"{name}-transkript.txt" if quelle == "genau" else f"{name}-live.txt"
         try:
-            return (self.ordner / datei).read_text(encoding="utf-8")
+            return (self.ordner / datei).read_text(encoding="utf-8", errors="replace")
         except OSError:
             return None
 

@@ -851,7 +851,7 @@ async def sprache_einstellen(request: Request):
     body = body if isinstance(body, dict) else {}
     try:
         personen = int(body["personen"]) if "personen" in body else None
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         personen = None
     begriffe = body.get("begriffe") if isinstance(body.get("begriffe"), str) else None
     if begriffe is not None and len(begriffe) > 20000:

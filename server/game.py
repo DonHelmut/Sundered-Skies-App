@@ -260,7 +260,11 @@ def _read_json(path: Path) -> Optional[Any]:
     try:
         with path.open("r", encoding="utf-8") as fh:
             return json.load(fh)
-    except (OSError, json.JSONDecodeError):
+    except (OSError, ValueError):
+        # ValueError statt nur JSONDecodeError: Strom weg mitten im Schreiben
+        # kann auch Bytes hinterlassen, die kein UTF-8 sind - der
+        # UnicodeDecodeError ging sonst durch und die App startete gar nicht
+        # mehr (Nachttest 08.12.2026).
         return None
 
 
@@ -272,7 +276,9 @@ def _lade_liste(path: Path) -> list:
     dem Müll - alle Charaktere weg."""
     daten = _read_json(path)
     if isinstance(daten, list):
-        return daten
+        # Nur Einträge, die Objekte sind: eine Zahl oder ein Text in der Liste
+        # liess sonst jedes snapshot werfen - die App war für alle tot.
+        return [x for x in daten if isinstance(x, dict)]
     if path.exists():
         reserve = _read_json(path.with_suffix(path.suffix + ".bak"))
         try:
@@ -284,7 +290,7 @@ def _lade_liste(path: Path) -> list:
         diag.log(f"DATEI KAPUTT: {path.name} unlesbar -> "
                  f"{'Sicherung (.bak) geladen' if isinstance(reserve, list) else 'keine brauchbare .bak'}")
         if isinstance(reserve, list):
-            return reserve
+            return [x for x in reserve if isinstance(x, dict)]
     return []
 
 
@@ -663,7 +669,11 @@ class Game:
         self.effekt_meldungen: list[dict] = []
 
         # Dauerhafte SL-Voreinstellungen (letzter Timer-/Benny-Startwert bleibt Default).
-        settings = _read_json(SETTINGS_FILE) or {}
+        settings = _read_json(SETTINGS_FILE)
+        if not isinstance(settings, dict):
+            # Kaputte/fremde settings.json: lieber Standardwerte als ein Start,
+            # der mit AttributeError abbricht.
+            settings = {}
         roh = settings.get("timerSeconds", TIMER_STANDARD)
         self._timer_alt_anheben = (settings.get("timerStandard") != TIMER_STANDARD
                                    and roh == _TIMER_ALT)

@@ -143,7 +143,9 @@ def auto_sichern(data: dict, upload_dir: Path, ordner: Path, immer: bool = False
     stand_datei = ordner / _STAND_DATEI
     try:
         alt = stand_datei.read_text(encoding="utf-8").strip()
-    except OSError:
+    except (OSError, ValueError):
+        # Unlesbar = unbekannt: dann eben sichern. Vorher scheiterte JEDE
+        # Auto-Sicherung an einer kaputten Merk-Datei (Nachttest 08.12.2026).
         alt = ""
     if stand == alt and not immer:
         return None

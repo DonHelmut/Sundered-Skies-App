@@ -49,6 +49,24 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.52 (08.12.2026): Nachttest – kaputte Dateien in data/
+
+Neue Bereiche (bisher nie geprüft): alle HTTP-Routen mit Zufalls-Eingaben
+(SL und Handy, 9000 Anfragen) – sauber, kein 500. Dann jede Datei in `data/`
+und im Aufnahme-Ordner mit Müll belegt (Nullbytes, leer, halbes JSON, kein
+UTF-8, Liste/Zahl/null statt Objekt) und App gestartet + Abend durchgespielt.
+- `_read_json` fing nur JSONDecodeError: kein UTF-8 (Strom weg mitten im
+  Schreiben) → UnicodeDecodeError → App startete nicht mehr. Jetzt ValueError.
+- `settings.json` als Liste/Zahl → AttributeError beim Start; `_lade_liste`
+  behält nur Objekte (Zahl in roster.json legte jedes snapshot lahm).
+- `einstellungen.json` (Mitschrift) mit `null`/Liste → `/api/aufnahme` und
+  Aufnahme-Start 500. `_meta_lesen` nur Objekte, falsche Listen-Felder leer
+  (sonst warf die ganze Aufnahme-Liste). Transkript ohne UTF-8 →
+  `errors="replace"`. `update-stand.json` als Liste, `.letzter-stand` ohne
+  UTF-8 (jede Auto-Sicherung scheiterte) ebenso abgefangen.
+- Kaputte `session.json` war schon sauber (Fortsetzen startet leer).
+- Tests: `tests/test_dateien_kaputt.py`. Rundgang `test_rundgang_0712.py` grün.
+
 ## 2.0.51 (07.12.2026): Nachttest-Extra – falsche Kennungen
 
 Zweiter Lauf am 07.12. (Kalle wollte sofort noch einen), andere Bereiche als
