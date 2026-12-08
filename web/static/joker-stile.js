@@ -3,7 +3,7 @@
 // Bis dahin waren sie geparkt (September 2026 kamen nur Riss, Siegel, Glyphen
 // und Orbit ins Spiel). Mit der Prachtkarte (Messingrahmen, Plakette, Foil)
 // wollte Kalle „alle rein" – jetzt lädt das Spiel diese Datei mit, und alle
-// Stile stehen in ⚙ zum Anhaken. Dazu neu: Fater (der Seelenstein).
+// Stile stehen in ⚙ zum Anhaken.
 //
 // Nutzt die gemeinsamen Bausteine aus cards.js (jokerMotiv, jokerTitel,
 // jokerRahmen, jokerStern, jokerFunken, jokerSplitterFlug, rissStrahlen,
@@ -378,99 +378,14 @@ function jokerEntladung(uid, p, image) {
     ${jokerStern(p, CARD_W - 26, 300)}`;
 }
 
-// --- Fater – der Seelenstein ---------------------------------------
-// Kalle 08.12.2026 („alle rein"): der Fater aus der Geldbörse als Joker – ein
-// schwarzer, kantiger Stein mit glühenden Rissen, aus dem Rauch steigt. Schwarz
-// glüht violett wie der Fater in der Vitrine, Rot wie Glut (eigene Farben über
-// JOKER_FARBEN). Mit Charakterbild sitzt der Stein klein über der Plakette.
-// Rauch nur per transform/opacity, keine Filter.
-JOKER_FARBEN.fater = (farbe) => farbe === "red"
-  ? { glow: "#ff8a3a", hot: "#ffe6c4", deep: "#160603", mid: "#43160a", fire: "#ff4a14", rauch: "#d8b39c", label: "ROTER JOKER" }
-  : { glow: "#a594ff", hot: "#eee9ff", deep: "#07050f", mid: "#221a42", fire: "#6a4cff", rauch: "#bdb6e0", label: "SCHWARZER JOKER" };
-function jokerFater(uid, p, image) {
-  // Schwarz: violett wie der Fater in der Vitrine; Rot: Glut.
-  const f = { glut: p.glow, hell: p.hot, tief: p.deep, mitte: p.mid, rauch: p.rauch };
-  const strich = `vector-effect="non-scaling-stroke"`;
-  // Steinform aus der Fater-Münze (64er-Raster), groß gezogen.
-  const stein = "M21 22 L33 15.5 L45 19 L52 31 L50.5 46 L41 56.5 L26 57.5 L15 48 L13 33 Z";
-  const facetten = ["M21 22 L33 15.5 L31 28 Z", "M33 15.5 L45 19 L39 29 L31 28 Z", "M45 19 L52 31 L39 29 Z", "M13 33 L21 22 L31 28 L24 38 Z", "M52 31 L50.5 46 L40 41 L39 29 Z"];
-  const risse = ["M14.5 41 L21 39.5 L24.5 43.5 L30.5 37 L35.5 39.5 L41.5 33.5 L51 35.5", "M30.5 37 L32.5 31 L38 27.5", "M24.5 43.5 L27 50.5 L34.5 52.5 L40 48.5 L47 50", "M35.5 39.5 L38.5 45"];
-  const gross = !image;
-  const sx = gross ? 2.7 : 1.35, mx = 120, my = gross ? 168 : 236;
-  const steinT = `translate(${mx - 32 * sx} ${my - 38 * sx}) scale(${sx})`;
-  // Rauchfahnen: steigen auf und verblassen (nur transform/opacity, kein Filter).
-  const fahne = (x, d, dur, delay, w) => `<g opacity="0">
-      <animate attributeName="opacity" values="0;0.55;0.35;0" keyTimes="0;0.25;0.7;1" dur="${dur}s" begin="${delay}s" repeatCount="indefinite"/>
-      <animateTransform attributeName="transform" type="translate" values="0 0;${((x * 7) % 9 - 4).toFixed(1)} -70" dur="${dur}s" begin="${delay}s" repeatCount="indefinite"/>
-      <path d="M${x} ${my - 30 * sx / 2.7 * (gross ? 1 : 0.6)} ${d}" fill="none" stroke="${f.rauch}" stroke-opacity="0.07" stroke-width="${w * 6}" stroke-linecap="round"/>
-      <path d="M${x} ${my - 30 * sx / 2.7 * (gross ? 1 : 0.6)} ${d}" fill="none" stroke="${f.rauch}" stroke-opacity="0.12" stroke-width="${w * 3}" stroke-linecap="round"/>
-      <path d="M${x} ${my - 30 * sx / 2.7 * (gross ? 1 : 0.6)} ${d}" fill="none" stroke="${f.rauch}" stroke-opacity="0.22" stroke-width="${w}" stroke-linecap="round"/>
-    </g>`;
-  const s = gross ? 1 : 0.55;
-  const rauch = [
-    fahne(mx - 22 * s, `c-14 -16 6 -26 -6 -44 s4 -22 -4 -36`, 5.2, 0, 5 * s),
-    fahne(mx + 4 * s, `c8 -14 -8 -24 2 -40 s-6 -18 4 -34`, 6.1, 1.6, 4 * s),
-    fahne(mx + 26 * s, `c12 -12 -2 -22 8 -38 s-4 -20 2 -30`, 5.6, 3.1, 4.5 * s),
-    fahne(mx - 6 * s, `c-6 -12 6 -20 -2 -34`, 4.4, 2.4, 3 * s),
-  ].join("");
-  const grund = image
-    ? jokerMotiv(uid, p, image)
-    : `<g clip-path="url(#${uid}k)">
-      <rect x="4" y="4" width="${CARD_W - 8}" height="${CARD_H - 8}" fill="url(#${uid}fh)"/>
-    </g>`;
-  return `
-    <defs>
-      <radialGradient id="${uid}fh" cx="50%" cy="48%" r="70%">
-        <stop offset="0%" stop-color="${f.mitte}"/><stop offset="100%" stop-color="${f.tief}"/></radialGradient>
-      <radialGradient id="${uid}fs" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="${f.glut}" stop-opacity="0.75"/><stop offset="45%" stop-color="${f.glut}" stop-opacity="0.22"/>
-        <stop offset="100%" stop-color="${f.glut}" stop-opacity="0"/></radialGradient>
-      <radialGradient id="${uid}fst" cx="38%" cy="30%" r="80%">
-        <stop offset="0%" stop-color="#4a4560"/><stop offset="35%" stop-color="#17141f"/><stop offset="100%" stop-color="#030205"/></radialGradient>
-      <clipPath id="${uid}fform"><path d="${stein}" transform="${steinT}"/></clipPath>
-    </defs>
-    ${grund}
-    <g clip-path="url(#${uid}k)">
-      <circle cx="${mx}" cy="${my + 4}" r="${gross ? 108 : 52}" fill="url(#${uid}fs)">
-        <animate attributeName="opacity" values="0.7;1;0.7" dur="3.6s" repeatCount="indefinite"/></circle>
-      ${rauch}
-      <ellipse cx="${mx}" cy="${my + 58 * sx / 2.7 * (gross ? 1 : 1)}" rx="${46 * sx / 2.7}" ry="${7 * sx / 2.7}" fill="#000" opacity="0.45"/>
-      <path d="${stein}" transform="${steinT}" fill="url(#${uid}fst)"/>
-      <g transform="${steinT}">${facetten.map((d, i) => `<path d="${d}" fill="#fff" opacity="${[0.1, 0.06, 0.035, 0.05, 0.025][i]}"/>`).join("")}</g>
-      <g clip-path="url(#${uid}fform)" fill="none" stroke-linecap="round">
-        <g transform="${steinT}">
-          <g stroke="${f.glut}" stroke-width="5" opacity="0.28" ${strich}>
-            <animate attributeName="opacity" values="0.15;0.45;0.15" dur="3.6s" repeatCount="indefinite"/>
-            ${risse.map((d) => `<path d="${d}" stroke-linejoin="round"/>`).join("")}</g>
-          <g stroke="${f.glut}" stroke-width="1.6" opacity="0.95" ${strich}>
-            ${risse.map((d) => `<path d="${d}" stroke-linejoin="round"/>`).join("")}</g>
-          <g stroke="${f.hell}" stroke-width="0.8" ${strich}>
-            ${risse.map((d) => `<path d="${d}" stroke-linejoin="round"/>`).join("")}</g>
-        </g>
-      </g>
-      <path d="${stein}" transform="${steinT}" fill="none" stroke="${f.glut}" stroke-opacity="0.55" stroke-width="1.4" ${strich}/>
-      <g transform="translate(${mx - 7 * sx} ${my - 12 * sx})">
-        <circle r="${4 * sx}" fill="${f.hell}" opacity="0.35"><animate attributeName="opacity" values="0.15;0.5;0.15" dur="2.4s" repeatCount="indefinite"/></circle>
-        <path d="M0-9 1-1 9 0 1 1 0 9-1 1-9 0-1-1z" fill="#fff" transform="scale(${sx / 2.2})">
-          <animateTransform attributeName="transform" type="scale" values="${sx / 2.6};${sx / 1.9};${sx / 2.6}" dur="2.4s" repeatCount="indefinite"/></path>
-      </g>
-    </g>
-    <rect x="4" y="4" width="${CARD_W - 8}" height="${CARD_H - 8}" fill="url(#${uid}rand)" clip-path="url(#${uid}k)"/>
-    ${jokerFunken(p, [[60, 250, 120, 1.6, 3.2, 0.2], [176, 262, 130, 1.8, 3.8, 1.2], [118, 240, 140, 1.4, 4.4, 2.3]])}
-    ${jokerTitel(uid, p)}
-    ${jokerRahmen(uid, p)}
-    ${jokerStern(p, 28, 32)}
-    ${jokerStern(p, CARD_W - 26, 300)}`;
-}
-
 // Anmelden: alle Stile sind wählbar (⚙ → Joker), neu Angehakte gelten sofort.
 Object.assign(JOKER_BAU, {
   ritual: jokerRitual, zerrissen: jokerZerrissen, entladung: jokerEntladung,
-  blitz: jokerBlitz, splitter: jokerSplitter, aura: jokerAura, fater: jokerFater,
+  blitz: jokerBlitz, splitter: jokerSplitter, aura: jokerAura,
 });
 Object.assign(JOKER_NAMEN, {
   ritual: "🔮 Ritual", zerrissen: "📜 Zerrissen", entladung: "🌩️ Entladung",
-  blitz: "⚡ Blitz", splitter: "🔷 Splitter", aura: "🌟 Aura", fater: "🜂 Fater",
+  blitz: "⚡ Blitz", splitter: "🔷 Splitter", aura: "🌟 Aura",
 });
-JOKER_STILE.push("ritual", "zerrissen", "entladung", "blitz", "splitter", "aura", "fater");
+JOKER_STILE.push("ritual", "zerrissen", "entladung", "blitz", "splitter", "aura");
 Cards.setJokerAuswahl(null);   // Standard = alle (vorher nur die ersten vier)

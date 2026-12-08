@@ -15,5 +15,4 @@
   JOKER-Plakette, Himmel mit Sternen, Wolken und Luftschiff.
 - ✨ Foil-Glanz wie bei seltenen Sammelkarten.
 - Mit Charakterbild bleiben die Farben kräftig (kein heller Schleier mehr).
-- Alle 11 Joker-Stile sind jetzt im Spiel, neu dabei: 🜂 Fater, der glühende
-  Seelenstein.
+- Alle 10 Joker-Stile sind jetzt im Spiel.

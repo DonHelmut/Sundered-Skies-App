@@ -829,7 +829,7 @@ function jokerGlyphen(uid, p, image) {
     ${jokerRahmen(uid, p)}`;
 }
 
-// Weitere Stile (Ritual, Zerrissen, Entladung, Blitz, Splitter, Aura, Fater) in joker-stile.js.
+// Weitere Stile (Ritual, Zerrissen, Entladung, Blitz, Splitter, Aura) in joker-stile.js.
 const JOKER_BAU = { riss: jokerRiss, siegel: jokerSiegel, glyphen: jokerGlyphen, orbit: jokerOrbit };
 
 // Joker mit oder ohne Bild im aktuell gewaehlten Stil.
@@ -841,7 +841,7 @@ function jokerAuswahlErweitern(liste) {
   return alt.every((s) => l.includes(s)) && l.length === alt.length ? JOKER_STILE.slice() : l;
 }
 
-// Eigene Farben je Stil (z. B. Fater violett statt Grün), sonst die üblichen.
+// Eigene Farben je Stil (bisher nutzt keiner sie), sonst die üblichen.
 const JOKER_FARBEN = {};
 function jokerSVG(card, image) {
   const stil = JOKER_BAU[jokerStilFuer(card)] ? jokerStilFuer(card) : "riss";

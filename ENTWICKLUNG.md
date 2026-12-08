@@ -74,8 +74,10 @@ dann „alle alten im neuen Stil, mit Bild nicht ausgeblichen" → „Ja mit C, 
   Regenbogen-Hauch, Funkeln; nur transform/opacity). `jokerDefs(uid, p, image)`:
   mit Bild Vignette statt Glow-Saum (`rand`) und schwarze Bande (`band`).
 - `joker-archiv.js` → `joker-stile.js`, lädt im Spiel direkt nach cards.js
-  (index.html, tv.html). Alle Stile in `JOKER_STILE` + neu `fater`
-  (eigene Farben über `JOKER_FARBEN`). Aura ohne eigenes Band/Edelsteine/Holo.
+  (index.html, tv.html). Alle 10 Stile in `JOKER_STILE`. Fater-Stil war kurz
+  drin, Kalle: „sieht nicht so gut aus … wieder raus" (Mockup-Code in
+  `screenshots/joker-2026-12-08/mockup-skript/fater.js`). `JOKER_FARBEN` (eigene
+  Farben je Stil) bleibt für künftige Stile. Aura ohne eigenes Band/Edelsteine/Holo.
 - `jokerAuswahlErweitern`: gemerkte Auswahl genau der alten vier = „alle"
   (sonst sähen Geräte, auf denen alles angehakt war, die neuen nie).
 - Test: `tests/browser/test_joker_pracht.py`.
