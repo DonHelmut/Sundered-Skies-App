@@ -206,26 +206,69 @@ function protokollChronikHtml() {
     </div></div>`;
 }
 
+// Chronik als Buch (Werktags-Vorschläge 08.12.2026, C – Kalle: „C ist gut"):
+// Vorher eine schmale Liste „Abend 2: …  08.12.2026 ▸" – bis zum Text waren
+// es drei Tipps, und der Titel stand im Text gleich noch einmal. Jetzt liegt
+// der neueste Abend schon offen da wie ein Kapitel im Abenteuerbuch
+// (römische Nummer, Initiale, Lesezeichen-Band), ältere stehen darunter als
+// Medaillon mit ihrem ersten Satz - den erkennt man eher wieder als ein Datum.
+const ROEMISCH = [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"],
+  [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
+function roemisch(n) {
+  let r = "";
+  for (const [w, z] of ROEMISCH) while (n >= w) { r += z; n -= w; }
+  return r || String(n);
+}
+// „Abend 2: Die Kupferklippe" → „Die Kupferklippe": die Nummer steht schon
+// als „Kapitel II" darüber. Ohne Rest (nur „Abend 3") bleibt der Name.
+function kapitelTitel(name) {
+  const rest = String(name || "").replace(/^\s*abend\s*\d+\s*[:.–—-]\s*/i, "").trim();
+  return rest || String(name || "");
+}
+// Erster Satz als Vorschau der zugeklappten Kapitel (ohne Markdown-Zeichen).
+function kapitelAnfang(text, name) {
+  const roh = chronikText(text, name).split("\n").map((z) => z.trim())
+    .filter((z) => z && !/^(#|```|-{3,}|\*{3,})/.test(z)).join(" ")
+    .replace(/\[cite[^\]]*\]/g, "").replace(/[*_>#]/g, "").replace(/\s+/g, " ").trim();
+  const m = /^(.{12,}?[.!?…])(\s|$)/.exec(roh);
+  return m ? m[1] : roh;
+}
+
 function protokollLeseHtml() {
   if (Prot.chronik && protokollListe().length) return protokollChronikHtml();
   const liste = protokollListe().filter((p) => App.role === "player" || p.freigegeben || Prot.auf.has(p.id));
-  const abende = liste.map((p) => {
+  // Kapitelnummer zählt vom ersten Abend an (Liste steht neueste zuerst).
+  const n = protokollListe().length;
+  const nummer = new Map(protokollListe().map((p, i) => [p.id, n - i]));
+  const abende = liste.map((p, i) => {
     const auf = Prot.auf.has(p.id);
-    const t = auf ? protokollText(p) : null;
-    const inhalt = !auf ? "" : t ? `<div class="pt-text">${protokollHtml(t.text)}</div>` : `<div class="muted small pt-text">Lädt …</div>`;
-    return `<div class="pt-abend${auf ? " auf" : ""}">
-      <button type="button" class="pt-kopf" data-act="prot-auf" data-id="${esc(p.id)}">
-        <span class="pt-name">${esc(p.name)}</span>
-        <span class="pt-datum">${protokollDatum(p.datum)}</span><span class="pt-pfeil">▸</span></button>
+    const t = protokollText(p);
+    const nr = roemisch(nummer.get(p.id) || 1);
+    const nurDu = App.role === "gm" && !p.freigegeben ? ` · <span class="buch-nurdu">nur du</span>` : "";
+    if (!auf) {
+      const anfang = t ? kapitelAnfang(t.text, p.name) : "";
+      return `<div class="pt-abend buch-kap buch-zu">
+        <button type="button" class="buch-zeile" data-act="prot-auf" data-id="${esc(p.id)}">
+          <span class="buch-roem" aria-hidden="true">${nr}</span>
+          <span class="buch-zt"><b>${esc(kapitelTitel(p.name))}</b><small>${anfang ? esc(anfang) : protokollDatum(p.datum)}${nurDu}</small></span>
+          <span class="buch-pf" aria-hidden="true">›</span></button></div>`;
+    }
+    const inhalt = t ? `<div class="pt-text buch-text">${protokollHtml(chronikText(t.text, p.name))}</div>`
+      : `<div class="muted small pt-text">Lädt …</div>`;
+    return `<div class="pt-abend auf buch-kap buch-offen">${i === 0 ? `<span class="buch-band" aria-hidden="true"></span>` : ""}
+      <button type="button" class="buch-kopf" data-act="prot-auf" data-id="${esc(p.id)}" title="Zuklappen">
+        <span class="buch-nr">Kapitel ${nr}${nurDu}</span>
+        <span class="buch-titel">${esc(kapitelTitel(p.name))}</span>
+        ${p.datum ? `<span class="buch-dat">Abend vom ${protokollDatum(p.datum)}</span>` : ""}
+        <span class="buch-orn" aria-hidden="true">✦</span></button>
       ${inhalt}</div>`;
   }).join("");
   return `<div class="protokoll-hg" data-act="prot-zu">
-    <div class="protokoll-fenster panel" data-act="" data-scroll-merk="protokoll" style="--pt-gr:${PROT_SCHRIFT[protSchrift()]}rem">
-      <div class="pt-titelzeile">${App.role === "player" ? zurueckKnopf("prot-zu") : ""}<strong>📜 ${Prot.wasBisher ? "Was bisher geschah" : "Chronik der Abende"}</strong>
+    <div class="protokoll-fenster panel buch-fenster" data-act="" data-scroll-merk="protokoll" style="--pt-gr:${PROT_SCHRIFT[protSchrift()]}rem">
+      <div class="pt-titelzeile">${App.role === "player" ? zurueckKnopf("prot-zu") : ""}<strong>${Prot.wasBisher ? "Was bisher geschah" : "Chronik der Abende"}</strong>
         <span class="row tight chr-knoepfe">${protSchriftKnoepfe()}${App.role === "player" ? "" : `<button class="ghost small" data-act="prot-zu">Schließen</button>`}</span></div>
-      ${protokollListe().length > 1 ? `<div class="row tight chr-einstieg"><button class="primary small" data-act="prot-chronik">📖 Alles am Stück lesen</button>
-        <span class="muted small">${protokollListe().length} Abende</span></div>` : ""}
       ${abende || `<div class="muted small">Noch nichts freigegeben.</div>`}
+      ${liste.length > 1 ? `<button type="button" class="ghost buch-stueck" data-act="prot-chronik">📖 Alles am Stück</button>` : ""}
     </div></div>`;
 }
 

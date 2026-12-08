@@ -49,6 +49,21 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.54 (08.12.2026): Chronik als Buch (Werktags-Vorschläge, C)
+
+Kalle wählte aus A Erschöpfung / B Fater-Joker / C Chronik als Buch nur **C**
+(Bilder `screenshots/vorschlaege-2026-12-08/`). Vorher: Liste „Abend 2: … ▸",
+drei Tipps bis zum Text, Titel stand im Text noch einmal.
+- `protokollLeseHtml` (protokoll.js): offener Abend = Kapitel-Karte
+  (`buch-kap buch-offen`: „Kapitel II", Titel ohne „Abend 2:"-Vorsatz via
+  `kapitelTitel`, Datum, Zierlinie, Initiale per `::first-letter`, Band am
+  neuesten). Zu = Medaillon-Zeile mit erstem Satz (`kapitelAnfang`, holt dafür
+  die Texte aller Abende). „Alles am Stück" wandert nach unten.
+- CSS-Präfix `buch-` (NICHT `kb-` – das ist der Kampf-Baukasten). Farben aus den
+  Skin-Variablen; Initiale/Band/Medaillon fest (Leder/Bronze), sieht in allen
+  Skins gleich aus.
+- Test: `tests/browser/test_chronik_buch.py`.
+
 ## 2.0.53 (08.12.2026): Extra-Prüfung – Update-Balken, unterbrochene Aufnahmen
 
 Geprüft, was der Nachttest noch nicht angefasst hatte:
