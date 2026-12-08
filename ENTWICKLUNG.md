@@ -80,7 +80,22 @@ dann „alle alten im neuen Stil, mit Bild nicht ausgeblichen" → „Ja mit C, 
   Farben je Stil) bleibt für künftige Stile.
 - Neu `schwingen` (Lichtflügel außen, schlagen) und `astrolab` (Messingringe
   drehen hinter der Karte) – aus A/B/C (`screenshots/joker-neu-2026-12-08/`),
-  C Sternbild nicht gewählt. Jetzt 12 Stile. Aura ohne eigenes Band/Edelsteine/Holo.
+  C Sternbild nicht gewählt.
+- **Aussieben + Überarbeiten** (Bilder `screenshots/joker-alt-2026-12-08/`,
+  Mockup `mockup-skript/joker4.js`): Kalle behält **7 Stile**: Riss, Siegel,
+  Glyphen, Orbit, Blitz, Schwingen, Astrolab. Ritual ging im Siegel auf,
+  Zerrissen/Entladung/Splitter/Aura sind raus (Code gelöscht; gemerkte Auswahl
+  filtert `setJokerAuswahl`).
+  - Siegel: Messing-Runenkreis flach unter der Karte + 5 Kerzen (`kerze`,
+    Flamme flackert per scale, Rauch steigt).
+  - Blitz: alle 3,2 s Einschlag von oben in den Stein, Licht läuft beidseitig
+    um den Rahmen (`stroke-dashoffset` auf pathLength 100), kurzes Knistern.
+  - Glyphen: Design wie gehabt, oben in der Runenreihe getarnt „FCK AFD"
+    (`GLYPHEN_OBEN`: ᚢ F < K ✱ A F Þ ᚢ – Kalles Wunsch, soll nicht auffallen;
+    vorher las man dort zufällig „AFN…").
+  - **Kontrast-Regel** (Kalle: „sieht ausgeblichen aus"): Aufblitzen nur als
+    Randlicht (`randLichtDefs` → `rl`), nie flach `p.hot` über das Bild;
+    Bodenlicht halb; dunkle `VIGNETTE`. Für künftige Stile beibehalten.
 - `jokerAuswahlErweitern`: gemerkte Auswahl genau der alten vier = „alle"
   (sonst sähen Geräte, auf denen alles angehakt war, die neuen nie).
 - Test: `tests/browser/test_joker_pracht.py`.

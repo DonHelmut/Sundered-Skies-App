@@ -550,7 +550,6 @@ const JOKER_RISSE = [
   "M16,278 L4,264",
 ];
 
-// Bausteine von „Riss" – das „Ritual" setzt sich ebenfalls daraus zusammen.
 // Licht faellt von oberhalb der Karte ein und pendelt langsam. Kraeftig genug,
 // dass es auch auf hellen Bildern (Himmel!) noch ankommt.
 function rissStrahlen(uid) {
@@ -663,77 +662,97 @@ const SIEGEL_RUNEN = [
   "M0,14 L3.5,0 L7,14 M1.5,8 L5.5,8",
 ];
 
-// Bausteine vom „Siegel" – das „Ritual" nutzt sie ebenfalls.
+// Kontrast: Licht nur vom Rand her (nie flach über das Bild) und eine dunkle
+// Vignette, damit das Bild satt bleibt (Kalle: „nicht ausgeblichen").
+function randLichtDefs(uid, p) {
+  return `<defs><radialGradient id="${uid}rl" cx="50%" cy="50%" r="72%">
+      <stop offset="55%" stop-color="${p.glow}" stop-opacity="0"/><stop offset="85%" stop-color="${p.glow}" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="${p.hot}" stop-opacity="0.9"/></radialGradient>
+    <radialGradient id="${uid}vg" cx="50%" cy="45%" r="75%">
+      <stop offset="50%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.55"/></radialGradient></defs>`;
+}
+const VIGNETTE = (uid) => `<rect x="4" y="4" width="${CARD_W - 8}" height="${CARD_H - 8}" fill="url(#${uid}vg)" clip-path="url(#${uid}k)"/>`;
+
+// Bausteine vom „Siegel": Runenkreis aus Messing, flach unter der Karte
+// (Kalle 08.12.2026: Siegel mit Kerzen ersetzt das „Ritual"). Die hintere
+// Kreishälfte liegt hinter der Karte, die vordere davor - das ergibt Tiefe.
 function siegelTeile(uid, p) {
   const strich = `vector-effect="non-scaling-stroke"`;
-  const runen = Array.from({ length: 12 }, (_, i) => {
-    const winkel = i * 30;
-    return `<g transform="rotate(${winkel}) translate(-3.5 -138)">
-      <path d="${SIEGEL_RUNEN[i % SIEGEL_RUNEN.length]}" fill="none" stroke="${p.hot}" stroke-width="1.4" ${strich}/></g>`;
-  }).join("");
+  const runen = Array.from({ length: 16 }, (_, i) => `<g transform="rotate(${i * 22.5}) translate(-3.5 -144)">
+      <path d="${SIEGEL_RUNEN[i % SIEGEL_RUNEN.length]}" fill="none" stroke="${p.glow}" stroke-width="5" opacity="0.35" ${strich}/>
+      <path d="${SIEGEL_RUNEN[i % SIEGEL_RUNEN.length]}" fill="none" stroke="${p.hot}" stroke-width="1.6" ${strich}/></g>`).join("");
   const stern = (r) => [0, 1, 2, 3, 4, 5].map((k) => {
     const a = (k * 60 - 90) * Math.PI / 180;
     return `${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`;
   });
-  const [s0, s1, s2, s3, s4, s5] = stern(112);
+  const [s0, s1, s2, s3, s4, s5] = stern(118);
   const kreis = `<g id="${uid}siegel"><g>
-      <animateTransform attributeName="transform" type="rotate" values="0;360" dur="24s" repeatCount="indefinite"/>
-      <circle r="150" fill="none" stroke="${p.glow}" stroke-width="7" opacity="0.25" ${strich}/>
-      <circle r="150" fill="none" stroke="${p.hot}" stroke-width="1.8" ${strich}/>
-      <circle r="124" fill="none" stroke="${p.glow}" stroke-width="1.2" opacity="0.85" ${strich}/>
-      <polygon points="${s0} ${s2} ${s4}" fill="none" stroke="${p.glow}" stroke-width="1.3" opacity="0.8" ${strich}/>
-      <polygon points="${s1} ${s3} ${s5}" fill="none" stroke="${p.glow}" stroke-width="1.3" opacity="0.8" ${strich}/>
+      <animateTransform attributeName="transform" type="rotate" values="0;360" dur="30s" repeatCount="indefinite"/>
+      <circle r="144" fill="none" stroke="${p.glow}" stroke-width="10" opacity="0.22" ${strich}/>
+      <circle r="160" fill="none" stroke="#2a1a06" stroke-width="7" ${strich}/>
+      <circle r="160" fill="none" stroke="url(#${uid}ms)" stroke-width="4.5" ${strich}/>
+      <circle r="129" fill="none" stroke="#2a1a06" stroke-width="5" ${strich}/>
+      <circle r="129" fill="none" stroke="url(#${uid}ms)" stroke-width="3" ${strich}/>
+      ${Array.from({ length: 48 }, (_, i) => `<line y1="-160" y2="${i % 4 ? -155 : -151}" transform="rotate(${i * 7.5})" stroke="#3a2508" stroke-width="1" ${strich}/>`).join("")}
+      <polygon points="${s0} ${s2} ${s4}" fill="none" stroke="${p.hot}" stroke-width="1.4" opacity="0.85" ${strich}/>
+      <polygon points="${s1} ${s3} ${s5}" fill="none" stroke="${p.hot}" stroke-width="1.4" opacity="0.85" ${strich}/>
       ${runen}
     </g></g>`;
-  // Flach unter die Karte legen; Mitte genau an der Unterkante.
-  const lage = (clip) => `<g clip-path="url(#${uid}${clip})"><g transform="translate(120 330) scale(0.98 0.24)">
+  const lage = (clip) => `<g clip-path="url(#${uid}${clip})"><g transform="translate(120 344) scale(0.98 0.24)">
       <use href="#${uid}siegel" xlink:href="#${uid}siegel"/></g></g>`;
-  const saeule = (x, dur, del) => `<rect x="${x - 5}" y="110" width="10" height="220" fill="url(#${uid}saeule)" opacity="0">
+  const saeule = (x, dur, del) => `<rect x="${x - 6}" y="90" width="12" height="254" fill="url(#${uid}saeule)" opacity="0">
       <animate attributeName="opacity" values="0;0.9;0.3;0.9;0" dur="${dur}s" begin="${del}s" repeatCount="indefinite"/></rect>`;
   return {
-    defs: `<defs>
-      ${kreis}
-      <clipPath id="${uid}hinten"><rect x="-80" y="200" width="400" height="130"/></clipPath>
-      <clipPath id="${uid}vorne"><rect x="-80" y="330" width="400" height="80"/></clipPath>
-    </defs>`,
-    // Hintere Kreishaelfte, Lichtsaeulen und Funken – liegen HINTER der Karte.
+    defs: `<defs>${kreis}
+      <clipPath id="${uid}hinten"><rect x="-80" y="200" width="400" height="144"/></clipPath>
+      <clipPath id="${uid}vorne"><rect x="-80" y="344" width="400" height="80"/></clipPath></defs>`,
     hinten: `<g class="joker-aussen">
+      <ellipse cx="120" cy="344" rx="150" ry="36" fill="url(#${uid}kranz)" opacity="0.8">
+        <animate attributeName="opacity" values="0.5;0.9;0.5" dur="3.2s" repeatCount="indefinite"/></ellipse>
       ${lage("hinten")}
-      ${saeule(-14, 3.2, 0)}${saeule(254, 3.6, 1.1)}${saeule(-26, 4.1, 2)}${saeule(266, 2.9, 0.6)}
-      ${jokerFunken(p, [[-16, 320, 150, 1.8, 3, 0.2], [256, 316, 160, 1.6, 3.4, 1.3], [-24, 300, 120, 1.4, 2.7, 2.1], [262, 296, 130, 1.9, 3.8, 0.9]])}
+      ${saeule(-20, 3.2, 0)}${saeule(260, 3.6, 1.1)}
+      ${jokerFunken(p, [[-16, 330, 160, 1.8, 3, 0.2], [256, 326, 170, 1.6, 3.4, 1.3], [-24, 310, 130, 1.4, 2.7, 2.1], [262, 306, 140, 1.9, 3.8, 0.9]])}
     </g>`,
-    // Licht von unten auf die Karte; alle 5 s flammt der Kreis auf und die
-    // Karte leuchtet leicht mit.
-    boden: `<rect x="4" y="4" width="${CARD_W - 8}" height="${CARD_H - 8}" fill="url(#${uid}boden)" clip-path="url(#${uid}k)">
-      <animate attributeName="opacity" values="0.7;1;0.7" dur="2.6s" repeatCount="indefinite"/>
-    </rect>
-    <rect x="4" y="4" width="${CARD_W - 8}" height="${CARD_H - 8}" fill="${p.hot}" opacity="0" clip-path="url(#${uid}k)">
-      <animate attributeName="opacity" values="0;0;0.14;0;0" keyTimes="0;0.7;0.76;0.9;1" dur="5s" repeatCount="indefinite"/>
-    </rect>`,
-    // Vordere Kreishaelfte – liegt VOR der Karte.
-    vorne: `<g class="joker-aussen">
-      <ellipse cx="120" cy="330" rx="150" ry="30" fill="${p.glow}" opacity="0.14">
-        <animate attributeName="opacity" values="0.14;0.14;0.5;0.14;0.14" keyTimes="0;0.7;0.76;0.9;1" dur="5s" repeatCount="indefinite"/>
-      </ellipse>
-      ${lage("vorne")}
-    </g>`,
+    vorne: `<g class="joker-aussen">${lage("vorne")}</g>`,
   };
 }
 
+// Kerze mit flackernder Flamme (nur scale/opacity) und aufsteigendem Rauch.
+function kerze(uid, p, x, y, h, del) {
+  return `<g transform="translate(${x} ${y})">
+    <ellipse cx="0" cy="0" rx="9" ry="3" fill="#000" opacity="0.5"/>
+    <rect x="-5" y="${-h}" width="10" height="${h}" rx="2" fill="url(#${uid}wachs)"/>
+    <path d="M-5 ${-h + 2} q2 6 0 10 M4 ${-h + 1} q-1 4 1 7" stroke="#f1e4c8" stroke-width="1.4" fill="none" opacity="0.8"/>
+    <ellipse cx="0" cy="${-h}" rx="5" ry="1.6" fill="#f6ecd6"/>
+    <line x1="0" y1="${-h}" x2="0" y2="${-h - 4}" stroke="#222" stroke-width="1"/>
+    <circle cx="0" cy="${-h - 9}" r="16" fill="url(#${uid}kranz)" opacity="0.7">
+      <animate attributeName="opacity" values="0.55;0.85;0.6;0.8;0.55" dur="${1.3 + del * 0.2}s" repeatCount="indefinite"/></circle>
+    <g transform="translate(0 ${-h - 4})"><g>
+      <animateTransform attributeName="transform" type="scale" values="1 1;0.9 1.15;1.05 0.92;1 1" dur="${0.9 + del * 0.15}s" begin="${del}s" repeatCount="indefinite"/>
+      <path d="M0 -15 C5 -8 5 -2 0 0 C-5 -2 -5 -8 0 -15 Z" fill="${p.glow}"/>
+      <path d="M0 -10 C2.6 -5 2.6 -1.5 0 0 C-2.6 -1.5 -2.6 -5 0 -10 Z" fill="${p.hot}"/></g></g>
+    <path d="M0 ${-h - 22} q-5 -12 2 -22 q6 -10 -1 -22" fill="none" stroke="#bbb" stroke-width="2" opacity="0" stroke-linecap="round">
+      <animateTransform attributeName="transform" type="translate" values="0 0;3 -26" dur="4s" begin="${del}s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;0.22;0" dur="4s" begin="${del}s" repeatCount="indefinite"/></path>
+  </g>`;
+}
+// Die Karte schwebt nicht - vor ihr stehen drei Kerzen, zwei weitere hinten
+// neben ihr. Licht nur von unten und vom Rand, nie flach übers Bild.
 function jokerSiegel(uid, p, image) {
+  const rl = randLichtDefs(uid, p);
   const s = siegelTeile(uid, p);
-  return `
-    ${s.defs}
+  return `${rl}${s.defs}
+    <defs><linearGradient id="${uid}wachs" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8a7a62"/><stop offset="35%" stop-color="#f2e6cc"/><stop offset="100%" stop-color="#9c8b70"/></linearGradient></defs>
     ${s.hinten}
+    <g class="joker-aussen">${kerze(uid, p, -22, 322, 30, 0.3)}${kerze(uid, p, 262, 322, 34, 0.9)}</g>
     ${jokerMotiv(uid, p, image)}
-    <rect x="4" y="4" width="${CARD_W - 8}" height="${CARD_H - 8}" fill="url(#${uid}rand)" clip-path="url(#${uid}k)"/>
-    ${s.boden}
-    ${jokerFunken(p, [[60, 320, 130, 1.6, 3.3, 0.4], [160, 324, 150, 1.9, 3.7, 1.5]])}
-    ${jokerTitel(uid, p)}
-    ${jokerRahmen(uid, p)}
+    <rect x="4" y="4" width="${CARD_W - 8}" height="${CARD_H - 8}" fill="url(#${uid}rand)" clip-path="url(#${uid}k)"/>${VIGNETTE(uid)}
+    <rect x="4" y="4" width="${CARD_W - 8}" height="${CARD_H - 8}" fill="url(#${uid}boden)" clip-path="url(#${uid}k)" opacity="0.45">
+      <animate attributeName="opacity" values="0.3;0.5;0.35;0.45;0.3" dur="1.7s" repeatCount="indefinite"/></rect>
+    ${jokerTitel(uid, p)}${jokerRahmen(uid, p)}
     ${s.vorne}
-    ${jokerStern(p, 28, 32)}
-    ${jokerStern(p, CARD_W - 26, 300)}`;
+    <g class="joker-aussen">${kerze(uid, p, 8, 366, 24, 0)}${kerze(uid, p, 232, 366, 28, 0.6)}${kerze(uid, p, 120, 378, 20, 1.2)}</g>`;
 }
 
 // --- Orbit – gekreuzte Runenringe wie eine Armillarsphaere ------------------
@@ -791,6 +810,13 @@ function jokerOrbit(uid, p, image) {
 // entlang, rechts runter). Sind alle an, leuchtet die Karte auf und ein Ring
 // pulst hinter der Karte nach aussen; dann verloeschen sie und es beginnt neu.
 // Unten bleibt Platz fuer JOKER.
+// „FCK AFD" als Runen getarnt: dieselben Zeichen wie sonst am Rand
+// (SIEGEL_RUNEN), nur in passender Reihenfolge - fällt nur auf, wer es weiß.
+// F = ᚠ, C = <, K = ᛕ-artig, A = Λ mit Strich, D = ᚦ, Trenner = Stern.
+const GLYPHEN_OBEN = [
+  SIEGEL_RUNEN[1], SIEGEL_RUNEN[0], "M7,0 L0,7 L7,14", "M0,0 L0,14 M6,0 L0,7 L6,14", SIEGEL_RUNEN[3],
+  SIEGEL_RUNEN[5], SIEGEL_RUNEN[0], SIEGEL_RUNEN[2], SIEGEL_RUNEN[1],
+];
 const GLYPHEN_TAKT = 6;
 
 function jokerGlyphen(uid, p, image) {
@@ -801,7 +827,8 @@ function jokerGlyphen(uid, p, image) {
   const runen = orte.map(([x, y], i) => {
     const an = 0.04 + (i / orte.length) * 0.6;
     const zeiten = `0;${an.toFixed(3)};${(an + 0.015).toFixed(3)};0.78;0.86;1`;
-    const rune = SIEGEL_RUNEN[i % SIEGEL_RUNEN.length];
+    const oben = i - 11;
+    const rune = oben >= 0 && oben < 9 ? GLYPHEN_OBEN[oben] : SIEGEL_RUNEN[i % SIEGEL_RUNEN.length];
     return `<g transform="translate(${x - 2.8} ${y - 5.6}) scale(0.8)" fill="none" stroke-linecap="round">
       <path d="${rune}" stroke="${p.glow}" stroke-width="6" opacity="0">
         <animate attributeName="opacity" values="0;0;0.5;0.5;0;0" keyTimes="${zeiten}" dur="${GLYPHEN_TAKT}s" repeatCount="indefinite"/></path>
@@ -829,7 +856,7 @@ function jokerGlyphen(uid, p, image) {
     ${jokerRahmen(uid, p)}`;
 }
 
-// Weitere Stile (Ritual, Zerrissen, Entladung, Blitz, Splitter, Aura) in joker-stile.js.
+// Weitere Stile (Blitz, Schwingen, Astrolab) in joker-stile.js.
 const JOKER_BAU = { riss: jokerRiss, siegel: jokerSiegel, glyphen: jokerGlyphen, orbit: jokerOrbit };
 
 // Joker mit oder ohne Bild im aktuell gewaehlten Stil.
