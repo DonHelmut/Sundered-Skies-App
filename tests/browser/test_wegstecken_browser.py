@@ -57,3 +57,22 @@ def test_wegstecken_nein_behaelt_benny(tisch):
     h.warte_bis("() => !document.querySelector('[data-act=wegstecken-ja]')")
     c = next(x for x in sl.state()["combatants"] if x["id"] == mein)
     assert c["status"]["wounds"] == 1 and c["bennies"] == 3
+
+
+def test_drei_wunden_drei_weg(tisch):
+    """Kalle 09.12.: auch 3 Wunden lassen sich wegwürfeln (Erfolg + 2 Steigerungen)."""
+    sl, h = _kampf_am_handy(tisch)
+    mein = _getroffen(tisch, h, 3)
+    ja = h.locator("[data-act=wegstecken-ja]")
+    ja.wait_for()
+    h.wait_for_timeout(750)
+    ja.click()
+    knoepfe = h.locator(".daumen-leiste [data-act=wegstecken]")
+    knoepfe.first.wait_for()
+    assert knoepfe.count() == 4
+    assert "Nicht geschafft" in knoepfe.first.inner_text()
+    h.kein_waagrechtes_scrollen("Wegstecken 4 Knöpfe")
+    _foto(h, "4_drei_wunden")
+    h.wait_for_timeout(750)
+    h.locator(".daumen-leiste [data-act=wegstecken][data-weg='3']").click()
+    sl.warte_bis(f"() => (App.state.combatants.find(c => c.id === '{mein}').status.wounds === 0)")

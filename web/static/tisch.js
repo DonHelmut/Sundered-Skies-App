@@ -883,7 +883,7 @@ function wegMoment(kopf, rest) {
     `<i class="${i < w ? "voll" : i < w + weg ? "weg" : ""}"></i>`).join("");
   const n = el(`<div class="treffer-moment weg-moment${weg ? "" : " daneben"}" aria-live="assertive">
     <div class="tm-wer">🪙 Benny eingesetzt</div>
-    <div class="tm-gross">${weg ? "WEGGESTECKT" : "DANEBEN"}</div>
+    <div class="tm-gross">${weg ? "WEGGESTECKT" : "NICHT GESCHAFFT"}</div>
     ${funktionAn("wunden") ? `<div class="tm-pips">${pips}</div>` : ""}
     ${rest.length ? `<div class="tm-unter">${esc(rest.join(" · "))}</div>` : ""}
   </div>`);

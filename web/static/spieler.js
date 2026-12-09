@@ -1529,7 +1529,7 @@ function daumenKnopf(o) {
     haupt = `<div class="angriff-wartet">✓ Gemeldet ⏳</div>`;
   } else if (ws && App.wsWurf === mine.id) {
     const stufe = ["✓ Erfolg", "✓✓ Steigerung", "2 Steigerungen", "3 Steigerungen"];
-    haupt = `<span class="dl-drei"><button class="ghost big" data-act="wegstecken" data-id="${mine.id}" data-weg="0">✗ Daneben</button>${
+    haupt = `<span class="dl-drei"><button class="ghost big" data-act="wegstecken" data-id="${mine.id}" data-weg="0">✗ Nicht geschafft</button>${
       Array.from({ length: wsN }, (_, i) => `<button class="${i === wsN - 1 && wsN > 1 ? "good" : "primary"} big" data-act="wegstecken" data-id="${mine.id}" data-weg="${i + 1}">${stufe[i]}<small class="dl-klein">${i + 1} weg</small></button>`).join("")}</span>`;
     frage = `🎲 Konstitution – wie gut?`;
   } else if (ws) {
