@@ -49,6 +49,27 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.55 (09.12.2026): Nachttest – Sicherungen gleichzeitig, böse Texte
+
+Neue Bereiche (bisher nie geprüft):
+- **Texte mit HTML/Anführungszeichen/`${…}`** in jedem Feld (Namen,
+  Notizen + Steckbrief-Felder, Chronik-Markdown, Schiff, Geld-„wofür",
+  Effekte, Gruppen, Countdown, Anfragen, Karte), dann SL + 2 Handys + TV
+  komplett durchgeklickt: nichts läuft als HTML, keine JS-Fehler. Als Test
+  behalten: `tests/browser/test_boese_texte.py`.
+- **Langer Abend** (600 Runden, 13 Figuren, Effekte, Treffer): Kartenstapel
+  bleibt 54, Stand wächst nicht unbegrenzt (Verlauf/Meldungen gedeckelt).
+- **Gleichzeitiges aus Nebenfäden**: Bug – `sicherung.auto_sichern` lief
+  stündlich im Nebenfaden, „🌙 Abend beenden"/Zurückholen/vor dem Update
+  zugleich im Hauptfaden. Gleiche Minute → gleicher Name + gleiche `.tmp` →
+  eine Sicherung weg, die andere `FileNotFoundError` (Zurückholen 500). Im
+  Versuch 23 von 30 Mal. Jetzt `_SPERRE` (threading.Lock) um das Ganze.
+  Test `test_zwei_sicherungen_gleichzeitig`.
+- `/api/sicherung-jetzt` nahm den Stand ohne Kopie mit in den Nebenfaden –
+  genau das, was die stündliche seit 05.11. per `deepcopy` vermeidet.
+- `aufnahme._meta_schreiben` / `_profile_schreiben`: `.tmp` je Faden (genaue
+  Mitschrift schreibt im Nebenfaden).
+
 ## 2.0.54 (08.12.2026): Chronik als Buch (Werktags-Vorschläge, C)
 
 Kalle wählte aus A Erschöpfung / B Fater-Joker / C Chronik als Buch nur **C**

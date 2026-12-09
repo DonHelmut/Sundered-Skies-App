@@ -12,6 +12,7 @@ import hashlib
 import io
 import json
 import re
+import threading
 import time
 import zipfile
 from pathlib import Path
@@ -126,6 +127,12 @@ def lies_sicherung(roh: bytes, upload_dir: Path) -> tuple[dict, int]:
 AUTO_BEHALTEN = 10
 AUTO_NAME = re.compile(r"^auto-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}(-\d+)?\.zip$")
 _STAND_DATEI = ".letzter-stand"
+# Immer nur EINE Sicherung zur Zeit: Die stündliche läuft in einem Nebenfaden,
+# „🌙 Abend beenden", „Zurückholen" und „vor dem Update" gleichzeitig daneben.
+# Beide nahmen sonst denselben Namen (gleiche Minute, beide sahen ihn noch
+# frei) und dieselbe .tmp-Datei - eine Sicherung ging verloren, die andere
+# warf FileNotFoundError, und Zurückholen scheiterte (Nachttest 09.12.2026).
+_SPERRE = threading.Lock()
 
 
 def _stand(data: dict) -> str:
@@ -138,6 +145,12 @@ def auto_sichern(data: dict, upload_dir: Path, ordner: Path, immer: bool = False
     letzten etwas geändert hat (sonst wären nach einem ruhigen Wochenende
     alle zehn Plätze mit demselben Stand belegt und die ältere, vielleicht
     gesuchte Fassung weg). ``immer`` = trotzdem (vor einem Zurückholen)."""
+    with _SPERRE:
+        return _auto_sichern(data, upload_dir, ordner, immer, behalten)
+
+
+def _auto_sichern(data: dict, upload_dir: Path, ordner: Path, immer: bool,
+                  behalten: int) -> Optional[Path]:
     ordner.mkdir(parents=True, exist_ok=True)
     stand = _stand(data)
     stand_datei = ordner / _STAND_DATEI

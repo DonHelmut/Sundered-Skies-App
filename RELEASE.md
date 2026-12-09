@@ -1,4 +1,4 @@
-# 2.0.54 – Chronik als Buch, Joker als Prachtkarten
+# 2.0.55 – Sicherungen kommen sich nicht mehr in die Quere
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
@@ -6,16 +6,10 @@
   für die Spieler. Bei jedem Release-PR neu schreiben.
 -->
 
-- 📜 Die Chronik am Handy öffnet gleich beim neuesten Abend – als Kapitel mit
-  römischer Nummer, verzierter Initiale und Lesezeichen-Band.
-- Ältere Abende stehen darunter als Medaillon mit ihrem ersten Satz; antippen
-  klappt sie auf.
-- Der Titel steht nicht mehr doppelt über dem Text.
-- 🃏 Alle Joker als Prachtkarte: Messingrahmen mit Filigran-Ecken, geprägte
-  JOKER-Plakette, Himmel mit Sternen, Wolken und Luftschiff.
-- ✨ Foil-Glanz wie bei seltenen Sammelkarten.
-- Mit Charakterbild bleiben die Farben kräftig (kein heller Schleier mehr).
-- Joker-Stile ausgesiebt: Riss, Siegel, Glyphen, Orbit, Blitz und neu
-  🪽 Schwingen und 🧭 Astrolab.
-- 🔯 Siegel steht jetzt im Messing-Runenkreis mit flackernden Kerzen.
-- ⚡ Blitz schlägt in den Stein, der Strom läuft durch den Rahmen.
+- 💾 Lief die stündliche Sicherung genau dann, wenn „🌙 Abend beenden",
+  „Zurückholen" oder das Update eine Sicherung anlegte, ging eine verloren –
+  und Zurückholen konnte scheitern. Jetzt immer nacheinander.
+- 🌙 „Abend beenden" sichert eine feste Kopie des Stands, auch wenn Handys
+  gerade noch Notizen speichern.
+- 🎙 Aufnahme-Daten werden sicherer geschrieben, wenn die genaue Mitschrift
+  im Hintergrund zugleich speichert.

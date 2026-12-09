@@ -29,6 +29,7 @@ import html
 import json
 import math
 import re
+import threading
 import time
 from pathlib import Path
 from typing import Optional
@@ -199,7 +200,10 @@ class Aufnahmen:
         try:
             self.ordner.mkdir(parents=True, exist_ok=True)
             pfad = self._meta_pfad(meta["name"])
-            tmp = pfad.with_suffix(".json.tmp")
+            # .tmp je Faden: Die genaue Mitschrift schreibt im Nebenfaden,
+            # der Server zugleich im Hauptfaden - mit EINER .tmp tauschte der
+            # eine womöglich die halb geschriebene Datei des anderen ein.
+            tmp = pfad.with_suffix(f".json.{threading.get_ident()}.tmp")
             tmp.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
             tmp.replace(pfad)
         except OSError:
@@ -710,7 +714,7 @@ class Aufnahmen:
     def _profile_schreiben(self, profile: dict) -> None:
         try:
             self._profile_pfad.parent.mkdir(parents=True, exist_ok=True)
-            tmp = self._profile_pfad.with_suffix(".tmp")
+            tmp = self._profile_pfad.with_suffix(f".{threading.get_ident()}.tmp")
             tmp.write_text(json.dumps(profile), encoding="utf-8")
             tmp.replace(self._profile_pfad)
         except OSError:
