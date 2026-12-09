@@ -88,6 +88,17 @@ function aufnDauer(ms) {
   return min < 60 ? `${min} min` : `${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")} h`;
 }
 
+// Kommt gerade Ton an, obwohl DIESES Fenster nicht aufnimmt und nie
+// aufgenommen hat? Dann nimmt ein anderes auf. Stücke kommen alle 10 s; nach 25 s Stille gilt sie als
+// unterbrochen (Seite neu geladen, Browser zu).
+function aufnLaeuftWoanders(st) {
+  const a = st && st.aktiv;
+  if (!a || a.pausiert || Aufn.rec || !a.letztesStueck) return false;
+  // Neu geladen (F5): dieses Fenster war es selbst - gleich „Weiter" anbieten.
+  try { if (sessionStorage.getItem("aufnHier") === a.name) return false; } catch { /* egal */ }
+  return Date.now() + (App.clockOffset || 0) - a.letztesStueck < 25000;
+}
+
 function aufnMikroWahl() {
   try { return localStorage.getItem("aufnahmeMikro") || ""; } catch { return ""; }
 }
@@ -143,6 +154,12 @@ function renderAufnahmePanel() {
         ${ABEND_ENDE_KNOPF}
       </div>
       <div class="muted small hilfe" style="margin-top:6px">Tab offen lassen, Laptop nicht zuklappen.</div>`;
+  } else if (aufnLaeuftWoanders(st)) {
+    // Zweites SL-Fenster (Programm-Fenster + Browser-Tab): hier stand vorher
+    // „Aufnahme unterbrochen" mit „Weiter aufnehmen" - wer tippte, ließ zwei
+    // Rekorder in dieselbe Aufnahme schreiben (Extra-Prüfung 09.12.2026).
+    oben = `<div class="aufn-laeuft"><span class="aufn-punkt"></span> Aufnahme läuft in einem anderen Fenster</div>`;
+    if (!Aufn.woandersUhr) Aufn.woandersUhr = setTimeout(() => { Aufn.woandersUhr = null; aufnStatusLaden(); }, 8000);
   } else {
     const wahl = aufnMikroWahl();
     const auswahl = Aufn.geraete.length > 1
@@ -553,6 +570,9 @@ async function aufnahmeStarten() {
   const name = antwort.name;
   Object.assign(Aufn, { stream, name, start: Date.now() - (antwort.tonMs || 0), bytes: 0, kette: Promise.resolve(),
     pauseSeit: 0, pauseGesamt: 0, typ: probe.mimeType || typ, teil: antwort.teil || 1, teilBytes: 0 });
+  // Merken, dass DIESES Fenster aufnimmt - übersteht F5, gilt aber nicht für
+  // ein zweites Fenster (siehe aufnLaeuftWoanders).
+  try { sessionStorage.setItem("aufnHier", name); } catch { /* egal */ }
   const rec = aufnRekorder(Aufn.teil);
   Aufn.rec = rec;
   // Mikro abgezogen / Treiber weg: nicht still weiter „aufnehmen".

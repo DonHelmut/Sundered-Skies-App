@@ -49,6 +49,16 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.59 (09.12.2026): Extra-Prüfung Runde 2 – zwei SL-Fenster
+
+Programm-Fenster + Browser-Tab (beide localhost = SL): das zweite zeigte bei
+laufender Aufnahme „⚠ unterbrochen" + „● Weiter aufnehmen" → zwei Rekorder,
+Stücke beider Fenster in derselben Aufnahme. Jetzt `aufnLaeuftWoanders`
+(aufnahme.js): Server meldet `letztesStueck` (Spieluhr) < 25 s her, nicht
+pausiert, und dieses Fenster hat nie aufgenommen (`sessionStorage.aufnHier`,
+übersteht F5) → „Aufnahme läuft in einem anderen Fenster", Status alle 8 s neu.
+Test `test_zweites_sl_fenster_bietet_kein_weiter_an`.
+
 ## 2.0.58 (09.12.2026): Extra-Prüfung – Uhr-Sprung, volle Platte, viele Bilder
 
 Bereiche, die der Nachttest 09.12. als „noch ungeprüft" hinterließ:
