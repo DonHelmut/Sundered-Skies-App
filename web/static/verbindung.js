@@ -69,6 +69,21 @@ try {
   }
 } catch { /* ohne Schnittstelle eben nicht */ }
 
+// Merker „zuletzt gesehen" stehen in Server-Zeit. Lief die Laptop-Uhr mal
+// vor (falsch gestellt, danach von Windows korrigiert), lagen sie in der
+// Zukunft: jede neue SL-Nachricht war „älter" und kam nie, Treffer und Mimi
+// ebenso (Extra-Prüfung 09.12.2026). Merker aus der Zukunft -> auf jetzt.
+function uhrSprungAbfangen(serverNow) {
+  if (!serverNow) return;
+  const grenze = serverNow + 60000;
+  if (App.lastSeenMsgTs > grenze) {
+    App.lastSeenMsgTs = serverNow;
+    localStorage.setItem("lastSeenMsgTs", serverNow);
+  }
+  if (App._lastMimiTs > grenze) App._lastMimiTs = serverNow;
+  if (App._lastKampfTs > grenze) App._lastKampfTs = serverNow;
+}
+
 function connect() {
   // Keine Doppel-Sockets: läuft schon einer (verbindend/offen), nichts tun.
   if (App.ws && (App.ws.readyState === WebSocket.CONNECTING || App.ws.readyState === WebSocket.OPEN)) return;
@@ -119,6 +134,7 @@ function connect() {
       warteschlangeSenden();
     } else if (msg.type === "state") {
       if (msg.state.serverNow) App.clockOffset = msg.state.serverNow - Date.now();
+      uhrSprungAbfangen(msg.state.serverNow);
       App.state = msg.state;
       if (App.role === "gm" && !App._ansichtAbgeglichen) {
         App._ansichtAbgeglichen = true;

@@ -49,6 +49,35 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.58 (09.12.2026): Extra-Prüfung – Uhr-Sprung, volle Platte, viele Bilder
+
+Bereiche, die der Nachttest 09.12. als „noch ungeprüft" hinterließ:
+- **Uhr-Sprung** (Windows-Zeitabgleich, CMOS-Uhr): `time.time()` sprang mit.
+  Zurück → neue Meldungen „älter" als gesehene: Handy zeigte SL-Nachricht,
+  Treffer, Mimi bis zu einer Stunde nicht. Vor → Zug-Uhr sofort abgelaufen,
+  Aufnahme +1 h Ton. Neu `server/uhr.py` (Wanduhr beim Start + monotone
+  Uhr); `game.now_ms` und `aufnahme.now_ms` nutzen sie. Handy: Merker aus der
+  Zukunft (localStorage `lastSeenMsgTs`) → `uhrSprungAbfangen` in
+  verbindung.js. Auto-Sicherung: Reihenfolge nach Dateizeit – nach
+  Zurückstellen löschte das Aufräumen die FRISCHE sofort; `_als_neueste`
+  setzt die Zeit hinter die letzte. Zeitzonen/Sommerzeit: nur Anzeige,
+  Namen haben schon Zähler gegen Doppelte – unkritisch.
+  Connex-Kapseln (`richtung.py`) stempeln ihre Rahmen jetzt auch mit der
+  Spieluhr (`_spieluhr_s`), die Hallo-Runde schickt `seit` in Server-Zeit
+  (`halloSeit`, + `App.clockOffset`) – sonst lagen Hallo-Fenster und
+  Sprecher-Richtung nach einem Sprung neben dem Ton.
+- **Platte voll**: `/api/upload` schrieb halbe Datei unter dem Inhalts-Hash
+  → jeder spätere Upload desselben Bildes bekam das kaputte. Jetzt .tmp +
+  Tausch, 507 „platte_voll" (Handy: „Festplatte am Laptop ist voll.").
+  Aufnahme-Stück: halbes Stück wird abgeschnitten (Browser schickt es
+  nochmal, sonst doppelt in der Datei). `_write_json`, Auto-Sicherung,
+  Aufnahme-Meta: halbe .tmp weg; Speichern-Fehler einmal je Datei ins Log.
+  Zurückholen ohne Vorher-Sicherung → 507 statt 500.
+- **Viele Bilder** (600 × 400 KB): Sicherung 0,5 s / 240 MB, Aufräumen und
+  Stand flott. Gefunden: Schiffsbild fehlte in der Sicherung; Bilder aus
+  SL-Nachrichten galten als verwaist.
+Tests: `tests/test_uhr_sprung.py`, `tests/test_platte_voll.py`.
+
 ## 2.0.57 (09.12.2026): Wunden wegstecken (Werktags-Vorschläge, A)
 
 Kalle wählte aus A Wegstecken / B kleine Karte / C Bewegungs-Spur nur **A**

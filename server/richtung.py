@@ -29,10 +29,18 @@ from __future__ import annotations
 import math
 import struct
 import threading
-import time
 from collections import deque
 from pathlib import Path
 from typing import Callable, Optional
+
+from . import uhr as _uhr_modul
+
+
+def _spieluhr_s() -> float:
+    """Spieluhr in Sekunden - dieselbe Zeit wie Aufnahme-Start und Marken.
+    Mit time.time() lagen die Kapsel-Rahmen nach einem Uhr-Sprung um die
+    Sprungweite neben dem Ton (Extra-Prüfung 09.12.2026)."""
+    return _uhr_modul.jetzt_ms() / 1000
 
 HOP_S = 0.1                 # ein Merkmal-Rahmen je Zehntelsekunde
 BAND_HZ = (300.0, 4000.0)   # Sprache; darunter Brummen/Tischklopfen, darüber Rauschen
@@ -371,7 +379,7 @@ class Mithoerer:
         # Abfragen (alle 0,2 s) nur.
         self._pegel = [0.0] * KAPSELN
         self._pegel_zeit = 0.0
-        self._uhr: Callable[[], float] = time.time
+        self._uhr: Callable[[], float] = _spieluhr_s   # Zeitstempel passend zur Aufnahme (server/uhr.py)
         # Die letzten ~15 s (Wandzeit ms, 4 Pegel, Energie) für die Hallo-Runde:
         # die Draufsicht zeigt live, aus welcher Ecke gerade gesprochen wird.
         self.neueste: deque = deque(maxlen=150)
@@ -381,11 +389,11 @@ class Mithoerer:
         return self._stream is not None
 
     def starten(self, pfad: Path, geraet: Optional[dict] = None,
-                oeffnen: Optional[Callable] = None, uhr: Callable[[], float] = time.time) -> bool:
+                oeffnen: Optional[Callable] = None, uhr: Optional[Callable[[], float]] = None) -> bool:
         """oeffnen, uhr: nur für Tests (statt sounddevice.InputStream / Wanduhr)."""
         self.stoppen()
         self.fehler, self.rahmen = None, 0
-        self._pegel, self._pegel_zeit, self._uhr = [0.0] * KAPSELN, 0.0, uhr
+        self._pegel, self._pegel_zeit, self._uhr = [0.0] * KAPSELN, 0.0, uhr or _spieluhr_s
         geraet = geraet or geraet_finden()
         if not geraet:
             return False

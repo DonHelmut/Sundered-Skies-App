@@ -70,7 +70,7 @@ async function uploadBestiaryImage(file) {
       const hid = $("bestimg"); if (hid) hid.value = j.url;
       const av = $("bestavatar"); if (av) av.innerHTML = `<img src="${esc(j.url)}" alt="">`;
     } else if (res.status === 413) hinweis("Bild ist zu groß (max. 8 MB).");
-    else hinweis("Upload fehlgeschlagen.");
+    else hinweis(res.status === 507 ? "Festplatte am Laptop ist voll." : "Upload fehlgeschlagen.");
   } catch { hinweis("Upload fehlgeschlagen."); }
 }
 
@@ -99,7 +99,7 @@ async function uploadAllyImage(file) {
       const hid = $("allyimg"); if (hid) hid.value = j.url;
       const av = $("allyavatar"); if (av) av.innerHTML = `<img src="${esc(j.url)}" alt="">`;
     } else if (res.status === 413) hinweis("Bild ist zu groß (max. 8 MB).");
-    else hinweis("Upload fehlgeschlagen.");
+    else hinweis(res.status === 507 ? "Festplatte am Laptop ist voll." : "Upload fehlgeschlagen.");
   } catch { hinweis("Upload fehlgeschlagen."); }
 }
 
@@ -111,7 +111,7 @@ async function uploadImage(file) {
     const res = await fetch("/api/upload", { method: "POST", body: fd });
     if (res.ok) { const j = await res.json(); App.pendingImageUrl = j.url; render(); }
     else if (res.status === 413) hinweis("Bild ist zu groß (max. 8 MB).");
-    else hinweis("Upload fehlgeschlagen.");
+    else hinweis(res.status === 507 ? "Festplatte am Laptop ist voll." : "Upload fehlgeschlagen.");
   } catch { hinweis("Upload fehlgeschlagen."); }
 }
 
@@ -128,7 +128,7 @@ async function uploadRueckseite(file) {
       gmAction({ type: "set_rueckseite", url: j.url });
       toast("Rückseite gesetzt – gilt für alle Karten ohne Charakterbild");
     } else if (res.status === 413) hinweis("Bild ist zu groß (max. 8 MB).");
-    else hinweis("Upload fehlgeschlagen.");
+    else hinweis(res.status === 507 ? "Festplatte am Laptop ist voll." : "Upload fehlgeschlagen.");
   } catch { hinweis("Upload fehlgeschlagen."); }
 }
 
@@ -141,7 +141,7 @@ async function uploadCharImage(file, cid) {
     const res = await fetch("/api/upload", { method: "POST", body: fd });
     if (res.ok) { const j = await res.json(); gmActionOrPlayer({ type: "set_image", id: cid, url: j.url }); }
     else if (res.status === 413) hinweis("Bild ist zu groß (max. 8 MB).");
-    else hinweis("Upload fehlgeschlagen.");
+    else hinweis(res.status === 507 ? "Festplatte am Laptop ist voll." : "Upload fehlgeschlagen.");
   } catch { hinweis("Upload fehlgeschlagen."); }
 }
 
@@ -160,7 +160,7 @@ async function uploadFigurRueckseite(file, profil) {
       gmActionOrPlayer({ type: "set_figur_rueckseite", id: mine.id, wert: profil ? "profil" : j.url });
       toast("🂠 Rückseite gesetzt");
     } else if (res.status === 413) hinweis("Bild ist zu groß (max. 8 MB).");
-    else hinweis("Upload fehlgeschlagen.");
+    else hinweis(res.status === 507 ? "Festplatte am Laptop ist voll." : "Upload fehlgeschlagen.");
   } catch { hinweis("Upload fehlgeschlagen."); }
 }
 
