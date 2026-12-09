@@ -1427,7 +1427,9 @@ function angriffPopupHtml() {
       <div class="ap-knoepfe">
         ${knopf("daneben", 0, "✗ Daneben", "ghost")}
         ${knopf("kein_schaden", 0, "🛡 Kein Schaden", "ghost")}
-        ${knopf("treffer", 0, "💥 Erfolg <small>😵</small>")}
+        ${/* War das Ziel schon angeschlagen, macht ein Erfolg 1 Wunde - der Knopf
+            zeigte trotzdem nur 😵 (Kalle 09.12.2026 fragte, was er bedeutet). */""}
+        ${knopf("treffer", 0, `💥 Erfolg <small>${zst.shaken ? "1🩸" : "😵"}</small>`)}
         ${knopf("treffer", 1, "+1 <small>😵+1🩸</small>")}
         ${knopf("treffer", 2, "+2 <small>😵+2🩸</small>")}
         ${knopf("treffer", 3, "+3 <small>😵+3🩸</small>")}
