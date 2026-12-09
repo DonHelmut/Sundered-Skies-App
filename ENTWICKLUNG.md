@@ -49,6 +49,14 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.56 (09.12.2026): Kampf-Leiste nach dem Freigeben
+
+Fund im Werktags-Rundgang: In der Zug-Leiste (⚔ Kampf-Reiter) stand nach
+„Freigeben" bis zum Aufdecken weiter „⏳ Du bist dran, gleich geht's los" –
+`werDran` unterscheidet nicht, ob schon freigegeben ist. Die Leiste in den
+anderen Reitern sagte richtig „▶ Du bist dran!". Jetzt beide gleich
+(spieler.js, `obenLeiste`). Test `test_handy_leiste_freigegeben_sagt_du_bist_dran`.
+
 ## 2.0.55 (09.12.2026): Nachttest – Sicherungen gleichzeitig, böse Texte
 
 Neue Bereiche (bisher nie geprüft):
