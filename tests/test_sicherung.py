@@ -70,3 +70,32 @@ def test_eigene_rueckseite_kommt_mit_in_die_sicherung():
     rs = "fedcba9876543210fedcba9876543210.jpg"
     daten = {"roster": [{"id": "c1", "name": "Korgo", "image": f"/uploads/{BILD}", "rueckseite": f"/uploads/{rs}"}]}
     assert sicherung.bilder_der_sicherung(daten) == {BILD, rs}
+
+
+def test_zwei_sicherungen_gleichzeitig(tmp_path):
+    """Stündliche Sicherung (Nebenfaden) und „Abend beenden"/„Zurückholen"
+    zur selben Minute: vorher gleicher Name + gleiche .tmp - eine ging
+    verloren, die andere warf FileNotFoundError (Nachttest 09.12.2026)."""
+    import threading
+    up = tmp_path / "up"
+    up.mkdir()
+    for runde in range(10):
+        ordner = tmp_path / f"s{runde}"
+        start = threading.Barrier(2)
+        erg = []
+
+        def lauf(i):
+            start.wait()
+            try:
+                erg.append(sicherung.auto_sichern({"roster": [{"name": "x" * 200000}], "i": i},
+                                                  up, ordner, immer=True))
+            except Exception as e:  # noqa: BLE001
+                erg.append(e)
+
+        faeden = [threading.Thread(target=lauf, args=(i,)) for i in range(2)]
+        for f in faeden:
+            f.start()
+        for f in faeden:
+            f.join()
+        assert not [e for e in erg if isinstance(e, Exception)], erg
+        assert len(list(ordner.glob("*.zip"))) == 2

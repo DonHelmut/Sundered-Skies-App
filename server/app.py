@@ -515,7 +515,10 @@ async def sicherung_jetzt(request: Request):
     der letzten nichts geändert, gibt es keine zweite gleiche."""
     if not _is_loopback(request):
         return JSONResponse({"error": "forbidden"}, status_code=403)
-    daten = _sicherung_daten()
+    # Kopie wie bei der stündlichen: gepackt wird im Nebenfaden, und am Ende
+    # des Abends speichern Handys oft gerade noch Notizen - ohne Kopie halbe
+    # Stände oder „dictionary changed size during iteration".
+    daten = copy.deepcopy(_sicherung_daten())
     try:
         pfad = await asyncio.get_event_loop().run_in_executor(
             None, sicherung.auto_sichern, daten, UPLOAD_DIR, SICHERUNG_DIR)
