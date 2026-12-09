@@ -3692,20 +3692,20 @@ body.theme-pergament button.bad:not(.ghost) { color: #fff6ec; background: var(--
 .karten-buch { margin: 12px 6px 2px; padding-top: 6px; }
 .karten-buch::before { content: ""; display: block; height: 1px; margin: 0 20px 6px;
   background: linear-gradient(90deg, transparent, var(--gold), transparent); }
-.kb-zeile { display: flex; align-items: baseline; gap: 8px; padding: 3px 6px; font-size: 0.9rem; color: var(--text); }
-.kb-zeile i { font-style: normal; color: var(--gold); width: 14px; flex: 0 0 14px; text-align: center; }
-.kb-zeile b { font-family: var(--schrift-titel); font-weight: 400; font-variant: small-caps; letter-spacing: 0.03em; color: var(--gold);
+.kbuch-zeile { display: flex; align-items: baseline; gap: 8px; padding: 3px 6px; font-size: 0.9rem; color: var(--text); }
+.kbuch-zeile i { font-style: normal; color: var(--gold); width: 14px; flex: 0 0 14px; text-align: center; }
+.kbuch-zeile b { font-family: var(--schrift-titel); font-weight: 400; font-variant: small-caps; letter-spacing: 0.03em; color: var(--gold);
   min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Schmales Handy mit großer Schrift: kleiner statt über den Rand. */
 .karten-buch { container-type: inline-size; }
-@container (max-width: 270px) { .kb-zeile { font-size: 0.76rem; gap: 4px; padding: 3px 0; }
-  .kb-zeile i { flex-basis: 10px; width: 10px; } .kb-zeile b { letter-spacing: 0; white-space: normal; } }
-.kb-pkt { flex: 1; min-width: 8px; border-bottom: 1px dotted var(--line); transform: translateY(-3px); }
-.kb-wert { font-weight: 700; white-space: nowrap; }
-:where(body.theme-pergament) .kb-zeile { color: #3a2a12; }
-:where(body.theme-pergament) .kb-zeile b { color: #6b2416; }
-:where(body.theme-pergament) .kb-zeile i { color: #b8893a; }
-:where(body.theme-pergament) .kb-pkt { border-bottom-color: rgba(122, 90, 48, 0.45); }
+@container (max-width: 270px) { .kbuch-zeile { font-size: 0.76rem; gap: 4px; padding: 3px 0; }
+  .kbuch-zeile i { flex-basis: 10px; width: 10px; } .kbuch-zeile b { letter-spacing: 0; white-space: normal; } }
+.kbuch-pkt { flex: 1; min-width: 8px; border-bottom: 1px dotted var(--line); transform: translateY(-3px); }
+.kbuch-wert { font-weight: 700; white-space: nowrap; }
+:where(body.theme-pergament) .kbuch-zeile { color: #3a2a12; }
+:where(body.theme-pergament) .kbuch-zeile b { color: #6b2416; }
+:where(body.theme-pergament) .kbuch-zeile i { color: #b8893a; }
+:where(body.theme-pergament) .kbuch-pkt { border-bottom-color: rgba(122, 90, 48, 0.45); }
 :where(body.theme-pergament) .karten-buch::before { background: linear-gradient(90deg, transparent, #b8893a, transparent); }
 /* Laufende Anfrage als Plakette an der Knopf-Ecke statt eigener Zeile. */
 .req-knopf-huelle { position: relative; margin-top: 10px; }

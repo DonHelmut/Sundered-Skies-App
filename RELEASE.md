@@ -1,4 +1,4 @@
-# 2.0.60 – App kommt nach dem Update wieder
+# 2.0.61 – Karte frei, Talente darunter
 
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
@@ -7,5 +7,6 @@
   für die Spieler. Bei jedem Release-PR neu schreiben.
 -->
 
-- ⬆ Nach „Jetzt aktualisieren" ist das App-Fenster wieder da. Bisher lief die
-  neue Version zwar, aber das Fenster war weg und die App wirkte geschlossen.
+- 🃏 Joker und Talente (Mächtiger Hieb, Volltreffer …) liegen nicht mehr auf
+  der Karte, sondern stehen als schmale Liste darunter. Die Karte bleibt frei.
+- 👣 Kampfzonen am Handy: „Außer Reichweite" steht in einer Zeile.

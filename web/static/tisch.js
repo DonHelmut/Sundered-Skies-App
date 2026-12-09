@@ -965,8 +965,8 @@ function kartenPosten(combatant, mitKarte = true) {
 // Punkte wie im Inhaltsverzeichnis. Nie AUF der Karte – die soll frei bleiben.
 function kartenListeHtml(posten) {
   if (!posten.length) return "";
-  return `<div class="karten-buch">${posten.map((x) => `<div class="kb-zeile" title="${esc(x.lang)}">`
-    + `<i>${x.zeichen}</i><b>${esc(x.name)}</b><span class="kb-pkt"></span><span class="kb-wert">${esc(x.wert)}</span></div>`).join("")}</div>`;
+  return `<div class="karten-buch">${posten.map((x) => `<div class="kbuch-zeile" title="${esc(x.lang)}">`
+    + `<i>${x.zeichen}</i><b>${esc(x.name)}</b><span class="kbuch-pkt"></span><span class="kbuch-wert">${esc(x.wert)}</span></div>`).join("")}</div>`;
 }
 
 // --- Timer ------------------------------------------------------------------

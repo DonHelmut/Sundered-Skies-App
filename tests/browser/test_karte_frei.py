@@ -16,7 +16,7 @@ JOKER_HIN = """() => {
 LAGE = """() => {
   const karte = document.querySelector('#bigcard').getBoundingClientRect();
   const liste = document.querySelector('.karten-buch');
-  const zeilen = [...document.querySelectorAll('.kb-zeile')];
+  const zeilen = [...document.querySelectorAll('.kbuch-zeile')];
   return { oben: liste && liste.getBoundingClientRect().top, karteUnten: karte.bottom,
            texte: zeilen.map(z => z.innerText.replace(/\\s+/g, ' ').trim()),
            ueber: zeilen.map(z => z.scrollWidth - z.clientWidth),
