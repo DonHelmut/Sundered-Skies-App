@@ -396,6 +396,16 @@ def test_beenden_verschont_den_updater_als_kind_der_app():
     assert all("/T" not in b for b in gelaufen)
 
 
+def test_beenden_verschont_den_browser_der_app():
+    # Kalle 09.12.2026: Edge im App-Modus war Kind der App (500) und starb mit -
+    # nach dem Update war kein Fenster mehr da. Browser samt Kindern bleiben.
+    eltern = {222: 10, 300: 222, 500: 222, 501: 500, 400: 222}
+    namen = {222: "SunderedSkiesInitiative.exe", 300: "Aktualisieren.exe",
+             500: "msedge.exe", 501: "msedge.exe", 400: "conhost.exe"}
+    assert akt.zu_beenden([222], eltern, 300, namen) == [222, 400]
+    assert akt.zu_beenden([222], eltern, 300, {500: "Chrome.EXE"}) == [222, 400]
+
+
 def test_vorfahren_ueberleben_zyklen():
     assert akt.vorfahren(3, {3: 2, 2: 3}) == {2, 3}
     assert akt.zu_beenden([5], {5: 5}, 1) == [5]
