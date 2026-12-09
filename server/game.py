@@ -19,7 +19,7 @@ import uuid
 from pathlib import Path
 from typing import Any, Optional
 
-from . import engine, geld, kampf_import, karte, schiff
+from . import engine, geld, kampf_import, karte, schiff, uhr
 from .paths import BASE_DIR
 
 # Standard: data/ neben der .exe. Über SWI_DATA_DIR umlegbar (z. B. für Tests).
@@ -249,7 +249,7 @@ DEFAULT_ZONE_NPC = 4      # Gegner starten „Außer Reichweite"
 
 
 def now_ms() -> int:
-    return int(time.time() * 1000)
+    return uhr.jetzt_ms()   # springt nicht mit, wenn Windows die Uhr stellt
 
 
 def _new_id(prefix: str) -> str:
@@ -315,8 +315,24 @@ def _write_json(path: Path, data: Any, backup: bool = False) -> None:
             except OSError:
                 pass
         tmp.replace(path)
-    except OSError:
-        pass
+    except OSError as e:
+        # Platte voll: die halbe .tmp nicht liegen lassen (sie frisst den Rest)
+        # und es ins Log schreiben - vorher ging das Speichern still verloren,
+        # und niemand wusste nach dem Abend, warum der Stand alt war
+        # (Extra-Prüfung 09.12.2026). Einmal je Datei, nicht bei jedem Klick.
+        try:
+            tmp.unlink(missing_ok=True)
+        except (OSError, UnboundLocalError):
+            pass
+        if path.name not in _SCHREIBFEHLER:
+            _SCHREIBFEHLER.add(path.name)
+            from . import diag
+            diag.log(f"SPEICHERN FEHLGESCHLAGEN: {path.name}: {e!r}")
+    else:
+        _SCHREIBFEHLER.discard(path.name)
+
+
+_SCHREIBFEHLER: set = set()
 
 
 # Würfelwerte im Charakterbogen: nicht nur W4-W12, sondern auch mit Zuschlag
@@ -3603,6 +3619,12 @@ class Game:
             # stand nie etwas, dadurch galt ein Bild, das GERADE auf dem TV
             # liegt, als verwaist und wurde beim Aufraeumen geloescht.
             url = self.tv_image.get("imageUrl") or self.tv_image.get("url")
+            if isinstance(url, str) and url.startswith("/uploads/"):
+                benutzt.add(url.rsplit("/", 1)[-1])
+        # Bilder in SL-Nachrichten: stehen im Verlauf am Handy. Aufräumen ließ
+        # dort sonst ein kaputtes Bild zurück (Extra-Prüfung 09.12.2026).
+        for m in self.messages:
+            url = m.get("imageUrl") if isinstance(m, dict) else None
             if isinstance(url, str) and url.startswith("/uploads/"):
                 benutzt.add(url.rsplit("/", 1)[-1])
         return benutzt

@@ -26,6 +26,7 @@ from . import diag
 from . import winnet
 from . import fenster
 from . import update
+from . import uhr
 
 
 NETZ_INTERVALL = 20   # Sekunden zwischen zwei Kontrollen
@@ -212,7 +213,7 @@ def beenden_warnung(aufnahmen, jetzt_ms: int | None = None) -> str:
     a = getattr(aufnahmen, "aktiv", None)
     if not a:
         return ""
-    jetzt = int(time.time() * 1000) if jetzt_ms is None else jetzt_ms
+    jetzt = uhr.jetzt_ms() if jetzt_ms is None else jetzt_ms
     # „aktiv" bleibt auch stehen, wenn das Fenster mitten in der Aufnahme
     # geschlossen wurde - dann kommt seit Minuten kein Ton mehr an und es gibt
     # nichts zu retten. In der Pause kommt auch nichts, die zählt aber.

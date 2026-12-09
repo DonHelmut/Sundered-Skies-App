@@ -30,6 +30,7 @@ from fastapi.staticfiles import StaticFiles
 from .game import Game, UPLOAD_DIR, DATA_DIR, TALENTS
 from .paths import RESOURCE_DIR, BASE_DIR, HOSTNAME, APP_VERSION, local_ip, all_lan_ips, active_port
 from . import diag
+from . import uhr
 from . import winnet
 from . import sicherung
 from . import kampf_import
@@ -230,7 +231,7 @@ async def update_start(request: Request):
     ist genau der Moment, in dem man eine frische Sicherung haben will."""
     if not _is_loopback(request):
         return JSONResponse({"error": "forbidden"}, status_code=403)
-    if aufnahmen.aktiv and (aufnahmen.pausiert or aufnahmen._letztes_stueck > time.time() * 1000 - 180000):
+    if aufnahmen.aktiv and (aufnahmen.pausiert or aufnahmen._letztes_stueck > uhr.jetzt_ms() - 180000):
         return JSONResponse({"error": "Erst die Aufnahme beenden – das Update startet die App neu."}, status_code=409)
     if not update.verfuegbar():
         return JSONResponse({"error": "Du hast schon die neueste Version."}, status_code=409)
@@ -440,7 +441,19 @@ async def upload(request: Request, file: UploadFile):
     name = f"{hashlib.sha256(data).hexdigest()[:32]}{suffix}"
     dest = UPLOAD_DIR / name
     if not dest.is_file():
-        dest.write_bytes(data)
+        # Erst als .tmp, dann tauschen: bei voller Platte blieb sonst ein halbes
+        # Bild unter dem endgültigen Namen liegen - und weil der Name aus dem
+        # Inhalt kommt, bekam JEDER spätere Versuch mit demselben Bild das
+        # kaputte zurück (Extra-Prüfung 09.12.2026).
+        tmp = dest.with_suffix(dest.suffix + ".tmp")
+        try:
+            UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+            tmp.write_bytes(data)
+            tmp.replace(dest)
+        except OSError as e:
+            tmp.unlink(missing_ok=True)
+            diag.log(f"UPLOAD fehlgeschlagen ({len(data) // 1024} KB): {e!r}")
+            return JSONResponse({"error": "platte_voll"}, status_code=507)
     return JSONResponse({"url": f"/uploads/{name}"})
 
 
@@ -546,8 +559,14 @@ async def sicherung_zurueckholen(request: Request, name: str):
         return JSONResponse({"error": "kaputt"}, status_code=400)
     # Vorher-Stand sichern, aber ohne die Sicherung, die gerade zurückkommt,
     # aus der Liste zu schieben (darum einen Platz mehr behalten).
-    sicherung.auto_sichern(_sicherung_daten(), UPLOAD_DIR, SICHERUNG_DIR, immer=True,
-                           behalten=sicherung.AUTO_BEHALTEN + 1)
+    try:
+        sicherung.auto_sichern(_sicherung_daten(), UPLOAD_DIR, SICHERUNG_DIR, immer=True,
+                               behalten=sicherung.AUTO_BEHALTEN + 1)
+    except OSError as e:
+        # Ohne Vorher-Sicherung kein Zurückholen: wer die falsche erwischt,
+        # käme sonst nicht wieder zurück. Vorher: nackter 500er.
+        diag.log(f"ZURUECKHOLEN abgebrochen, Vorher-Sicherung ging nicht: {e!r}")
+        return JSONResponse({"error": "platte_voll"}, status_code=507)
     bericht = _sicherung_einspielen(data)
     if bericht.get("ok"):
         bericht.setdefault("uebernommen", {})["Bilder"] = bilder
@@ -702,7 +721,13 @@ async def aufnahme_stueck(request: Request, name: str = "", teil: int = 1):
     if not _is_loopback(request):
         return JSONResponse({"error": "forbidden"}, status_code=403)
     daten = await request.body()
-    if not aufnahmen.stueck(name, daten, teil):
+    try:
+        angenommen = aufnahmen.stueck(name, daten, teil)
+    except OSError as e:
+        # Platte voll: Der Browser versucht es gleich nochmal (siehe stueck).
+        diag.log(f"AUFNAHME Stück nicht geschrieben: {e!r}")
+        return JSONResponse({"error": "platte_voll"}, status_code=507)
+    if not angenommen:
         # 409: Browser nimmt für eine Aufnahme auf, die der Server nicht (mehr)
         # führt (Server neu gestartet) -> er startet eine neue.
         return JSONResponse({"error": "nicht_aktiv"}, status_code=409)

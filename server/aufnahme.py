@@ -34,6 +34,7 @@ import time
 from pathlib import Path
 from typing import Optional
 
+from . import uhr
 from .namen import _NIE, _TITEL
 
 # Dateiname = Startzeit, z. B. „2026-10-30_19-42". Mehr Zeichen sind nie
@@ -50,7 +51,7 @@ SPIELLEITER = "Spielleiter"
 
 
 def now_ms() -> int:
-    return int(time.time() * 1000)
+    return uhr.jetzt_ms()   # Uhr-Sprung = sonst Stunden Ton, die es nie gab
 
 
 def uhrzeit(ms: int) -> str:
@@ -207,7 +208,10 @@ class Aufnahmen:
             tmp.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
             tmp.replace(pfad)
         except OSError:
-            pass
+            try:
+                tmp.unlink(missing_ok=True)   # halbe .tmp frisst sonst den Rest der Platte
+            except (OSError, UnboundLocalError):
+                pass
 
     # --- Aufnehmen -------------------------------------------------------------
 
@@ -278,7 +282,20 @@ class Aufnahmen:
             return False
         pfad = self._teil_pfad(name, teil, teile[teil - 1]["e"])
         with open(pfad, "ab") as f:
-            f.write(daten)
+            vorher = f.tell()
+            try:
+                f.write(daten)
+                f.flush()
+            except OSError:
+                # Platte voll: das halb geschriebene Stück wieder abschneiden.
+                # Der Browser schickt es nochmal - sonst stünde es eineinhalbmal
+                # in der Datei und der Ton dahinter wäre Matsch (Extra-Prüfung
+                # 09.12.2026).
+                try:
+                    f.truncate(vorher)
+                except OSError:
+                    pass
+                raise
         self._letztes_stueck = now_ms()
         self.aktiv["dauerMs"] = ton_ms(self.aktiv, self._letztes_stueck)
         return True

@@ -229,7 +229,7 @@ async function bogenFotoHochladen(file) {
     fd.append("file", await bildFuersHochladen(file, BOGEN_FOTO_KANTE));
     const res = await fetch("/api/upload", { method: "POST", body: fd });
     if (res.ok) bogenFotoSetzen((await res.json()).url);
-    else fehler = res.status === 413 ? "Das Foto ist zu groß (max. 8 MB)." : "Upload fehlgeschlagen.";
+    else fehler = res.status === 413 ? "Das Foto ist zu groß (max. 8 MB)." : res.status === 507 ? "Festplatte am Laptop ist voll." : "Upload fehlgeschlagen.";
   } catch { fehler = "Upload fehlgeschlagen."; }
   App.bogenFotoLaedt = false; render();
   if (fehler) hinweis(fehler);

@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import os
 import re
 import threading
 import time
@@ -58,6 +59,11 @@ def bilder_der_sicherung(data: dict) -> set[str]:
     einst = data.get("settings")
     if isinstance(einst, dict):
         merke({"rueckseite": einst.get("rueckseiteBild")})
+    # Bild von „Unser Schiff" - fehlte: nach dem Umzug auf einen anderen
+    # Laptop war das Luftschiff ohne Bild (Extra-Prüfung 09.12.2026).
+    schiff = data.get("schiff")
+    if isinstance(schiff, dict):
+        merke({"image": schiff.get("bild")})
     return namen
 
 
@@ -169,11 +175,33 @@ def _auto_sichern(data: dict, upload_dir: Path, ordner: Path, immer: bool,
         n += 1
         ziel = ordner / f"{name}-{n}.zip"
     tmp = ziel.with_suffix(".tmp")
-    tmp.write_bytes(body)
-    tmp.replace(ziel)
+    try:
+        tmp.write_bytes(body)
+        tmp.replace(ziel)
+    except OSError:
+        # Platte voll: Jede Stunde blieb sonst eine halbe .tmp (andere Minute,
+        # anderer Name) liegen und fraß, was gerade wieder frei geworden war.
+        tmp.unlink(missing_ok=True)
+        raise
+    _als_neueste(ziel, ordner)
     stand_datei.write_text(stand, encoding="utf-8")
     auto_aufraeumen(ordner, behalten)
     return ziel
+
+
+def _als_neueste(ziel: Path, ordner: Path) -> None:
+    """Die eben geschriebene Sicherung muss in der Liste oben stehen. Die
+    Reihenfolge kommt aus der Dateizeit - hatte Windows die Uhr zurückgestellt
+    (Zeitabgleich), war die frische Sicherung „älter" als die letzten, und das
+    Aufräumen löschte sie sofort wieder: bis die Uhr aufgeholt hatte, überlebte
+    keine neue (Extra-Prüfung 09.12.2026)."""
+    try:
+        andere = [e["zeit"] for e in auto_liste(ordner) if e["name"] != ziel.name]
+        if andere and max(andere) >= int(ziel.stat().st_mtime * 1000):
+            t = max(andere) / 1000 + 1
+            os.utime(ziel, (t, t))
+    except OSError:
+        pass
 
 
 def auto_liste(ordner: Path) -> list[dict]:

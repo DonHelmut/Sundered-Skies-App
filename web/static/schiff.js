@@ -258,7 +258,7 @@ async function schiffBildHochladen(file) {
     const res = await fetch("/api/upload", { method: "POST", body: fd });
     if (res.ok) { const j = await res.json(); gmAction({ type: "schiff", bild: j.url }); }
     else if (res.status === 413) hinweis("Bild ist zu groß (max. 8 MB).");
-    else hinweis("Upload fehlgeschlagen.");
+    else hinweis(res.status === 507 ? "Festplatte am Laptop ist voll." : "Upload fehlgeschlagen.");
   } catch { hinweis("Upload fehlgeschlagen."); }
 }
 
