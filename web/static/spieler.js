@@ -48,7 +48,7 @@ function renderPlayer() {
   // Karten-Hinweise („Joker: +2 …", „Berechnend" bei niedriger Karte) erst,
   // wenn die eigene Karte aufgedeckt ist - sonst stand unter der verdeckten
   // Karte schon, was drunter liegt.
-  const hints = activeHints(mine, !mine.card || !!mine.revealed).map((h) => `<div class="pill warn" style="margin:4px 2px">${esc(h)}</div>`).join("");
+  const hints = kartenListeHtml(kartenPosten(mine, !mine.card || !!mine.revealed));
 
   // Abwarten darf JEDE Figur (SW-Regel) – sinnvoll ansagen kann man es, wenn
   // man gerade dran ist.
@@ -162,7 +162,7 @@ function renderPlayer() {
        </div>`
     : `<div class="panel" style="padding:12px">
       <div class="karten-buehne"><div class="big-card tilt3d" id="bigcard" style="max-width:250px">${cardSlot(mine.id, mine.card, mine.status, "", { open: !!mine.revealed, tappable: !mine.revealed })}</div>
-      ${hints ? `<div class="karten-hinweise">${hints}</div>` : ""}
+      ${hints}
       ${timer ? `<div class="karten-uhr">${timer}</div>` : ""}</div>
       ${angeschlagenHinweis}
       ${playerQuickControls(mine)}

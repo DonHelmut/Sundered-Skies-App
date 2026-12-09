@@ -145,7 +145,7 @@ function zugPanelHtml(mine, extras) {
       <div class="zk-werte">${kacheln}</div>
     </div>
     ${abzug}
-    ${extras.hints ? `<div class="center" style="margin-top:6px">${extras.hints}</div>` : ""}
+    ${extras.hints || ""}
     ${extras.timer ? `<div style="margin-top:8px">${extras.timer}</div>` : ""}
     ${extras.angeschlagenHinweis || ""}
     ${waffen ? `<div class="zk-waffen">${waffen}</div>` : ""}

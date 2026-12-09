@@ -2776,15 +2776,25 @@ body.tv-modus .tv-tile.enemy .tv-tilename { color: var(--foe-name); }
 @media (max-width: 520px) {
   body:not(.sl-ansicht) .zone-band { gap: 6px; padding: 4px 6px; min-height: 38px; }
   body:not(.sl-ansicht) .zone-band.empty { min-height: 26px; }
-  body:not(.sl-ansicht) .zone-band .zb-label { flex: 0 0 58px; flex-direction: column; align-items: flex-start;
-    gap: 0; font-size: 0.66rem; line-height: 1.15; }
+  /* Zeichen und Name nebeneinander, Name nie umbrechen: in 58 px stand
+     „Außer / Reichweite" zweizeilig (Kalle, 09.12.2026). Die Spalte ist so
+     breit wie „Außer Reichweite", damit alle Figuren an einer Kante beginnen. */
+  body:not(.sl-ansicht) .zone-band .zb-label { flex: 0 0 auto; min-width: var(--zb-breite, 7.4rem); display: grid;
+    grid-template-columns: auto 1fr; align-items: center; gap: 0 5px; font-size: 0.66rem; line-height: 1.15; white-space: nowrap; }
+  body.theme-pergament:not(.sl-ansicht) .zone-band { --zb-breite: 8.6rem; }
+  body.theme-pergament:not(.sl-ansicht) .zone-band .zb-name { font-size: 0.86rem; }
   body:not(.sl-ansicht) .zone-band .zb-emoji { font-size: 0.95rem; }
-  body:not(.sl-ansicht) .zone-band .zb-hint { margin-left: 0; white-space: normal; }
+  body:not(.sl-ansicht) .zone-band .zb-hint { margin-left: 0; grid-column: 1 / -1; }
   body:not(.sl-ansicht) .zone-band .zb-tokens { gap: 4px; }
   body:not(.sl-ansicht) .zone-token { gap: 4px; padding: 2px 7px 2px 2px; }
   body:not(.sl-ansicht) .zone-token .tdisc { width: 24px; height: 24px; flex-basis: 24px; font-size: 0.62rem; }
   body:not(.sl-ansicht) .zone-token.active::before { left: 2px; width: 24px; height: 24px; margin-top: -12px; }
   body:not(.sl-ansicht) .zone-token .tname { font-size: 0.74rem; max-width: 84px; }
+}
+/* Kleines Handy: Zonen-Spalte schmaler, sonst bleibt für die Figuren nur der Kreis. */
+@media (max-width: 360px) {
+  body.theme-pergament:not(.sl-ansicht) .zone-band { --zb-breite: 7.4rem; }
+  body.theme-pergament:not(.sl-ansicht) .zone-band .zb-name { font-size: 0.76rem; }
 }
 
 /* Handy-Kopf: Runde + „Verlassen" bleiben rechts in derselben Zeile, ein
@@ -3675,13 +3685,28 @@ body.theme-pergament button.bad:not(.ghost) { color: #fff6ec; background: var(--
 .zustand-schweb .kopf-zustand { justify-content: flex-end; gap: 4px; }
 .zustand-schweb .kz { padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); font-size: 0.82rem; font-weight: 700;
   box-shadow: 0 2px 8px rgba(0,0,0,.28); }
-/* Talent-Hinweise (Joker: +2 …) liegen unten auf der Karte statt darunter:
-   sie kamen erst nach dem Aufdecken dazu und schoben alles darunter weg. */
+/* Joker/Talente als Buchliste UNTER der Karte (Kalle, 09.12.2026, C). Vorher
+   lagen sie als Pillen unten auf der Karte und deckten die Prachtkarte zu.
+   Farben aus dem Skin: Name in Gold, Wert in Textfarbe, Punkte in Linienfarbe. */
 .karten-buehne { position: relative; }
-.karten-hinweise { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); width: min(240px, 96%);
-  display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; z-index: 2; }
-.karten-hinweise .pill { margin: 0 !important; background: var(--panel); box-shadow: 0 2px 10px rgba(0,0,0,.35);
-  white-space: normal; text-align: center; }
+.karten-buch { margin: 12px 6px 2px; padding-top: 6px; }
+.karten-buch::before { content: ""; display: block; height: 1px; margin: 0 20px 6px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+.kbuch-zeile { display: flex; align-items: baseline; gap: 8px; padding: 3px 6px; font-size: 0.9rem; color: var(--text); }
+.kbuch-zeile i { font-style: normal; color: var(--gold); width: 14px; flex: 0 0 14px; text-align: center; }
+.kbuch-zeile b { font-family: var(--schrift-titel); font-weight: 400; font-variant: small-caps; letter-spacing: 0.03em; color: var(--gold);
+  min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Schmales Handy mit großer Schrift: kleiner statt über den Rand. */
+.karten-buch { container-type: inline-size; }
+@container (max-width: 270px) { .kbuch-zeile { font-size: 0.76rem; gap: 4px; padding: 3px 0; }
+  .kbuch-zeile i { flex-basis: 10px; width: 10px; } .kbuch-zeile b { letter-spacing: 0; white-space: normal; } }
+.kbuch-pkt { flex: 1; min-width: 8px; border-bottom: 1px dotted var(--line); transform: translateY(-3px); }
+.kbuch-wert { font-weight: 700; white-space: nowrap; }
+:where(body.theme-pergament) .kbuch-zeile { color: #3a2a12; }
+:where(body.theme-pergament) .kbuch-zeile b { color: #6b2416; }
+:where(body.theme-pergament) .kbuch-zeile i { color: #b8893a; }
+:where(body.theme-pergament) .kbuch-pkt { border-bottom-color: rgba(122, 90, 48, 0.45); }
+:where(body.theme-pergament) .karten-buch::before { background: linear-gradient(90deg, transparent, #b8893a, transparent); }
 /* Laufende Anfrage als Plakette an der Knopf-Ecke statt eigener Zeile. */
 .req-knopf-huelle { position: relative; margin-top: 10px; }
 .req-offen { position: absolute; right: 8px; top: -9px; max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
