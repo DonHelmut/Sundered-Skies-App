@@ -69,3 +69,19 @@ def test_handy_leiste_nach_dem_aufdecken_ohne_ruecken(tisch):
     # Andere Reiter: wieder die schmale Textzeile.
     h.reiter("bogen")
     h.warte_bis("() => !document.querySelector('.zl-handy') && !!document.querySelector('.dran-leiste')")
+
+
+def test_handy_leiste_freigegeben_sagt_du_bist_dran(tisch):
+    """Rundgang 09.12.2026: nach „Freigeben" stand in der Kampf-Leiste bis zum
+    Aufdecken weiter „Du bist dran, gleich geht's los" - die Uhr lief schon."""
+    sl, h = _kampf_am_handy(tisch)
+    tisch.gm({"type": "new_round", "runde": 0})
+    h.locator("#bigcard").wait_for()
+    _warte_bis_ruhig(h)
+    mein = h.js("App.state.combatants.find(c => c.playerId === App.myPlayerId).id")
+    tisch.gm({"type": "set_active", "id": mein})
+    h.warte_bis("() => /gleich geht/.test(document.querySelector('.zl-handy .zl-text').textContent)")
+    tisch.gm({"type": "release"})
+    h.warte_bis("() => App.state.phase === 'running'")
+    h.warte_bis("() => /Du bist dran!/.test(document.querySelector('.zl-handy .zl-text').textContent)")
+    assert "gleich" not in h.js("() => document.querySelector('.zl-handy .zl-text').textContent")

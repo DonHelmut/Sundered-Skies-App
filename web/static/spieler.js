@@ -201,7 +201,11 @@ function renderPlayer() {
   const zugleisteJetzt = dranLeiste && !kurz && !ruhe && !mine.benched && !!mine.card
     && (handyReiterListe().includes(App.handyReiter) ? App.handyReiter : "kampf") === "kampf";
   const obenLeiste = zugleisteJetzt
-    ? zugleisteHandyHtml(s, mine, binNaechster ? `⏳ Gleich bist du dran <span class="dl-wer">· ${esc(werDran)}</span>` : esc(leisteText), binNaechster,
+    // Selbst dran und schon freigegeben: „▶ Du bist dran!" wie in den anderen
+    // Reitern. Sonst stand hier bis zum Aufdecken weiter „gleich geht's los",
+    // obwohl die Uhr schon lief (Werktags-Rundgang 09.12.2026).
+    ? zugleisteHandyHtml(s, mine, isMyTurn ? "▶ Du bist dran!"
+      : binNaechster ? `⏳ Gleich bist du dran <span class="dl-wer">· ${esc(werDran)}</span>` : esc(leisteText), binNaechster,
       s.countdown ? countdownPille(s.countdown, true) : "")
     : dranLeiste;
 
