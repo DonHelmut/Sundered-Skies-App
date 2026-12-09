@@ -5691,3 +5691,8 @@ button.eig-neu { display: flex; align-items: center; justify-content: center; ga
 .buch-pf { color: var(--accent); font-size: 1.4rem; }
 .buch-nurdu { color: var(--warn); letter-spacing: 0.05em; }
 .buch-stueck { display: block; margin: 4px auto 10px; }
+
+/* Angriffs-Fenster SL: Wunden je Steigerung als rote Punkte statt „😵+2🩸"
+   - die Zahl stand sonst zweimal da (Kalle 09.12.2026). */
+.ap-pips { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle; }
+.ap-pips i { width: 9px; height: 9px; border-radius: 50%; background: var(--bad); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15); }
