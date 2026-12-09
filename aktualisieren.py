@@ -226,8 +226,8 @@ def prozesse_auflisten() -> list[tuple[int, str]]:
 # Jetzt: App per PID ohne /T beenden, ihre übrigen Nachfahren einzeln - nur
 # den Updater selbst und seine Vorfahren nicht.
 
-def _eltern_ctypes() -> dict[int, int]:
-    """{pid: eltern_pid} aller Prozesse (Toolhelp-Schnappschuss)."""
+def _schnappschuss_ctypes() -> list[tuple[int, int, str]]:
+    """[(pid, eltern_pid, exe_name)] aller Prozesse (Toolhelp-Schnappschuss)."""
     import ctypes
     from ctypes import wintypes
 
@@ -243,24 +243,39 @@ def _eltern_ctypes() -> dict[int, int]:
     snap = k32.CreateToolhelp32Snapshot(0x2, 0)  # TH32CS_SNAPPROCESS
     if not snap or snap == wintypes.HANDLE(-1).value:
         raise OSError("Prozess-Schnappschuss ging nicht")
-    eltern = {}
+    liste = []
     try:
         e = PE32()
         e.dwSize = ctypes.sizeof(PE32)
         ok = k32.Process32FirstW(snap, ctypes.byref(e))
         while ok:
-            eltern[int(e.th32ProcessID)] = int(e.th32ParentProcessID)
+            liste.append((int(e.th32ProcessID), int(e.th32ParentProcessID), e.szExeFile))
             ok = k32.Process32NextW(snap, ctypes.byref(e))
     finally:
         k32.CloseHandle(snap)
-    return eltern
+    return liste
 
 
 def eltern_auflisten() -> dict[int, int]:
     try:
-        return _eltern_ctypes()
+        return {pid: vater for pid, vater, _ in _schnappschuss_ctypes()}
     except Exception:  # noqa: BLE001 - dann eben nur die App selbst
         return {}
+
+
+def namen_auflisten() -> dict[int, str]:
+    try:
+        return {pid: name for pid, _, name in _schnappschuss_ctypes()}
+    except Exception:  # noqa: BLE001 - dann wird eben nichts verschont
+        return {}
+
+
+# Kalle 09.12.2026: nach dem Update war das App-Fenster weg. Edge/Chrome im
+# App-Modus startet die App selbst - ist der Browser vorher nicht offen, wird
+# er KIND der App und starb hier mit (samt allen anderen Edge-Fenstern, die
+# sich später an diesen Prozess gehängt haben). Der Browser bleibt jetzt: das
+# App-Fenster verbindet sich von selbst mit der neuen Version.
+BROWSER = {"msedge.exe", "chrome.exe", "firefox.exe", "brave.exe", "opera.exe"}
 
 
 def vorfahren(pid: int, eltern: dict[int, int]) -> set[int]:
@@ -272,9 +287,12 @@ def vorfahren(pid: int, eltern: dict[int, int]) -> set[int]:
     return kette
 
 
-def zu_beenden(app_pids, eltern: dict[int, int], selbst: int) -> list[int]:
+def zu_beenden(app_pids, eltern: dict[int, int], selbst: int,
+               namen: dict[int, str] | None = None) -> list[int]:
     """Die App-PIDs und ihre Nachfahren - ohne ``selbst`` und dessen Vorfahren
-    (der Updater ist Kind der App, wenn sie ihn gestartet hat). App zuerst."""
+    (der Updater ist Kind der App, wenn sie ihn gestartet hat) und ohne
+    Browser samt deren Kindern (``BROWSER``). App zuerst."""
+    namen = namen or {}
     schonen = vorfahren(selbst, eltern) - set(app_pids)
     kinder: dict[int, list[int]] = {}
     for pid, vater in eltern.items():
@@ -285,13 +303,16 @@ def zu_beenden(app_pids, eltern: dict[int, int], selbst: int) -> list[int]:
         pid = offen.pop(0)
         if pid in liste or pid == selbst or pid in schonen:
             continue
+        if pid not in app_pids and str(namen.get(pid, "")).lower() in BROWSER:
+            continue
         liste.append(pid)
         offen.extend(kinder.get(pid, []))
     return liste
 
 
 def app_beenden(ordner: Path, ausfuehren=None, laeuft=None, warten=time.sleep,
-                auflisten=None, aufloesen=_aufloesen, eltern=None, selbst=None) -> bool:
+                auflisten=None, aufloesen=_aufloesen, eltern=None, selbst=None,
+                namen=None) -> bool:
     """App aus ``ordner`` beenden (nur diese Kopie, per PID, samt ihren Kindern
     außer dem Updater selbst) und warten, bis ihre Dateien frei sind.
     Rückgabe: ob sie aus ist. Nie nach Namen beenden, nie mit ``/T``."""
@@ -301,8 +322,10 @@ def app_beenden(ordner: Path, ausfuehren=None, laeuft=None, warten=time.sleep,
     laeuft = laeuft or app_laeuft
     auflisten = auflisten or prozesse_auflisten
     eltern = eltern or eltern_auflisten
+    namen = namen or namen_auflisten
     pids = eigene_pids(auflisten(), ordner, aufloesen)
-    ziel = zu_beenden(pids, eltern() if pids else {}, os.getpid() if selbst is None else selbst)
+    ziel = zu_beenden(pids, eltern() if pids else {}, os.getpid() if selbst is None else selbst,
+                      namen() if pids else {})
     for pid in ziel:
         try:
             ausfuehren(["taskkill", "/F", "/PID", str(pid)])
@@ -826,7 +849,9 @@ def app_starten(ordner: Path, ausfuehren=None, tauscht_selbst: bool = False) -> 
             # Updater-Dateien ein, sobald dieses Fenster zu ist. Die App
             # startet aber schon vorher - zöge sie gleichzeitig nach
             # (updater_nachziehen), griffen beide nach denselben Dateien.
-            env={**os.environ, "SWI_NO_BROWSER": "1", **({"SWS_UPDATER_TAUSCHT": "1"} if tauscht_selbst else {})},
+            # SWS_NACH_UPDATE: kommt das alte Fenster nicht wieder, öffnet
+            # die App selbst eins (server/run.py, fenster_falls_keins).
+            env={**os.environ, "SWI_NO_BROWSER": "1", "SWS_NACH_UPDATE": "1", **({"SWS_UPDATER_TAUSCHT": "1"} if tauscht_selbst else {})},
             creationflags=getattr(subprocess, "DETACHED_PROCESS", 0)
             | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
         return True

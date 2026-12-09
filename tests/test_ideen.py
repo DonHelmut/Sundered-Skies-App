@@ -219,6 +219,7 @@ def test_app_starten_ohne_zweites_fenster(tmp_path):
     assert befehl == [str(tmp_path / akt.APP_EXE)]
     assert kw["env"]["SWI_NO_BROWSER"] == "1"      # das alte Fenster lädt sich selbst neu
     assert "SWS_UPDATER_TAUSCHT" not in kw["env"]
+    assert kw["env"]["SWS_NACH_UPDATE"] == "1"     # …und kommt es nicht, öffnet die App eins
     # Tauscht der Updater sich gleich selbst, soll die App nicht auch nachziehen.
     akt.app_starten(tmp_path, lambda befehl, **kw: rufe.append((befehl, kw)), tauscht_selbst=True)
     assert rufe[1][1]["env"]["SWS_UPDATER_TAUSCHT"] == "1"

@@ -195,8 +195,64 @@ def register_mdns(ip: str):
         return None
 
 
-def open_browser_later() -> None:
+# Nach „⬆ Jetzt aktualisieren" startet Aktualisieren.exe die App ohne neues
+# Fenster (SWI_NO_BROWSER), weil das alte sich von selbst wieder verbindet.
+# Kalle 09.12.2026 (2.0.44 -> 2.0.59): App aus, „startet nicht neu". Laut Log
+# lief die neue App nach 12 s - nur das Fenster war weg: Edge im App-Modus war
+# KIND der alten App, und der Updater beendet die App samt Kindern. Ohne
+# Fenster sieht der SL nur „App zu". Darum: nach einem Update kurz warten, ob
+# sich das alte Fenster meldet; kommt keins, selbst eins öffnen. Erkennung
+# auch über update-stand.json („fertig" gerade eben), weil ältere Updater
+# (bis 2.0.59) SWS_NACH_UPDATE noch nicht mitgeben - und genau DIE spielen
+# das nächste Update ein.
+NACH_UPDATE_FRIST_S = 8.0     # altes Fenster versucht es alle 1,5 s
+
+
+def nach_update_gestartet(umgebung=None, stand_datei=None, jetzt=None) -> bool:
+    umgebung = os.environ if umgebung is None else umgebung
+    if umgebung.get("SWS_NACH_UPDATE") or umgebung.get("SWS_UPDATER_TAUSCHT"):
+        return True
+    stand_datei = update.STAND_DATEI if stand_datei is None else stand_datei
+    try:
+        import json
+        stand = json.loads(stand_datei.read_text(encoding="utf-8"))
+        zeit = float(stand.get("zeit") or 0)
+    except Exception:  # noqa: BLE001 - keine/kaputte Datei: kein Update
+        return False
+    jetzt = time.time() if jetzt is None else jetzt
+    return stand.get("schritt") == "fertig" and 0 <= jetzt - zeit < 180
+
+
+def sl_verbunden() -> bool:
+    return any(m.get("role") == "gm" for m in list(app_modul.hub.sockets.values()))
+
+
+def fenster_falls_keins(server=None, frist_s: float = NACH_UPDATE_FRIST_S,
+                        verbunden=sl_verbunden, oeffnen=None, warten=time.sleep,
+                        uhr_mono=time.monotonic) -> bool:
+    """Wartet, bis der Server läuft, dann bis ``frist_s``, ob sich ein
+    SL-Fenster verbindet. Sonst eins öffnen. Rückgabe: ob geöffnet."""
+    oeffnen = oeffnen or (lambda: diag.log(
+        "SL-Ansicht nach Update geoeffnet: "
+        + fenster.app_fenster_oeffnen(f"http://localhost:{active_port()}/")))
+    start = uhr_mono()
+    while server is not None and not getattr(server, "started", True) and uhr_mono() - start < 120:
+        warten(0.25)
+    ende = uhr_mono() + frist_s
+    while uhr_mono() < ende:
+        if verbunden():
+            return False
+        warten(0.25)
+    if verbunden():
+        return False
+    oeffnen()
+    return True
+
+
+def open_browser_later(server=None) -> None:
     if os.environ.get("SWI_NO_BROWSER"):
+        if nach_update_gestartet():
+            threading.Thread(target=fenster_falls_keins, args=(server,), daemon=True).start()
         return
 
     def _open():
@@ -481,7 +537,7 @@ def main() -> None:
     symbol = None
     if fenster.OHNE_KONSOLE:
         symbol = infobereich_starten(server)
-    open_browser_later()
+    open_browser_later(server)
     update.pruefen_im_hintergrund()
     try:
         server.run()
