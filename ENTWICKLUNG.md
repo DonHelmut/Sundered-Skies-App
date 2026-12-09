@@ -73,6 +73,21 @@ B Ausschnitt (zoomen + Mini-Übersicht) / C Etappe + Reiseband, gewählt **A + C
 - Test: `test_karte_viele_orte_ruhig` (15 Orte, keine Überlappung, Band,
   Lücke 0).
 
+## 2.0.60 (09.12.2026): Nach dem Update ist das Fenster wieder da
+
+Kalle: „Aktualisieren aus der App schließt die App, startet aber nicht neu."
+Log (2.0.44 → 2.0.59): neue App lief nach 12 s, aber kein SL verbunden – Edge
+im App-Modus war Kind der App (vorher kein Edge offen) und wurde vom Updater
+mit beendet; die neu gestartete App öffnet nach einem Update bewusst kein
+Fenster (`SWI_NO_BROWSER`). Jetzt:
+- `server/run.py` `fenster_falls_keins`: nach Update (`SWS_NACH_UPDATE`,
+  `SWS_UPDATER_TAUSCHT` oder `update-stand.json` „fertig" < 3 min – für alte
+  Updater bis 2.0.59) 8 s ab Serverstart warten, ob sich ein SL meldet, sonst
+  App-Fenster öffnen.
+- `aktualisieren.py` `zu_beenden`: Browser (msedge/chrome/…) samt Kindern
+  werden nicht mehr mit beendet.
+Update-Popup in der Mitte gibt es seit 2.0.16 (Variante A) – geprüft, kommt.
+
 ## 2.0.59 (09.12.2026): Extra-Prüfung Runde 2 – zwei SL-Fenster
 
 Programm-Fenster + Browser-Tab (beide localhost = SL): das zweite zeigte bei
