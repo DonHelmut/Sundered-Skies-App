@@ -62,6 +62,10 @@ Bereiche, die der Nachttest 09.12. als „noch ungeprüft" hinterließ:
   Zurückstellen löschte das Aufräumen die FRISCHE sofort; `_als_neueste`
   setzt die Zeit hinter die letzte. Zeitzonen/Sommerzeit: nur Anzeige,
   Namen haben schon Zähler gegen Doppelte – unkritisch.
+  Connex-Kapseln (`richtung.py`) stempeln ihre Rahmen jetzt auch mit der
+  Spieluhr (`_spieluhr_s`), die Hallo-Runde schickt `seit` in Server-Zeit
+  (`halloSeit`, + `App.clockOffset`) – sonst lagen Hallo-Fenster und
+  Sprecher-Richtung nach einem Sprung neben dem Ton.
 - **Platte voll**: `/api/upload` schrieb halbe Datei unter dem Inhalts-Hash
   → jeder spätere Upload desselben Bildes bekam das kaputte. Jetzt .tmp +
   Tausch, 507 „platte_voll" (Handy: „Festplatte am Laptop ist voll.").

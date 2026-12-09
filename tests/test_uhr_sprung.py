@@ -50,3 +50,11 @@ def test_frische_sicherung_ueberlebt_zurueckgestellte_uhr(tmp_path):
     neu = sicherung.auto_sichern({**daten, "n": 99}, tmp_path, ordner, behalten=3)
     assert neu is not None and neu.exists()
     assert sicherung.auto_liste(ordner)[0]["name"] == neu.name
+
+
+def test_kapsel_rahmen_in_spieluhr(monkeypatch):
+    """Richtungs-Rahmen und Aufnahme müssen dieselbe Uhr haben - sonst liegen
+    Hallo-Fenster und Sprecher-Richtung nach einem Uhr-Sprung daneben."""
+    from server import richtung
+    _uhr_springt(monkeypatch, -3600)
+    assert abs(richtung._spieluhr_s() * 1000 - A.now_ms()) < 1000

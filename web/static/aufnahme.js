@@ -753,6 +753,12 @@ setInterval(() => {
 // als festen Sitzplatz.
 const Hallo = { dauer: 7000, figur: null, start: 0, winkel: null, uhr: null, abfrage: 0 };
 
+// Hallo-Fenster in Server-Zeit: die Kapsel-Rahmen tragen die Spieluhr des
+// Servers. Mit Date.now() lag das Fenster nach einem Uhr-Sprung daneben
+// (Extra-Prüfung 09.12.2026). 300 ms Vorlauf: das „Hallo" beginnt oft schon
+// beim Tippen.
+function halloSeit() { return Hallo.start + (App.clockOffset || 0) - 300; }
+
 function halloPlatz(winkel) {
   // Ellipse um das Mikro, 0° = oben (Kapsel 1), im Uhrzeigersinn.
   const r = (winkel * Math.PI) / 180;
@@ -879,7 +885,7 @@ async function halloTakt() {
   if (Hallo.abfrage) return;
   Hallo.abfrage = 1;
   try {
-    const j = await (await fetch(`/api/aufnahme/hallo?seit=${Hallo.start - 300}`)).json();
+    const j = await (await fetch(`/api/aufnahme/hallo?seit=${halloSeit()}`)).json();
     if (Hallo.figur && j && typeof j.winkel === "number") {
       Hallo.winkel = j.winkel;
       const b = document.querySelector(".hallo-bogen");
@@ -894,7 +900,7 @@ async function halloTakt() {
 async function halloEnde() {
   if (!Hallo.figur) return;
   clearInterval(Hallo.uhr);
-  const seit = Hallo.start - 300;
+  const seit = halloSeit();
   Hallo.figur = null;
   try {
     const r = await fetch("/api/aufnahme/stimme", { method: "POST", headers: { "Content-Type": "application/json" },
