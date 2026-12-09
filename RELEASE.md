@@ -1,5 +1,4 @@
-# 2.0.61 – Karte frei, Talente darunter
-
+# 2.0.62 – Himmelskarte aufgeräumt + Reiseband
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
@@ -7,6 +6,10 @@
   für die Spieler. Bei jedem Release-PR neu schreiben.
 -->
 
-- 🃏 Joker und Talente (Mächtiger Hieb, Volltreffer …) liegen nicht mehr auf
-  der Karte, sondern stehen als schmale Liste darunter. Die Karte bleibt frei.
-- 👣 Kampfzonen am Handy: „Außer Reichweite" steht in einer Zeile.
+- 🗺 Himmelskarte: Auch mit vielen Orten ruhig. Der jetzige Ort ist groß
+  mit rotem Namen, die letzten Halte mittel, ältere klein und blass wie
+  eine Skizze. Keine Nummern mehr, Namen liegen nie übereinander.
+- Unter der Karte das Reiseband: jeder Halt der Reise der Reihe nach zum
+  Wischen und Antippen.
+- 📱 Die „Du bist dran"-Leiste schließt jetzt direkt an die Reiter an –
+  vorher schien dazwischen beim Scrollen der Inhalt durch.

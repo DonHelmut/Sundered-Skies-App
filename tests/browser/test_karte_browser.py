@@ -89,3 +89,62 @@ def test_karte_sl_und_handy(tisch):
     h.warte_bis("() => !document.querySelector('.hm-wrap')")
     sl.warte_bis("() => !document.querySelector('.hm-sl')")
     assert not tisch.alle_fehler()
+
+
+def test_karte_viele_orte_ruhig(tisch):
+    """Kalle 09.12.2026: mit 15 Orten sah die Karte überladen aus (alle Inseln
+    gleich groß, Nummern überall, Namen übereinander). Jetzt: jetziger Halt
+    groß, alte klein, keine Nummern, Namen überlappen nie; darunter das
+    Reiseband mit jedem Halt zum Antippen."""
+    sl, hs = voller_tisch(tisch)
+    h = hs[1]
+    orte = ["Kupferklippe", "Sturmrast", "Aschenfels", "Hängende Gärten", "Nebelhort", "Rabenzahn",
+            "Glutmark", "Schwebende Abtei", "Insel mit Schloss Montfalcon", "Dornenriff", "Kesselstadt",
+            "Silberquell", "Wolkenhafen", "Splitterkrone", "Eisenwacht"]
+    for n in orte:
+        tisch.gm({"type": "karte", "op": "neu", "name": n})
+    sl.warte_bis(f"() => App.state.karte.route.length === {len(orte)}")
+    _weg_mit_nachrichten(h)
+    h.page.set_viewport_size({"width": 360, "height": 800})
+    h.reiter("gruppe")
+    h.warte_bis(f"() => document.querySelectorAll('.hm-wrap .hm-insel').length === {len(orte)}")
+    # Keine Nummern mehr auf der Karte, jetziger Halt groß, alte klein.
+    assert h.js("() => document.querySelectorAll('.hm-wrap .hm-nr').length") == 0
+    assert h.js("() => document.querySelectorAll('.hm-wrap .hm-stufe.jetzt').length") == 1
+    assert h.js("() => document.querySelectorAll('.hm-wrap .hm-stufe.alt').length") == len(orte) - 4
+    # Namen: keiner liegt auf einem anderen, keiner ragt aus der Karte.
+    boxen = h.js("""() => { const k = document.querySelector('.hm-wrap .hm-svg').getBoundingClientRect();
+      return [...document.querySelectorAll('.hm-wrap .hm-name')].map(t => { const r = t.getBoundingClientRect();
+        return [r.left, r.top, r.right, r.bottom, k.left, k.right, t.textContent]; }); }""")
+    assert len(boxen) >= 10
+    assert any(b[6] == "Eisenwacht" for b in boxen)
+    for i, a in enumerate(boxen):
+        assert a[0] >= a[4] - 1 and a[2] <= a[5] + 1, a[6]
+        for b in boxen[i + 1:]:
+            ueber = a[0] < b[2] - 1 and b[0] < a[2] - 1 and a[1] < b[3] - 1 and b[1] < a[3] - 1
+            assert not ueber, (a[6], b[6])
+    # Kleine Inseln bleiben fingergroß antippbar.
+    klein = h.js("""() => Math.min(...[...document.querySelectorAll('.hm-wrap .hm-stufe.alt .hm-insel')]
+      .map(g => { const r = g.getBoundingClientRect(); return Math.min(r.width, r.height); }))""")
+    assert klein >= 44, klein
+    # Reiseband: jeder Halt, neuester rechts sichtbar; antippen zeigt den Ort.
+    assert h.js("() => document.querySelectorAll('.hm-band .hm-band-ort').length") == len(orte)
+    assert h.js("""() => { const b = document.querySelector('.hm-band').getBoundingClientRect();
+      const j = document.querySelector('.hm-band-ort.jetzt').getBoundingClientRect();
+      return j.right <= b.right + 1 && j.left >= b.left; }""")
+    h.js("() => document.querySelector('.hm-band-ort[data-id]:not(.jetzt)').click()")
+    h.warte_bis("() => !!document.querySelector('.hm-bogen')")
+    assert "Splitterkrone" in h.page.inner_text(".hm-bogen")
+    h.klick(".hm-griff")
+    h.warte_bis("() => !document.querySelector('.hm-bogen')")
+    # Ein Name auf der Karte ist auch antippbar.
+    h.js("() => document.querySelector('.hm-wrap .hm-name.alt').dispatchEvent(new MouseEvent('click', {bubbles: true}))")
+    h.warte_bis("() => !!document.querySelector('.hm-bogen')")
+    h.page.go_back()
+    h.warte_bis("() => !document.querySelector('.hm-bogen')")
+    # „Du bist dran"-Leiste schließt ohne Lücke an die Reiter an (sonst schien
+    # dort der Inhalt beim Scrollen durch).
+    luecke = h.js("""() => { const r = document.querySelector('.handy-oben .handy-reiter');
+      const l = r && r.nextElementSibling; if (!l || !l.matches('.dran-leiste')) return 0;
+      return l.getBoundingClientRect().top - r.getBoundingClientRect().bottom; }""")
+    assert abs(luecke) < 1.5, luecke

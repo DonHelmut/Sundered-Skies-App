@@ -49,6 +49,30 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.62 (09.12.2026): Himmelskarte aufgeräumt (Variante A „Fokus" + Reiseband aus C)
+
+Kalle: mit 15 Orten sah die Karte „einfach nur seltsam" aus – alle Inseln
+gleich groß, Nummern überall, Namen übereinander. Vorschläge A Fokus /
+B Ausschnitt (zoomen + Mini-Übersicht) / C Etappe + Reiseband, gewählt **A + C**
+(Bilder: Projekt-Ordner `screenshots/himmelskarte-neu-2026-12-09/`).
+
+- `karte.js`: `karteStufe` teilt jeden Ort ein (jetzt / neu = letzte 3 /
+  alt / ziel), Größe aus `KARTE_STUFE`. Alte Route dünn und blass, die letzten
+  vier Abschnitte kräftig. Keine Halt-Nummern und kein Kompass mehr.
+- `karteNamenSetzen`: Namen probieren unter/über/neben der Insel, der erste
+  freie Platz gewinnt; Felsen und Luftschiff gelten als belegt. Findet ein
+  alter Ort keinen Platz, bleibt er ohne Namen – das Reiseband zeigt ihn.
+  Namen sind antippbar (Spieler).
+- Reiseband (`karteBandHtml`): Medaillons aller Halte, `row-reverse`, damit
+  es ohne Skript rechts beim neuesten beginnt.
+- Kleine Inseln behalten eine Trefferfläche ≥ 44 px (Test bei 360 px).
+- SL-Ziehen behält die Größe (`data-skala`).
+- Nebenbei: `.handy-oben` – die „Du bist dran"-Leiste hatte 6 px Abstand zu
+  den Reitern, durch den beim Scrollen der Inhalt durchschien. Jetzt ein
+  Block (Reiter eckig, Leiste unten rund).
+- Test: `test_karte_viele_orte_ruhig` (15 Orte, keine Überlappung, Band,
+  Lücke 0).
+
 ## 2.0.61 (09.12.2026): Karte frei – Talente als Buchliste (Variante C)
 
 Joker-/Talent-Hinweise lagen am Handy als Pillen UNTEN AUF der eigenen Karte
