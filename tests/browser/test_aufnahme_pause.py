@@ -129,3 +129,26 @@ def test_nach_neuladen_geht_derselbe_abend_weiter(tisch):
     sl.warte_bis("() => !Aufn.rec && Aufn.status && !Aufn.status.aktiv", frist=15000)
     liste = tisch.server.json("api/aufnahme")["liste"]
     assert len(liste) == 1 and len(liste[0]["teile"]) == 2
+
+
+def test_zweites_sl_fenster_bietet_kein_weiter_an(tisch):
+    """Extra-Prüfung 09.12.2026: Programm-Fenster + Browser-Tab. Das zweite
+    zeigte „Aufnahme unterbrochen" + „Weiter aufnehmen" - ein Tipp, und zwei
+    Rekorder schrieben in dieselbe Aufnahme."""
+    sl = tisch.sl()
+    sl.js(FAKE_MIKRO)
+    _aufnahme_panel_auf(sl)
+    sl.klick("[data-act=aufn-start]")
+    sl.warte_bis("() => Aufn.rec && Aufn.rec.state === 'recording'")
+    zwei = tisch._neue_seite("SL2", {"width": 1400, "height": 900}, False, False)
+    zwei.ctx.add_init_script(sl.js("() => 'localStorage.setItem(\"panelAnordnung\", ' + "
+                                   "JSON.stringify(localStorage.getItem('panelAnordnung')) + ')'"))
+    zwei.goto(tisch.url)
+    zwei.warte_bis("() => App.state && App.role === 'gm'")
+    _aufnahme_panel_auf(zwei)
+    zwei.warte_bis("() => /Aufnahme läuft in einem anderen Fenster/.test(document.body.innerText)")
+    assert zwei.js("() => document.querySelectorAll('[data-act=aufn-start]').length") == 0
+    assert "unterbrochen" not in zwei.text()
+    sl.js("() => aufnahmeBeenden()")
+    sl.warte_bis("() => !Aufn.rec && Aufn.status && !Aufn.status.aktiv", frist=15000)
+    assert not tisch.alle_fehler()
