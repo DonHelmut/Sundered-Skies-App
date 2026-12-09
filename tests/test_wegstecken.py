@@ -113,3 +113,13 @@ def test_muell_eingaben(fresh_game):
     for boese in ("x", None, [1], {"a": 1}, -5):
         g.apply({"type": "wegstecken", "id": held["id"], "weg": boese})
     assert held["status"]["wounds"] in (0, 1)
+
+
+def test_eigener_zug_beendet_angebot(fresh_game):
+    """Sonst stand die Frage vor Erholen/Zug beenden (CI test_abend 09.12.)."""
+    g = fresh_game
+    held = _tisch(g)
+    g.apply({"type": "apply_hit", "id": held["id"], "steigerungen": 1})
+    g.apply({"type": "set_active", "id": held["id"]})
+    g.apply({"type": "release"})
+    assert "wegstecken" not in held

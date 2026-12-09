@@ -1522,7 +1522,9 @@ function daumenKnopf(o) {
   // nach dem Treffer vor allem anderen - danach ist die Gelegenheit vorbei.
   // Erst fragen (Benny ausgeben?), dann das Ergebnis der Konstitution in
   // großen Knöpfen. Wer nicht will, tippt „Nein" (Benny bleibt).
-  const ws = mine.wegstecken && funktionAn("bennies") && (mine.bennies || 0) > 0 ? mine.wegstecken : null;
+  // Nie im eigenen Zug (der Server räumt die Frage beim Freigeben ab; hier
+  // auch, falls der Stand mit Angebot und laufendem Zug zugleich ankommt).
+  const ws = mine.wegstecken && !isMyTurn && funktionAn("bennies") && (mine.bennies || 0) > 0 ? mine.wegstecken : null;
   const wsWartet = App.wsGetippt && App.wsGetippt.id === mine.id && Date.now() - App.wsGetippt.t < 4000;
   const wsN = ws ? Math.max(1, Math.min(4, Number(ws.wunden) || 1)) : 0;
   if (ws && wsWartet) {

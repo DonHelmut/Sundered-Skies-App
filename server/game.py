@@ -3471,6 +3471,12 @@ class Game:
             if self.active_id is None:
                 return
         self.phase = "running"
+        # Wegstecken geht nur gleich nach dem Treffer: beginnt der eigene Zug,
+        # ist die Frage vorbei - sonst stand sie vor Erholen/Angreifen/Zug
+        # beenden, und wer sie überging, kam mit seinem Zug nicht weiter.
+        aktiv = self._combatant(self.active_id)
+        if aktiv:
+            aktiv.pop("wegstecken", None)
         self._zug_uhr_starten()
 
     def _uhr_ab_jetzt(self) -> Optional[int]:
