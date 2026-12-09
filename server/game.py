@@ -2313,6 +2313,10 @@ class Game:
         c = self._combatant(a.get("id"))
         if not c:
             return
+        # Ändert der SL von Hand etwas, gilt ein offenes Wegstecken-Angebot
+        # nicht mehr - es rechnete vom Stand vor dem Treffer aus und drehte
+        # seine Korrektur zurück. apply_hit setzt es danach neu.
+        c.pop("wegstecken", None)
         st = c.setdefault("status", default_status())
         if "shaken" in a:
             st["shaken"] = bool(a["shaken"])
@@ -2398,6 +2402,7 @@ class Game:
         except (TypeError, ValueError):
             steigerungen = 0
         vorher_w, vorher_s = st.get("wounds", 0), st.get("shaken", False)
+        vorher_out = bool(st.get("out"))
         if steigerungen:
             st["shaken"] = True
             self._do_set_status({"id": c["id"], "wounds": st.get("wounds", 0) + steigerungen})
@@ -2406,6 +2411,68 @@ class Game:
         else:
             self._do_set_status({"id": c["id"], "wounds": st.get("wounds", 0) + 1})
         self._treffer_melden(c, vorher_w, vorher_s, a.get("vonId"))
+        # Wunden aus DIESEM Treffer (auch die über dem Maximum, die zum K.O.
+        # führten) - nur die lassen sich wegstecken, Angeschlagen allein nicht.
+        wunden = steigerungen or (1 if vorher_s else 0)
+        self._wegstecken_anbieten(c, wunden, vorher_w, vorher_s, vorher_out)
+
+    def _wegstecken_anbieten(self, c: dict, wunden: int, vorher_w: int, vorher_s: bool, vorher_out: bool) -> None:
+        """SWADE „Wunden wegstecken" (Werktags-Vorschlag A, Kalle 09.12.2026):
+        gleich nach dem Treffer darf eine Wild Card einen Benny ausgeben und
+        Konstitution würfeln - Erfolg und jede Steigerung nehmen eine Wunde
+        dieses Treffers weg, alle weg = auch nicht angeschlagen. Bis dahin
+        stand das nur im Regel-Spickzettel; am Tisch fragte jeder den SL, der
+        dann von Hand Wunden zurückdrehte. Hier merkt sich die Figur nur den
+        Stand VOR dem Treffer - das Handy fragt, der Spieler tippt das Ergebnis."""
+        c.pop("wegstecken", None)
+        if (wunden <= 0 or c.get("kind") != "player" or not c.get("playerId") or not c.get("isWildCard")
+                or not self.funktion("bennies") or int(c.get("bennies", 0) or 0) <= 0):
+            return
+        c["wegstecken"] = {"wunden": wunden, "w": vorher_w, "s": vorher_s, "out": vorher_out}
+
+    def _do_wegstecken(self, a: dict) -> None:
+        """Antwort des Spielers aufs Wegstecken-Angebot: ``nein`` = lieber nicht
+        (Angebot weg), sonst ``weg`` = wie viele Wunden die Konstitutions-Probe
+        aufhebt (0 = Benny weg, Probe daneben). Gilt sofort - wie Erholen und
+        Benny ausgeben; der SL sieht eine Einblendung."""
+        c = self._combatant(a.get("id"))
+        if not c:
+            return
+        angebot = c.pop("wegstecken", None)
+        if not isinstance(angebot, dict) or a.get("nein"):
+            return
+        if int(c.get("bennies", 0) or 0) <= 0:
+            return
+        try:
+            weg = int(a.get("weg") or 0)
+        except (TypeError, ValueError):
+            return
+        wunden = int(angebot.get("wunden") or 0)
+        weg = max(0, min(wunden, weg))
+        self._do_benny_adjust({"id": c["id"], "delta": -1})
+        name = c.get("name", "?")
+        if weg:
+            st = c.setdefault("status", default_status())
+            rest = wunden - weg
+            # Vom Stand VOR dem Treffer aus neu rechnen: lag die Figur durch
+            # den Treffer am Boden (über dem Maximum), steht sie wieder auf.
+            st["out"] = bool(angebot.get("out"))
+            st["shaken"] = True if rest else bool(angebot.get("s"))
+            self._do_set_status({"id": c["id"], "wounds": int(angebot.get("w") or 0) + rest})
+            c.pop("wegstecken", None)
+        text = (f"{name} steckt {weg} Wunde{'n' if weg > 1 else ''} weg" if weg
+                else f"{name} gibt einen Benny aus – Wegstecken misslungen")
+        self.effekt_meldungen.append({"id": _new_id("em"), "icon": "🪙", "text": text})
+        self.effekt_meldungen = self.effekt_meldungen[-10:]
+        pid = c.get("playerId")
+        if pid:
+            st = c.get("status") or {}
+            w = st.get("wounds", 0)
+            unter = ("Keine Wunde" if not w else f"Jetzt {w} Wunde{'n' if w > 1 else ''}") + \
+                    (" · angeschlagen" if st.get("shaken") else " · nicht angeschlagen")
+            self._do_message({"target": pid, "sender": "kampf", "art": "weggesteckt",
+                              "text": (f"🪙 Weggesteckt – {weg} Wunde{'n' if weg > 1 else ''} weg" if weg
+                                       else "🪙 Nicht weggesteckt") + "\n" + unter})
 
     def _treffer_melden(self, c: dict, vorher_w: int, vorher_s: bool, von_id=None) -> None:
         """Der Getroffene erfährt es an seinem Handy (Kalle, 30.10.2026): bis
@@ -2874,6 +2941,10 @@ class Game:
             c["revealed"] = (c.get("kind") == "npc")
             c["ran"] = False   # „Gerannt"-Markierung gilt nur bis zur nächsten Runde
             c["moved"] = False  # Bewegungs-Budget: 1 Zug = 1 Spieler-Bewegung
+        # Wegstecken geht nur gleich nach dem Treffer - mit der neuen Runde ist
+        # die Frage vorbei.
+        for c in self.combatants:
+            c.pop("wegstecken", None)
         self.deck = dm.deck
         self.discard = dm.discard
         self.joker_active = dm.joker_drawn
@@ -3655,7 +3726,7 @@ class Game:
             "ts": now_ms(),
         }
         # Treffer/Heilung am eigenen Handy anders einfärben als Angriffsergebnisse.
-        if a.get("art") in ("getroffen", "geheilt"):
+        if a.get("art") in ("getroffen", "geheilt", "weggesteckt"):
             msg["art"] = a["art"]
         self.messages.append(msg)
         self.messages = self.messages[-MAX_MESSAGES:]

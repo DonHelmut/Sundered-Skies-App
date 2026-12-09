@@ -827,6 +827,7 @@ function showKampfToast(text, art) {
   document.querySelectorAll(".kampf-toast").forEach((n) => n.remove());
   if (art === "getroffen" && window.mimiEreignis) window.mimiEreignis("treffer");
   if (art === "getroffen") { momentZeigen(() => trefferMoment(kopf, rest), 2600); return; }
+  if (art === "weggesteckt") { momentZeigen(() => wegMoment(kopf, rest), 2600); return; }
   const t = el(`<div class="kampf-toast${eigen ? ` eigen ${art}` : ""}">
     <div class="kt-kopf">${esc(kopf)}</div>${rest.length ? `<div class="kt-unter">${esc(rest.join(" · "))}</div>` : ""}</div>`);
   t.addEventListener("click", () => t.remove());
@@ -866,6 +867,27 @@ function trefferMoment(kopf, rest) {
   document.body.appendChild(n);
   try { if (kannVibrieren && localStorage.getItem("notifyTurn") !== "off") navigator.vibrate([60, 40, 140]); } catch { /* egal */ }
   setTimeout(() => rand.remove(), 1600);
+  setTimeout(() => n.remove(), 2600);
+}
+
+// Gegenstück zum Treffer-Moment: Wunden weggesteckt (Kalle 09.12.2026).
+// Grün statt Rot, die weggesteckten Wunden-Punkte gestrichelt.
+function wegMoment(kopf, rest) {
+  document.querySelectorAll(".treffer-rand, .treffer-moment, .weg-moment").forEach((n) => n.remove());
+  const text = String(kopf || "").replace(/^\S+\s/, "");
+  const m = text.match(/(\d+)\s*Wunde/);
+  const weg = m ? Number(m[1]) : 0;
+  const mine = typeof myCombatant === "function" ? myCombatant() : null;
+  const w = mine && mine.status ? mine.status.wounds || 0 : 0;
+  const pips = Array.from({ length: Math.max(3, w + weg) }, (_, i) =>
+    `<i class="${i < w ? "voll" : i < w + weg ? "weg" : ""}"></i>`).join("");
+  const n = el(`<div class="treffer-moment weg-moment${weg ? "" : " daneben"}" aria-live="assertive">
+    <div class="tm-wer">🪙 Benny eingesetzt</div>
+    <div class="tm-gross">${weg ? "WEGGESTECKT" : "DANEBEN"}</div>
+    ${funktionAn("wunden") ? `<div class="tm-pips">${pips}</div>` : ""}
+    ${rest.length ? `<div class="tm-unter">${esc(rest.join(" · "))}</div>` : ""}
+  </div>`);
+  document.body.appendChild(n);
   setTimeout(() => n.remove(), 2600);
 }
 

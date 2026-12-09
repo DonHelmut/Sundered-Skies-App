@@ -3756,6 +3756,20 @@ body.theme-pergament button.bad:not(.ghost) { color: #fff6ec; background: var(--
 .tm-pips i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #ff6b5b; }
 .tm-pips i.voll { background: #ff6b5b; }
 .tm-unter { font-size: 0.82rem; opacity: 0.8; }
+/* Wunden weggesteckt (Kalle 09.12.2026): wie der Treffer-Moment, aber grün;
+   weggesteckte Punkte gestrichelt. */
+.treffer-moment.weg-moment { background: rgba(14, 38, 26, 0.92); color: #e9f6ec; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), inset 0 0 0 1.5px rgba(150, 230, 180, 0.35); }
+.weg-moment .tm-gross { color: #8fe3ad; }
+.weg-moment .tm-pips i { border-color: #8fe3ad; }
+.weg-moment .tm-pips i.voll { background: #8fe3ad; }
+.weg-moment .tm-pips i.weg { border-style: dashed; opacity: 0.55; }
+.weg-moment.daneben .tm-gross { color: #e9d9b0; }
+/* Wegstecken-Frage im Daumen: Benny als Münze im Knopf, Frage rot wie der Treffer. */
+.ws-muenze { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; margin-right: 8px; vertical-align: -5px;
+  background: radial-gradient(circle at 35% 30%, #fff3c4, #e9b949 45%, #a8741d 100%); box-shadow: inset 0 0 0 2px rgba(120, 80, 10, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35);
+  color: #6b4208; font-size: 12px; font-weight: 800; }
+.dl-frage .ws-frage { color: var(--bad); }
+.dl-drei .dl-klein { display: block; font-size: 0.75rem; opacity: 0.85; font-weight: 600; }
 @keyframes trefferMoment { 0% { opacity: 0; transform: translate(-50%, -50%) scale(1.25); } 10% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   82% { opacity: 1; transform: translate(-50%, -50%); } 100% { opacity: 0; transform: translate(-50%, -54%); } }
 
