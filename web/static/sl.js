@@ -1857,8 +1857,10 @@ function combatantRow(c, num, isGM, isOpen) {
     c.benched ? "benched" : "", showCard ? "" : "facedown"].filter(Boolean).join(" ");
   // In der Zeile knapp: "★ JOKER" steht schon daneben, der ausgeschriebene Satz
   // brach um und machte die Zeile doppelt so hoch. Voller Text im Tooltip.
-  const hints = showCard ? activeHints(c).map((h) =>
-    `<span class="tag" style="color:var(--gold);border-color:var(--gold)" title="${esc(h)}">${esc(h.replace(/^Joker: \+2 auf alle /, "+2 "))}</span>`).join("") : "";
+  // Talent-Posten nur mit ihrem Wert („Nahkampf ×2"): der Name steht schon als
+  // Talent-Schild daneben, der ganze Satz lief am Handy aus der Zeile.
+  const hints = showCard ? kartenPosten(c).map((h) =>
+    `<span class="tag" style="color:var(--gold);border-color:var(--gold)" title="${esc(h.lang)}">${esc(h.wert)}</span>`).join("") : "";
   const jokerBadge = hasJoker ? `<span class="tag joker-badge">★ JOKER</span>` : "";
   const heldPill = (showCard && c.held) ? `<span class="pill warn">hält</span>` : "";
   // In der Zeile nur der Zustand (fest rechts) und "⋯" für den Rest. Früher

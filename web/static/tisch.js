@@ -938,7 +938,10 @@ function talentKurz(talents) {
 const talentTrail = (c) => Cards.trail(c);
 
 // mitKarte = false: nur Hinweise, die nichts über die Karte verraten.
-function activeHints(combatant, mitKarte = true) {
+// Je Posten Name + knapper Wert (für die Buchliste unter der Karte) und der
+// ausgeschriebene Satz (Tooltip). Früher nur der lange Satz – als Pillen lagen
+// die auf der Prachtkarte und deckten den Joker zu (Kalle, 09.12.2026, C).
+function kartenPosten(combatant, mitKarte = true) {
   const out = [];
   // (Der Hinweis „Angeschlagen: Erholungs-Probe" steht nicht mehr hier:
   // am Handy gibt es dafür einen eigenen Kasten mit Knöpfen, beim SL die
@@ -949,12 +952,21 @@ function activeHints(combatant, mitKarte = true) {
   const has = (t) => (combatant.talents || []).includes(t);
   const rankNum = { JOKER: 15, A: 14, K: 13, Q: 12, J: 11, "10": 10, "9": 9, "8": 8, "7": 7, "6": 6, "5": 5, "4": 4, "3": 3, "2": 2 }[card.rank];
   const isJoker = card.rank === "JOKER";
-  if (isJoker) out.push("Joker: +2 auf alle Würfe & Schaden");
-  if (has("berechnend") && rankNum <= 5) out.push("Berechnend: ignoriere 2 Abzüge");
-  if (isJoker && has("maechtiger_hieb")) out.push("Mächtiger Hieb: doppelter Nahkampfschaden");
-  if (isJoker && has("volltreffer")) out.push("Volltreffer: doppelter Fernkampfschaden");
-  if (isJoker && has("energieschub")) out.push("Energieschub: +10 Machtpunkte");
+  const p = (zeichen, name, wert, lang) => out.push({ zeichen, name, wert, lang });
+  if (isJoker) p("★", "Joker", "+2 auf alles", "Joker: +2 auf alle Würfe & Schaden");
+  if (has("berechnend") && rankNum <= 5) p("✦", "Berechnend", "2 Abzüge weg", "Berechnend: ignoriere 2 Abzüge");
+  if (isJoker && has("maechtiger_hieb")) p("✦", "Mächtiger Hieb", "Nahkampf ×2", "Mächtiger Hieb: doppelter Nahkampfschaden");
+  if (isJoker && has("volltreffer")) p("✦", "Volltreffer", "Fernkampf ×2", "Volltreffer: doppelter Fernkampfschaden");
+  if (isJoker && has("energieschub")) p("✦", "Energieschub", "+10 Macht", "Energieschub: +10 Machtpunkte");
   return out;
+}
+
+// Buchliste unter der eigenen Karte (Handy): Name links, Wert rechts, dazwischen
+// Punkte wie im Inhaltsverzeichnis. Nie AUF der Karte – die soll frei bleiben.
+function kartenListeHtml(posten) {
+  if (!posten.length) return "";
+  return `<div class="karten-buch">${posten.map((x) => `<div class="kb-zeile" title="${esc(x.lang)}">`
+    + `<i>${x.zeichen}</i><b>${esc(x.name)}</b><span class="kb-pkt"></span><span class="kb-wert">${esc(x.wert)}</span></div>`).join("")}</div>`;
 }
 
 // --- Timer ------------------------------------------------------------------

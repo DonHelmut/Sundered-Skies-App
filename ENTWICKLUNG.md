@@ -49,6 +49,19 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.61 (09.12.2026): Karte frei – Talente als Buchliste (Variante C)
+
+Joker-/Talent-Hinweise lagen am Handy als Pillen UNTEN AUF der eigenen Karte
+und deckten die Prachtkarte zu (Kalle). Jetzt `kartenPosten()` (tisch.js,
+ersetzt `activeHints`): je Posten Zeichen, Name, knapper Wert, langer Satz
+(Tooltip). `kartenListeHtml()` = Liste unter der Karte (`.karten-buch`, Name
+in Kapitälchen, Punktlinie, Wert rechts; schmal per Container-Query kleiner).
+Auch in „Mein Zug". SL-Zeile zeigt nur noch den Wert („Nahkampf ×2"), der
+lange Satz lief am Handy aus der Initiative-Zeile. Kampfzonen am Handy:
+Beschriftung einzeilig („Außer Reichweite" brach um), Spalte per `min-width`
+(`--zb-breite`, Pergament breiter, < 360 px schmaler), Hinweis „→ hierher"
+per Grid darunter. Test `tests/browser/test_karte_frei.py`.
+
 ## 2.0.59 (09.12.2026): Extra-Prüfung Runde 2 – zwei SL-Fenster
 
 Programm-Fenster + Browser-Tab (beide localhost = SL): das zweite zeigte bei
