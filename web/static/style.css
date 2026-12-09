@@ -3335,7 +3335,12 @@ body.mit-kopf #skinbar { top: 8px; }
 .handy-oben .dran-leiste { position: static; margin: 0; }
 .handy-reiter { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-top: 0;
   border-radius: 0 0 12px 12px; background: var(--panel); }
-.handy-oben .handy-reiter + .dran-leiste { border-radius: 10px; margin-top: 6px; border-top: 1px solid var(--line); }
+/* Leiste direkt unter den Reitern, ohne Lücke: durch die 6 px schien beim
+   Scrollen der Inhalt darunter durch (Kalle 09.12.2026: „Besitz" lugte
+   zwischen Reitern und „Du bist dran" hervor). Beide wirken jetzt als ein
+   Block: Reiter oben eckig, Leiste unten rund. */
+.handy-oben .handy-reiter:has(+ .dran-leiste) { border-radius: 0; border-bottom: 0; }
+.handy-oben .handy-reiter + .dran-leiste { border-radius: 0 0 12px 12px; margin-top: 0; border-top: 1px solid var(--line); }
 .handy-oben .handy-reiter + .dran-leiste.ich { border-color: var(--gold); }
 .handy-reiter button { flex: 1 1 0; min-width: 0; padding: 8px 2px; border: 0; border-radius: 9px; background: transparent;
   color: var(--muted); font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
@@ -5453,16 +5458,30 @@ body.theme-pergament.sl-ansicht .grid2 > .sp > details.section .panel {
 .hm-rahmen { position: relative; margin: 0 4px; border-radius: 14px; overflow: hidden; background: #e6cf9e;
   box-shadow: 0 0 0 1px #2a1206, 0 0 0 3.5px #c8994a, 0 0 0 4.5px #4a2610, 0 22px 34px -14px rgba(30, 10, 0, 0.85); }
 .hm-svg { display: block; width: 100%; height: auto; -webkit-user-select: none; user-select: none; }
-.hm-svg .hm-name { font-family: "IM Fell English", "EB Garamond", Georgia, serif; font-size: 13.5px; fill: #3a1a08;
-  stroke: #f1e1bc; stroke-width: 3px; paint-order: stroke; pointer-events: none; }
-.hm-svg .hm-name.fremd { fill: #7a5a36; font-style: italic; }
-.hm-svg .hm-barriere { font-family: "IM Fell English", Georgia, serif; font-style: italic; font-size: 12px; fill: #4a2a6a; }
-.hm-svg .hm-nr { pointer-events: none; }
-.hm-svg .hm-nr circle { fill: #7a1c0e; stroke: #f1e1bc; stroke-width: 1.5px; }
-.hm-svg .hm-nr text { font-family: Cinzel, Georgia, serif; font-size: 9.5px; font-weight: 700; fill: #fff1d8; }
+/* Namen mit Papier-Rand (paint-order), damit sie über Route und Gitter lesbar
+   bleiben. Größe nach Wichtigkeit (karteStufe): jetzt groß + rot, alt klein. */
+.hm-svg .hm-name { font-family: "IM Fell English", "EB Garamond", Georgia, serif; font-size: 13px; fill: #3a1a08;
+  stroke: #f3e4c0; stroke-width: 3.4px; stroke-linejoin: round; paint-order: stroke; cursor: pointer; }
+.hm-svg .hm-name.jetzt { font-family: Cinzel, Georgia, serif; font-size: 15px; font-weight: 700; letter-spacing: 0.04em; fill: #7a1c0e; }
+.hm-svg .hm-name.alt { font-size: 10.5px; fill: #6a4a26; }
+.hm-svg .hm-name.ziel { fill: #6a4a26; font-style: italic; }
+.hm-svg .hm-stufe.alt { opacity: 0.62; }
+.hm-sl-karte .hm-name { pointer-events: none; }
 .hm-svg .hm-insel { cursor: pointer; }
 .hm-svg .hm-insel.fremd { opacity: 0.55; }
 .hm-svg .hm-schiff { pointer-events: none; }
+/* Reiseband unter der Karte: alle Halte als Medaillons, neuester rechts. */
+.hm-band { display: flex; flex-direction: row-reverse; align-items: flex-start; overflow-x: auto; padding: 12px 10px 8px;
+  background: linear-gradient(180deg, #3a2412, #2a1808); border-top: 2px solid #c8994a; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch; }
+.hm-band::-webkit-scrollbar { display: none; }
+.hm-band-ort { flex: none; width: 76px; min-height: 44px; display: grid; justify-items: center; gap: 4px; padding: 0; border: 0;
+  background: none; color: #f1e2bd; font: 0.9rem/1.1 "EB Garamond", Georgia, serif; text-align: center; cursor: pointer; opacity: 0.82; }
+.hm-band-ort .hm-med { width: 48px; height: 48px; }
+.hm-band-ort span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.hm-band-ort.jetzt { opacity: 1; color: #f3d78a; font-weight: 700; }
+.hm-band-ort.jetzt .hm-med { width: 60px; height: 60px; margin-top: -6px; filter: drop-shadow(0 0 8px rgba(243, 200, 110, 0.7)); }
+.hm-band-weg { flex: none; width: 12px; margin-top: 24px; border-top: 2px dashed rgba(232, 180, 100, 0.55); }
 .hm-unter { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px;
   background: linear-gradient(180deg, #e6cf9e, #d6b87e); color: #3a1a08; border-top: 1px solid #8a6436;
   font-family: "EB Garamond", Georgia, serif; }

@@ -83,16 +83,20 @@ function karteInselForm(id) {
   return { s, w, tiefe, teller, fels, furchen, baeume };
 }
 
-function karteInselSvg(p, id, x, y, besucht, sl) {
+function karteInselSvg(p, id, x, y, besucht, sl, stufe) {
   const f = karteInselForm(id);
   const baeume = f.baeume.map(([dx, dy, k]) =>
     `<path d="M${_k(dx)} ${_k(dy)} l${_k(-3 * k)} 0 l${_k(3 * k)} ${_k(-8 * k)} l${_k(3 * k)} ${_k(8 * k)}z" fill="#5e7a3e" stroke="#3a2a14" stroke-width=".5"/>`).join("");
   let schraff = "";
   for (let i = 0; i < 10; i++) schraff += `<path d="M${_k(-30 * f.s + i * 6 * f.s)} ${_k(6 * f.s)} l${_k(-6 * f.s)} ${_k(f.tiefe * 0.5)}"/>`;
   // Unsichtbare Trefferfläche: die ganze Insel samt Namen, nicht nur der Fels.
-  const flaeche = `<rect x="${_k(-f.w - 8)}" y="-26" width="${_k(2 * f.w + 16)}" height="${_k(f.tiefe * 1.15 + 50)}" fill="transparent"/>`;
+  // Kleine (alte) Inseln behalten eine fingergroße Fläche (am 360-px-Handy ≥ 44 px).
+  const fb = Math.max(2 * f.w + 16, 56 / (stufe || 1)), fh = Math.max(f.tiefe * 1.15 + 50, 60 / (stufe || 1));
+  const flaeche = `<rect x="${_k(-fb / 2)}" y="-26" width="${_k(fb)}" height="${_k(fh)}" fill="transparent"/>`;
   const act = sl ? `data-karte-zieh="${esc(id)}"` : `data-act="karte-ort" data-id="${esc(id)}" role="button"`;
-  return `<g class="hm-insel${besucht ? "" : " fremd"}" transform="translate(${x} ${y})" ${act}>${flaeche}
+  // stufe = Größe nach Wichtigkeit (KARTE_STUFE); das Ziehen beim SL behält sie.
+  const sk = stufe ? ` scale(${stufe})` : "";
+  return `<g class="hm-insel${besucht ? "" : " fremd"}" transform="translate(${x} ${y})${sk}" data-skala="${stufe || 1}" ${act}>${flaeche}
     <ellipse cx="0" cy="${_k(f.tiefe * 0.85)}" rx="${_k(30 * f.s)}" ry="${_k(5 * f.s)}" fill="#6a4a22" opacity=".12"/>
     <path d="${f.fels}" fill="url(#${p}fels)" stroke="#3a2412" stroke-width=".9" stroke-linejoin="round"/>
     <g stroke="#6a4a22" stroke-width=".5" opacity=".5">${schraff}</g>
@@ -110,20 +114,6 @@ function karteKurve(pts) {
   return d;
 }
 
-function karteKompassSvg(x, y, r) {
-  let z = "";
-  for (let i = 0; i < 8; i++) {
-    const a = ((i * 45 - 90) * Math.PI) / 180, b = ((i * 45) * Math.PI) / 180;
-    const lang = i % 2 ? r * 0.55 : r;
-    const bx = _k(Math.cos(b) * r * 0.12), by = _k(Math.sin(b) * r * 0.12);
-    const tx = _k(Math.cos(a) * lang), ty = _k(Math.sin(a) * lang);
-    z += `<path d="M0 0 L${bx} ${by} L${tx} ${ty}Z" fill="#5a2a12"/><path d="M0 0 L${-bx} ${-by} L${tx} ${ty}Z" fill="#a8762a"/>`;
-  }
-  return `<g transform="translate(${x} ${y})" opacity=".85"><circle r="${_k(r * 1.12)}" fill="none" stroke="#5a2a12" stroke-width=".6"/>${z}
-    <circle r="2.2" fill="#a8762a" stroke="#5a2a12" stroke-width=".6"/>
-    <text y="${_k(-r * 1.25)}" text-anchor="middle" font-family="Cinzel,serif" font-size="9" font-weight="700" fill="#5a2a12">N</text></g>`;
-}
-
 function karteSchiffSvg(p, x, y) {
   return `<g transform="translate(${x} ${y})" class="hm-schiff">
     <circle cx="0" cy="10" r="34" fill="url(#${p}puls)"/>
@@ -136,6 +126,44 @@ function karteSchiffSvg(p, x, y) {
     <path d="M-6 -12 C0 -15 10 -15 16 -11" stroke="#fff6d8" stroke-width="1.6" fill="none" opacity=".7" stroke-linecap="round"/></g>`;
 }
 
+// Wie wichtig ein Ort gerade ist (Kalle 09.12.2026, Variante A „Fokus"):
+// Mit 15 gleich großen, nummerierten Inseln sah die Karte überladen aus.
+// Jetzt: jetziger Halt groß, die letzten drei mittel, ältere klein und blass
+// wie eine Skizze; Ziele am Horizont (hingelegt, nie besucht) klein + kursiv.
+const KARTE_STUFE = { jetzt: 1.12, neu: 0.86, alt: 0.5, ziel: 0.62 };
+function karteStufe(id, halte) {
+  const nr = karteHalteVon(id);
+  if (!nr.length) return "ziel";
+  const letzt = nr[nr.length - 1];
+  return letzt === halte.length ? "jetzt" : letzt >= halte.length - 3 ? "neu" : "alt";
+}
+
+// Namen so setzen, dass sie sich nicht überlappen: unter, über, neben der
+// Insel – der erste freie Platz gewinnt. Wichtige Orte suchen zuerst; findet
+// ein alter Ort keinen Platz, bleibt er ohne Namen (antippen zeigt ihn).
+// Breite geschätzt (kein Messen im DOM: das SVG entsteht als Text).
+function karteNamenSetzen(liste, belegt, rahmen) {
+  const ueber = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  const out = [];
+  liste.forEach((o) => {
+    const b = o.name.length * o.fs * (o.st === "jetzt" ? 0.66 : 0.5) + 8, hh = o.fs + 4;
+    const plaetze = [[o.x - b / 2, o.unten], [o.x - b / 2, o.oben - hh], [o.x + o.r + 4, o.y - hh / 2], [o.x - o.r - 4 - b, o.y - hh / 2],
+      [o.x - b + o.r, o.unten], [o.x - o.r, o.unten], [o.x - b + o.r, o.oben - hh], [o.x - o.r, o.oben - hh], [o.x - b / 2, o.unten + hh]];
+    for (let [x, y] of plaetze) {
+      // Am Rand lieber einrücken als weglassen (sonst fehlte der Name gerade
+      // bei Inseln ganz rechts, und da landet die Route oft).
+      x = Math.max(rahmen[0] + 4, Math.min(rahmen[0] + rahmen[2] - 4 - b, x));
+      if (y < rahmen[1] + 4 || y + hh > rahmen[1] + rahmen[3] - 4) continue;
+      const box = { x, y, w: b, h: hh };
+      if (belegt.some((z) => ueber(box, z))) continue;
+      belegt.push(box);
+      out.push({ ...o, lx: x + b / 2, ly: y + o.fs });
+      return;
+    }
+  });
+  return out;
+}
+
 // Die ganze Karte. p = eindeutiger Präfix für die SVG-IDs (Handy und Laptop
 // können zwei Karten gleichzeitig zeigen). sl = Inseln ziehbar.
 function karteSvg(p, sl) {
@@ -146,11 +174,17 @@ function karteSvg(p, sl) {
   // Spieler sehen nur Orte, an denen die Gruppe war (oder die der SL schon
   // hingelegt hat – das ist dann Absicht, ein Ziel am Horizont).
   const orte = notizen.filter((e) => k.orte[e.id]);
+  // Etwas Luft um die Zeichnung: Inseln dürfen bis an den Rand (server/karte.py
+  // klemmt nur die Mitte), sonst war die Insel ganz rechts abgeschnitten.
+  const vb = [-14, -4, KARTE_B + 28, KARTE_H + 12];
   const pts = [KARTE_START, ...halte.map((id) => [k.orte[id][0], k.orte[id][1] - 4])];
-  const weg = pts.length > 1 ? karteKurve(pts) : "";
+  // Route: ältere Abschnitte dünn und blass, die letzten vier kräftig.
+  const grenze = Math.max(0, pts.length - 5);
+  const wegAlt = grenze > 0 ? karteKurve(pts.slice(0, grenze + 1)) : "";
+  const wegNeu = pts.length > 1 ? karteKurve(pts.slice(grenze)) : "";
   let gitter = "";
-  for (let i = 1; i < 8; i++) gitter += `<line x1="${i * 45}" y1="0" x2="${i * 45}" y2="${KARTE_H}"/>`;
-  for (let i = 1; i < 10; i++) gitter += `<line x1="0" y1="${i * 47}" x2="${KARTE_B}" y2="${i * 47}"/>`;
+  for (let i = 0; i < 9; i++) gitter += `<line x1="${i * 45}" y1="${vb[1]}" x2="${i * 45}" y2="${vb[1] + vb[3]}"/>`;
+  for (let i = 0; i < 11; i++) gitter += `<line x1="${vb[0]}" y1="${i * 47}" x2="${vb[0] + vb[2]}" y2="${i * 47}"/>`;
   let strahlen = "";
   for (let a = 0; a < 360; a += 22) {
     const r = (a * Math.PI) / 180;
@@ -158,21 +192,25 @@ function karteSvg(p, sl) {
   }
   const wolken = [[300, 380], [150, 60], [24, 250], [318, 130], [200, 448]].map(([x, y]) =>
     `<path d="M${x} ${y} q6 -9 14 -4 q6 -8 14 -1 q8 -3 10 5 q-19 3 -38 0z" fill="#fbf2dc" stroke="#7a5a36" stroke-width=".6" opacity=".85"/>`).join("");
-  let inseln = "", schilder = "";
-  orte.forEach((e) => {
-    const [x, y] = k.orte[e.id];
-    const nr = karteHalteVon(e.id);
-    const besucht = nr.length > 0;
-    inseln += karteInselSvg(p, e.id, x, y, besucht, sl);
+  // Kleine zuerst zeichnen: die wichtigen liegen obenauf.
+  const reihe = { alt: 0, ziel: 1, neu: 2, jetzt: 3 };
+  const info = orte.map((e) => {
+    const st = karteStufe(e.id, halte);
     const f = karteInselForm(e.id);
-    const name = notizTitel(e).trim() || "?";
-    schilder += `<text class="hm-name${besucht ? "" : " fremd"}" x="${x}" y="${_k(y + f.tiefe * 1.1 + 15)}" text-anchor="middle">${esc(name.length > 22 ? name.slice(0, 21) + "…" : name)}</text>`;
-    if (besucht) {
-      schilder += `<g class="hm-nr" transform="translate(${_k(Math.max(14, x - f.w - 4))} ${y - 10})"><circle r="8.5"/><text y="3.5" text-anchor="middle">${nr[nr.length - 1]}</text></g>`;
-    }
-  });
-  const schiff = letzter ? karteSchiffSvg(p, k.orte[letzter][0] + 2, k.orte[letzter][1] - 40) : "";
-  return `<svg viewBox="0 0 ${KARTE_B} ${KARTE_H}" class="hm-svg" xmlns="http://www.w3.org/2000/svg">
+    const s = KARTE_STUFE[st];
+    const [x, y] = k.orte[e.id];
+    return { id: e.id, st, s, f, x, y, name: notizTitel(e).trim() || "?", r: f.w * s, oben: y - 14 * s, unten: y + f.tiefe * s * 1.02 + 6,
+      fs: st === "jetzt" ? 15 : st === "alt" ? 10.5 : 13 };
+  }).sort((a, b) => reihe[a.st] - reihe[b.st]);
+  const inseln = info.map((o) =>
+    `<g class="hm-stufe ${o.st}">${karteInselSvg(p, o.id, o.x, o.y, o.st !== "ziel", sl, o.s)}</g>`).join("");
+  // Belegt: die Felsen selbst und das Luftschiff – Namen kommen nicht darauf.
+  const belegt = info.map((o) => ({ x: o.x - o.r * 0.8, y: o.y - 10 * o.s, w: o.r * 1.6, h: o.f.tiefe * o.s * 0.8 }));
+  if (letzter) { const [sx, sy] = k.orte[letzter]; belegt.push({ x: sx - 28, y: sy - 62, w: 60, h: 34 }); }
+  const namen = karteNamenSetzen(info.slice().reverse(), belegt, vb).map((o) =>
+    `<text class="hm-name ${o.st}" x="${_k(o.lx)}" y="${_k(o.ly)}" text-anchor="middle"${sl ? "" : ` data-act="karte-ort" data-id="${esc(o.id)}"`}>${esc(o.name.length > 30 ? o.name.slice(0, 29) + "…" : o.name)}</text>`).join("");
+  const schiff = letzter ? karteSchiffSvg(p, k.orte[letzter][0] + 2, k.orte[letzter][1] - 46) : "";
+  return `<svg viewBox="${vb.join(" ")}" class="hm-svg" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="${p}fels" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b08a58"/><stop offset=".6" stop-color="#8a6436"/><stop offset="1" stop-color="#5a3c1a"/></linearGradient>
     <linearGradient id="${p}gras" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cb46a"/><stop offset="1" stop-color="#6a8442"/></linearGradient>
@@ -183,22 +221,19 @@ function karteSvg(p, sl) {
     <filter id="${p}faser"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .3  0 0 0 0 .2  0 0 0 0 .1  0 0 0 .18 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
     <filter id="${p}tusche"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter>
   </defs>
-  <rect width="${KARTE_B}" height="${KARTE_H}" fill="url(#${p}papier)"/>
-  <rect width="${KARTE_B}" height="${KARTE_H}" fill="#fff" filter="url(#${p}rau)"/>
-  <rect width="${KARTE_B}" height="${KARTE_H}" fill="#fff" filter="url(#${p}faser)"/>
-  <g stroke="#7a5a36" stroke-width=".35" opacity=".35">${gitter}</g>
-  <g stroke="#7a5a36" stroke-width=".4" opacity=".28">${strahlen}</g>
-  <path d="M-10 470 C 20 440, 10 410, 40 390 C 60 376, 30 350, -10 345" fill="none" stroke="#7a5aa8" stroke-width="7" opacity=".18"/>
-  <path d="M-10 470 C 20 440, 10 410, 40 390 C 60 376, 30 350, -10 345" fill="none" stroke="#5a3a8a" stroke-width="1.2" stroke-dasharray="1 3" opacity=".8"/>
-  <text x="16" y="458" class="hm-barriere" transform="rotate(-62 16 458)">Die Barriere</text>
+  <rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="url(#${p}papier)"/>
+  <rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="#fff" filter="url(#${p}rau)"/>
+  <rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="#fff" filter="url(#${p}faser)"/>
+  <g stroke="#7a5a36" stroke-width=".35" opacity=".3">${gitter}</g>
+  <g stroke="#7a5a36" stroke-width=".4" opacity=".22">${strahlen}</g>
+  <path d="M-14 478 C 20 440, 10 410, 40 390 C 60 376, 30 350, -14 345" fill="none" stroke="#7a5aa8" stroke-width="7" opacity=".18"/>
+  <path d="M-14 478 C 20 440, 10 410, 40 390 C 60 376, 30 350, -14 345" fill="none" stroke="#5a3a8a" stroke-width="1.2" stroke-dasharray="1 3" opacity=".8"/>
   ${wolken}
-  ${weg ? `<path d="${weg}" fill="none" stroke="#f1e1bc" stroke-width="6" stroke-linecap="round" opacity=".9"/>
-  <path d="${weg}" fill="none" stroke="#9a2412" stroke-width="2.4" stroke-dasharray="7 5" stroke-linecap="round" filter="url(#${p}tusche)"/>` : ""}
-  <circle cx="${KARTE_START[0]}" cy="${KARTE_START[1]}" r="5" fill="#9a2412" stroke="#f1e1bc" stroke-width="1.5"/>
-  ${inseln}${schilder}${schiff}
-  ${karteKompassSvg(322, 436, 17)}
-  <rect x="5" y="5" width="${KARTE_B - 10}" height="${KARTE_H - 10}" fill="none" stroke="#5a3a1a" stroke-width="1.2" opacity=".65"/>
-  <rect x="9" y="9" width="${KARTE_B - 18}" height="${KARTE_H - 18}" fill="none" stroke="#5a3a1a" stroke-width=".5" opacity=".5"/>
+  ${wegAlt ? `<path d="${wegAlt}" fill="none" stroke="#9a2412" stroke-width="1.3" stroke-dasharray="3 4" stroke-linecap="round" opacity=".45"/>` : ""}
+  ${wegNeu ? `<path d="${wegNeu}" fill="none" stroke="#f1e1bc" stroke-width="6" stroke-linecap="round" opacity=".9"/>
+  <path d="${wegNeu}" fill="none" stroke="#9a2412" stroke-width="2.6" stroke-dasharray="7 5" stroke-linecap="round" filter="url(#${p}tusche)"/>` : ""}
+  <circle cx="${KARTE_START[0]}" cy="${KARTE_START[1]}" r="4" fill="#9a2412" stroke="#f1e1bc" stroke-width="1.5" opacity=".6"/>
+  ${inseln}${namen}${schiff}
 </svg>`;
 }
 
@@ -229,12 +264,26 @@ function karteHaltText(nr) {
 }
 
 // --- Handy: Reiter „Gruppe" ---------------------------------------------------
+// Unter der Karte das Reiseband (Kalle 09.12.2026, „A + C"): jeder Halt der
+// Reise als Medaillon, in Reihenfolge, zum Antippen – so findet man auch die
+// kleinen alten Orte, deren Name auf der Karte keinen Platz bekam. Neuester
+// Halt rechts; row-reverse lässt das Band von selbst rechts beginnen, ohne
+// nach jedem Neuzeichnen per Skript hinzuscrollen.
+function karteBandHtml(halte) {
+  return `<div class="hm-band">${halte.map((id, i) => {
+    const e = karteNotiz(id);
+    const jetzt = i === halte.length - 1;
+    return `${jetzt ? "" : `<i class="hm-band-weg"></i>`}<button type="button" class="hm-band-ort${jetzt ? " jetzt" : ""}" data-act="karte-ort" data-id="${esc(id)}">${karteMedaillonSvg("hmz" + i, id)}<span>${esc(notizTitel(e).trim())}</span></button>`;
+  }).reverse().join("")}</div>`;
+}
+
 function karteGruppeHtml() {
   if (!karteSichtbar()) return "";
   const halte = karteHalte();
   const jetzt = karteNotiz(halte[halte.length - 1]);
   return `<div class="hm-wrap"><h2 class="gr-titel">Himmelskarte</h2><div class="gr-zier"></div>
     <div class="hm-rahmen">${karteSvg("hmh", false)}
+      ${halte.length > 1 ? karteBandHtml(halte) : ""}
       <div class="hm-unter"><span><span class="hm-wo">Wir sind in</span><b>${esc(notizTitel(jetzt).trim())}</b></span><span class="hm-halt">${halte.length}. Halt</span></div>
     </div></div>`;
 }
@@ -376,7 +425,7 @@ document.addEventListener("keydown", (ev) => {
     zug.jetzt = [zug.pos[0] + p[0] - zug.start[0], zug.pos[1] + p[1] - zug.start[1]];
     // Nach einem Neuzeichnen mitten im Zug die Insel neu suchen.
     if (!zug.g.isConnected) zug.g = document.querySelector(`[data-karte-zieh="${CSS.escape(zug.id)}"]`) || zug.g;
-    zug.g.setAttribute("transform", `translate(${_k(zug.jetzt[0])} ${_k(zug.jetzt[1])})`);
+    zug.g.setAttribute("transform", `translate(${_k(zug.jetzt[0])} ${_k(zug.jetzt[1])}) scale(${zug.g.dataset.skala || 1})`);
   });
   function ende() {
     if (!zug) return;

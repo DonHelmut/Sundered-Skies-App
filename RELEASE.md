@@ -1,4 +1,4 @@
-# 2.0.59 – Zweites SL-Fenster stört die Aufnahme nicht mehr
+# 2.0.62 – Himmelskarte aufgeräumt + Reiseband
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
@@ -6,8 +6,10 @@
   für die Spieler. Bei jedem Release-PR neu schreiben.
 -->
 
-- 🎙 Läuft die Aufnahme im Programm-Fenster und ist die App zusätzlich im
-  Browser offen, zeigt das zweite Fenster jetzt „Aufnahme läuft in einem
-  anderen Fenster" – statt „unterbrochen" mit „Weiter aufnehmen", was zwei
-  Rekorder in dieselbe Aufnahme schreiben ließ. Nach F5 im selben Fenster
-  geht es wie gewohnt sofort mit „Weiter aufnehmen".
+- 🗺 Himmelskarte: Auch mit vielen Orten ruhig. Der jetzige Ort ist groß
+  mit rotem Namen, die letzten Halte mittel, ältere klein und blass wie
+  eine Skizze. Keine Nummern mehr, Namen liegen nie übereinander.
+- Unter der Karte das Reiseband: jeder Halt der Reise der Reihe nach zum
+  Wischen und Antippen.
+- 📱 Die „Du bist dran"-Leiste schließt jetzt direkt an die Reiter an –
+  vorher schien dazwischen beim Scrollen der Inhalt durch.
