@@ -1,4 +1,4 @@
-# 2.0.56 – Handy sagt nach dem Freigeben gleich „Du bist dran!“
+# 2.0.57 – Wunden wegstecken am Handy
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
@@ -6,6 +6,9 @@
   für die Spieler. Bei jedem Release-PR neu schreiben.
 -->
 
-- ▶ Am Handy stand nach dem Freigeben im Kampf-Reiter noch „Du bist dran,
-  gleich geht's los", obwohl die Uhr schon lief. Jetzt sofort
-  „Du bist dran!" – wie in den anderen Reitern.
+- 🪙 **Wunden wegstecken:** Nach einem Treffer mit Wunden fragt das Handy
+  „Wegstecken?". Benny ausgeben, Konstitution würfeln, Ergebnis antippen
+  (Nicht geschafft / Erfolg / Steigerung …) – die Wunden sind weg, der SL
+  sieht es als Einblendung. Alle weg = auch nicht angeschlagen.
+- ⚔ Angriffs-Fenster beim SL: „+2 ●●" statt „+2 😵+2🩸" – die Zahl steht nur
+  noch einmal da. War das Ziel schon angeschlagen, zeigt „Erfolg" die Wunde.

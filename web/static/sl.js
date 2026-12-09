@@ -1427,10 +1427,14 @@ function angriffPopupHtml() {
       <div class="ap-knoepfe">
         ${knopf("daneben", 0, "✗ Daneben", "ghost")}
         ${knopf("kein_schaden", 0, "🛡 Kein Schaden", "ghost")}
-        ${knopf("treffer", 0, "💥 Erfolg <small>😵</small>")}
-        ${knopf("treffer", 1, "+1 <small>😵+1🩸</small>")}
-        ${knopf("treffer", 2, "+2 <small>😵+2🩸</small>")}
-        ${knopf("treffer", 3, "+3 <small>😵+3🩸</small>")}
+        ${/* War das Ziel schon angeschlagen, macht ein Erfolg 1 Wunde - der Knopf
+            zeigte trotzdem nur 😵 (Kalle 09.12.2026 fragte, was er bedeutet). */""}
+        ${knopf("treffer", 0, `💥 Erfolg <small>${zst.shaken ? "🩸" : "😵"}</small>`)}
+        ${/* Zahl nur einmal (Kalle 09.12.2026): „+1 😵+1🩸" las sich wie „1 +1".
+            Die Wunden stehen als Punkte da (wie die Wunden-Punkte), angeschlagen kommt ohnehin dazu. */""}
+        ${knopf("treffer", 1, `+1 <span class="ap-pips">${"<i></i>".repeat(1)}</span>`)}
+        ${knopf("treffer", 2, `+2 <span class="ap-pips">${"<i></i>".repeat(2)}</span>`)}
+        ${knopf("treffer", 3, `+3 <span class="ap-pips">${"<i></i>".repeat(3)}</span>`)}
       </div>
       <div class="row spread" style="align-items:center; margin-top:10px">
         ${aktiv ? `<label class="row tight" style="align-items:center; cursor:pointer; gap:6px">

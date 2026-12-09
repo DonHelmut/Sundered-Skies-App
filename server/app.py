@@ -1313,6 +1313,12 @@ async def handle_message(ws: WebSocket, meta: dict, msg: dict) -> None:
             # Betäubt: Konstitutions-Probe - nur die eigene, nur wenn man dran ist.
             game.apply({"type": "betaeubt_probe", "id": own["id"], "geschafft": bool(action.get("geschafft"))})
             await hub.broadcast_state()
+        elif atype == "wegstecken" and action.get("id") == own["id"]:
+            # Wunden wegstecken: nur die eigene Figur, nur solange das Angebot
+            # vom letzten Treffer offen ist (prüft game.py).
+            game.apply({"type": "wegstecken", "id": own["id"], "weg": action.get("weg"),
+                        "nein": bool(action.get("nein"))})
+            await hub.broadcast_state()
         elif atype == "timer_halt":
             # Spieler hat „Angreifen" getippt: eigene Uhr anhalten (nur wenn dran).
             game.apply({"type": "timer_halt", "id": own["id"]})

@@ -162,6 +162,8 @@ def test_treffer_heilung_und_erholen(tisch):
     assert "angeschlagen" in h.text().lower()
     tisch.gm({"type": "apply_hit", "id": meine["id"], "steigerungen": 2})
     h.warte_bis("() => App.state.combatants.find(c => c.playerId === App.myPlayerId).status.wounds === 2")
+    # Seit 2.0.57 fragt das Handy erst „Wegstecken?" - hier nicht.
+    _tipp(h.locator(".daumen-leiste [data-act=wegstecken][data-nein]"))
     # Am Handy: mit Benny erholen.
     bennies = _meine(h)["bennies"]
     h.warte_bis("() => !!document.querySelector('[data-act=player-request][data-kind=recover]')")

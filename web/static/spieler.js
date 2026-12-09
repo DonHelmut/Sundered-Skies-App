@@ -1518,7 +1518,28 @@ function daumenKnopf(o) {
   // der Stelle „Angreifen": wer nochmal tippte, griff ungewollt an.
   const erholWartet = App.erholGetippt && App.erholGetippt.id === mine.id && Date.now() - App.erholGetippt.t < 4000;
   const betaeubtWartet = App.betaeubtGetippt && App.betaeubtGetippt.id === mine.id && Date.now() - App.betaeubtGetippt.t < 4000;
-  if (o.betaeubt && betaeubtWartet) {
+  // Wunden wegstecken (SWADE, Werktags-Vorschlag A, Kalle 09.12.2026): gleich
+  // nach dem Treffer vor allem anderen - danach ist die Gelegenheit vorbei.
+  // Erst fragen (Benny ausgeben?), dann das Ergebnis der Konstitution in
+  // großen Knöpfen. Wer nicht will, tippt „Nein" (Benny bleibt).
+  // Nie im eigenen Zug (der Server räumt die Frage beim Freigeben ab; hier
+  // auch, falls der Stand mit Angebot und laufendem Zug zugleich ankommt).
+  const ws = mine.wegstecken && !isMyTurn && funktionAn("bennies") && (mine.bennies || 0) > 0 ? mine.wegstecken : null;
+  const wsWartet = App.wsGetippt && App.wsGetippt.id === mine.id && Date.now() - App.wsGetippt.t < 4000;
+  const wsN = ws ? Math.max(1, Math.min(4, Number(ws.wunden) || 1)) : 0;
+  if (ws && wsWartet) {
+    haupt = `<div class="angriff-wartet">✓ Gemeldet ⏳</div>`;
+  } else if (ws && App.wsWurf === mine.id) {
+    const stufe = ["✓ Erfolg", "✓✓ Steigerung", "2 Steigerungen", "3 Steigerungen"];
+    haupt = `<span class="dl-drei"><button class="ghost big" data-act="wegstecken" data-id="${mine.id}" data-weg="0">✗ Nicht geschafft</button>${
+      Array.from({ length: wsN }, (_, i) => `<button class="${i === wsN - 1 && wsN > 1 ? "good" : "primary"} big" data-act="wegstecken" data-id="${mine.id}" data-weg="${i + 1}">${stufe[i]}<small class="dl-klein">${i + 1} weg</small></button>`).join("")}</span>`;
+    frage = `🎲 Konstitution – wie gut?`;
+  } else if (ws) {
+    haupt = `<button class="good big" data-act="wegstecken-ja" data-id="${mine.id}"><span class="ws-muenze">✦</span>Wegstecken</button>`;
+    neben = `<button class="ghost big" data-act="wegstecken" data-id="${mine.id}" data-nein="1">Nein</button>`;
+    frage = `<span class="ws-frage">🩸 ${wsN} Wunde${wsN > 1 ? "n" : ""} – wegstecken?</span>`;
+    gleich = true;
+  } else if (o.betaeubt && betaeubtWartet) {
     haupt = `<div class="angriff-wartet">✓ Probe gemeldet ⏳</div>`;
   } else if (o.betaeubt) {
     // Betäubt kann nichts tun, bis die Probe gelingt (Werktags-Vorschlag B,

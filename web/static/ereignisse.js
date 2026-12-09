@@ -320,6 +320,16 @@ document.addEventListener("click", (e) => {
       gmActionOrPlayer({ type: "betaeubt_probe", id, geschafft: target.getAttribute("data-geschafft") === "1" });
       render();
     },
+    // Wunden wegstecken (Handy): erst „Wegstecken" (nur am Handy, zeigt die
+    // Ergebnis-Knöpfe), dann das Ergebnis bzw. „Nein" an den Server.
+    "wegstecken-ja": () => { App.wsWurf = id; render(); },
+    "wegstecken": () => {
+      App.wsWurf = null;
+      App.wsGetippt = { id, t: Date.now() };
+      gmActionOrPlayer({ type: "wegstecken", id, weg: Number(target.getAttribute("data-weg")) || 0,
+        nein: target.getAttribute("data-nein") === "1" });
+      render();
+    },
     // Ausgeschaltete Gegner aufräumen (SL) – nur Gegner, nicht Verbündete/Spieler
     "clear-defeated": async () => {
       const n = target.getAttribute("data-n") || "";

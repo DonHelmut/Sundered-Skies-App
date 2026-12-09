@@ -49,6 +49,25 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.57 (09.12.2026): Wunden wegstecken (Werktags-Vorschläge, A)
+
+Kalle wählte aus A Wegstecken / B kleine Karte / C Bewegungs-Spur nur **A**
+(Bilder `screenshots/vorschlaege-2026-12-09/`). C auch neu gezeichnet
+abgelehnt („ganz weglassen"), B nicht gewählt.
+- SWADE-Soak fehlte ganz (nur im Regel-Spickzettel). `apply_hit` merkt sich
+  bei Spieler-Wild-Cards mit Benny `c["wegstecken"]` = Wunden dieses Treffers
+  + Stand davor (Wunden, angeschlagen, K.O.). `_do_wegstecken` (Handy-Aktion,
+  nur eigene Figur): Benny weg, `weg` Wunden ab, vom Stand VOR dem Treffer
+  neu gerechnet – alle weg = nicht angeschlagen, K.O. durch den Treffer weg.
+  Angebot verfällt bei `set_status` (SL-Korrektur), neuer Runde, Nein.
+- Handy: Daumen „🩸 2 Wunden – wegstecken?" [Wegstecken][Nein] → „Konstitution
+  – wie gut?" mit „✗ Nicht geschafft" + je Wunde ein Knopf (Kalle: nicht
+  „Daneben"). Ergebnis als grüner Moment (`wegMoment`, art „weggesteckt").
+  SL: Einblendung „Tessa steckt 2 Wunden weg".
+- Angriffs-Fenster SL: „+1 😵+1🩸" las sich wie „1 +1" (Kalle) → „+1 ●",
+  „+2 ●●"; „Erfolg" zeigt 🩸, wenn das Ziel schon angeschlagen ist.
+- Tests: `tests/test_wegstecken.py`, `tests/browser/test_wegstecken_browser.py`.
+
 ## 2.0.56 (09.12.2026): Kampf-Leiste nach dem Freigeben
 
 Fund im Werktags-Rundgang: In der Zug-Leiste (⚔ Kampf-Reiter) stand nach
