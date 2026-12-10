@@ -68,6 +68,24 @@ Müll-Eingaben-Fuzz. 60.000 Schritte lokal, im Test 12 × 250.
   13 Figuren in der Zug-Leiste – sauber
   (`tests/browser/test_rundgang_1012b.py`).
 
+## Nachtlauf 3 (10.12.2026): Handys im Zufalls-Ablauf, Aufnahme beim Neustart
+
+Ohne Versionssprung (kommt mit dem nächsten Release). Kein Bug gefunden.
+
+- `tests/test_spieler_zufall.py`: die Zufalls-Abläufe aus Nachtlauf 2 jetzt
+  MIT Handys – SL-Schritte gemischt mit allem, was ein Handy schickt (Zug
+  beenden, Aufdecken, Bewegen, Abwarten/Eingreifen, Proben, Wegstecken,
+  Anfragen, Erholen, Benny, Geld, Verlassen + Wiederbeitreten). Lokal
+  120×400 Schritte sauber. Braucht `tests/test_zufallsablaeufe.py` (PR #137),
+  bis dahin übersprungen.
+- `tests/browser/test_aufnahme_neustart.py`: Server startet mitten in der
+  Aufnahme neu → Browser nimmt in einer neuen Aufnahme weiter auf, alter Ton
+  bleibt, Handys verbinden sich wieder. Hinweis: ein Neustart teilt den Abend
+  so in zwei Aufnahmen (kein „Weiter" wie beim Neuladen) – bewusst gelassen.
+- Ohne Test durchgesehen: Handy-Kriechen (3 Handys) in Angeschlagen/Wunden/
+  Betäubt/Außer Gefecht/Gefesselt – keine JS-Fehler, nichts zu breit oder
+  durchsichtig.
+
 ## 2.0.64 (10.12.2026): Nachtlauf 1 – Auftrag-Stand, Fater-Stein doppelt
 
 Rundgang Geld/Kasse/Fater + Notizen/Truhe/Aufträge mit 3 Handys (Kriechen
