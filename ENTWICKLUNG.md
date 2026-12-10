@@ -49,6 +49,22 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.64 (10.12.2026): Nachtlauf 1 – Auftrag-Stand, Fater-Stein doppelt
+
+Rundgang Geld/Kasse/Fater + Notizen/Truhe/Aufträge mit 3 Handys (Kriechen
+über Geld/Notizen/Gruppe, ein Handy offline dazwischen, Neustart +
+Fortsetzen): Stände nie im Minus, Fater-Zahl = Steine, kein JS-/Serverfehler.
+Zwei Funde, beide Gleichzeitigkeit zweier Handys:
+- `notizFertig` (spieler.js) schickte beim Bearbeiten die Felder vom
+  ÖFFNEN mit, inkl. „Stand" (steht nicht im Formular, Knöpfe am Zettel).
+  Tippte ein anderes Handy derweil „Angenommen", löschte das Speichern es.
+  Jetzt kommt „Stand" frisch vom Eintrag.
+- `geld_spieler`: war der angetippte Stein schon weg (anderes Handy schneller),
+  nahm `steine_nehmen` still den neuesten. Jetzt `geld.steine_da` → nichts
+  buchen (alles oder nichts).
+- Tests: `test_gleicher_stein_zweimal_angetippt`,
+  `test_auftrag_bearbeiten_behaelt_stand_vom_anderen_handy`.
+
 ## 2.0.63 (10.12.2026): Nachttest – Wegstecken-Frage nach dem Heilen
 
 Rundgang auf das, was seit dem letzten Nachttest kam (Wegstecken, Karte

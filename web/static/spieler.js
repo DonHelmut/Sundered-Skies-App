@@ -957,9 +957,15 @@ function notizFertig() {
   const alt = notizFinden(ed.id, ed.gruppe);
   if (!alt) { render(); return; }
   if (!text) { notizLoeschen(ed.id, ed.gruppe); return; }      // leer gespeichert = löschen (mit Rückfrage)
-  if (alt.text === text && alt.thema === ed.thema && JSON.stringify(notizFelder(alt)) === JSON.stringify(felder)) { render(); return; }
-  if (ed.gruppe) { gruppenNotizSchicken({ op: "aendern", id: ed.id, text, thema: ed.thema, felder }); render(); return; }
-  notizenSpeichern(notizenListe().map((e) => e.id === ed.id ? { ...e, text, thema: ed.thema, felder, geaendert: Date.now() } : e));
+  // „Stand" steht nicht im Formular (Knöpfe am Zettel) - frisch vom Eintrag
+  // nehmen, nicht aus dem Stand beim Öffnen. Sonst löschte das Speichern ein
+  // „Angenommen", das ein anderes Handy inzwischen gesetzt hatte (Nachtlauf
+  // 10.12.2026).
+  const stand = notizFeld(alt, "Stand");
+  const felderNeu = felder.filter(([k]) => k !== "Stand").concat(stand ? [["Stand", stand]] : []);
+  if (alt.text === text && alt.thema === ed.thema && JSON.stringify(notizFelder(alt)) === JSON.stringify(felderNeu)) { render(); return; }
+  if (ed.gruppe) { gruppenNotizSchicken({ op: "aendern", id: ed.id, text, thema: ed.thema, felder: felderNeu }); render(); return; }
+  notizenSpeichern(notizenListe().map((e) => e.id === ed.id ? { ...e, text, thema: ed.thema, felder: felderNeu, geaendert: Date.now() } : e));
 }
 // Löschen mit Rückfrage (Kalle, 09.11.2026 - erst ging es ohne, nur mit
 // „↶ Rückgängig"; das übersieht man am Handy aber leicht, und eine

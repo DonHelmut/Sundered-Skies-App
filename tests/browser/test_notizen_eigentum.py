@@ -81,3 +81,28 @@ def test_auftragsbrett_beute_ins_eigentum_und_truhe(tisch):
     h.klick("[data-act=eig-kasse]")
     h.warte_bis("() => App.handyReiter === 'geld' && App.geld.konto === 'gruppe'")
     h.kein_waagrechtes_scrollen("Geld")
+
+
+def test_auftrag_bearbeiten_behaelt_stand_vom_anderen_handy(tisch):
+    """Nachtlauf 10.12.2026: Tessa bearbeitet einen Auftrag, Korgo tippt
+    derweil „Angenommen". Tessas Speichern löschte das wieder (das Formular
+    schickte den Stand vom Öffnen mit)."""
+    tisch.sl()
+    a, b = tisch.handy("Tessa"), tisch.handy("Korgo", "klein")
+    a.js("""() => gmAction({type: 'gruppen_notiz', op: 'neu', eintrag: {id: 'a1', text: 'Fracht nach Jetzt',
+        thema: 'Aufträge', felder: [['Lohn', '40 Dreher']]}})""")
+    for h in (a, b):
+        h.warte_bis("() => (App.state.gruppenNotizen || []).length === 1")
+        h.reiter("notizen")
+        h.klick(".notiz-kachel[data-thema='Aufträge']")
+        h.warte_bis("() => !!document.querySelector('.ab-zettel[data-id=a1]')")
+    a.klick(".ab-zettel[data-id=a1] .ab-blatt")
+    a.warte_bis("() => !!document.querySelector('.zeile.bearbeiten')")
+    b.klick(".ab-zettel[data-id=a1] [data-act=notiz-stand][data-wert=an]")
+    a.warte_bis("() => App.state.gruppenNotizen[0].felder.some(f => f[0] === 'Stand')")
+    a.page.locator(".zeile.bearbeiten .notiz-feld-in").first.fill("50 Dreher")
+    a.klick("[data-act=notiz-fertig]")
+    b.warte_bis("() => App.state.gruppenNotizen[0].felder.some(f => f[1] === '50 Dreher')")
+    felder = b.js("App.state.gruppenNotizen[0].felder")
+    assert ["Stand", "Angenommen"] in felder, felder
+    assert not tisch.alle_fehler()
