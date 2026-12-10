@@ -1,4 +1,4 @@
-# 2.0.63 – Wegstecken-Frage verschwindet nach dem Heilen
+# 2.0.64 – Auftrag-Stand und Fater-Steine bleiben richtig
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
@@ -6,7 +6,9 @@
   für die Spieler. Bei jedem Release-PR neu schreiben.
 -->
 
-- 🩸 Wunden wegstecken: Heilt der Spielleiter (einzeln, alle auf einmal,
-  Heilrunde) oder endet der Kampf, verschwindet die Frage „wegstecken?" am
-  Handy. Vorher blieb sie stehen – ein später Tipp kostete einen Benny und
-  gab die gerade geheilten Wunden zurück.
+- 📋 Aufträge: Bearbeitet jemand einen Auftrag, während ein anderer
+  „Angenommen" tippt, bleibt „Angenommen" jetzt stehen. Vorher löschte das
+  Speichern den Stand wieder.
+- 💎 Fater: Tippen zwei denselben Stein in der Gruppenkasse fast gleichzeitig
+  an, bekommt ihn nur einer. Vorher bekam der zweite still einen anderen
+  Stein.

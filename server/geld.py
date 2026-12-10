@@ -271,6 +271,16 @@ def steine_nehmen(liste: list, n: int, wahl: Any = None) -> list:
     return raus
 
 
+def steine_da(liste: list, wahl: Any) -> bool:
+    """Liegen die gewählten Steine (IDs) noch in dieser Börse/Kasse? Tippen
+    zwei Handys denselben Stein in der Kasse fast gleichzeitig an, ist er beim
+    zweiten schon weg - ``steine_nehmen`` griff dann still zum neuesten, und
+    der Spieler hatte einen anderen Stein als den angetippten (Nachtlauf
+    10.12.2026). Ohne Wahl gilt wie bisher: die neuesten."""
+    ids = {s["id"] for s in liste}
+    return all(x in ids for x in wahl if isinstance(x, str)) if isinstance(wahl, list) else True
+
+
 def steine_ablegen(liste: list, neu: list, bei: str) -> None:
     """Steine in eine andere Börse/Kasse legen; der neue Halter kommt an den Weg."""
     for s in neu:

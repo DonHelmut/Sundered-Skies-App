@@ -3254,6 +3254,9 @@ class Game:
         fater, wahl = art == "fater", a.get("steine")
         if fater:
             eigen_st, kasse_st = self._steine(char), self._steine(None)
+            quelle = kasse_st if was in ("herausnehmen", "kasse_bezahlen") else eigen_st
+            if not geld.steine_da(quelle, wahl):
+                return False   # angetippter Stein ist schon weg: lieber nichts als ein anderer
         if was == "bezahlen":
             if not geld.geht(eigen_s, art, -n):
                 return False

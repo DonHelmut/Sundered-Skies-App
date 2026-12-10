@@ -325,3 +325,24 @@ def test_kasse_steine_nach_neustart(fresh_game):
     _gib(g, "gruppe", "fater", 1, "Beute aus der Festung")
     neu = Game()
     assert [s["herkunft"] for s in neu.gruppenkasse["steine"]] == ["", "Beute aus der Festung"]
+
+
+def test_gleicher_stein_zweimal_angetippt(fresh_game):
+    """Nachtlauf 10.12.2026: zwei Handys nehmen fast gleichzeitig DENSELBEN
+    Stein aus der Kasse. Der zweite bekam vorher still einen anderen Stein -
+    jetzt passiert bei ihm nichts (alles oder nichts)."""
+    g = fresh_game
+    mira, korgo, m, k = _zwei(g)
+    for woher in ("Erster", "Zweiter"):
+        g.apply({"type": "geld", "was": "geben", "ziele": ["gruppe"], "art": "fater", "anzahl": 1, "wofuer": woher})
+    erster = g.gruppenkasse["steine"][0]["id"]
+    a = {"was": "herausnehmen", "art": "fater", "anzahl": 1, "steine": [erster]}
+    assert g.geld_spieler(m, a)
+    assert not g.geld_spieler(k, a)
+    assert _stand(g, korgo["id"])["fater"] == 0 and g.gruppenkasse["stand"]["fater"] == 1
+    assert [s["herkunft"] for s in g.gruppenkasse["steine"]] == ["Zweiter"]
+    # Bezahlen mit einem Stein, den man nicht (mehr) hat, ebenso nicht.
+    assert not g.geld_spieler(k, {"was": "bezahlen", "art": "fater", "anzahl": 1, "steine": [erster]})
+    # Ohne Wahl geht es wie bisher.
+    assert g.geld_spieler(k, {"was": "herausnehmen", "art": "fater", "anzahl": 1})
+    assert _stand(g, korgo["id"])["fater"] == 1
