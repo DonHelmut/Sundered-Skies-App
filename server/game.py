@@ -162,6 +162,12 @@ def default_status() -> dict:
     }
 
 
+def _wunden_stand(st: dict) -> list:
+    """Wunden/Angeschlagen/K.O. als Liste - übersteht das Speichern als JSON
+    unverändert (ein Tupel käme als Liste zurück und wäre nie mehr gleich)."""
+    return [int(st.get("wounds", 0) or 0), bool(st.get("shaken")), bool(st.get("out"))]
+
+
 def _kampfwert(v) -> Optional[int]:
     """Parade/Robustheit/Panzer einer Vorlage: ganze Zahl 0..30 oder None
     (leer = nicht eingetragen)."""
@@ -1551,6 +1557,7 @@ class Game:
                 # Zustand vor der Änderung sichern (für Rückgängig).
                 self._push_history()
             handler(action)
+            self._wegstecken_pruefen()
             self._probe_pruefen()
             self._offline_aufdecken()
             if self._verletzungen_pruefen() or self._bennies_merken() or t == "benny_refresh":
@@ -2444,7 +2451,25 @@ class Game:
         if (wunden <= 0 or c.get("kind") != "player" or not c.get("playerId") or not c.get("isWildCard")
                 or not self.funktion("bennies") or int(c.get("bennies", 0) or 0) <= 0):
             return
-        c["wegstecken"] = {"wunden": wunden, "w": vorher_w, "s": vorher_s, "out": vorher_out}
+        st = c.get("status") or {}
+        # Stand NACH dem Treffer dazu: _do_wegstecken rechnet vom Stand davor
+        # aus. Hat sich seitdem etwas geändert (SL heilt alle, Heiler, Kampf
+        # vorbei), gilt das Angebot nicht mehr - sonst bekam ein frisch
+        # Geheilter beim späten Tipp auf „Wegstecken" Wunden zurück (Nachttest
+        # 10.12.2026).
+        c["wegstecken"] = {"wunden": wunden, "w": vorher_w, "s": vorher_s, "out": vorher_out,
+                           "nach": _wunden_stand(st)}
+
+    def _wegstecken_pruefen(self) -> None:
+        """Offene Wegstecken-Fragen abräumen, deren Treffer überholt ist:
+        geheilt (einzeln, alle, Heilrunde), Angeschlagen vorbei. Sonst stand
+        die Frage weiter am Handy, und ein später Tipp kostete einen Benny
+        oder drehte die Heilung zurück (Nachttest 10.12.2026)."""
+        for c in self.combatants:
+            angebot = c.get("wegstecken")
+            if (isinstance(angebot, dict) and "nach" in angebot
+                    and angebot["nach"] != _wunden_stand(c.get("status") or {})):
+                c.pop("wegstecken", None)
 
     def _do_wegstecken(self, a: dict) -> None:
         """Antwort des Spielers aufs Wegstecken-Angebot: ``nein`` = lieber nicht
@@ -2456,6 +2481,8 @@ class Game:
             return
         angebot = c.pop("wegstecken", None)
         if not isinstance(angebot, dict) or a.get("nein"):
+            return
+        if "nach" in angebot and angebot["nach"] != _wunden_stand(c.get("status") or {}):
             return
         if int(c.get("bennies", 0) or 0) <= 0:
             return
@@ -3462,6 +3489,10 @@ class Game:
         self.joker_active = False
         self.reshuffle_next = False
         self.requests = []   # Anfragen aus dem alten Kampf verwerfen
+        # Wegstecken geht nur gleich nach dem Treffer - nach dem Kampf stand
+        # die Frage sonst weiter am Handy (Nachttest 10.12.2026).
+        for c in self.combatants:
+            c.pop("wegstecken", None)
         # Runden gibt es nur im Kampf - ein Countdown aus dem alten Kampf
         # liefe sonst im nächsten weiter („Schiff bricht" im Wirtshaus).
         self.countdown = None

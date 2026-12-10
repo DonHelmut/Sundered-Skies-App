@@ -76,3 +76,17 @@ def test_drei_wunden_drei_weg(tisch):
     h.wait_for_timeout(750)
     h.locator(".daumen-leiste [data-act=wegstecken][data-weg='3']").click()
     sl.warte_bis(f"() => (App.state.combatants.find(c => c.id === '{mein}').status.wounds === 0)")
+
+
+def test_wegstecken_frage_weg_nach_heilen(tisch):
+    """Nachttest 10.12.2026: heilte der SL alle (oder endete der Kampf),
+    stand „wegstecken?" weiter am Handy - ein später Tipp kostete einen
+    Benny und gab die geheilten Wunden zurück."""
+    sl, h = _kampf_am_handy(tisch)
+    mein = _getroffen(tisch, h, 2)
+    h.locator("[data-act=wegstecken-ja]").wait_for()
+    tisch.gm({"type": "heal_players"})
+    h.warte_bis("() => !document.querySelector('[data-act=wegstecken-ja]')")
+    c = next(x for x in sl.state()["combatants"] if x["id"] == mein)
+    assert c["status"]["wounds"] == 0 and c["bennies"] == 3 and "wegstecken" not in c
+    assert not tisch.alle_fehler()

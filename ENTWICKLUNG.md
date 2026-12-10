@@ -49,6 +49,27 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.63 (10.12.2026): Nachttest – Wegstecken-Frage nach dem Heilen
+
+Rundgang auf das, was seit dem letzten Nachttest kam (Wegstecken, Karte
+frei, Himmelskarte Fokus). Fund: das Wegstecken-Angebot (`c["wegstecken"]`)
+überlebte „Alle heilen", Einzel-Heilen, Heilrunde und „Kampf beenden".
+Das Handy fragte weiter; ein später Tipp rechnete vom Stand VOR dem Treffer
+und gab dem frisch Geheilten Wunden zurück (+ Benny weg).
+- `_wegstecken_anbieten` merkt sich den Stand NACH dem Treffer
+  (`nach` = `_wunden_stand`: Wunden/angeschlagen/K.O. als Liste, übersteht
+  JSON). `Game.apply` räumt nach jeder Aktion Angebote ab, deren Stand
+  nicht mehr passt (`_wegstecken_pruefen`); `_do_wegstecken` prüft es
+  nochmal. `_do_reset` (also auch Kampf beenden) räumt alle ab.
+- Geprüft und sauber: Angebot übersteht Server-Neustart + Fortsetzen,
+  Handy offline/neu laden während der Frage, zwei Handys zugleich;
+  Himmelskarte mit Wiederbesuchen (A B A C A), 60+ Orten, langen
+  Namen/HTML, alles verreist, aktueller Ort gelöscht (kein JS-Fehler,
+  Zeichnen < 1 s).
+- Tests: `tests/test_wegstecken.py` (Heilen/Kampfende/JSON + Zufalls-
+  Eingaben), `test_wegstecken_frage_weg_nach_heilen`,
+  `tests/browser/test_rundgang_1012.py`.
+
 ## 2.0.62 (09.12.2026): Himmelskarte aufgeräumt (Variante A „Fokus" + Reiseband aus C)
 
 Kalle: mit 15 Orten sah die Karte „einfach nur seltsam" aus – alle Inseln

@@ -1,4 +1,4 @@
-# 2.0.62 – Himmelskarte aufgeräumt + Reiseband
+# 2.0.63 – Wegstecken-Frage verschwindet nach dem Heilen
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
@@ -6,10 +6,7 @@
   für die Spieler. Bei jedem Release-PR neu schreiben.
 -->
 
-- 🗺 Himmelskarte: Auch mit vielen Orten ruhig. Der jetzige Ort ist groß
-  mit rotem Namen, die letzten Halte mittel, ältere klein und blass wie
-  eine Skizze. Keine Nummern mehr, Namen liegen nie übereinander.
-- Unter der Karte das Reiseband: jeder Halt der Reise der Reihe nach zum
-  Wischen und Antippen.
-- 📱 Die „Du bist dran"-Leiste schließt jetzt direkt an die Reiter an –
-  vorher schien dazwischen beim Scrollen der Inhalt durch.
+- 🩸 Wunden wegstecken: Heilt der Spielleiter (einzeln, alle auf einmal,
+  Heilrunde) oder endet der Kampf, verschwindet die Frage „wegstecken?" am
+  Handy. Vorher blieb sie stehen – ein später Tipp kostete einen Benny und
+  gab die gerade geheilten Wunden zurück.
