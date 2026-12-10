@@ -1,6 +1,7 @@
 """Wunden wegstecken (SWADE Soak, Werktags-Vorschlag A, Kalle 09.12.2026):
 gleich nach dem Treffer Benny + Konstitution, Erfolg/Steigerung nehmen
 Wunden dieses Treffers weg."""
+import random
 
 
 def _tisch(g, bennies=3):
@@ -123,3 +124,77 @@ def test_eigener_zug_beendet_angebot(fresh_game):
     g.apply({"type": "set_active", "id": held["id"]})
     g.apply({"type": "release"})
     assert "wegstecken" not in held
+
+
+def test_heilen_raeumt_angebot_ab(fresh_game):
+    """Nachttest 10.12.2026: nach „Alle heilen" gab ein später Tipp aufs
+    Wegstecken die Wunden zurück und kostete einen Benny."""
+    g = fresh_game
+    held = _tisch(g)
+    g.apply({"type": "apply_hit", "id": held["id"], "steigerungen": 2})
+    g.apply({"type": "heal_players"})
+    assert "wegstecken" not in held
+    held["wegstecken"] = {"wunden": 2, "w": 0, "s": False, "out": False, "nach": [2, True, False]}
+    g.apply({"type": "wegstecken", "id": held["id"], "weg": 1})
+    assert held["status"]["wounds"] == 0 and held["bennies"] == 3
+
+
+def test_einzeln_heilen_raeumt_angebot_ab(fresh_game):
+    g = fresh_game
+    held = _tisch(g)
+    g.apply({"type": "apply_hit", "id": held["id"], "steigerungen": 2})
+    g.apply({"type": "apply_heal", "id": held["id"]})
+    assert "wegstecken" not in held
+
+
+def test_kampf_ende_raeumt_angebot_ab(fresh_game):
+    g = fresh_game
+    held = _tisch(g)
+    g.apply({"type": "apply_hit", "id": held["id"], "steigerungen": 1})
+    g.apply({"type": "end_combat"})
+    assert "wegstecken" not in held
+
+
+def test_angebot_uebersteht_speichern(fresh_game):
+    """Der Stand nach dem Treffer kommt als JSON zurück - das Angebot muss
+    danach noch gelten (Server-Neustart mitten in der Frage)."""
+    import json
+    g = fresh_game
+    held = _tisch(g)
+    g.apply({"type": "apply_hit", "id": held["id"], "steigerungen": 2})
+    held["wegstecken"] = json.loads(json.dumps(held["wegstecken"]))
+    g.apply({"type": "set_timer", "seconds": 30})
+    assert "wegstecken" in held
+    g.apply({"type": "wegstecken", "id": held["id"], "weg": 2})
+    assert held["status"]["wounds"] == 0
+
+
+# Zufalls-Eingaben rund ums Wegstecken (Nachttest 10.12.2026): Wunden bleiben
+# im Rahmen, Bennies nie negativ, ein offenes Angebot passt immer zum Stand.
+_MUELL = [None, True, False, 0, -1, 1, 2, 5, 10**12, -10**12, 1.5, "1", "2.5", "", "x" * 5000,
+          [], [1], {}, {"a": 1}, "nan"]
+
+
+def test_wegstecken_zufall(fresh_game):
+    g = fresh_game
+    h = _tisch(g)
+    rnd = random.Random(1012)
+    typen = ["wegstecken", "apply_hit", "apply_heal", "heal_players", "betaeubt_probe", "set_status",
+             "benny_adjust", "end_combat", "new_round", "heilrunde_start", "undo", "confirm_turn", "release"]
+    for i in range(2000):
+        t = rnd.choice(typen)
+        a = {"type": t}
+        for k in rnd.sample(["id", "weg", "nein", "steigerungen", "wounds", "shaken", "out", "delta", "geschafft", "stunned"], rnd.randint(0, 4)):
+            a[k] = rnd.choice(_MUELL + [h["id"]] * 6)
+        if rnd.random() < .7:
+            a["id"] = h["id"]
+        try:
+            g.apply(a)
+        except Exception as e:
+            raise AssertionError((i, a, repr(e)))
+        st = h["status"]
+        assert isinstance(st["wounds"], int) and 0 <= st["wounds"] <= 3, (a, st)
+        assert isinstance(h.get("bennies", 0), int) and h.get("bennies", 0) >= 0, (a, h.get("bennies"))
+        ws = h.get("wegstecken")
+        if ws:
+            assert ws["nach"] == [st["wounds"], bool(st["shaken"]), bool(st["out"])], (a, ws, st)
