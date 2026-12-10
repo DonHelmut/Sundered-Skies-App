@@ -1,4 +1,4 @@
-# 2.0.64 – Auftrag-Stand und Fater-Steine bleiben richtig
+# 2.0.65 – Abwarten und Pausieren vertragen sich
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
@@ -6,9 +6,6 @@
   für die Spieler. Bei jedem Release-PR neu schreiben.
 -->
 
-- 📋 Aufträge: Bearbeitet jemand einen Auftrag, während ein anderer
-  „Angenommen" tippt, bleibt „Angenommen" jetzt stehen. Vorher löschte das
-  Speichern den Stand wieder.
-- 💎 Fater: Tippen zwei denselben Stein in der Gruppenkasse fast gleichzeitig
-  an, bekommt ihn nur einer. Vorher bekam der zweite still einen anderen
-  Stein.
+- ⏸ Abwarten: Wird eine abwartende Figur pausiert und wieder zurückgeholt,
+  wartet sie nicht mehr ohne Karte weiter. Vorher zeigte ihr Handy
+  „Jetzt eingreifen!" und sie bekam mitten in der Runde einen Zug ohne Karte.

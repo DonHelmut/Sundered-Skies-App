@@ -2325,6 +2325,11 @@ class Game:
             self._karte_ablegen(c)
             c["card"] = None
             c["draw"] = None
+            # Mit der Karte ist auch das Abwarten weg. Sonst stand nach
+            # „zurückholen" eine Figur ohne Karte im Abwarten, das Handy bot
+            # „Jetzt eingreifen!" an und sie bekam mitten in der Runde einen
+            # Zug ohne Karte (Nachtlauf 10.12.2026, Zufalls-Abläufe).
+            c["held"] = False
             # War die pausierte Figur gerade dran, zum nächsten weiterrücken.
             if self.active_id == c["id"]:
                 self._advance_active()
@@ -3737,7 +3742,7 @@ class Game:
     def _do_intervene(self, a: dict) -> None:
         """Ein abwartender Joker-Halter greift ein: wird sofort aktiver Akteur."""
         c = self._combatant(a.get("id"))
-        if c and c.get("held"):
+        if c and c.get("held") and c.get("card") and not c.get("benched"):
             c["held"] = False
             c["done"] = False
             self.active_id = c["id"]
