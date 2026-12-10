@@ -49,6 +49,22 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## Nachtlauf 1 (11.12.2026): ↶ nach dem Zurückholen einer Sicherung
+
+Ohne Versionssprung (kommt mit dem nächsten Release, #137 = 2.0.65 zählt hoch).
+
+- **Bug:** Sicherung zurückgeholt (🛟 oder ⤵ Import), danach ↶ für den letzten
+  Kampfschritt → Charakterliste, Gegner-/Verbündeten-Vorlagen, Begegnungen
+  (und Timer/Benny-Start) von VOR dem Einspielen kamen zurück und wurden
+  gespeichert. Notizen, Kasse, Schiff, Karte, Protokolle blieben aber aus der
+  Sicherung → halber, gemischter Stand. Fix: `Game.import_data` trägt die
+  eingespielten Listen in alle Rückgängig-Stände ein (wie `_in_verlauf`); ↶
+  nimmt nur noch den Kampfschritt zurück. Test in `tests/test_sicherung.py`.
+- `tests/browser/test_rundgang_1112.py`: Sicherung mitten im Abend mit 2
+  Handys im Kampf zurückholen, exportieren + importieren über das Menü, ↶;
+  Kampf aus KI-Text einfügen und starten (verdeckter Gegner am Handy ohne
+  Namen), Protokoll freigeben und am Handy lesen. Kein JS-/Serverfehler.
+
 ## Nachtlauf 3 (10.12.2026): Handys im Zufalls-Ablauf, Aufnahme beim Neustart
 
 Ohne Versionssprung (kommt mit dem nächsten Release). Kein Bug gefunden.

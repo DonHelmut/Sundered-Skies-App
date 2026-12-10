@@ -6,6 +6,7 @@ import zipfile
 
 import pytest
 
+from server import game as G
 from server import sicherung
 
 BILD = "0123456789abcdef0123456789abcdef.png"
@@ -99,3 +100,28 @@ def test_zwei_sicherungen_gleichzeitig(tmp_path):
             f.join()
         assert not [e for e in erg if isinstance(e, Exception)], erg
         assert len(list(ordner.glob("*.zip"))) == 2
+
+
+def test_rueckgaengig_nimmt_die_eingespielte_sicherung_nicht_weg(fresh_game):
+    """Nachtlauf 11.12.2026: Sicherung zurückgeholt, dann ↶ für den letzten
+    Kampfschritt - die Charakterliste und Bibliotheken von VOR dem Einspielen
+    kamen zurück (auch auf die Platte), Notizen/Kasse aber blieben aus der
+    Sicherung. Das ↶ soll nur den Kampfschritt zurücknehmen."""
+    g = fresh_game
+    g.apply({"type": "roster_upsert", "name": "Mira", "isWildCard": True})
+    g.apply({"type": "bestiary_upsert", "name": "Pirat"})
+    g.apply({"type": "set_timer", "seconds": 20})
+    sich = json.loads(json.dumps(g.export_data()))
+    g.apply({"type": "roster_upsert", "name": "Neu", "isWildCard": True})
+    g.apply({"type": "bestiary_upsert", "name": "Hai"})
+    g.apply({"type": "set_timer", "seconds": 45})
+    g.apply({"type": "add_npc", "name": "Möwe", "count": 1})
+    g.apply({"type": "add_npc", "name": "Krähe", "count": 1})
+    assert g.import_data(sich)["ok"]
+    g.apply({"type": "undo"})
+    assert [r["name"] for r in g.roster] == ["Mira"]
+    assert [b["name"] for b in g.bestiary] == ["Pirat"]
+    assert g.timer_seconds == 20
+    assert [c["name"] for c in g.combatants] == ["Möwe"]      # Kampfschritt zurück
+    gespeichert = json.loads(G.ROSTER_FILE.read_text(encoding="utf-8"))
+    assert [r["name"] for r in gespeichert] == ["Mira"]
