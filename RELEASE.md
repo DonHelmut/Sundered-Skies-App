@@ -1,4 +1,4 @@
-# 2.0.65 – Abwarten und Pausieren vertragen sich
+# 2.0.66 – Sicherungen zeigen, was drin ist
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
@@ -6,6 +6,10 @@
   für die Spieler. Bei jedem Release-PR neu schreiben.
 -->
 
-- ⏸ Abwarten: Wird eine abwartende Figur pausiert und wieder zurückgeholt,
-  wartet sie nicht mehr ohne Karte weiter. Vorher zeigte ihr Handy
-  „Jetzt eingreifen!" und sie bekam mitten in der Runde einen Zug ohne Karte.
+- 🛟 Automatische Sicherungen: Jede Zeile zeigt jetzt, was beim Zurückholen
+  gegenüber jetzt fehlen würde (z. B. „− 3 Notizen", „− Razgar") oder
+  dazukäme, sonst „= wie jetzt". Dazu „vor 2 Std." und 🌙 „Abend beendet".
+- ↶ Zurück nach dem Zurückholen einer Sicherung holt nicht mehr die alten
+  Charaktere und Vorlagen zurück – es nimmt nur den letzten Kampfschritt zurück.
+- ⚔ Am kleinen Laptop (1366 Pixel breit) liegen die Kampf-Knöpfe nicht mehr
+  übereinander, wenn nur Spieler ausgeteilt sind und ein Kampf vorbereitet ist.

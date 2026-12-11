@@ -6,6 +6,7 @@ import zipfile
 
 import pytest
 
+from server import game as G
 from server import sicherung
 
 BILD = "0123456789abcdef0123456789abcdef.png"
@@ -99,3 +100,52 @@ def test_zwei_sicherungen_gleichzeitig(tmp_path):
             f.join()
         assert not [e for e in erg if isinstance(e, Exception)], erg
         assert len(list(ordner.glob("*.zip"))) == 2
+
+
+def test_rueckgaengig_nimmt_die_eingespielte_sicherung_nicht_weg(fresh_game):
+    """Nachtlauf 11.12.2026: Sicherung zurückgeholt, dann ↶ für den letzten
+    Kampfschritt - die Charakterliste und Bibliotheken von VOR dem Einspielen
+    kamen zurück (auch auf die Platte), Notizen/Kasse aber blieben aus der
+    Sicherung. Das ↶ soll nur den Kampfschritt zurücknehmen."""
+    g = fresh_game
+    g.apply({"type": "roster_upsert", "name": "Mira", "isWildCard": True})
+    g.apply({"type": "bestiary_upsert", "name": "Pirat"})
+    g.apply({"type": "set_timer", "seconds": 20})
+    sich = json.loads(json.dumps(g.export_data()))
+    g.apply({"type": "roster_upsert", "name": "Neu", "isWildCard": True})
+    g.apply({"type": "bestiary_upsert", "name": "Hai"})
+    g.apply({"type": "set_timer", "seconds": 45})
+    g.apply({"type": "add_npc", "name": "Möwe", "count": 1})
+    g.apply({"type": "add_npc", "name": "Krähe", "count": 1})
+    assert g.import_data(sich)["ok"]
+    g.apply({"type": "undo"})
+    assert [r["name"] for r in g.roster] == ["Mira"]
+    assert [b["name"] for b in g.bestiary] == ["Pirat"]
+    assert g.timer_seconds == 20
+    assert [c["name"] for c in g.combatants] == ["Möwe"]      # Kampfschritt zurück
+    gespeichert = json.loads(G.ROSTER_FILE.read_text(encoding="utf-8"))
+    assert [r["name"] for r in gespeichert] == ["Mira"]
+
+
+def test_sicherungsliste_zeigt_inhalt_und_abend(tmp_path):
+    """Kalle 11.12.2026: die Liste zählt, was in jeder Sicherung steckt, und
+    merkt sich die von „🌙 Abend beenden"."""
+    daten = {"roster": [{"id": "a", "name": "Flix", "notizen": [{"id": "n"}, {"id": "m"}],
+                         "geld": {"fater": 2}},
+                        {"id": "b", "name": "Korgo", "geld": {"fater": True}}],
+             "gruppenNotizen": [{"id": "g"}], "encounters": [{"id": "e"}], "protokolle": [],
+             "gruppenkasse": {"stand": {"fater": 1}}}
+    assert sicherung.inhalt(daten) == {"charaktere": ["Flix", "Korgo"], "notizen": 3,
+                                       "kaempfe": 1, "protokolle": 0, "fater": 3}
+    ordner = tmp_path / "sich"
+    sicherung.auto_sichern(daten, tmp_path, ordner)
+    sicherung.als_abend_merken(ordner)
+    sicherung.als_abend_merken(ordner)                      # zweimal: nur einmal gemerkt
+    sicherung.auto_sichern({**daten, "encounters": []}, tmp_path, ordner)
+    (ordner / "auto-2000-01-01_00-00.zip").write_bytes(b"kaputt")
+    liste = sicherung.auto_liste_mit_inhalt(ordner)
+    neu, alt = [e for e in liste if e["inhalt"]]
+    assert (neu["inhalt"]["kaempfe"], neu["abend"]) == (0, False)
+    assert (alt["inhalt"]["kaempfe"], alt["abend"]) == (1, True)
+    assert [e for e in liste if e["inhalt"] is None][0]["name"] == "auto-2000-01-01_00-00.zip"
+    assert sicherung.inhalt([]) == {} and sicherung.inhalt({"roster": "x"})["charaktere"] == []

@@ -2946,10 +2946,29 @@ button.aufn-sprecher.benannt { opacity: .9; font-weight: 600; }
 .app-dialog-inhalt { margin-bottom: 14px; }
 .app-dialog-inhalt textarea { width: 100%; box-sizing: border-box; resize: vertical; font: inherit; }
 /* Automatische Sicherungen: Zeit, Größe, Knopf in einer Zeile. */
-.sicherung-liste { display: grid; gap: 6px; max-height: 50vh; overflow-y: auto; }
-.sicherung-zeile { display: flex; gap: 10px; align-items: center; padding: 6px 8px;
-  border: 1px solid var(--line, rgba(0,0,0,.12)); border-radius: 10px; }
-.sicherung-zeile b { flex: 1; }
+.sicherung-liste { display: grid; gap: 8px; max-height: 64vh; overflow-y: auto; padding: 2px; }
+/* Sicherungen mit Inhalt (11.12.2026): Zeit links, was fehlen würde in der
+   Mitte (rot = ginge verloren, grün = käme dazu), Knopf rechts. Der Dialog ist
+   je nach Skin hell oder dunkel: Zeit und neutrale Chips erben die Schrift-
+   farbe, die farbigen Chips bringen ihren eigenen hellen Grund mit. */
+.app-dialog.sk-dialog { width: min(760px, 94vw); max-width: none; }
+.sicherung-zeile { display: grid; grid-template-columns: 150px 1fr auto; gap: 14px; align-items: center;
+  padding: 12px 14px; border-radius: 12px; background: rgba(128,110,80,.07);
+  border: 1px solid rgba(150,110,50,.32); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.sicherung-zeile .sk-wann b { display: block; font-size: 1.08em; }
+.sicherung-zeile .sk-wann span { font-size: .82em; opacity: .8; }
+.sicherung-zeile .sk-wann span.sk-mond { opacity: 1; display: inline-block; margin-top: 5px; font-size: .74em; padding: 2px 9px;
+  border-radius: 999px; background: #e3e2f3; color: #33306b; border: 1px solid #b9b5e0; }
+.sk-inhalt { display: flex; flex-wrap: wrap; gap: 6px; }
+.sk-chip { font-size: .84em; padding: 3px 10px; border-radius: 999px; background: rgba(128,110,80,.12);
+  border: 1px solid rgba(150,110,50,.3); white-space: nowrap; }
+.sk-chip.sk-weg { color: #7d1f12; border-color: #d99a8c; background: #f7ddd5; font-weight: 600; }
+.sk-chip.sk-mehr, .sk-chip.sk-gleich { color: #1f5a2c; border-color: #9fcca9; background: #dcefdc; font-weight: 600; }
+.sicherung-zeile button { min-height: 44px; padding: 0 16px; border-radius: 10px; font-weight: 600; }
+@media (max-width: 640px) {
+  .sicherung-zeile { grid-template-columns: 1fr auto; }
+  .sicherung-zeile .sk-inhalt { grid-column: 1 / -1; grid-row: 2; }
+}
 /* „Neu in 2.0": eine Zeile je Neuerung, Symbol links, Satz darunter klein. */
 .neu-liste { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 10px; }
 .neu-liste li { display: flex; gap: 12px; align-items: flex-start; line-height: 1.35; }

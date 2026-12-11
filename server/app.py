@@ -518,7 +518,9 @@ async def sicherungen_liste(request: Request):
     """Automatische Sicherungen (nur SL/Laptop), neueste zuerst."""
     if not _is_loopback(request):
         return JSONResponse({"error": "forbidden"}, status_code=403)
-    return JSONResponse({"liste": sicherung.auto_liste(SICHERUNG_DIR)})
+    liste = await asyncio.get_event_loop().run_in_executor(
+        None, sicherung.auto_liste_mit_inhalt, SICHERUNG_DIR)
+    return JSONResponse({"liste": liste, "jetzt": sicherung.inhalt(_sicherung_daten())})
 
 
 @app.post("/api/sicherungen/jetzt")
@@ -540,6 +542,7 @@ async def sicherung_jetzt(request: Request):
         return JSONResponse({"error": "Sicherung ging nicht."}, status_code=500)
     if pfad:
         diag.log(f"SICHERUNG (Abend beenden): {pfad.name}")
+    sicherung.als_abend_merken(SICHERUNG_DIR)
     return JSONResponse({"ok": True, "neu": bool(pfad)})
 
 

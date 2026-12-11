@@ -49,6 +49,31 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.66 (11.12.2026): Nachtlauf 1 – Sicherungen zeigen, was drin ist; ↶ nach dem Zurückholen
+
+- **Bug:** Sicherung zurückgeholt (🛟 oder ⤵ Import), danach ↶ für den letzten
+  Kampfschritt → Charakterliste, Gegner-/Verbündeten-Vorlagen, Begegnungen
+  (und Timer/Benny-Start) von VOR dem Einspielen kamen zurück und wurden
+  gespeichert. Notizen, Kasse, Schiff, Karte, Protokolle blieben aber aus der
+  Sicherung → halber, gemischter Stand. Fix: `Game.import_data` trägt die
+  eingespielten Listen in alle Rückgängig-Stände ein (wie `_in_verlauf`); ↶
+  nimmt nur noch den Kampfschritt zurück. Test in `tests/test_sicherung.py`.
+- `tests/browser/test_rundgang_1112.py`: Sicherung mitten im Abend mit 2
+  Handys im Kampf zurückholen, exportieren + importieren über das Menü, ↶;
+  Kampf aus KI-Text einfügen und starten (verdeckter Gegner am Handy ohne
+  Namen), Protokoll freigeben und am Handy lesen. Kein JS-/Serverfehler.
+- **Sicherungen zeigen, was drin ist** (Vorschlag Lauf 1, Kalle „Ja ist gut"):
+  `/api/sicherungen` liefert je Zip `inhalt` (Charakter-Namen, Notizen,
+  Kämpfe, Protokolle, Fater – `sicherung.inhalt`, gecacht je Datei) und
+  `abend`, dazu `jetzt` (gleiche Zählung vom jetzigen Stand). Der Dialog zeigt
+  je Zeile Zeit + „vor 2 Std.", 🌙 „Abend beendet" (Merk-Datei
+  `sicherungen/.abend-ende`, gesetzt von `/api/sicherungen/jetzt`) und Chips:
+  rot „− 👤 Razgar / − 📝 3 Notizen" (ginge verloren), grün „+ …" oder
+  „= wie jetzt". Erklärtext im Dialog weg. CSS-Präfix `sk-`, erbt die
+  Schriftfarbe (heller und dunkler Dialog). Tests:
+  `tests/test_sicherung.py`, `tests/browser/test_sicherungen_inhalt.py`
+  (inkl. Kontrast in allen 7 Skins).
+
 ## Nachtlauf 3 (11.12.2026): Kampf-Knöpfe am 1366er-Laptop + Wunden-Rundgang
 
 Ohne Versionssprung (kommt mit 2.0.66 aus PR #139).

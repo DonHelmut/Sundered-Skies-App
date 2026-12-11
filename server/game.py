@@ -1040,6 +1040,16 @@ class Game:
             bericht["fehler"] = ("In der Datei stand nichts Verwertbares "
                                  "(weder Charaktere noch Bibliotheken).")
             return bericht
+        # Die Rückgängig-Stände kennen noch die Listen von VOR dem Einspielen.
+        # Ein ↶ danach (eigentlich für den letzten Kampfschritt gedacht) holte
+        # sonst Charaktere, Bibliotheken und Begegnungen von vorher zurück und
+        # schrieb sie auf die Platte - die zurückgeholte Sicherung war still
+        # halb weg, Notizen/Kasse aber blieben aus ihr (Nachtlauf 11.12.2026).
+        # Das Einspielen ist kein Spielzug: in alle Stände übernehmen.
+        ersetzt = [s for s, _a, _f in felder if isinstance(data.get(s), list) and s in self._SNAPSHOT_FIELDS]
+        for snap in self._history:
+            for f in ersetzt + ["timer_seconds", "sound_enabled", "benny_start"]:
+                snap[f] = copy.deepcopy(getattr(self, f))
         bericht["ok"] = True
         return bericht
 

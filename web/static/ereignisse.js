@@ -928,19 +928,61 @@ function sicherungZeit(ms) {
   if (d.toDateString() === heute.toDateString()) return `Heute ${uhr}`;
   return `${d.toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" })} ${uhr}`;
 }
+// Jede Zeile sagt, was drin ist bzw. was beim Zurückholen gegenüber jetzt
+// fehlen würde (Kalle 11.12.2026). Vorher: zehnmal „Heute 23:48 · 0,0 MB",
+// welche die richtige ist, musste man raten.
+function sicherungVor(ms) {
+  const m = Math.max(0, Math.round((Date.now() - ms) / 60000));
+  if (m < 1) return "gerade eben";
+  if (m < 60) return `vor ${m} Min.`;
+  if (m < 1440) return `vor ${Math.round(m / 60)} Std.`;
+  const t = Math.round(m / 1440);
+  return t === 1 ? "vor 1 Tag" : `vor ${t} Tagen`;
+}
+function sicherungChips(e, jetzt) {
+  const i = e.inhalt;
+  if (!i) return `<span class="sk-chip sk-weg">unlesbar</span>`;
+  const anz = (n, eins, viele) => `${n} ${n === 1 ? eins : viele}`;
+  const felder = [["📝", "notizen", "Notiz", "Notizen"], ["⚔", "kaempfe", "Kampf", "Kämpfe"],
+    ["📜", "protokolle", "Protokoll", "Protokolle"], ["💰", "fater", "Fater", "Fater"]];
+  const chips = [];
+  if (jetzt) {
+    const dort = new Set(i.charaktere || []);
+    const hier = new Set(jetzt.charaktere || []);
+    for (const n of hier) if (!dort.has(n)) chips.push(`<span class="sk-chip sk-weg">− 👤 ${esc(n)}</span>`);
+    for (const n of dort) if (!hier.has(n)) chips.push(`<span class="sk-chip sk-mehr">+ 👤 ${esc(n)}</span>`);
+    for (const [ic, k, eins, viele] of felder) {
+      const d = (i[k] || 0) - (jetzt[k] || 0);
+      if (d < 0) chips.push(`<span class="sk-chip sk-weg">− ${ic} ${anz(-d, eins, viele)}</span>`);
+      else if (d > 0) chips.push(`<span class="sk-chip sk-mehr">+ ${ic} ${anz(d, eins, viele)}</span>`);
+    }
+    if (chips.length) return chips.join("");
+  }
+  const n = (i.charaktere || []).length;
+  chips.push(`<span class="sk-chip">👤 ${anz(n, "Charakter", "Charaktere")}</span>`);
+  for (const [ic, k, eins, viele] of felder) if (i[k]) chips.push(`<span class="sk-chip">${ic} ${anz(i[k], eins, viele)}</span>`);
+  if (jetzt) chips.push(`<span class="sk-chip sk-gleich">= wie jetzt</span>`);
+  return chips.join("");
+}
 async function sicherungenZeigen() {
-  let liste = [];
-  try { liste = (await (await fetch("/api/sicherungen", { cache: "no-store" })).json()).liste || []; }
-  catch { hinweis("Die Liste der Sicherungen ließ sich nicht laden."); return; }
-  const zeilen = liste.map((e) => `<div class="sicherung-zeile"><b>${esc(sicherungZeit(e.zeit))}</b>
-      <span class="muted small">${(e.bytes / 1048576).toFixed(1).replace(".", ",")} MB</span>
-      <button type="button" class="ghost small" data-act="sicherung-zurueck" data-id="${esc(e.name)}">↺ Zurückholen</button></div>`).join("")
+  let liste = [], jetzt = null;
+  try {
+    const d = await (await fetch("/api/sicherungen", { cache: "no-store" })).json();
+    liste = d.liste || []; jetzt = d.jetzt || null;
+  } catch { hinweis("Die Liste der Sicherungen ließ sich nicht laden."); return; }
+  const zeilen = liste.map((e) => `<div class="sicherung-zeile">
+      <div class="sk-wann"><b>${esc(sicherungZeit(e.zeit))}</b><span>${sicherungVor(e.zeit)}</span>
+        ${e.abend ? `<span class="sk-mond">🌙 Abend beendet</span>` : ""}</div>
+      <div class="sk-inhalt">${sicherungChips(e, jetzt)}</div>
+      <button type="button" class="ghost" data-act="sicherung-zurueck" data-id="${esc(e.name)}">↺ Zurückholen</button></div>`).join("")
     || `<div class="muted small">Noch keine – die erste entsteht eine Minute nach dem Start.</div>`;
   dialog({
-    text: "🛟 Automatische Sicherungen\nCharaktere, Notizen, Bibliotheken, vorbereitete Kämpfe und Protokolle – etwa stündlich, nur wenn sich etwas geändert hat. Die letzten 10 bleiben, ältere werden gelöscht.",
+    text: "🛟 Automatische Sicherungen",
     inhalt: `<div class="sicherung-liste">${zeilen}</div>`,
     knoepfe: [{ text: "Schließen", art: "primary", abbruch: true, standard: true }],
   });
+  const box = [...document.querySelectorAll(".app-dialog")].pop();
+  if (box) box.classList.add("sk-dialog");
 }
 async function sicherungZurueck(name) {
   if (_dialogZu) _dialogZu(null);

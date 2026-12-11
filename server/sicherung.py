@@ -216,6 +216,85 @@ def auto_liste(ordner: Path) -> list[dict]:
     return sorted(raus, key=_reihenfolge, reverse=True)
 
 
+# --- Was steckt drin? (Kalle 11.12.2026, Vorschlag „Sicherungen zeigen, was
+# drin ist") Vorher stand in der Liste zehnmal „Heute 23:48 · 0,0 MB" - welche
+# die richtige ist, musste man raten. Jetzt zählt die Liste den Inhalt, und die
+# Oberfläche zeigt, was beim Zurückholen gegenüber jetzt fehlen würde.
+
+_ABEND_DATEI = ".abend-ende"          # Namen der Sicherungen von „🌙 Abend beenden"
+_INHALT_CACHE: dict[tuple, dict] = {}  # (Name, Zeit, Größe) -> Inhalt; Zips ändern sich nie
+
+
+def inhalt(data) -> dict:
+    """Kurze Zählung einer Sicherung (oder des jetzigen Stands)."""
+    if not isinstance(data, dict):
+        return {}
+
+    def liste(k):
+        v = data.get(k)
+        return [e for e in v if isinstance(e, dict)] if isinstance(v, list) else []
+
+    def fater(stand):
+        n = stand.get("fater") if isinstance(stand, dict) else 0
+        return n if isinstance(n, int) and not isinstance(n, bool) and n > 0 else 0
+
+    roster = liste("roster")
+    notizen = len(liste("gruppenNotizen")) + sum(
+        len(r["notizen"]) for r in roster if isinstance(r.get("notizen"), list))
+    kasse = data.get("gruppenkasse")
+    return {
+        "charaktere": [str(r.get("name") or "")[:60] for r in roster if r.get("name")],
+        "notizen": notizen,
+        "kaempfe": len(liste("encounters")),
+        "protokolle": len(liste("protokolle")),
+        "fater": sum(fater(r.get("geld")) for r in roster)
+                 + (fater(kasse.get("stand")) if isinstance(kasse, dict) else 0),
+    }
+
+
+def _abend_namen(ordner: Path) -> list[str]:
+    try:
+        namen = json.loads((ordner / _ABEND_DATEI).read_text(encoding="utf-8"))
+        return [n for n in namen if isinstance(n, str)] if isinstance(namen, list) else []
+    except (OSError, ValueError):
+        return []
+
+
+def als_abend_merken(ordner: Path) -> None:
+    """Die neueste Sicherung als „Abend beendet" markieren (auch wenn
+    „Abend beenden" keine neue anlegen musste - dann ist es die letzte)."""
+    liste = auto_liste(ordner)
+    if not liste:
+        return
+    da = {e["name"] for e in liste}
+    namen = [n for n in _abend_namen(ordner) if n in da]
+    if liste[0]["name"] not in namen:
+        namen.append(liste[0]["name"])
+    try:
+        (ordner / _ABEND_DATEI).write_text(json.dumps(namen), encoding="utf-8")
+    except OSError:
+        pass                                     # nur eine Anzeige - nie deswegen scheitern
+
+
+def auto_liste_mit_inhalt(ordner: Path) -> list[dict]:
+    """Wie auto_liste, je Eintrag plus ``inhalt`` (None = unlesbar) und
+    ``abend`` (kam von „🌙 Abend beenden")."""
+    abend = set(_abend_namen(ordner))
+    raus = []
+    for e in auto_liste(ordner):
+        schluessel = (e["name"], e["zeit"], e["bytes"])
+        if schluessel not in _INHALT_CACHE:
+            try:
+                with zipfile.ZipFile(ordner / e["name"]) as z:
+                    if z.getinfo(JSON_NAME).file_size > MAX_GESAMT:
+                        raise ValueError("zu groß")
+                    _INHALT_CACHE[schluessel] = inhalt(json.loads(z.read(JSON_NAME).decode("utf-8")))
+            except Exception:  # noqa: BLE001 - kaputte Sicherung: Zeile ohne Inhalt
+                _INHALT_CACHE[schluessel] = None
+        raus.append({**e, "inhalt": _INHALT_CACHE[schluessel], "abend": e["name"] in abend})
+    return raus
+
+
 def _reihenfolge(e: dict) -> tuple:
     """Nach Zeit, bei gleicher Zeit nach Name - die laufende Nummer aber als
     ZAHL: als Text stand „…-9" nach „…-13", und das Aufräumen löschte bei
