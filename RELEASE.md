@@ -11,3 +11,5 @@
   dazukäme, sonst „= wie jetzt". Dazu „vor 2 Std." und 🌙 „Abend beendet".
 - ↶ Zurück nach dem Zurückholen einer Sicherung holt nicht mehr die alten
   Charaktere und Vorlagen zurück – es nimmt nur den letzten Kampfschritt zurück.
+- ⚔ Am kleinen Laptop (1366 Pixel breit) liegen die Kampf-Knöpfe nicht mehr
+  übereinander, wenn nur Spieler ausgeteilt sind und ein Kampf vorbereitet ist.
