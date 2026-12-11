@@ -49,6 +49,22 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.67 (12.12.2026): Nachtlauf 1 – Verletzungen bleiben beim Bearbeiten des Charakters
+
+- **Bug:** SL bearbeitet einen Charakter in der Bibliothek (Name, Wild Card,
+  Talente) → `roster_upsert` übernahm nur eine feste Liste alter Felder
+  (Bennies, Bogen, Notizen, Geld …); `verletzungen` fehlte darin. Die
+  dauerhafte Verletzung blieb zwar an der Figur im Kampf, war aber am
+  Charakter weg und fehlte nach Verlassen/Neu-Beitritt oder am nächsten
+  Abend. Fix: alle Felder, die der Dialog nicht kennt, vom alten Stand
+  übernehmen (kein Loch mehr für künftige Felder). Tests:
+  `tests/test_heilrunde.py`, `tests/browser/test_rundgang_1212.py`.
+- Rundgang ohne weitere Funde: Charakter löschen, den ein Handy gerade spielt
+  (Figur bleibt, Handy läuft weiter); Gegner-Vorlage mit Bild löschen, deren
+  Figuren im Kampf stehen; gespeicherten Kampf danach einsetzen; alle Knöpfe
+  der vier Bibliothek-Reiter. Zufalls-Abläufe der Bibliotheks-Aktionen
+  (60 × 150 Schritte inkl. ↶) ohne Fehler.
+
 ## 2.0.66 (11.12.2026): Nachtlauf 1 – Sicherungen zeigen, was drin ist; ↶ nach dem Zurückholen
 
 - **Bug:** Sicherung zurückgeholt (🛟 oder ⤵ Import), danach ↶ für den letzten

@@ -1608,10 +1608,14 @@ class Game:
             # Char-Bild beim Bearbeiten NICHT verlieren.
             "image": a.get("image", (prev or {}).get("image")),
         }
-        # Gemerkte Bennies und den Charakterbogen der Spieler ebenso.
-        for feld in ("bennies", "bogen", "rueckseite", "notizen", "geld", "geldVerlauf", "faterSteine", "steckbrief"):
-            if prev and feld in prev:
-                entry[feld] = prev[feld]
+        # Alles, was der Bearbeiten-Dialog nicht kennt, vom alten Stand
+        # übernehmen (Bennies, Bogen, Notizen, Geld, Verletzungen …). Vorher
+        # stand hier eine feste Liste - die Verletzungen fehlten darin: SL
+        # benennt den Charakter um, die dauerhafte Verletzung war beim nächsten
+        # Beitritt weg (Nachtlauf 12.12.2026). Jedes neue Feld am Charakter
+        # hätte dasselbe Loch gehabt.
+        for feld, wert in (prev or {}).items():
+            entry.setdefault(feld, wert)
         for i, r in enumerate(self.roster):
             if r["id"] == entry["id"]:
                 self.roster[i] = entry
