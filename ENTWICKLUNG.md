@@ -49,6 +49,19 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## Nachtlauf 3 (11.12.2026): Wunden, Heilen-Runde, Schiff/Karte mit 3 Handys
+
+Nur Tests, ohne Versionssprung. Kein Bug gefunden.
+
+- `tests/browser/test_rundgang_1112c.py`: Wegstecken-Frage offen, Handy
+  offline, SL heilt → nach Neuladen keine Frage mehr; Wegstecken → K.O.;
+  Kampf beenden, Heilen-Runde (K.O.-Probe, Verletzung, Heilen, Rast) während
+  ein Handy offline ist, Schiff-Treffer + Himmelskarte-Reise mittendrin;
+  danach alle Handy- und SL-Knöpfe durchgekrochen.
+- `tests/test_heilen_zufall.py`: 40 × 120 zufällige Schritte (Treffer,
+  Wegstecken, Erholen, Heilen-Runde, Pausieren, Entfernen, ↶). Wache gegen
+  Würfe, Wunden außerhalb 0…Max und Stände, die nicht ans Handy gehen.
+
 ## Nachtlauf 2 (11.12.2026): Abwarten endet bei K.O. und Pausieren
 
 Ohne Versionssprung (kommt mit dem nächsten Release, PR #137 zählt hoch).
