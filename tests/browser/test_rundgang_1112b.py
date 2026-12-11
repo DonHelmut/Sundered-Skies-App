@@ -23,10 +23,30 @@ def _abwarten_am_handy(tisch, sl, h, cid):
     tisch.gm({"type": "release"})
     if not h.js("(i) => App.state.combatants.find(c => c.id === i).revealed", cid):
         tisch.gm({"type": "reveal", "id": cid})
-    k = h.locator("[data-act=hold]")
-    k.first.wait_for(timeout=10000); h.page.wait_for_timeout(500)
+    _tippen(h, "[data-act=hold]")
+    _bis(sl, "(i) => App.state.combatants.find(c => c.id === i).held", cid, h, "[data-act=hold]")
+
+
+# Die Daumen-Leiste schluckt einen Tipp, der < 700 ms nach einem Knopfwechsel
+# kommt (Schutz gegen Doppeltipp, ereignisse.js). Auf dem langsameren
+# Windows-CI wechselte der Knopf nach dem Aufdecken noch einmal, nachdem er
+# schon sichtbar war - der feste 500-ms-Abstand reichte nicht, main war rot
+# (11.12.2026). Darum: warten, bis der Knopf seit 800 ms ruhig steht.
+def _tippen(h, sel):
+    k = h.locator(sel)
+    k.first.wait_for(timeout=15000)
+    h.warte_bis("() => Date.now() - (App._daumenSeit || 0) > 800", frist=10000)
     k.first.click()
-    sl.warte_bis("(i) => App.state.combatants.find(c => c.id === i).held", cid)
+
+
+def _bis(sl, ausdruck, arg, h, sel):
+    """Wirkung abwarten; kam der Tipp trotzdem nicht an (Knopf wechselte genau
+    dazwischen), einmal neu tippen - wie am echten Handy."""
+    try:
+        sl.warte_bis(ausdruck, arg, frist=5000)
+    except Exception:  # noqa: BLE001
+        _tippen(h, sel)
+        sl.warte_bis(ausdruck, arg, frist=10000)
 
 
 def test_abwarten_ko_pausiert_offline_betaeubt(tisch, server):
@@ -50,13 +70,13 @@ def test_abwarten_ko_pausiert_offline_betaeubt(tisch, server):
     hs[2].ctx.set_offline(False)
     hs[2].reload(); hs[2].warte_bis("() => App.joined && App.myPlayerId && App.state", frist=15000)
     _weg(hs[2])
-    k = hs[2].locator("[data-act=intervene]")
-    k.first.wait_for(timeout=15000); hs[2].page.wait_for_timeout(500); k.first.click()
-    sl.warte_bis("(i) => App.state.activeId === i && App.state.phase === 'running'", ids[2])
-    p = hs[2].locator(".daumen-leiste [data-act=betaeubt-probe][data-geschafft='1']")
-    p.wait_for(timeout=10000); hs[2].page.wait_for_timeout(750); p.click()
-    sl.warte_bis("(i) => { const c = App.state.combatants.find(c => c.id === i);"
-                 " return !c.status.stunned && c.status.vulnerable; }", ids[2])
+    _tippen(hs[2], "[data-act=intervene]")
+    _bis(sl, "(i) => App.state.activeId === i && App.state.phase === 'running'", ids[2],
+         hs[2], "[data-act=intervene]")
+    probe = ".daumen-leiste [data-act=betaeubt-probe][data-geschafft='1']"
+    _tippen(hs[2], probe)
+    _bis(sl, "(i) => { const c = App.state.combatants.find(c => c.id === i);"
+             " return !c.status.stunned && c.status.vulnerable; }", ids[2], hs[2], probe)
     # Neue Runde: K.O./Pausierte kriegen nichts, Handys ohne Fehler.
     g({"type": "new_round"})
     st = sl.state()
