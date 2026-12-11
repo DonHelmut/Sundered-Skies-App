@@ -49,9 +49,16 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
-## Nachtlauf 3 (11.12.2026): Wunden, Heilen-Runde, Schiff/Karte mit 3 Handys
+## Nachtlauf 3 (11.12.2026): Kampf-Knöpfe am 1366er-Laptop + Wunden-Rundgang
 
-Nur Tests, ohne Versionssprung. Kein Bug gefunden.
+Ohne Versionssprung (kommt mit dem nächsten Release, PR #137 zählt hoch).
+
+- **Bug:** Nur Spieler ausgeteilt (noch keine Gegner) und ein vorbereiteter
+  Kampf gespeichert → am 1366er-Laptop lag der Schnellstart („Enterkommando
+  ▶ Starten ⚔") unter „↶ Zurück", „🏁 Kampf beenden" ragte aus dem Panel
+  (feste, nicht umbrechende Knopfzeile). Jetzt steht der Schnellstart nur vor
+  dem Austeilen und nach „Kampf beenden" (sl.js, `eng`); im laufenden Kampf
+  über Bibliothek → Kämpfe. Test `test_kampfknoepfe_nur_spieler_am_laptop`.
 
 - `tests/browser/test_rundgang_1112c.py`: Wegstecken-Frage offen, Handy
   offline, SL heilt → nach Neuladen keine Frage mehr; Wegstecken → K.O.;

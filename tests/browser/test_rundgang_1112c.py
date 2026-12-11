@@ -89,3 +89,47 @@ def test_wunden_heilen_schiff_karte(tisch, server):
     log = (server.daten.parent / f"server-{server.port}.log").read_text(errors="replace")
     assert "Traceback" not in log and "FEHLER" not in log, log[-3000:]
     assert tisch.alle_fehler() == []
+
+
+_UEBERLAPP_JS = """() => {
+  const zeile = document.querySelector('.kampf-knoepfe');
+  const z = zeile.getBoundingClientRect();
+  const r = [...zeile.querySelectorAll('button, select')].filter(b => b.offsetParent)
+    .map(b => [b.textContent.trim().slice(0, 20), b.getBoundingClientRect()]);
+  const aus = [];
+  for (let i = 0; i < r.length; i++) {
+    const a = r[i][1];
+    if (a.right > z.right + 1) aus.push(r[i][0] + ' ragt raus');
+    for (let j = i + 1; j < r.length; j++) {
+      const b = r[j][1];
+      if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)
+        aus.push(r[i][0] + ' über ' + r[j][0]);
+    }
+  }
+  return aus; }"""
+
+
+def test_kampfknoepfe_nur_spieler_am_laptop(tisch):
+    """Gefunden 11.12.2026: nur Spieler ausgeteilt (noch keine Gegner) und ein
+    vorbereiteter Kampf da → am 1366er-Laptop lag der Schnellstart unter
+    „↶ Zurück", „Kampf beenden" ragte aus dem Panel."""
+    sl = tisch.sl(1366, 860)
+    g = tisch.gm
+    for n in ("Flix", "Korgo"):
+        g({"type": "roster_upsert", "name": n, "isWildCard": True})
+        g({"type": "add_from_roster", "id": sl.js("App.state.roster.at(-1).id")})
+    g({"type": "bestiary_upsert", "name": "Pirat"})
+    g({"type": "encounter_upsert", "name": "Enterkommando",
+       "members": [{"name": "Pirat", "zone": 1, "anzahl": 2, "bestiaryId": sl.state()["bestiary"][0]["id"]}]})
+    # Vor dem Austeilen: Schnellstart steht da.
+    sl.warte_bis("() => !!document.querySelector('.kampf-knoepfe [data-act=schnellkampf-start]')")
+    g({"type": "new_round"})
+    for mit_countdown in (False, True):
+        if mit_countdown:
+            g({"type": "countdown_setzen", "text": "Ventil schließen", "runden": 4})
+        sl.page.wait_for_timeout(500)
+        assert sl.js(_UEBERLAPP_JS) == [], mit_countdown
+    # Nach „Kampf beenden" ist der Schnellstart wieder da.
+    g({"type": "end_combat"})
+    sl.warte_bis("() => !!document.querySelector('[data-act=schnellkampf-start]')")
+    assert tisch.alle_fehler() == []
