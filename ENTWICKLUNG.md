@@ -64,6 +64,17 @@ Ohne Versionssprung (kommt mit dem nächsten Release, #137 = 2.0.65 zählt hoch)
   Handys im Kampf zurückholen, exportieren + importieren über das Menü, ↶;
   Kampf aus KI-Text einfügen und starten (verdeckter Gegner am Handy ohne
   Namen), Protokoll freigeben und am Handy lesen. Kein JS-/Serverfehler.
+- **Sicherungen zeigen, was drin ist** (Vorschlag Lauf 1, Kalle „Ja ist gut"):
+  `/api/sicherungen` liefert je Zip `inhalt` (Charakter-Namen, Notizen,
+  Kämpfe, Protokolle, Fater – `sicherung.inhalt`, gecacht je Datei) und
+  `abend`, dazu `jetzt` (gleiche Zählung vom jetzigen Stand). Der Dialog zeigt
+  je Zeile Zeit + „vor 2 Std.", 🌙 „Abend beendet" (Merk-Datei
+  `sicherungen/.abend-ende`, gesetzt von `/api/sicherungen/jetzt`) und Chips:
+  rot „− 👤 Razgar / − 📝 3 Notizen" (ginge verloren), grün „+ …" oder
+  „= wie jetzt". Erklärtext im Dialog weg. CSS-Präfix `sk-`, erbt die
+  Schriftfarbe (heller und dunkler Dialog). Tests:
+  `tests/test_sicherung.py`, `tests/browser/test_sicherungen_inhalt.py`
+  (inkl. Kontrast in allen 7 Skins).
 
 ## Nachtlauf 2 (11.12.2026): Abwarten endet bei K.O. und Pausieren
 

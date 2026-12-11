@@ -125,3 +125,27 @@ def test_rueckgaengig_nimmt_die_eingespielte_sicherung_nicht_weg(fresh_game):
     assert [c["name"] for c in g.combatants] == ["Möwe"]      # Kampfschritt zurück
     gespeichert = json.loads(G.ROSTER_FILE.read_text(encoding="utf-8"))
     assert [r["name"] for r in gespeichert] == ["Mira"]
+
+
+def test_sicherungsliste_zeigt_inhalt_und_abend(tmp_path):
+    """Kalle 11.12.2026: die Liste zählt, was in jeder Sicherung steckt, und
+    merkt sich die von „🌙 Abend beenden"."""
+    daten = {"roster": [{"id": "a", "name": "Flix", "notizen": [{"id": "n"}, {"id": "m"}],
+                         "geld": {"fater": 2}},
+                        {"id": "b", "name": "Korgo", "geld": {"fater": True}}],
+             "gruppenNotizen": [{"id": "g"}], "encounters": [{"id": "e"}], "protokolle": [],
+             "gruppenkasse": {"stand": {"fater": 1}}}
+    assert sicherung.inhalt(daten) == {"charaktere": ["Flix", "Korgo"], "notizen": 3,
+                                       "kaempfe": 1, "protokolle": 0, "fater": 3}
+    ordner = tmp_path / "sich"
+    sicherung.auto_sichern(daten, tmp_path, ordner)
+    sicherung.als_abend_merken(ordner)
+    sicherung.als_abend_merken(ordner)                      # zweimal: nur einmal gemerkt
+    sicherung.auto_sichern({**daten, "encounters": []}, tmp_path, ordner)
+    (ordner / "auto-2000-01-01_00-00.zip").write_bytes(b"kaputt")
+    liste = sicherung.auto_liste_mit_inhalt(ordner)
+    neu, alt = [e for e in liste if e["inhalt"]]
+    assert (neu["inhalt"]["kaempfe"], neu["abend"]) == (0, False)
+    assert (alt["inhalt"]["kaempfe"], alt["abend"]) == (1, True)
+    assert [e for e in liste if e["inhalt"] is None][0]["name"] == "auto-2000-01-01_00-00.zip"
+    assert sicherung.inhalt([]) == {} and sicherung.inhalt({"roster": "x"})["charaktere"] == []
