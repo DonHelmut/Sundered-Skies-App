@@ -1048,8 +1048,14 @@ function renderControlBody() {
   const keinKampf = !s.combatants.some((c) => c.kind === "npc");
   // Seit 11.11.2026 IN der Knopfzeile statt als eigene Zeile darüber: die kam
   // und ging mit jedem Kampf und schob die Reihenfolge jedes Mal 50 px.
+  // Schon ausgeteilt (nur Spieler am Tisch, noch keine Gegner): rechts stehen
+  // dann ↶, 🩹, ⏳ und 🏁 mit in der Zeile. Mit Schnellstart dazu lagen die
+  // Knöpfe am 1366er-Laptop übereinander und „Kampf beenden" ragte aus dem
+  // Panel (Nachtlauf 3, 11.12.2026). Vorbereitete Kämpfe gibt es dann über
+  // die Bibliothek → Kämpfe; nach „Kampf beenden" ist der Schnellstart zurück.
+  const eng = s.round > 0;
   const verwalten = `<button class="ghost small${kaempfe.length ? " symbol" : ""}" data-act="kaempfe-zeigen" title="Kämpfe verwalten: vorab zusammenstellen, bearbeiten, kopieren (Bibliothek → Kämpfe)">⚔${kaempfe.length ? "" : " Kampf vorbereiten"}</button>`;
-  const schnellstart = !keinKampf ? ""
+  const schnellstart = !keinKampf || eng ? ""
     : kaempfe.length
       ? `<span class="schnellkampf" title="Vorbereiteter Kampf">
         <select id="schnellkampf">${kaempfe.map((k) => `<option value="${k.id}">${esc(k.name)}</option>`).join("")}</select>

@@ -74,6 +74,26 @@ sich über **Export/Import** in der App umziehen.
   `tests/test_sicherung.py`, `tests/browser/test_sicherungen_inhalt.py`
   (inkl. Kontrast in allen 7 Skins).
 
+## Nachtlauf 3 (11.12.2026): Kampf-Knöpfe am 1366er-Laptop + Wunden-Rundgang
+
+Ohne Versionssprung (kommt mit 2.0.66 aus PR #139).
+
+- **Bug:** Nur Spieler ausgeteilt (noch keine Gegner) und ein vorbereiteter
+  Kampf gespeichert → am 1366er-Laptop lag der Schnellstart („Enterkommando
+  ▶ Starten ⚔") unter „↶ Zurück", „🏁 Kampf beenden" ragte aus dem Panel
+  (feste, nicht umbrechende Knopfzeile). Jetzt steht der Schnellstart nur vor
+  dem Austeilen und nach „Kampf beenden" (sl.js, `eng`); im laufenden Kampf
+  über Bibliothek → Kämpfe. Test `test_kampfknoepfe_nur_spieler_am_laptop`.
+
+- `tests/browser/test_rundgang_1112c.py`: Wegstecken-Frage offen, Handy
+  offline, SL heilt → nach Neuladen keine Frage mehr; Wegstecken → K.O.;
+  Kampf beenden, Heilen-Runde (K.O.-Probe, Verletzung, Heilen, Rast) während
+  ein Handy offline ist, Schiff-Treffer + Himmelskarte-Reise mittendrin;
+  danach alle Handy- und SL-Knöpfe durchgekrochen.
+- `tests/test_heilen_zufall.py`: 40 × 120 zufällige Schritte (Treffer,
+  Wegstecken, Erholen, Heilen-Runde, Pausieren, Entfernen, ↶). Wache gegen
+  Würfe, Wunden außerhalb 0…Max und Stände, die nicht ans Handy gehen.
+
 ## 2.0.65 (10.12.2026): Nachtlauf 2 – Abwarten + Pausieren, Zufalls-Abläufe
 
 Neu: `tests/test_zufallsablaeufe.py` spielt lange Zufallsfolgen GÜLTIGER
