@@ -38,7 +38,10 @@ def test_sicherung_mitten_im_abend(tisch, server, tmp_path):
     # Zurückholen über das Menü.
     _menue(sl, "[data-act=sicherungen-zeigen]")
     sl.page.locator("[data-act=sicherung-zurueck]").first.click()
-    sl.dialog_knopf("Zurückholen")
+    # Die Liste hat selbst „↺ Zurückholen"-Knöpfe und blendet erst aus - den
+    # Knopf in der Rückfrage nehmen, nicht wieder einen aus der Liste.
+    frage = sl.page.locator(".app-dialog-hg").filter(has_text="Diese Sicherung zurückholen?")
+    frage.locator("button", has_text="Zurückholen").last.click()
     sl.warte_bis("() => !App.state.roster.some(r => r.name === 'Später')", frist=8000)
     assert not any(b["name"] == "Hai" for b in sl.state()["bestiary"])
     hs[0].warte_bis("() => !(App.state.meineNotizen || []).some(n => n.text === 'Neu nach Sicherung')")
