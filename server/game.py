@@ -2366,6 +2366,10 @@ class Game:
         for cond in CONDITIONS:
             if cond in a:
                 self._zustand_setzen(c, cond, bool(a[cond]))
+        if st.get("out"):
+            # Ausgeschaltet = Abwarten vorbei (SWADE). Sonst stand am Handy
+            # weiter „Jetzt eingreifen!" und die Figur kam am Boden noch dran.
+            c["held"] = False
 
     def _zustand_setzen(self, c: dict, cond: str, an: bool) -> None:
         """Zusatz-Zustand setzen. Abgelenkt/Verwundbar bekommen ein Ablauf-Ziel
@@ -3742,7 +3746,11 @@ class Game:
     def _do_intervene(self, a: dict) -> None:
         """Ein abwartender Joker-Halter greift ein: wird sofort aktiver Akteur."""
         c = self._combatant(a.get("id"))
-        if c and c.get("held") and c.get("card") and not c.get("benched"):
+        # Nur wer noch mitkämpft: ein K.O. oder pausierter Abwartender bekam
+        # vorher per „Jetzt eingreifen!" (Knopf blieb am Handy) einen Zug -
+        # ohne Karte bzw. am Boden (Nachtlauf 2, 11.12.2026).
+        if (c and c.get("held") and c.get("card") and not c.get("benched")
+                and not (c.get("status") or {}).get("out") and self.round > 0):
             c["held"] = False
             c["done"] = False
             self.active_id = c["id"]

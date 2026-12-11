@@ -68,6 +68,20 @@ Müll-Eingaben-Fuzz. 60.000 Schritte lokal, im Test 12 × 250.
   13 Figuren in der Zug-Leiste – sauber
   (`tests/browser/test_rundgang_1012b.py`).
 
+## Nachtlauf 2 (11.12.2026): Abwarten endet bei K.O. und Pausieren
+
+Ohne Versionssprung (kommt mit dem nächsten Release, PR #137 zählt hoch).
+
+- **Bug:** Wer beim Abwarten ausgeschaltet oder pausiert wurde, behielt
+  „wartet ab". Am Handy stand weiter „Jetzt eingreifen! ⚡", und der Tipp gab
+  der Figur einen Zug – am Boden bzw. pausiert ganz ohne Karte. Jetzt:
+  Ausgeschaltet oder pausiert beendet das Abwarten (`_do_set_status`,
+  `_do_bench`), und `intervene` verlangt Karte, Runde > 0, nicht K.O./pausiert
+  (fängt auch alte Stände aus Sicherungen ab).
+- Tests: `tests/test_zustaende_ablauf.py` (Server),
+  `tests/browser/test_rundgang_1112b.py` (3 Handys warten ab → K.O., pausiert,
+  offline + neu laden + betäubt eingreifen → Betäubt-Probe am Handy).
+
 ## Nachtlauf 3 (10.12.2026): Handys im Zufalls-Ablauf, Aufnahme beim Neustart
 
 Ohne Versionssprung (kommt mit dem nächsten Release). Kein Bug gefunden.
