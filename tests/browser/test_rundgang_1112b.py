@@ -23,10 +23,25 @@ def _abwarten_am_handy(tisch, sl, h, cid):
     tisch.gm({"type": "release"})
     if not h.js("(i) => App.state.combatants.find(c => c.id === i).revealed", cid):
         tisch.gm({"type": "reveal", "id": cid})
-    k = h.locator("[data-act=hold]")
-    k.first.wait_for(timeout=10000); h.page.wait_for_timeout(500)
-    k.first.click()
-    sl.warte_bis("(i) => App.state.combatants.find(c => c.id === i).held", cid)
+    _tippen_bis(h, "[data-act=hold]", sl, "(i) => App.state.combatants.find(c => c.id === i).held", cid)
+
+
+def _tippen_bis(h, sel, sl, bedingung, arg):
+    """Tippen, bis der SL es sieht. Die Daumen-Leiste schluckt Tipps bis
+    700 ms nach jedem Wechsel (gegen Fehltipps); Aufdecken, Freigeben, neu
+    Laden bauen sie kurz nacheinander neu - mit festen 500 ms traf der Tipp
+    auf dem Windows-Runner noch die Sperre (CI 11.12.2026). Wie ein Mensch:
+    nochmal tippen, bis es zählt."""
+    k = h.locator(sel)
+    for _ in range(4):
+        k.first.wait_for(timeout=15000); h.page.wait_for_timeout(750)
+        k.first.click()
+        try:
+            sl.warte_bis(bedingung, arg, frist=2500)
+            return
+        except Exception:  # noqa: BLE001 - Tipp fiel in die Sperre
+            pass
+    sl.warte_bis(bedingung, arg)
 
 
 def test_abwarten_ko_pausiert_offline_betaeubt(tisch, server):
@@ -50,13 +65,11 @@ def test_abwarten_ko_pausiert_offline_betaeubt(tisch, server):
     hs[2].ctx.set_offline(False)
     hs[2].reload(); hs[2].warte_bis("() => App.joined && App.myPlayerId && App.state", frist=15000)
     _weg(hs[2])
-    k = hs[2].locator("[data-act=intervene]")
-    k.first.wait_for(timeout=15000); hs[2].page.wait_for_timeout(500); k.first.click()
-    sl.warte_bis("(i) => App.state.activeId === i && App.state.phase === 'running'", ids[2])
-    p = hs[2].locator(".daumen-leiste [data-act=betaeubt-probe][data-geschafft='1']")
-    p.wait_for(timeout=10000); hs[2].page.wait_for_timeout(750); p.click()
-    sl.warte_bis("(i) => { const c = App.state.combatants.find(c => c.id === i);"
-                 " return !c.status.stunned && c.status.vulnerable; }", ids[2])
+    _tippen_bis(hs[2], "[data-act=intervene]", sl,
+                "(i) => App.state.activeId === i && App.state.phase === 'running'", ids[2])
+    _tippen_bis(hs[2], ".daumen-leiste [data-act=betaeubt-probe][data-geschafft='1']", sl,
+                "(i) => { const c = App.state.combatants.find(c => c.id === i);"
+                " return !c.status.stunned && c.status.vulnerable; }", ids[2])
     # Neue Runde: K.O./Pausierte kriegen nichts, Handys ohne Fehler.
     g({"type": "new_round"})
     st = sl.state()
