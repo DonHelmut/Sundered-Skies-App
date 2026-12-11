@@ -49,9 +49,7 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
-## Nachtlauf 1 (11.12.2026): ↶ nach dem Zurückholen einer Sicherung
-
-Ohne Versionssprung (kommt mit dem nächsten Release, #137 = 2.0.65 zählt hoch).
+## 2.0.66 (11.12.2026): Nachtlauf 1 – Sicherungen zeigen, was drin ist; ↶ nach dem Zurückholen
 
 - **Bug:** Sicherung zurückgeholt (🛟 oder ⤵ Import), danach ↶ für den letzten
   Kampfschritt → Charakterliste, Gegner-/Verbündeten-Vorlagen, Begegnungen
@@ -75,6 +73,25 @@ Ohne Versionssprung (kommt mit dem nächsten Release, #137 = 2.0.65 zählt hoch)
   Schriftfarbe (heller und dunkler Dialog). Tests:
   `tests/test_sicherung.py`, `tests/browser/test_sicherungen_inhalt.py`
   (inkl. Kontrast in allen 7 Skins).
+
+## 2.0.65 (10.12.2026): Nachtlauf 2 – Abwarten + Pausieren, Zufalls-Abläufe
+
+Neu: `tests/test_zufallsablaeufe.py` spielt lange Zufallsfolgen GÜLTIGER
+SL-Aktionen (echte IDs: Austeilen, Freigeben, Abwarten, Eingreifen,
+Pausieren, Treffer, Heilen, Gruppen, Anfragen, Rückgängig …) und prüft nach
+jedem Schritt Grundregeln: keine Karte doppelt, Aktiver existiert und hat
+eine Karte (außer der SL tippt ihn von Hand an), Abwartende haben eine
+Karte, Anfragen gehören zu Figuren, Stand ist JSON. Ergänzt den
+Müll-Eingaben-Fuzz. 60.000 Schritte lokal, im Test 12 × 250.
+- Fund: `_do_bench` nahm die Karte weg, ließ aber `held` stehen. Nach
+  „Alle zurückholen" wartete die Figur ohne Karte, das Handy bot
+  „Jetzt eingreifen!", und sie bekam einen Zug ohne Karte. Jetzt endet das
+  Abwarten beim Pausieren; `_do_intervene` verlangt zusätzlich eine Karte
+  (alte Sicherungen). Test: `tests/test_abwarten_pausiert.py`.
+- Rundgang 7 Handys (5 Spieler + 2 Gäste) am 1366er-Laptop: Abwarten/
+  Eingreifen vom Handy über den Rundenwechsel, Gast verlässt im eigenen Zug,
+  13 Figuren in der Zug-Leiste – sauber
+  (`tests/browser/test_rundgang_1012b.py`).
 
 ## Nachtlauf 2 (11.12.2026): Abwarten endet bei K.O. und Pausieren
 

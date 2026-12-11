@@ -2332,10 +2332,14 @@ class Game:
         on = bool(a.get("on", True))
         c["benched"] = on
         if on:
-            c["held"] = False       # ohne Karte kein Eingreifen (sonst Zug ohne Karte)
             self._karte_ablegen(c)
             c["card"] = None
             c["draw"] = None
+            # Mit der Karte ist auch das Abwarten weg. Sonst stand nach
+            # „zurückholen" eine Figur ohne Karte im Abwarten, das Handy bot
+            # „Jetzt eingreifen!" an und sie bekam mitten in der Runde einen
+            # Zug ohne Karte (Nachtlauf 10.12.2026, Zufalls-Abläufe).
+            c["held"] = False
             # War die pausierte Figur gerade dran, zum nächsten weiterrücken.
             if self.active_id == c["id"]:
                 self._advance_active()

@@ -1,4 +1,4 @@
-# 2.0.64 – Auftrag-Stand und Fater-Steine bleiben richtig
+# 2.0.66 – Sicherungen zeigen, was drin ist
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
@@ -6,9 +6,8 @@
   für die Spieler. Bei jedem Release-PR neu schreiben.
 -->
 
-- 📋 Aufträge: Bearbeitet jemand einen Auftrag, während ein anderer
-  „Angenommen" tippt, bleibt „Angenommen" jetzt stehen. Vorher löschte das
-  Speichern den Stand wieder.
-- 💎 Fater: Tippen zwei denselben Stein in der Gruppenkasse fast gleichzeitig
-  an, bekommt ihn nur einer. Vorher bekam der zweite still einen anderen
-  Stein.
+- 🛟 Automatische Sicherungen: Jede Zeile zeigt jetzt, was beim Zurückholen
+  gegenüber jetzt fehlen würde (z. B. „− 3 Notizen", „− Razgar") oder
+  dazukäme, sonst „= wie jetzt". Dazu „vor 2 Std." und 🌙 „Abend beendet".
+- ↶ Zurück nach dem Zurückholen einer Sicherung holt nicht mehr die alten
+  Charaktere und Vorlagen zurück – es nimmt nur den letzten Kampfschritt zurück.
