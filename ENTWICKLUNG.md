@@ -51,7 +51,7 @@ sich über **Export/Import** in der App umziehen.
 
 ## Nachtlauf 3 (11.12.2026): Kampf-Knöpfe am 1366er-Laptop + Wunden-Rundgang
 
-Ohne Versionssprung (kommt mit dem nächsten Release, PR #137 zählt hoch).
+Ohne Versionssprung (kommt mit 2.0.66 aus PR #139).
 
 - **Bug:** Nur Spieler ausgeteilt (noch keine Gegner) und ein vorbereiteter
   Kampf gespeichert → am 1366er-Laptop lag der Schnellstart („Enterkommando
@@ -68,6 +68,25 @@ Ohne Versionssprung (kommt mit dem nächsten Release, PR #137 zählt hoch).
 - `tests/test_heilen_zufall.py`: 40 × 120 zufällige Schritte (Treffer,
   Wegstecken, Erholen, Heilen-Runde, Pausieren, Entfernen, ↶). Wache gegen
   Würfe, Wunden außerhalb 0…Max und Stände, die nicht ans Handy gehen.
+
+## 2.0.65 (10.12.2026): Nachtlauf 2 – Abwarten + Pausieren, Zufalls-Abläufe
+
+Neu: `tests/test_zufallsablaeufe.py` spielt lange Zufallsfolgen GÜLTIGER
+SL-Aktionen (echte IDs: Austeilen, Freigeben, Abwarten, Eingreifen,
+Pausieren, Treffer, Heilen, Gruppen, Anfragen, Rückgängig …) und prüft nach
+jedem Schritt Grundregeln: keine Karte doppelt, Aktiver existiert und hat
+eine Karte (außer der SL tippt ihn von Hand an), Abwartende haben eine
+Karte, Anfragen gehören zu Figuren, Stand ist JSON. Ergänzt den
+Müll-Eingaben-Fuzz. 60.000 Schritte lokal, im Test 12 × 250.
+- Fund: `_do_bench` nahm die Karte weg, ließ aber `held` stehen. Nach
+  „Alle zurückholen" wartete die Figur ohne Karte, das Handy bot
+  „Jetzt eingreifen!", und sie bekam einen Zug ohne Karte. Jetzt endet das
+  Abwarten beim Pausieren; `_do_intervene` verlangt zusätzlich eine Karte
+  (alte Sicherungen). Test: `tests/test_abwarten_pausiert.py`.
+- Rundgang 7 Handys (5 Spieler + 2 Gäste) am 1366er-Laptop: Abwarten/
+  Eingreifen vom Handy über den Rundenwechsel, Gast verlässt im eigenen Zug,
+  13 Figuren in der Zug-Leiste – sauber
+  (`tests/browser/test_rundgang_1012b.py`).
 
 ## Nachtlauf 2 (11.12.2026): Abwarten endet bei K.O. und Pausieren
 
