@@ -49,6 +49,24 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## Nachtlauf 3 (12.12.2026): Horde mit Gruppenkarte, Austeilen bei allen pausiert
+
+Ohne Versionssprung (kommt mit 2.0.67 aus PR #143).
+
+- **Bug:** Gruppenkarte an (gleiche Statisten teilen EINE Karte), „Ork 1"
+  trägt sie. Ork 1 pausiert, entfernt oder neu gezogen → seine Karte kam auf
+  den Ablagestapel, Ork 2–4 hielten sie weiter. Beim nächsten Mischen konnte
+  sie ein Zweiter ziehen (z. B. zwei Joker im Spiel). Fix: `_karte_ablegen`
+  gibt die Karte an die erste Kopie weiter; `redraw` nutzt es mit.
+- **Bug:** alle pausiert, „Austeilen" → `activeId` fiel stumpf auf die
+  erste Figur (pausiert, ohne Karte); nach „Alle zurück" + Freigeben war sie
+  ohne Karte am Zug. Jetzt steht nur jemand MIT Karte im Gate, sonst keiner.
+- `tests/test_gruppen_zufall.py`: Zufalls-Abläufe Gruppen/Gruppenkarte/
+  Zonen (30 Seeds, `FZ_SEEDS=150` für mehr) – `test_zufallsablaeufe` schickte
+  `group_delete`/`group_move` mit falschem Schlüssel, Gruppen wurden dort nie
+  aufgelöst/bewegt. Neue Regel: keine Karte zugleich im Stapel und vor einer
+  Figur. `tests/browser/test_rundgang_1212c.py`: Horde mit 2 Handys.
+
 ## 2.0.66 (11.12.2026): Nachtlauf 1 – Sicherungen zeigen, was drin ist; ↶ nach dem Zurückholen
 
 - **Bug:** Sicherung zurückgeholt (🛟 oder ⤵ Import), danach ↶ für den letzten
