@@ -2858,9 +2858,13 @@ class Game:
                     return
                 self.sl_bennies -= 1
             else:
-                if c.get("bennies", 0) <= 0:
+                if int(c.get("bennies", 0) or 0) <= 0:
                     return
-                c["bennies"] -= 1
+                # Über benny_adjust, damit die Hausregel „ausgegebene Bennies
+                # gehen an den SL" auch beim Erholen greift - vorher zählte sie
+                # nur Münze und Wegstecken, der häufigste Benny des Abends
+                # (Erholen) verschwand still (Nachtlauf 13.12.2026).
+                self._do_benny_adjust({"id": c["id"], "delta": -1})
         st["shaken"] = False
 
     def _do_remove_combatant(self, a: dict) -> None:
@@ -4015,7 +4019,10 @@ class Game:
                     except (TypeError, ValueError):
                         delta = 0
                     d = {"wounds": max(0, min(lim + 1, cur + delta))}
-                self._do_set_status({"id": cid, **d})
+                # Kennung zuletzt: ein selbst gebautes ``detail`` mit „id“
+                # traf sonst beim Annehmen eine FREMDE Figur (Spieler fragt
+                # „Erholen“ an, der SL nimmt an, ein Gegner fällt um).
+                self._do_set_status({**d, "id": cid})
         self.requests = [r for r in self.requests if r["id"] != a.get("id")]
 
     def _do_toggle_sound(self, a: dict) -> None:
