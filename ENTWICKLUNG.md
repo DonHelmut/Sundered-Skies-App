@@ -49,6 +49,24 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## Nachtlauf 2 (12.12.2026): Angriffe auf verschwundene Ziele
+
+Ohne Versionssprung (kommt mit 2.0.67 aus PR #143).
+
+- **Bug:** Spieler meldet ⚔ Angriff, der SL entfernt das Ziel (✕,
+  „Ausgeschaltete weg") bevor er entscheidet → Anfrage blieb liegen, Handy
+  zeigte „Angriff auf ? gemeldet – der Spielleiter entscheidet" und kein
+  ⚔ Angreifen mehr, bis der SL sie von Hand wegtippte. Fix:
+  `Game._anfragen_pruefen` nach jeder Aktion verwirft Anfragen, deren Figur
+  oder Angriffsziel nicht mehr im Kampf ist.
+- **Bug:** Zwei Spieler greifen denselben Gegner an, der erste schaltet ihn
+  aus, der SL drückt beim zweiten „Treffer" → Meldung „⚔ Daneben". Jetzt
+  „⚔ Treffer – X liegt schon am Boden".
+- Tests: `tests/test_angriff_ziel_weg.py`, Rundgang
+  `tests/browser/test_rundgang_1212b.py` (2 Handys über die echten Knöpfe,
+  Ziel entfernt/Ausgeschaltete weg/Kampf abräumen, Gruppe auflösen während
+  sie dran ist). Kein JS-/Serverfehler.
+
 ## 2.0.66 (11.12.2026): Nachtlauf 1 – Sicherungen zeigen, was drin ist; ↶ nach dem Zurückholen
 
 - **Bug:** Sicherung zurückgeholt (🛟 oder ⤵ Import), danach ↶ für den letzten
