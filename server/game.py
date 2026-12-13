@@ -1651,6 +1651,7 @@ class Game:
             if c.get("characterId") == entry["id"]:
                 c["name"] = entry["name"]
                 c["isWildCard"] = entry["isWildCard"]
+                self._wunden_einpassen(c)
                 c["talents"] = entry["talents"]
                 c["gluck"] = entry["gluck"]
                 c["grosses_gluck"] = entry["grosses_gluck"]
@@ -2171,6 +2172,7 @@ class Game:
             c["name"] = (a["name"] or c["name"]).strip() or c["name"]
         if "isWildCard" in a:
             c["isWildCard"] = bool(a["isWildCard"])
+            self._wunden_einpassen(c)
         for feld in ("parade", "robustheit", "panzer"):
             if feld in a:
                 c[feld] = _kampfwert(a[feld])
@@ -2408,6 +2410,23 @@ class Game:
             # Ausgeschaltet = Abwarten vorbei (SWADE). Sonst stand am Handy
             # weiter „Jetzt eingreifen!" und die Figur kam am Boden noch dran.
             c["held"] = False
+
+    def _wunden_einpassen(self, c: dict) -> None:
+        """Wunden an die Obergrenze anpassen, nachdem sie sich geändert hat
+        (Wild Card -> Statist, Statisten-K.O. strenger gestellt). Sonst stand
+        ein umgestellter Boss mit 3 Wunden als Statist da, der bei der 3.
+        längst raus wäre - nicht K.O., und der nächste Treffer rechnete von
+        einem Stand aus, den es nicht geben kann (Nachtlauf 3, 13.12.2026).
+        Gleiche Regel wie set_status: drüber = raus (bei Auto-K.O.)."""
+        st = c.get("status")
+        if not isinstance(st, dict):
+            return
+        max_w = max_wounds(c, self.statisten_ko)
+        if (st.get("wounds") or 0) > max_w:
+            st["wounds"] = max_w
+            if self.auto_incap:
+                st["out"] = True
+                c["held"] = False
 
     def _zustand_setzen(self, c: dict, cond: str, an: bool) -> None:
         """Zusatz-Zustand setzen. Abgelenkt/Verwundbar bekommen ein Ablauf-Ziel
@@ -2886,9 +2905,13 @@ class Game:
                     return
                 self.sl_bennies -= 1
             else:
-                if c.get("bennies", 0) <= 0:
+                if int(c.get("bennies", 0) or 0) <= 0:
                     return
-                c["bennies"] -= 1
+                # Über benny_adjust, damit die Hausregel „ausgegebene Bennies
+                # gehen an den SL" auch beim Erholen greift - vorher zählte sie
+                # nur Münze und Wegstecken, der häufigste Benny des Abends
+                # (Erholen) verschwand still (Nachtlauf 13.12.2026).
+                self._do_benny_adjust({"id": c["id"], "delta": -1})
         st["shaken"] = False
 
     def _do_remove_combatant(self, a: dict) -> None:
@@ -3486,6 +3509,10 @@ class Game:
         self._deal(new_round=False)
 
     def _do_new_round(self, a: dict) -> None:
+        # Neue Kampfrunde = die Heilen-Runde ist vorbei. Sonst blieb ihr Panel
+        # an Stelle des Kampfs stehen, und der SL sah den neuen Kampf nicht
+        # (Nachtlauf 13.12.2026).
+        self.heilrunde = None
         self._deal(new_round=True)
 
     def _do_redraw(self, a: dict) -> None:
@@ -4051,7 +4078,10 @@ class Game:
                     except (TypeError, ValueError):
                         delta = 0
                     d = {"wounds": max(0, min(lim + 1, cur + delta))}
-                self._do_set_status({"id": cid, **d})
+                # Kennung zuletzt: ein selbst gebautes ``detail`` mit „id“
+                # traf sonst beim Annehmen eine FREMDE Figur (Spieler fragt
+                # „Erholen“ an, der SL nimmt an, ein Gegner fällt um).
+                self._do_set_status({**d, "id": cid})
         self.requests = [r for r in self.requests if r["id"] != a.get("id")]
 
     def _do_toggle_sound(self, a: dict) -> None:
@@ -4137,6 +4167,8 @@ class Game:
             self.statisten_ko = max(1, min(3, int(a.get("value", 3))))
         except (TypeError, ValueError):
             return
+        for c in self.combatants:
+            self._wunden_einpassen(c)
         self.save_settings()
 
     def _do_set_auto_incap(self, a: dict) -> None:

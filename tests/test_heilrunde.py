@@ -174,3 +174,12 @@ def test_verletzung_bleibt_wenn_sl_charakter_bearbeitet(fresh_game):
     g.combatants = []
     g.apply({"type": "add_from_roster", "id": char_id})
     assert g.combatants[0]["verletzungen"] == v
+
+def test_neue_kampfrunde_beendet_heilrunde(fresh_game):
+    """Nachtlauf 13.12.2026: Leertaste teilte in der Heilen-Runde aus, deren
+    Panel aber blieb an Stelle des Kampfs. Austeilen beendet sie jetzt."""
+    g = fresh_game
+    _runde(g)
+    assert g.heilrunde
+    g.apply({"type": "new_round", "runde": g.round})
+    assert g.heilrunde is None and g.round == 1
