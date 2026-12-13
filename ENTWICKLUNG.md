@@ -49,6 +49,25 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.68 (13.12.2026): Joker-Lohn
+
+Kalles Wahl aus der Morgenrunde 13.12. (Nachtlauf-Vorschlag „🃏 Joker-Lohn“,
+Setting-Regel „Joker's Wild“).
+
+- Server (`game.py`): Beim Ziehen eines Jokers (Austeilen, „neu ziehen“) merkt
+  sich die Figur `jokerLohnOffen`. `_joker_lohn_pruefen` (nach jeder Aktion,
+  nach `reveal` und beim Offline-Aufdecken) zahlt, sobald die Karte offen
+  liegt: +1 Benny je Spieler-Wild-Card (nicht pausiert), SL-Pool +1 je
+  Wild-Card-Gegner. Erst beim Aufdecken, sonst verriete die Münze den Joker
+  eines Spielers. Der Merker sorgt dafür, dass ein Joker genau einmal zahlt
+  (auch beim Abwarten über die Runde). `jokerLohn` {nr, von, spieler, sl} im
+  Stand. Schalter `jokerlohn` in FUNKTIONEN (🎛), braucht `bennies`.
+- Handy (`jokerlohn.js`, CSS `jl-`): nr steigt → nach 3 s (erst JOKER-Moment
+  der Karte) Münze aus der Mitte in die Münzen oben, Plakette „JOKER · +1
+  Benny für alle“. Der normale Benny-Flug (`bennyFlug`) schweigt so lange
+  (`App._jlHalt`). Beim ersten Laden nur merken, kein alter Lohn.
+- Tests: `tests/test_joker_lohn.py`, `tests/browser/test_joker_lohn.py`.
+
 ## 2.0.67 (12.12.2026): Nachtlauf 1 – Verletzungen bleiben beim Bearbeiten des Charakters
 
 - **Bug:** SL bearbeitet einen Charakter in der Bibliothek (Name, Wild Card,
