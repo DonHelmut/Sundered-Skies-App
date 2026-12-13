@@ -1567,12 +1567,27 @@ class Game:
                 # Zustand vor der Änderung sichern (für Rückgängig).
                 self._push_history()
             handler(action)
+            self._anfragen_pruefen()
             self._wegstecken_pruefen()
             self._probe_pruefen()
             self._offline_aufdecken()
             if self._verletzungen_pruefen() or self._bennies_merken() or t == "benny_refresh":
                 self.save_roster()
             self.save_session()
+
+    def _anfragen_pruefen(self) -> None:
+        """Anfragen, deren Figur oder Angriffsziel nicht mehr im Kampf ist,
+        verwerfen. Sonst blieb ein Angriff auf einen entfernten Gegner (✕,
+        „Ausgeschaltete weg", Kampf abräumen) beim SL liegen, und das Handy
+        zeigte „Angriff auf ? gemeldet" ohne ⚔ Angreifen, bis der SL ihn von
+        Hand wegtippte (Nachtlauf 2, 12.12.2026)."""
+        da = {c["id"] for c in self.combatants}
+        bleiben = [r for r in self.requests
+                   if r.get("combatantId") in da
+                   and (r.get("kind") != "attack"
+                        or (r.get("detail") or {}).get("targetId") in (None, *da))]
+        if len(bleiben) != len(self.requests):
+            self.requests = bleiben
 
     def _veraltet(self, a: dict) -> bool:
         """Zug-Aktionen, die zu einem Stand gehören, der schon vorbei ist.
@@ -3853,6 +3868,11 @@ class Game:
             else:
                 text = f"⚔ Treffer auf {name}"
                 andere = f"⚔ {wer} trifft {name}"
+        elif ergebnis == "treffer" and ziel:
+            # Ziel lag schon am Boden (zwei Angriffe auf denselben Gegner, der
+            # erste schaltete ihn aus). Vorher kam hier „Daneben" - obwohl der
+            # SL „Treffer" gedrückt hatte (Nachtlauf 2, 12.12.2026).
+            text = f"⚔ Treffer – {name} liegt schon am Boden"
         elif ergebnis == "kein_schaden":
             text = f"🛡 Getroffen – aber {name} steckt es weg"
         else:
