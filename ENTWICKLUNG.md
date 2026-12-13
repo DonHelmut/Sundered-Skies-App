@@ -49,6 +49,20 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## Nachtlauf 3 (13.12.2026): Wunden passen zur Obergrenze, Bibliothek mitten im Abend
+
+Ohne Versionssprung (kommt mit 2.0.67 aus PR #143).
+
+- **Bug:** Wild Card mit 3 Wunden auf Statist umgestellt (⋯ Bearbeiten oder
+  Charakterliste) → blieb mit 3 Wunden stehen, nicht K.O. – Statisten sind bei
+  der 3. Wunde längst raus. Ebenso, wenn der SL „Statisten raus bei" strenger
+  stellt. Fix `Game._wunden_einpassen` (gleiche Regel wie `set_status`: drüber
+  = raus bei Auto-K.O., sonst nur begrenzt). Tests `tests/test_bibliothek_1312.py`.
+- `tests/browser/test_rundgang_1312c.py`: 3 Handys; SL benennt Charakter um
+  (Handy zeigt neuen Namen), löscht den Charakter eines verbundenen Handys
+  (Neuladen bleibt drin), setzt Begegnung „ersetzen" bei offenem Angriff ein,
+  Verstärkung + Begegnung mitten in der Runde. Kein JS-/Serverfehler.
+
 ## 2.0.66 (11.12.2026): Nachtlauf 1 – Sicherungen zeigen, was drin ist; ↶ nach dem Zurückholen
 
 - **Bug:** Sicherung zurückgeholt (🛟 oder ⤵ Import), danach ↶ für den letzten
