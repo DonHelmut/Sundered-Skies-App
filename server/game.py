@@ -1232,7 +1232,16 @@ class Game:
         waere sie doppelt im Deck (fiel auf, als ausgeschaltete Gegner beim
         Austeilen automatisch verschwanden)."""
         if c.get("card") and not c.get("karteGeteilt"):
-            self.discard.append(c["card"])
+            # Teilen sich andere die Karte noch (Gruppenkarte), übernimmt die
+            # erste Kopie sie. Sonst lag die Karte im Stapel UND vor „Ork 2"
+            # - beim nächsten Mischen konnte sie ein Zweiter ziehen (Nachtlauf
+            # 12.12.2026: „Wolf 1" pausiert, Wolf 2 hielt den Joker weiter).
+            kopie = next((x for x in self.combatants if x is not c and x.get("karteGeteilt")
+                          and x.get("card") and x["card"].get("id") == c["card"].get("id")), None)
+            if kopie is not None:
+                kopie["karteGeteilt"] = False
+            else:
+                self.discard.append(c["card"])
         c["karteGeteilt"] = False
 
     def _collect_cards(self, ausser: Optional[set] = None) -> None:
@@ -1567,12 +1576,27 @@ class Game:
                 # Zustand vor der Änderung sichern (für Rückgängig).
                 self._push_history()
             handler(action)
+            self._anfragen_pruefen()
             self._wegstecken_pruefen()
             self._probe_pruefen()
             self._offline_aufdecken()
             if self._verletzungen_pruefen() or self._bennies_merken() or t == "benny_refresh":
                 self.save_roster()
             self.save_session()
+
+    def _anfragen_pruefen(self) -> None:
+        """Anfragen, deren Figur oder Angriffsziel nicht mehr im Kampf ist,
+        verwerfen. Sonst blieb ein Angriff auf einen entfernten Gegner (✕,
+        „Ausgeschaltete weg", Kampf abräumen) beim SL liegen, und das Handy
+        zeigte „Angriff auf ? gemeldet" ohne ⚔ Angreifen, bis der SL ihn von
+        Hand wegtippte (Nachtlauf 2, 12.12.2026)."""
+        da = {c["id"] for c in self.combatants}
+        bleiben = [r for r in self.requests
+                   if r.get("combatantId") in da
+                   and (r.get("kind") != "attack"
+                        or (r.get("detail") or {}).get("targetId") in (None, *da))]
+        if len(bleiben) != len(self.requests):
+            self.requests = bleiben
 
     def _veraltet(self, a: dict) -> bool:
         """Zug-Aktionen, die zu einem Stand gehören, der schon vorbei ist.
@@ -3040,7 +3064,12 @@ class Game:
         self._resort()
         # Zug-Ablauf zurücksetzen: erster Akteur, aber im Freigabe-Gate.
         # Wer weiter abwartet, ist nicht von selbst dran (er greift ein).
-        self.active_id = self._naechster_ab(0) or (self.combatants[0]["id"] if self.combatants else None)
+        # Kann keiner dran sein (alle abwartend/K.O.), steht die Erste MIT
+        # Karte im Gate. Nicht stumpf combatants[0]: waren alle pausiert, stand
+        # ein Pausierter ohne Karte da - nach „Alle zurück" + Freigeben hatte
+        # er einen Zug ohne Karte (Nachtlauf 3, 12.12.2026, Gruppen-Zufall).
+        self.active_id = self._naechster_ab(0) or next(
+            (c["id"] for c in self.combatants if c.get("card") and not c.get("benched")), None)
         self.phase = "gate"
         self.timer_ends_at = None
 
@@ -3463,9 +3492,7 @@ class Game:
         c = self._combatant(a.get("id"))
         if not c:
             return
-        if c.get("card") and not c.get("karteGeteilt"):
-            self.discard.append(c["card"])
-        c["karteGeteilt"] = False       # eigene Karte -> gehört nicht mehr zur Gruppe
+        self._karte_ablegen(c)          # eigene Karte -> gehört nicht mehr zur Gruppe
         dm = engine.DeckManager(self.deck, self.discard)
         kept, seq = engine.deal_one_combatant(dm, c.get("talents", []))
         c["card"] = kept
@@ -3857,6 +3884,11 @@ class Game:
             else:
                 text = f"⚔ Treffer auf {name}"
                 andere = f"⚔ {wer} trifft {name}"
+        elif ergebnis == "treffer" and ziel:
+            # Ziel lag schon am Boden (zwei Angriffe auf denselben Gegner, der
+            # erste schaltete ihn aus). Vorher kam hier „Daneben" - obwohl der
+            # SL „Treffer" gedrückt hatte (Nachtlauf 2, 12.12.2026).
+            text = f"⚔ Treffer – {name} liegt schon am Boden"
         elif ergebnis == "kein_schaden":
             text = f"🛡 Getroffen – aber {name} steckt es weg"
         else:
