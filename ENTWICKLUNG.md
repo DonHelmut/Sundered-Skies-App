@@ -49,6 +49,21 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## Nachtlauf 1 (14.12.2026): Kampf beenden räumt Kampf-Zustände ab
+
+Ohne Versionssprung (kommt mit dem nächsten Release, z. B. 2.0.68 aus PR #149).
+
+- **Bug:** Verwundbar/Abgelenkt enden „am Ende des nächsten Zugs" – nach
+  🏁 Kampf beenden (auch 🌙 Abend beenden) kommt keiner mehr. Sie standen
+  samt Betäubt, Am Boden und Angeschlagen bis in den nächsten Kampf bzw. den
+  nächsten Abend; dort hielt die Uhr beim ersten Zug für eine Probe aus dem
+  alten Kampf an. Fix `Game._kampfzustaende_weg` in `end_combat`; Wunden,
+  K.O. und Verletzungen bleiben. Test `tests/test_zustaende_1412.py`.
+- `tests/browser/test_rundgang_1412.py`: 2 Handys; Verwundbar läuft mit dem
+  eigenen Zug ab (Am Boden nicht), Betäubt + Angeschlagen zugleich (Uhr
+  wartet auf beides), Betäubt „nicht geschafft" beendet den Zug,
+  Server-Neustart mit laufendem „bis Zugende", Kampf beenden + neuer Kampf.
+
 ## 2.0.67 (12.12.2026): Nachtlauf 1 – Verletzungen bleiben beim Bearbeiten des Charakters
 
 - **Bug:** SL bearbeitet einen Charakter in der Bibliothek (Name, Wild Card,
