@@ -49,6 +49,23 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## Nachtlauf 2 (13.12.2026): Leertaste in der Heilen-Runde
+
+Ohne Versionssprung (kommt mit 2.0.67 aus PR #143).
+
+- **Bug:** In der 🩹 Heilen-Runde steht ihr Panel an Stelle des Kampfs. Die
+  SL-Tastenkürzel liefen trotzdem: Leertaste/Enter ohne aktiven Zug teilte
+  still eine neue Kampfrunde aus (Handys bekamen Karten, einer war dran), der
+  SL sah weiter nur die Heilen-Karten. Jetzt ruhen die Kampf-Tasten in der
+  Heilen-Runde (ereignisse.js), und `new_round` beendet sie auf jedem Weg
+  (game.py). Tests `test_neue_kampfrunde_beendet_heilrunde`,
+  `test_heilrunde_leertaste_teilt_nicht_aus`.
+- `tests/browser/test_rundgang_1312b.py`: Himmelskarte mit drei Handys –
+  Orte umbenannt, in anderes Thema verschoben und gelöscht, während sie auf
+  der Route liegen (keine Geister-Orte), Handy offline beim Weiterreisen,
+  Schiff bis zum Wrack, Server-Neustart (Karte/Schiff verwerfen den
+  gespeicherten Kampf nicht). Ohne Befund.
+
 ## 2.0.66 (11.12.2026): Nachtlauf 1 – Sicherungen zeigen, was drin ist; ↶ nach dem Zurückholen
 
 - **Bug:** Sicherung zurückgeholt (🛟 oder ⤵ Import), danach ↶ für den letzten

@@ -152,3 +152,13 @@ def test_verletzung_selbst_eintragen_und_aendern(fresh_game):
     assert char["verletzungen"][0]["ort"] == "Linkes Ohr ab"
     g.apply({"type": "verletzung_text", "id": korgo["id"], "vid": v["id"], "text": "   "})
     assert _c(g, korgo)["verletzungen"][0]["ort"] == "Linkes Ohr ab"
+
+
+def test_neue_kampfrunde_beendet_heilrunde(fresh_game):
+    """Nachtlauf 13.12.2026: Leertaste teilte in der Heilen-Runde aus, deren
+    Panel aber blieb an Stelle des Kampfs. Austeilen beendet sie jetzt."""
+    g = fresh_game
+    _runde(g)
+    assert g.heilrunde
+    g.apply({"type": "new_round", "runde": g.round})
+    assert g.heilrunde is None and g.round == 1
