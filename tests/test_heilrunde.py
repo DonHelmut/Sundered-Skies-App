@@ -154,6 +154,27 @@ def test_verletzung_selbst_eintragen_und_aendern(fresh_game):
     assert _c(g, korgo)["verletzungen"][0]["ort"] == "Linkes Ohr ab"
 
 
+def test_verletzung_bleibt_wenn_sl_charakter_bearbeitet(fresh_game):
+    """Nachtlauf 12.12.2026: SL benennt den Charakter in der Liste um (oder
+    ändert Wild Card/Talente) - die dauerhafte Verletzung war danach am
+    Charakter weg und fehlte beim nächsten Beitritt."""
+    g = fresh_game
+    _, _, tessa, korgo, mira = _runde(g)
+    g.apply({"type": "heil_ko", "id": korgo["id"], "erg": "nein"})
+    g.apply({"type": "heil_verletzung", "id": korgo["id"]})
+    v = _c(g, korgo)["verletzungen"]
+    assert v
+    char_id = korgo["characterId"]
+    g.apply({"type": "roster_upsert", "id": char_id, "name": "Korgo der Alte",
+             "isWildCard": True, "talents": [], "gluck": False, "grosses_gluck": False})
+    char = next(r for r in g.roster if r["id"] == char_id)
+    assert char["name"] == "Korgo der Alte"
+    assert char["verletzungen"] == v
+    # Nächster Abend: frische Figur aus dem Charakter hat sie wieder.
+    g.combatants = []
+    g.apply({"type": "add_from_roster", "id": char_id})
+    assert g.combatants[0]["verletzungen"] == v
+
 def test_neue_kampfrunde_beendet_heilrunde(fresh_game):
     """Nachtlauf 13.12.2026: Leertaste teilte in der Heilen-Runde aus, deren
     Panel aber blieb an Stelle des Kampfs. Austeilen beendet sie jetzt."""

@@ -1,4 +1,4 @@
-# 2.0.66 – Sicherungen zeigen, was drin ist
+# 2.0.67 – Nachttests: Verletzungen, Angriffe, Gruppenkarte, Bennies, Heilen-Runde, Wunden
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
@@ -6,10 +6,15 @@
   für die Spieler. Bei jedem Release-PR neu schreiben.
 -->
 
-- 🛟 Automatische Sicherungen: Jede Zeile zeigt jetzt, was beim Zurückholen
-  gegenüber jetzt fehlen würde (z. B. „− 3 Notizen", „− Razgar") oder
-  dazukäme, sonst „= wie jetzt". Dazu „vor 2 Std." und 🌙 „Abend beendet".
-- ↶ Zurück nach dem Zurückholen einer Sicherung holt nicht mehr die alten
-  Charaktere und Vorlagen zurück – es nimmt nur den letzten Kampfschritt zurück.
-- ⚔ Am kleinen Laptop (1366 Pixel breit) liegen die Kampf-Knöpfe nicht mehr
-  übereinander, wenn nur Spieler ausgeteilt sind und ein Kampf vorbereitet ist.
+- 🦴 Bleibende Verletzungen gingen verloren, wenn der Spielleiter den
+  Charakter in der Bibliothek bearbeitet hat (z. B. umbenannt oder Wild Card
+  geändert). Beim nächsten Beitritt fehlten sie. Jetzt bleiben sie stehen.
+- ⚔ Angriff auf ein Ziel, das inzwischen entfernt wurde, hing als „Angriff
+  auf ?“ fest. Jetzt verschwindet die Anfrage. Treffer auf einen schon
+  Liegenden meldet nicht mehr „Daneben“.
+- 🃏 Gruppenkarte: fiel der Kartenträger weg, lag die Karte doppelt vor.
+  Wer pausiert ist, bekommt beim Austeilen keinen Zug ohne Karte mehr.
+- 🪙 Erholen per Benny gibt den Benny an den Spielleiter (Hausregel), und eine
+  Anfrage trifft nur noch die eigene Figur.
+- 🩹 In der Heilen-Runde teilt die Leertaste keine unsichtbare Kampfrunde mehr aus.
+- 🩸 Wild Card mit 3 Wunden wird zum Statisten → jetzt richtig K.O.
