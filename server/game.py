@@ -3486,6 +3486,10 @@ class Game:
         self._deal(new_round=False)
 
     def _do_new_round(self, a: dict) -> None:
+        # Neue Kampfrunde = die Heilen-Runde ist vorbei. Sonst blieb ihr Panel
+        # an Stelle des Kampfs stehen, und der SL sah den neuen Kampf nicht
+        # (Nachtlauf 13.12.2026).
+        self.heilrunde = None
         self._deal(new_round=True)
 
     def _do_redraw(self, a: dict) -> None:
