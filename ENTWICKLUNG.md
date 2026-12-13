@@ -49,6 +49,23 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## Nachtlauf 1 (13.12.2026): Bennies beim Erholen, fremde Kennung in Anfragen
+
+Ohne Versionssprung (kommt mit dem nächsten Release, 2.0.67 aus PR #143).
+
+- **Bug:** Hausregel „ausgegebene Bennies gehen an den SL" griff nur bei der
+  Münze und beim Wegstecken. Erholen per Benny (der häufigste Benny des
+  Abends) zog direkt ab, der SL-Pool bekam nichts. `_do_recover` nimmt jetzt
+  `_do_benny_adjust`.
+- **Bug:** Status-Anfrage vom Handy mit eigener `id` im `detail` überschrieb
+  beim Annehmen die Kennung der Figur → traf eine fremde Figur (z. B. Gegner
+  K.O.). `_do_resolve_request` setzt die Kennung jetzt zuletzt.
+- Tests `tests/test_bennies_1312.py`; Rundgang
+  `tests/browser/test_rundgang_1312.py`: Benny über die Münze, Bennies per
+  Nachricht an alle / geflüstert an zwei, leer ausgeben, Zug-Uhr läuft ab
+  während das Handy offline ist, Countdown bis 0 + Kampfende, Bennies über
+  Server-Neustart.
+
 ## Nachtlauf 3 (12.12.2026): Horde mit Gruppenkarte, Austeilen bei allen pausiert
 
 Ohne Versionssprung (kommt mit 2.0.67 aus PR #143).
