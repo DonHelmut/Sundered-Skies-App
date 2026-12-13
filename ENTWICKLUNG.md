@@ -63,6 +63,58 @@ Ohne Versionssprung (kommt mit 2.0.67 aus PR #143).
   (Neuladen bleibt drin), setzt Begegnung „ersetzen" bei offenem Angriff ein,
   Verstärkung + Begegnung mitten in der Runde. Kein JS-/Serverfehler.
 
+## Nachtlauf 2 (13.12.2026): Leertaste in der Heilen-Runde
+
+Ohne Versionssprung (kommt mit 2.0.67 aus PR #143).
+
+- **Bug:** In der 🩹 Heilen-Runde steht ihr Panel an Stelle des Kampfs. Die
+  SL-Tastenkürzel liefen trotzdem: Leertaste/Enter ohne aktiven Zug teilte
+  still eine neue Kampfrunde aus (Handys bekamen Karten, einer war dran), der
+  SL sah weiter nur die Heilen-Karten. Jetzt ruhen die Kampf-Tasten in der
+  Heilen-Runde (ereignisse.js), und `new_round` beendet sie auf jedem Weg
+  (game.py). Tests `test_neue_kampfrunde_beendet_heilrunde`,
+  `test_heilrunde_leertaste_teilt_nicht_aus`.
+- `tests/browser/test_rundgang_1312b.py`: Himmelskarte mit drei Handys –
+  Orte umbenannt, in anderes Thema verschoben und gelöscht, während sie auf
+  der Route liegen (keine Geister-Orte), Handy offline beim Weiterreisen,
+  Schiff bis zum Wrack, Server-Neustart (Karte/Schiff verwerfen den
+  gespeicherten Kampf nicht). Ohne Befund.
+
+## Nachtlauf 1 (13.12.2026): Bennies beim Erholen, fremde Kennung in Anfragen
+
+Ohne Versionssprung (kommt mit dem nächsten Release, 2.0.67 aus PR #143).
+
+- **Bug:** Hausregel „ausgegebene Bennies gehen an den SL" griff nur bei der
+  Münze und beim Wegstecken. Erholen per Benny (der häufigste Benny des
+  Abends) zog direkt ab, der SL-Pool bekam nichts. `_do_recover` nimmt jetzt
+  `_do_benny_adjust`.
+- **Bug:** Status-Anfrage vom Handy mit eigener `id` im `detail` überschrieb
+  beim Annehmen die Kennung der Figur → traf eine fremde Figur (z. B. Gegner
+  K.O.). `_do_resolve_request` setzt die Kennung jetzt zuletzt.
+- Tests `tests/test_bennies_1312.py`; Rundgang
+  `tests/browser/test_rundgang_1312.py`: Benny über die Münze, Bennies per
+  Nachricht an alle / geflüstert an zwei, leer ausgeben, Zug-Uhr läuft ab
+  während das Handy offline ist, Countdown bis 0 + Kampfende, Bennies über
+  Server-Neustart.
+
+## Nachtlauf 3 (12.12.2026): Horde mit Gruppenkarte, Austeilen bei allen pausiert
+
+Ohne Versionssprung (kommt mit 2.0.67 aus PR #143).
+
+- **Bug:** Gruppenkarte an (gleiche Statisten teilen EINE Karte), „Ork 1"
+  trägt sie. Ork 1 pausiert, entfernt oder neu gezogen → seine Karte kam auf
+  den Ablagestapel, Ork 2–4 hielten sie weiter. Beim nächsten Mischen konnte
+  sie ein Zweiter ziehen (z. B. zwei Joker im Spiel). Fix: `_karte_ablegen`
+  gibt die Karte an die erste Kopie weiter; `redraw` nutzt es mit.
+- **Bug:** alle pausiert, „Austeilen" → `activeId` fiel stumpf auf die
+  erste Figur (pausiert, ohne Karte); nach „Alle zurück" + Freigeben war sie
+  ohne Karte am Zug. Jetzt steht nur jemand MIT Karte im Gate, sonst keiner.
+- `tests/test_gruppen_zufall.py`: Zufalls-Abläufe Gruppen/Gruppenkarte/
+  Zonen (30 Seeds, `FZ_SEEDS=150` für mehr) – `test_zufallsablaeufe` schickte
+  `group_delete`/`group_move` mit falschem Schlüssel, Gruppen wurden dort nie
+  aufgelöst/bewegt. Neue Regel: keine Karte zugleich im Stapel und vor einer
+  Figur. `tests/browser/test_rundgang_1212c.py`: Horde mit 2 Handys.
+
 ## Nachtlauf 2 (12.12.2026): Angriffe auf verschwundene Ziele
 
 Ohne Versionssprung (kommt mit 2.0.67 aus PR #143).

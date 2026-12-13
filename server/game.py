@@ -1232,7 +1232,16 @@ class Game:
         waere sie doppelt im Deck (fiel auf, als ausgeschaltete Gegner beim
         Austeilen automatisch verschwanden)."""
         if c.get("card") and not c.get("karteGeteilt"):
-            self.discard.append(c["card"])
+            # Teilen sich andere die Karte noch (Gruppenkarte), übernimmt die
+            # erste Kopie sie. Sonst lag die Karte im Stapel UND vor „Ork 2"
+            # - beim nächsten Mischen konnte sie ein Zweiter ziehen (Nachtlauf
+            # 12.12.2026: „Wolf 1" pausiert, Wolf 2 hielt den Joker weiter).
+            kopie = next((x for x in self.combatants if x is not c and x.get("karteGeteilt")
+                          and x.get("card") and x["card"].get("id") == c["card"].get("id")), None)
+            if kopie is not None:
+                kopie["karteGeteilt"] = False
+            else:
+                self.discard.append(c["card"])
         c["karteGeteilt"] = False
 
     def _collect_cards(self, ausser: Optional[set] = None) -> None:
@@ -2892,9 +2901,13 @@ class Game:
                     return
                 self.sl_bennies -= 1
             else:
-                if c.get("bennies", 0) <= 0:
+                if int(c.get("bennies", 0) or 0) <= 0:
                     return
-                c["bennies"] -= 1
+                # Über benny_adjust, damit die Hausregel „ausgegebene Bennies
+                # gehen an den SL" auch beim Erholen greift - vorher zählte sie
+                # nur Münze und Wegstecken, der häufigste Benny des Abends
+                # (Erholen) verschwand still (Nachtlauf 13.12.2026).
+                self._do_benny_adjust({"id": c["id"], "delta": -1})
         st["shaken"] = False
 
     def _do_remove_combatant(self, a: dict) -> None:
@@ -3070,7 +3083,12 @@ class Game:
         self._resort()
         # Zug-Ablauf zurücksetzen: erster Akteur, aber im Freigabe-Gate.
         # Wer weiter abwartet, ist nicht von selbst dran (er greift ein).
-        self.active_id = self._naechster_ab(0) or (self.combatants[0]["id"] if self.combatants else None)
+        # Kann keiner dran sein (alle abwartend/K.O.), steht die Erste MIT
+        # Karte im Gate. Nicht stumpf combatants[0]: waren alle pausiert, stand
+        # ein Pausierter ohne Karte da - nach „Alle zurück" + Freigeben hatte
+        # er einen Zug ohne Karte (Nachtlauf 3, 12.12.2026, Gruppen-Zufall).
+        self.active_id = self._naechster_ab(0) or next(
+            (c["id"] for c in self.combatants if c.get("card") and not c.get("benched")), None)
         self.phase = "gate"
         self.timer_ends_at = None
 
@@ -3487,15 +3505,17 @@ class Game:
         self._deal(new_round=False)
 
     def _do_new_round(self, a: dict) -> None:
+        # Neue Kampfrunde = die Heilen-Runde ist vorbei. Sonst blieb ihr Panel
+        # an Stelle des Kampfs stehen, und der SL sah den neuen Kampf nicht
+        # (Nachtlauf 13.12.2026).
+        self.heilrunde = None
         self._deal(new_round=True)
 
     def _do_redraw(self, a: dict) -> None:
         c = self._combatant(a.get("id"))
         if not c:
             return
-        if c.get("card") and not c.get("karteGeteilt"):
-            self.discard.append(c["card"])
-        c["karteGeteilt"] = False       # eigene Karte -> gehört nicht mehr zur Gruppe
+        self._karte_ablegen(c)          # eigene Karte -> gehört nicht mehr zur Gruppe
         dm = engine.DeckManager(self.deck, self.discard)
         kept, seq = engine.deal_one_combatant(dm, c.get("talents", []))
         c["card"] = kept
@@ -4054,7 +4074,10 @@ class Game:
                     except (TypeError, ValueError):
                         delta = 0
                     d = {"wounds": max(0, min(lim + 1, cur + delta))}
-                self._do_set_status({"id": cid, **d})
+                # Kennung zuletzt: ein selbst gebautes ``detail`` mit „id“
+                # traf sonst beim Annehmen eine FREMDE Figur (Spieler fragt
+                # „Erholen“ an, der SL nimmt an, ein Gegner fällt um).
+                self._do_set_status({**d, "id": cid})
         self.requests = [r for r in self.requests if r["id"] != a.get("id")]
 
     def _do_toggle_sound(self, a: dict) -> None:

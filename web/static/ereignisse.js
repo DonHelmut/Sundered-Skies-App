@@ -584,6 +584,11 @@ document.addEventListener("keydown", (e) => {
   if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
   if (e.key === "?") { e.preventDefault(); App.tastenHilfe = !App.tastenHilfe; render(); return; }
   const s = App.state;
+  // 🩹 Heilen-Runde: ihr Panel steht an Stelle des Kampfs. Die Kampf-Tasten
+  // teilten sonst still eine neue Runde aus (Leertaste ohne aktiven Zug) –
+  // die Handys bekamen Karten, der SL sah nur die Heilen-Karten (Nachtlauf
+  // 13.12.2026).
+  if (s.heilrunde) return;
   const aktiv = s.combatants.find((c) => c.id === s.activeId);
   // Runde durch (niemand mehr dran) oder noch nichts ausgeteilt: Leertaste
   // teilt die naechste Runde aus. Vorher musste man dafuer zur Maus greifen.
