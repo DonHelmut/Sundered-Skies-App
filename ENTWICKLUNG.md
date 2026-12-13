@@ -66,7 +66,7 @@ Setting-Regel „Joker's Wild“).
   der Karte) Münze aus der Mitte in die Münzen oben, Plakette „JOKER · +1
   Benny für alle“. Der normale Benny-Flug (`bennyFlug`) schweigt so lange
   (`App._jlHalt`). Beim ersten Laden nur merken, kein alter Lohn.
-- Tests: `tests/test_joker_lohn.py`, `tests/browser/test_joker_lohn.py`.
+- Tests: `tests/test_joker_lohn.py`, `tests/browser/test_joker_lohn_browser.py`.
 
 ## 2.0.67 (12.12.2026): Nachtlauf 1 – Verletzungen bleiben beim Bearbeiten des Charakters
 
