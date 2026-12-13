@@ -17,6 +17,7 @@ const MODUS_SCHALTER = {
     ["wunden", "🩸 Wunden & Angeschlagen", "Wunden-Spalte, Erholen, Auto-K.O., Heilung"],
     ["zustaende", "😵 Zusatz-Zustände", "Verwundbar, Abgelenkt, Am Boden, Betäubt"],
     ["bennies", "🪙 Bennies", "Münzen am Handy, SL-Pool, Erholen per Benny"],
+    ["jokerlohn", "🃏 Joker-Lohn", "Joker aufgedeckt: +1 Benny für jeden Spieler, SL +1 je Wild-Card-Gegner"],
     ["anfragen", "🙋 Spieler-Anfragen", "Handy fragt beim SL an (Benny, Wunde …)"],
   ],
   abend: [
@@ -35,9 +36,9 @@ const MODUS_SCHALTER = {
 // Abend" bleibt, wie der SL es eingestellt hat.
 const MODUS_VORLAGEN = {
   nur: { titel: "🃏 Nur Reihenfolge", text: "Karten austeilen und wo ist wer. Würfeln, Treffer und Wunden macht ihr am Tisch.",
-    werte: { zonen: true, angriff: false, wunden: false, zustaende: false, bennies: false, anfragen: false, regeln: false } },
+    werte: { zonen: true, angriff: false, wunden: false, zustaende: false, bennies: false, jokerlohn: false, anfragen: false, regeln: false } },
   voll: { titel: "⚔ Voller Kampf", text: "Alles an: Angreifen am Handy, Treffer, Wunden, Bennies, Anfragen.",
-    werte: { zonen: true, angriff: true, wunden: true, zustaende: true, bennies: true, anfragen: true, regeln: true } },
+    werte: { zonen: true, angriff: true, wunden: true, zustaende: true, bennies: true, jokerlohn: true, anfragen: true, regeln: true } },
 };
 
 function modusAktuell() {
