@@ -3763,6 +3763,12 @@ class Game:
             gruppe = self.kartengruppe(cur)
             for x in gruppe:
                 x["done"] = True
+                # Nach dem eigenen Zug liegt die Karte offen - auch wenn der
+                # Spieler nie getippt hat (SL hat durchgedrückt, Uhr lief ab).
+                # Sonst blieb sie für alle verdeckt, und ein Joker zahlte nie
+                # seinen Joker-Lohn (Nachtlauf 1, 15.12.2026).
+                if x.get("card"):
+                    x["revealed"] = True
                 self._zustaende_ablaufen(x)
             self.active_id = gruppe[-1]["id"]
         self._weiter_nach_zug()

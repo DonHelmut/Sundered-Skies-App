@@ -1,4 +1,4 @@
-# 2.0.68 – Joker-Lohn, Namen in der Zug-Leiste, Effekt-Plaketten
+# 2.0.69 – Joker zahlt auch, wenn der Zug ohne Aufdecken endet
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
@@ -6,16 +6,7 @@
   für die Spieler. Bei jedem Release-PR neu schreiben.
 -->
 
-- 🃏 **Joker-Lohn:** Wird ein Joker aufgedeckt, bekommt jeder Spieler +1 Benny.
-  Auf jedem Handy springt eine Goldmünze in die Münzen oben. Der Spielleiter
-  bekommt +1 Benny je Wild-Card-Gegner. Abschalten: 🎛 „Was nutzen wir heute?“
-  → Joker-Lohn.
-- 🩹 **Zustände nach dem Kampf:** Verwundbar, Abgelenkt, Betäubt, Am Boden und
-  Angeschlagen hingen nach „Kampf beenden“ bis in den nächsten Kampf – jetzt
-  sind sie mit dem Kampfende weg. Wunden bleiben.
-- 🔢 **Namen in der Zug-Leiste:** Statt viermal „Wolkenpira…“ steht der Name
-  voll da, die Nummer sitzt als Messing-Marke an der Karte. Lange Namen
-  zeigen den Rufnamen.
-- ⏳ **Effekte als Messing-Plaketten** mit Runden-Ring; Effekte mit Rundenzahl
-  enden mit dem Kampf, gesunde Spieler sehen ihre Effekte am Handy.
-- 🩸 **Heilen-Runde:** „Verblutet“ verschwindet, sobald die Figur wieder wach ist.
+- 🃏 **Joker-Lohn:** Hat ein Spieler seinen Joker nicht selbst umgedreht und
+  der Spielleiter hat seinen Zug beendet, blieb die Karte für alle verdeckt –
+  und der Benny für alle fiel weg. Jetzt liegt die Karte nach dem Zug offen,
+  der Joker-Lohn kommt.

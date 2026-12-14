@@ -49,6 +49,22 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.69 (15.12.2026): Nachtlauf 1 – verdeckter Joker zahlt nach dem Zug
+
+Rundgang mit 3 Handys über die Neuheiten aus 2.0.68 (Joker-Lohn beim
+Aufdecken, Abwarten in die nächste Runde, Handy weg + Server deckt auf,
+Server-Neustart mit verdecktem Joker, Effekt-Plaketten über Runden, Zug-Leiste
+mit 6 „Wolkenpirat der Sturmflotte" am kleinen Handy) → sauber, bis auf:
+
+- **Bug:** Deckte ein Spieler (Handy verbunden) seinen Joker nicht selbst auf
+  und der SL beendete den Zug (Leertaste/„Zug beenden"/Uhr), blieb die Karte
+  die ganze Runde für alle verdeckt – und der Joker-Lohn fiel mit der nächsten
+  Runde weg (`jokerLohnOffen` wurde vom neuen Austeilen überschrieben). Jetzt
+  legt `_zug_fertig` die Karte nach dem eigenen Zug offen; der Spieler deckt im
+  Zug weiter selbst auf (Kalle), danach zahlt `_joker_lohn_pruefen` wie sonst.
+- Tests: `tests/test_joker_lohn.py::test_verdeckter_joker_zahlt_nach_dem_zug`,
+  `tests/browser/test_rundgang_1512.py`.
+
 ## 2.0.68 (13.12.2026): Joker-Lohn
 
 Kalles Wahl aus der Morgenrunde 13.12. (Nachtlauf-Vorschlag „🃏 Joker-Lohn“,
