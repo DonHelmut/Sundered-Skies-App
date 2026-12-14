@@ -129,10 +129,23 @@ async def _auto_sicherung() -> None:
         await asyncio.sleep(SICHERUNG_ABSTAND)
 
 
+def _schleifen_fehler(loop, kontext: dict) -> None:
+    """Windows (Proactor-Schleife) meldet ein Handy, das die Verbindung hart
+    kappt (Browser zu, WLAN weg), als „Exception in callback
+    _call_connection_lost … ConnectionResetError [WinError 10054]" mit
+    Traceback – harmlos, aber es füllt das Log und ließ Browser-Tests, die das
+    Log auf „Traceback" prüfen, auf Windows zufällig rot werden (CI 14.12.).
+    Alles andere geht wie gewohnt an den Standard-Melder."""
+    if isinstance(kontext.get("exception"), ConnectionResetError):
+        return
+    loop.default_exception_handler(kontext)
+
+
 @asynccontextmanager
 async def _lebenszyklus(_app: FastAPI):
     """Beweist im Log, dass der Server wirklich lauscht - nicht nur gestartet
     wurde. Fehlt diese Zeile, ist er unterwegs haengen geblieben."""
+    asyncio.get_running_loop().set_exception_handler(_schleifen_fehler)
     diag.log(f"SERVER BEREIT auf Port {active_port()} - wartet auf Verbindungen")
     wache = asyncio.create_task(_stille_verbindungen_pruefen())
     sichern = asyncio.create_task(_auto_sicherung())
