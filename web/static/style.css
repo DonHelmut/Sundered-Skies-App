@@ -1615,13 +1615,56 @@ details.section:not([open]) { padding-top: 8px; padding-bottom: 8px; }
 }
 
 /* Dauer-Effekte (⏱ Betäubt · 2) */
-.pill.effekt { border-color: var(--accent); color: var(--accent); }
-.effekt-steuerung { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
-.effekt-zeile { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px;
-  border: 1px solid var(--accent); border-radius: 8px; font-size: 0.85rem; }
-.effekt-neu { display: inline-flex; gap: 4px; align-items: center; }
-.effekt-neu input[list] { width: 150px; padding: 3px 6px; }
-.effekt-neu input[type=number] { width: 52px; padding: 3px 4px; }
+/* Dauer-Effekte als Messing-Plaketten (14.12.2026). Die Plakette ist ein
+   „Spielstein" mit eigener Pergament-Farbe - liest sich auf hellen wie dunklen
+   Skins. Letzte Runde: fester Schein auf ::after, nur opacity glimmt. */
+.ef-pl { display: inline-flex; align-items: center; gap: 5px; vertical-align: middle; position: relative;
+  max-width: 100%; min-width: 0; padding: 1px 9px 1px 1px; border-radius: 999px;
+  background: linear-gradient(180deg, #fbf1d8, #ead7a8); border: 1px solid #b98a3c;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 1px 3px rgba(60,40,10,.35); }
+.ef-med { position: relative; flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f6dc9a, #b98a3c 55%, #6e4f1e); box-shadow: inset 0 0 0 1px rgba(60,40,10,.6); }
+.ef-med b { font-size: 12px; line-height: 1; }
+.ef-ring { position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); }
+.ef-ring path { fill: none; stroke-width: 3; stroke-linecap: round; }
+.ef-ring path.an { stroke: #c8902e; }
+.ef-ring path.aus { stroke: rgba(110,79,30,.2); }
+.ef-unendlich { position: absolute; right: -5px; bottom: -5px; font-style: normal; font-size: 10px; font-weight: 800;
+  background: #2b2011; color: #f2d08a; border: 1px solid #b98a3c; border-radius: 999px; padding: 0 3px; line-height: 13px; }
+.ef-txt { display: inline-flex; flex-direction: column; line-height: 1.08; min-width: 0; }
+.ef-txt b { color: #3b2710; font-size: .8rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ef-txt small { color: #7a561c; font-size: .66rem; font-weight: 600; white-space: nowrap; }
+.ef-pl.letzte .ef-txt small { color: #a3400f; }
+.ef-pl.letzte::after { content: ""; position: absolute; inset: -3px; border-radius: 999px; pointer-events: none;
+  box-shadow: 0 0 0 2px rgba(255,150,60,.75), 0 0 12px 2px rgba(255,140,40,.5); animation: glimmen 1.6s ease-in-out infinite; }
+.ef-pl.gross { padding-right: 12px; }
+.ef-pl.gross .ef-med { width: 30px; height: 30px; }
+.ef-pl.gross .ef-med b { font-size: 15px; }
+.ef-pl.gross .ef-txt b { font-size: .9rem; }
+.ef-pl.gross .ef-txt small { font-size: .72rem; }
+.kopf-zustand .ef-pl { margin: 2px 0; }
+/* SL-Steuerung im ⋯-Menü: alles in der Menübreite (nichts ragt heraus). */
+.ef-steuer { display: flex; flex-direction: column; gap: 6px; width: 100%; min-width: 0; }
+.ef-da { display: flex; flex-direction: column; gap: 5px; }
+.ef-zeile { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.ef-zeile .ef-pl { flex: 1; }
+.ef-mini { flex: none; width: 34px; height: 32px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--panel2); color: var(--text); font-weight: 800; font-size: 1rem; cursor: pointer; }
+.ef-mini:hover, .ef-r:hover, .ef-chip:hover { border-color: var(--accent); }
+.ef-mini.weg { color: var(--bad); }
+.ef-runden { display: flex; }
+.ef-r { flex: 1 1 0; min-width: 0; height: 34px; border: 1px solid var(--line); background: var(--panel2); color: var(--text);
+  font-weight: 800; font-size: .95rem; margin-left: -1px; cursor: pointer; }
+.ef-r:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+.ef-r:last-child { border-radius: 0 8px 8px 0; }
+.ef-r.an { background: linear-gradient(180deg, #f3d48a, #b98a3c); color: #2a1c08; border-color: #b98a3c; position: relative; }
+.ef-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.ef-chip { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; height: 38px; padding: 0 5px;
+  border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--text);
+  font-weight: 700; font-size: .8rem; cursor: pointer; }
+.ef-chip b { flex: none; font-size: .95rem; }
+.ef-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ef-chip.frei { border-style: dashed; background: transparent; color: var(--muted); }
 
 /* Spieler: Vorwarnung, wenn man als Naechster dran ist. */
 .gleich-dran { margin: 6px auto 4px; padding: 6px 10px; border-radius: 10px; text-align: center;
@@ -3837,7 +3880,6 @@ button:where(:not(.zone-token):not(.muenze):not(:disabled)):active { transform: 
 .anfragen-schweb .req-item { gap: 8px; align-items: center; }
 .anfragen-schweb .req-ja, .anfragen-schweb .req-nein { padding: 7px 12px; font-weight: 700; white-space: nowrap; min-height: 34px; }
 /* ⋯-Menü: Effekte stehen jetzt auch im schwebenden Menü. */
-.kontext-menue .km-effekt .effekt-steuerung { margin-top: 0; }
 /* Handy-Anfragen: großes 2er-Raster statt ~24 px hoher Chips (Vorschlag 5). */
 .req-box .req-raster { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .req-box .req-raster > button { min-height: 46px; font-size: 1rem; border-radius: 10px; padding: 8px 6px; margin: 0; white-space: normal; line-height: 1.15; }

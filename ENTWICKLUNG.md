@@ -53,6 +53,17 @@ sich über **Export/Import** in der App umziehen.
 
 Ohne Versionssprung (kommt mit 2.0.68 aus PR #149).
 
+- **Neu (Kalle 14.12.2026, Vorschlag „Effekte als Messing-Plaketten"):**
+  Dauer-Effekte als Messing-Medaille mit Symbol + Runden-Ring (bis 5
+  Segmente), „noch 4" / „letzte Runde" (glimmt) / „bleibt" (∞). Am Handy oben
+  über der Karte, beim SL in der Reihenfolge. SL-⋯-Menü: Runden-Leiste
+  1/2/3/5/∞ (5 vorgewählt, `App.effektRunden`) + Knöpfe Schutz/Brennt/
+  Unsichtbar/Verwirrt/Gebunden/Tempo + ✎ Eigener (`eingabe`) = 2 Tipps statt
+  Name tippen + Zahl + „+ Effekt". Alles in 3 Spalten innerhalb der
+  Menübreite (Kalle: „nicht übermalen, muss rein passen"). CSS-Präfix `ef-`,
+  `tisch.js` effektPlakette/effektSteuerung. Test
+  `tests/browser/test_effekt_plaketten.py`.
+
 - **Bug:** Effekt mit Rundenzahl („Schutz, 3 Runden") stand nach 🏁 Kampf
   beenden / Zurücksetzen / Kampf abräumen weiter am Spieler und lief im
   nächsten Kampf (auch am nächsten Abend) noch volle 3 Runden. Fix in

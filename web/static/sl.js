@@ -56,8 +56,7 @@ function renderGM() {
     ${App.tastenHilfe ? tastenHilfeHtml() : ""}
     ${modusFensterHtml()}${anleitungHtml()}
     ${renderRequestsPanel()}
-    ${angriffPopupHtml()}
-    <datalist id="effekt-vorschlaege">${EFFEKT_VORSCHLAEGE.map((n) => `<option value="${esc(n)}">`).join("")}</datalist>`;
+    ${angriffPopupHtml()}`;
 }
 
 // --- Panels selbst anordnen (nur SL) -----------------------------------------

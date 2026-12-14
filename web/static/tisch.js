@@ -135,31 +135,56 @@ function zustandZelle(c) {
   return `<button type="button" class="zustand-zelle${st.out ? " raus" : ""}" data-act="zustand-umschalten" data-id="${c.id}" title="${titel} – Klick: Zustände, Treffer, Heilung">${inhalt}</button>`;
 }
 
-// Dauer-Effekte als kleine Uhr-Pillen: „⏱ Betäubt · 2" (Restrunden), ohne Zahl
-// = ohne Ablauf. Zaehlen serverseitig bei jeder neuen Runde runter.
+// Dauer-Effekte als Messing-Plaketten (Kalle 14.12.2026, Nachtlauf-Vorschlag
+// „Effekte mit Runden-Ring"): Medaille mit Symbol, Ring = Restrunden (bis 5
+// Segmente), „noch 4"; in der letzten Runde glimmt sie, ∞ = ohne Ablauf.
+// Vorher stand nur „⏱ Schutz · 4" als Textpille - am Handy kaum zu finden.
+// Zählen serverseitig bei jeder neuen Runde runter.
+const EFFEKT_SYMBOLE = { Schutz: "🛡", Brennt: "🔥", Unsichtbar: "👁", Verwirrt: "🌀", Gebunden: "⛓",
+  Tempo: "💨", Betäubt: "💫", Abgelenkt: "🌀", Verwundbar: "🎯", "Am Boden": "⤵", Segen: "✨",
+  Stärke: "💪", Fluch: "☠", Verflucht: "☠", Licht: "☀", Rüstung: "🛡", Heilung: "✚", Blind: "🙈" };
+const effektSymbol = (name) => EFFEKT_SYMBOLE[name] || "⏳";
+function effektRing(r) {
+  if (!r) return `<i class="ef-unendlich">∞</i>`;
+  const seg = 5, voll = Math.min(r, seg);
+  let pfade = "";
+  for (let i = 0; i < seg; i++) {
+    const a0 = (i / seg) * 2 * Math.PI - Math.PI / 2 + 0.14, a1 = ((i + 1) / seg) * 2 * Math.PI - Math.PI / 2 - 0.14;
+    const p = (a) => `${(18 + 15 * Math.cos(a)).toFixed(1)} ${(18 + 15 * Math.sin(a)).toFixed(1)}`;
+    pfade += `<path d="M${p(a0)} A15 15 0 0 1 ${p(a1)}" class="${i < voll ? "an" : "aus"}"/>`;
+  }
+  return `<svg class="ef-ring" viewBox="0 0 36 36" aria-hidden="true">${pfade}</svg>`;
+}
+function effektPlakette(e, gross) {
+  const r = e.runden || 0;
+  const rest = !r ? "bleibt" : r === 1 ? "letzte Runde" : `noch ${r}`;
+  return `<span class="ef-pl${gross ? " gross" : ""}${r === 1 ? " letzte" : ""}">`
+    + `<span class="ef-med">${effektRing(r)}<b>${effektSymbol(e.name)}</b></span>`
+    + `<span class="ef-txt"><b>${esc(e.name)}</b><small>${rest}</small></span></span>`;
+}
 function effektBadges(c) {
-  return (c.effekte || []).map((e) =>
-    ` <span class="pill effekt" title="${e.runden ? `noch ${e.runden} Runde${e.runden > 1 ? "n" : ""}` : "ohne Ablauf"}">⏱ ${esc(e.name)}${e.runden ? ` · ${e.runden}` : ""}</span>`).join("");
+  return (c.effekte || []).map((e) => " " + effektPlakette(e, false)).join("");
 }
 
-// SL: Effekte im ⋯-Feld verwalten. Schnellwahl fuer das Uebliche, sonst frei.
-const EFFEKT_VORSCHLAEGE = ["Betäubt", "Abgelenkt", "Verwundbar", "Am Boden", "Verwirrt", "Schutz", "Brennt", "Unsichtbar", "Gebunden"];
+// SL: Effekte im ⋯-Menü. Runden wählen (5 = übliche Mächte-Dauer), dann Effekt
+// antippen - 2 Tipps statt Name tippen + Zahl + „+ Effekt". Eigener Name über
+// ✎. Alles in 3 Spalten, damit nichts aus dem Menü ragt (Kalle 14.12.2026).
+const EFFEKT_SCHNELL = ["Schutz", "Brennt", "Unsichtbar", "Verwirrt", "Gebunden", "Tempo"];
+const EFFEKT_RUNDEN = [1, 2, 3, 5, 0];
 function effektSteuerung(c) {
-  const liste = (c.effekte || []).map((e) => `
-    <span class="effekt-zeile">
-      ⏱ ${esc(e.name)}
-      ${e.runden ? `<button class="st-btn" data-act="effekt-minus" data-id="${c.id}" data-effekt="${e.id}" title="Eine Runde weniger">–</button>
-        <b>${e.runden}</b>
-        <button class="st-btn" data-act="effekt-plus" data-id="${c.id}" data-effekt="${e.id}" title="Eine Runde mehr">+</button>` : `<span class="muted small">ohne Ablauf</span>`}
-      <button class="st-btn" data-act="effekt-weg" data-id="${c.id}" data-effekt="${e.id}" title="Effekt entfernen">✕</button>
-    </span>`).join("");
-  return `<div class="effekt-steuerung">
-    ${liste}
-    <span class="effekt-neu">
-      <input list="effekt-vorschlaege" id="effname-${c.id}" placeholder="Effekt, z. B. Betäubt" maxlength="40">
-      <input type="number" id="effrunden-${c.id}" min="0" max="99" value="1" title="Runden (0 = ohne Ablauf)">
-      <button class="st-btn" data-act="effekt-add" data-id="${c.id}">⏱ + Effekt</button>
-    </span>
+  const wahl = App.effektRunden ?? 5;
+  const da = (c.effekte || []).map((e) => `<div class="ef-zeile">${effektPlakette(e, false)}
+      ${e.runden ? `<button class="ef-mini km-bleibt" data-act="effekt-minus" data-id="${c.id}" data-effekt="${e.id}" title="Eine Runde weniger">−</button>
+      <button class="ef-mini km-bleibt" data-act="effekt-plus" data-id="${c.id}" data-effekt="${e.id}" title="Eine Runde mehr">+</button>` : ""}
+      <button class="ef-mini weg km-bleibt" data-act="effekt-weg" data-id="${c.id}" data-effekt="${e.id}" title="Effekt entfernen">✕</button>
+    </div>`).join("");
+  return `<div class="ef-steuer">
+    ${da ? `<div class="ef-da">${da}</div>` : ""}
+    <div class="ef-runden" role="group" aria-label="Runden">${EFFEKT_RUNDEN.map((r) =>
+      `<button class="ef-r km-bleibt${r === wahl ? " an" : ""}" data-act="effekt-runden" data-id="${c.id}" data-r="${r}" title="${r ? `${r} Runde${r > 1 ? "n" : ""}` : "ohne Ablauf"}">${r || "∞"}</button>`).join("")}</div>
+    <div class="ef-chips">${EFFEKT_SCHNELL.map((n) =>
+      `<button class="ef-chip km-bleibt" data-act="effekt-schnell" data-id="${c.id}" data-name="${esc(n)}"><b>${effektSymbol(n)}</b><span>${esc(n)}</span></button>`).join("")}
+      <button class="ef-chip frei km-bleibt" data-act="effekt-eigener" data-id="${c.id}"><b>✎</b><span>Eigener</span></button></div>
   </div>`;
 }
 
@@ -255,8 +280,8 @@ function kopfZustand(c) {
   // Zeile bei kz-ok ganz aus - ein gesunder Spieler sah seinen „Schutz ·
   // 3 R." sonst nie (Nachtlauf 3, 14.12.2026).
   if (!b.length && mitWunden && !(c.effekte || []).length) b.push(`<span class="kz kz-ok">✓ Gesund</span>`);
-  (c.effekte || []).forEach((e) => b.push(`<span class="kz kz-cond">⏱ ${esc(e.name)}${e.runden ? ` · ${e.runden} R.` : ""}</span>`));
-  return `<div class="kopf-zustand">${b.join("")}</div>`;
+  const effekte = (c.effekte || []).map((e) => effektPlakette(e, true)).join("");
+  return `<div class="kopf-zustand">${b.join("")}${effekte}</div>`;
 }
 
 // Bennies als kleine Münzen in der Kopfzeile (Kalle, 22.10.2026, Variante
