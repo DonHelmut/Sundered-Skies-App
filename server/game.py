@@ -1580,6 +1580,7 @@ class Game:
             self._wegstecken_pruefen()
             self._probe_pruefen()
             self._offline_aufdecken()
+            self._blutet_pruefen()
             if self._verletzungen_pruefen() or self._bennies_merken() or t == "benny_refresh":
                 self.save_roster()
             self.save_session()
@@ -2738,6 +2739,15 @@ class Game:
                 geaendert = True
         return geaendert
 
+    def _blutet_pruefen(self) -> None:
+        """„Verblutet" gilt nur, solange die Figur außer Gefecht ist. Wurde sie
+        auf einem anderen Weg wach (🩹 Heilung, Alle heilen, ⋯-Feld, Rast),
+        stand die rote Zeile weiter auf der Karte der Heilen-Runde - auch bei
+        einer Figur ganz ohne Wunden (Nachtlauf 2, 14.12.2026)."""
+        for cid, e in ((self.heilrunde or {}).get("e") or {}).items():
+            if e.get("blutet") and not ((self._combatant(cid) or {}).get("status") or {}).get("out"):
+                e["blutet"] = False
+
     def _do_heilrunde_start(self, a: dict) -> None:
         ids = [c["id"] for c in self.combatants if c.get("kind") == "player" and not c.get("benched")
                and ((c.get("status") or {}).get("out") or (c.get("status") or {}).get("wounds", 0))]
@@ -2771,7 +2781,7 @@ class Game:
         if not c or not e or e.get("ko") or erg not in ("patzer", "nein", "ja", "steig"):
             return
         e["ko"] = erg
-        if erg == "nein":
+        if erg == "nein" and (c.get("status") or {}).get("out"):
             e["blutet"] = True   # SWADE: Fehlschlag = verblutet, bis jemand heilt
         self._heil_log(e, {"patzer": "☠ Patzer bei der Konstitution", "nein": "Konstitution nicht geschafft",
                            "ja": "Konstitution geschafft", "steig": "Konstitution mit Steigerung"}[erg])
@@ -2810,7 +2820,11 @@ class Game:
         h = self._combatant(a.get("heiler"))
         e = self._heil_eintrag(a.get("id"))
         erg = a.get("erg")
-        if (not c or not h or not e or not self.heilrunde.get("goldene")
+        # Wie die Karte: kein Selbst-Heilen, kein K.O. oder Pausierter als
+        # Heiler (die Leitung nahm vorher alles an, was die Karte gar nicht
+        # anbietet - Zufalls-Ablauf Nachtlauf 2, 14.12.2026).
+        if (not c or not h or not e or not self.heilrunde.get("goldene") or h["id"] == c["id"]
+                or h.get("kind") != "player" or h.get("benched") or (h.get("status") or {}).get("out")
                 or h["id"] in e["heiler"] or erg not in ("nein", "1", "2")):
             return
         e["heiler"].append(h["id"])

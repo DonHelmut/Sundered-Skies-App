@@ -64,6 +64,24 @@ Ohne Versionssprung (Versions-PR zuletzt mergen).
 - Test `tests/browser/test_zugleiste.py::test_nummer_als_marke_und_name_passt`.
   Mockup/Skript: Projektordner `screenshots/vorschlaege-2026-12-14/lauf1-namen-leiste/`.
 
+## Nachtlauf 2 (14.12.2026): Heilen-Runde – „Verblutet" und Heiler wie auf der Karte
+
+Ohne Versionssprung (kommt mit 2.0.68 aus PR #149).
+
+- **Bug:** „🩸 Verblutet" blieb auf der Karte der Heilen-Runde stehen, wenn
+  die Figur auf anderem Weg wach wurde (🩹 Heilung, Alle heilen, ⋯-Feld,
+  Rast) – auch ganz ohne Wunden. Ebenso, wenn die K.O.-Probe erst nach dem
+  Aufwecken eingetragen wurde („Nicht geschafft" bei einer wachen Figur).
+  Fix: `Game._blutet_pruefen` nach jeder Aktion, `heil_ko` setzt es nur bei
+  K.O.
+- `heil_wurf` nimmt nur noch Heiler an, die die Karte anbietet (nicht der
+  Patient selbst, nicht K.O./pausiert, nur Spieler).
+- Tests: `tests/test_heilrunde_zufall.py` (60 × 250 Zufalls-Schritte der
+  Heilen-Runde mit Treffern, Pausieren, Rast, ↶; Wunden, Verletzungen,
+  Heiler, Verblutet müssen zusammenpassen) und
+  `tests/browser/test_rundgang_1412b.py` (Heilen-Runde mit 3 Handys: K.O. +
+  Verletzung, Handy offline beim Heilen, Spieler verlässt mitten drin,
+  Rast + ↶, Server-Neustart in der Runde). Sonst keine Funde.
 ## Nachtlauf 1 (14.12.2026): Kampf beenden räumt Kampf-Zustände ab
 
 Ohne Versionssprung (kommt mit dem nächsten Release, z. B. 2.0.68 aus PR #149).
