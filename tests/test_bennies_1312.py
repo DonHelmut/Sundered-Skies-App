@@ -5,6 +5,9 @@
 
 
 def _tisch(g):
+    # Joker-Lohn aus: sonst gibt ein zufällig gezogener Joker bei new_round
+    # +1 Benny und die Zählungen hier wackeln (1 von ~27 Läufen).
+    g.apply({"type": "set_funktionen", "werte": {"jokerlohn": False}})
     g.apply({"type": "roster_upsert", "name": "Tessa", "isWildCard": True})
     g.apply({"type": "add_from_roster", "id": g.roster[-1]["id"]})
     held = g.combatants[-1]
