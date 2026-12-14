@@ -251,7 +251,10 @@ function kopfZustand(c) {
     }
     Object.keys(conds).forEach((k) => { if (st[k]) b.push(zustandChip(st, k, conds[k], "kz kz-cond")); });
   }
-  if (!b.length && mitWunden) b.push(`<span class="kz kz-ok">✓ Gesund</span>`);
+  // „✓ Gesund" nur, wenn auch kein Effekt da ist: das Handy blendet die
+  // Zeile bei kz-ok ganz aus - ein gesunder Spieler sah seinen „Schutz ·
+  // 3 R." sonst nie (Nachtlauf 3, 14.12.2026).
+  if (!b.length && mitWunden && !(c.effekte || []).length) b.push(`<span class="kz kz-ok">✓ Gesund</span>`);
   (c.effekte || []).forEach((e) => b.push(`<span class="kz kz-cond">⏱ ${esc(e.name)}${e.runden ? ` · ${e.runden} R.` : ""}</span>`));
   return `<div class="kopf-zustand">${b.join("")}</div>`;
 }

@@ -49,6 +49,23 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## Nachtlauf 3 (14.12.2026): Effekte mit Rundenzahl enden mit dem Kampf
+
+Ohne Versionssprung (kommt mit 2.0.68 aus PR #149).
+
+- **Bug:** Effekt mit Rundenzahl („Schutz, 3 Runden") stand nach 🏁 Kampf
+  beenden / Zurücksetzen / Kampf abräumen weiter am Spieler und lief im
+  nächsten Kampf (auch am nächsten Abend) noch volle 3 Runden. Fix in
+  `Game._do_reset`: Effekte mit Runden weg, ohne Ablauf (0) bleiben.
+  Tests `tests/test_effekte_1412.py`.
+- **Bug:** Ein gesunder Spieler sah seine Effekte am Handy nie: `kopfZustand`
+  setzte „✓ Gesund" auch bei Effekten, und das Handy blendet die Zeile bei
+  `kz-ok` ganz aus. Jetzt „✓ Gesund" nur ohne Effekte.
+- `tests/browser/test_rundgang_1412c.py`: 3 Handys + TV; Talente vom Handy,
+  Effekte + Countdown über 3 Runden („jetzt!"), Flüstern an zwei mit Benny,
+  Beamer-Nachricht auf dem TV und wieder weg, 2-s-Zug-Uhr läuft ab während
+  das Handy offline ist, Auto-Freigabe durch eine Runde. Kein JS-/Serverfehler.
+
 ## Namen in der Zug-Leiste (14.12.2026, Kalles Wahl aus Nachtlauf 1)
 
 Ohne Versionssprung (Versions-PR zuletzt mergen).
