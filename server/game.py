@@ -563,7 +563,7 @@ def _notizen_liste(wert) -> list:
 # heißt nur ausgeblendet: Wunden, Bennies, Notizen bleiben gespeichert und sind
 # beim Wiedereinschalten wieder da. Zusatz-Zustände und Spieler-Anfragen haben
 # ihre alten eigenen Schalter (conditionsEnabled/requestsEnabled) behalten.
-FUNKTIONEN = ("zonen", "timer", "angriff", "wunden", "bennies",
+FUNKTIONEN = ("zonen", "timer", "angriff", "wunden", "bennies", "jokerlohn",
               "aufnahme", "notizen", "nachrichten", "boegen", "regeln", "geld", "schiff", "karte")
 
 
@@ -658,6 +658,8 @@ class Game:
         self.probe_verpatzt_id: Optional[str] = None  # wer sie in diesem Zug verpatzt hat
         self.joker_active: bool = False
         self.joker_flash: int = 0          # zählt bei jedem Joker-Zug hoch (für Effekt)
+        # Letzter 🃏 Joker-Lohn: nr zählt hoch, die Handys spielen dann die Münze.
+        self.joker_lohn: Optional[dict] = None
         self.reshuffle_next: bool = False  # nach Joker: vor nächster Runde komplett mischen
         self.sound_enabled: bool = True
         self.benny_start: int = 3          # Standard-Startwert je Wild Card
@@ -1394,6 +1396,7 @@ class Game:
             "probeVerpatzt": self.probe_verpatzt_id,
             "jokerActive": self.joker_active,
             "jokerFlash": self.joker_flash,
+            "jokerLohn": self.joker_lohn,
             "soundEnabled": self.sound_enabled,
             "bennyStart": self.benny_start,
             "slBennies": self.sl_bennies,
@@ -1476,6 +1479,7 @@ class Game:
             c = self._combatant(action.get("id"))
             if c and c.get("card") and not c.get("revealed"):
                 c["revealed"] = True
+                self._joker_lohn_pruefen()
                 self.save_session()
             return
 
@@ -1580,10 +1584,40 @@ class Game:
             self._wegstecken_pruefen()
             self._probe_pruefen()
             self._offline_aufdecken()
+            self._joker_lohn_pruefen()
             self._blutet_pruefen()
             if self._verletzungen_pruefen() or self._bennies_merken() or t == "benny_refresh":
                 self.save_roster()
             self.save_session()
+
+    def _joker_lohn_pruefen(self) -> None:
+        """🃏 Joker-Lohn (Setting-Regel „Joker's Wild", Kalle 13.12.2026): liegt
+        ein frisch gezogener Joker OFFEN, bekommt jeder Spieler +1 Benny und der
+        SL-Pool +1 je Wild-Card-Gegner. Erst beim Aufdecken, nicht beim
+        Austeilen - sonst verriete die Münze den Joker, bevor der Spieler seine
+        Karte umdreht. „jokerLohnOffen" setzt nur das Ziehen; so zahlt ein
+        Joker genau einmal (auch nicht nochmal, wenn er per Abwarten in die
+        nächste Runde mitgeht, oder bei Rückgängig + erneutem Aufdecken)."""
+        for c in self.combatants:
+            if not c.get("jokerLohnOffen"):
+                continue
+            if not engine.is_joker(c.get("card")):
+                c.pop("jokerLohnOffen", None)
+                continue
+            if not c.get("revealed"):
+                continue
+            c.pop("jokerLohnOffen", None)
+            if not (self.funktion("bennies") and self.funktion("jokerlohn")):
+                continue
+            spieler = [x for x in self.combatants
+                       if x.get("kind") == "player" and x.get("isWildCard") and not x.get("benched")]
+            for x in spieler:
+                x["bennies"] = max(0, int(x.get("bennies", 0) or 0)) + 1
+            gegner = sum(1 for x in self.combatants
+                         if x.get("kind") != "player" and x.get("isWildCard") and not x.get("benched"))
+            self.sl_bennies += gegner
+            self.joker_lohn = {"nr": int((self.joker_lohn or {}).get("nr", 0)) + 1,
+                               "von": c.get("name"), "spieler": [x["id"] for x in spieler], "sl": gegner}
 
     def _anfragen_pruefen(self) -> None:
         """Anfragen, deren Figur oder Angriffsziel nicht mehr im Kampf ist,
@@ -3079,6 +3113,7 @@ class Game:
             if schluessel:
                 gruppen[schluessel] = kept
             c["card"] = kept
+            c["jokerLohnOffen"] = engine.is_joker(kept)
             # Ziehsequenz für die schrittweise Aufdeck-Animation (nur bei Talent).
             c["draw"] = seq if len(seq) > 1 else None
             # Aufdeck-Status: NPCs sofort offen, Spieler verdeckt bis zum Antippen.
@@ -3554,6 +3589,7 @@ class Game:
         dm = engine.DeckManager(self.deck, self.discard)
         kept, seq = engine.deal_one_combatant(dm, c.get("talents", []))
         c["card"] = kept
+        c["jokerLohnOffen"] = engine.is_joker(kept)
         c["draw"] = seq if len(seq) > 1 else None
         c["held"] = False
         c["revealed"] = (c.get("kind") == "npc")   # neu gezogen -> Spieler deckt neu auf
@@ -4271,6 +4307,7 @@ class Game:
             if p["id"] == player_id:
                 p["connected"] = connected
         if not connected and self._offline_aufdecken():
+            self._joker_lohn_pruefen()
             self.save_session()
 
     def _offline_aufdecken(self) -> bool:

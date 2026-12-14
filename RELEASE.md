@@ -1,4 +1,4 @@
-# 2.0.67 – Nachttests: Verletzungen, Angriffe, Gruppenkarte, Bennies, Heilen-Runde, Wunden
+# 2.0.68 – Joker-Lohn, Namen in der Zug-Leiste, Effekt-Plaketten
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
@@ -6,15 +6,16 @@
   für die Spieler. Bei jedem Release-PR neu schreiben.
 -->
 
-- 🦴 Bleibende Verletzungen gingen verloren, wenn der Spielleiter den
-  Charakter in der Bibliothek bearbeitet hat (z. B. umbenannt oder Wild Card
-  geändert). Beim nächsten Beitritt fehlten sie. Jetzt bleiben sie stehen.
-- ⚔ Angriff auf ein Ziel, das inzwischen entfernt wurde, hing als „Angriff
-  auf ?“ fest. Jetzt verschwindet die Anfrage. Treffer auf einen schon
-  Liegenden meldet nicht mehr „Daneben“.
-- 🃏 Gruppenkarte: fiel der Kartenträger weg, lag die Karte doppelt vor.
-  Wer pausiert ist, bekommt beim Austeilen keinen Zug ohne Karte mehr.
-- 🪙 Erholen per Benny gibt den Benny an den Spielleiter (Hausregel), und eine
-  Anfrage trifft nur noch die eigene Figur.
-- 🩹 In der Heilen-Runde teilt die Leertaste keine unsichtbare Kampfrunde mehr aus.
-- 🩸 Wild Card mit 3 Wunden wird zum Statisten → jetzt richtig K.O.
+- 🃏 **Joker-Lohn:** Wird ein Joker aufgedeckt, bekommt jeder Spieler +1 Benny.
+  Auf jedem Handy springt eine Goldmünze in die Münzen oben. Der Spielleiter
+  bekommt +1 Benny je Wild-Card-Gegner. Abschalten: 🎛 „Was nutzen wir heute?“
+  → Joker-Lohn.
+- 🩹 **Zustände nach dem Kampf:** Verwundbar, Abgelenkt, Betäubt, Am Boden und
+  Angeschlagen hingen nach „Kampf beenden“ bis in den nächsten Kampf – jetzt
+  sind sie mit dem Kampfende weg. Wunden bleiben.
+- 🔢 **Namen in der Zug-Leiste:** Statt viermal „Wolkenpira…“ steht der Name
+  voll da, die Nummer sitzt als Messing-Marke an der Karte. Lange Namen
+  zeigen den Rufnamen.
+- ⏳ **Effekte als Messing-Plaketten** mit Runden-Ring; Effekte mit Rundenzahl
+  enden mit dem Kampf, gesunde Spieler sehen ihre Effekte am Handy.
+- 🩸 **Heilen-Runde:** „Verblutet“ verschwindet, sobald die Figur wieder wach ist.

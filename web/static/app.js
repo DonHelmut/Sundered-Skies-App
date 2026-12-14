@@ -5,7 +5,7 @@
 // damit man schneller findet und zwei PCs seltener in derselben Datei kollidieren:
 //   app.js → verbindung.js → dialoge.js → zurueck.js → tisch.js → render.js → sl.js → heilen.js →
 //   bogen.js → spieler.js → gruppe.js → ereignisse.js → aktionen.js → protokoll.js → regeln.js → start.js
-//   (dazu modi.js, als-app.js, update.js = Update-Hinweis, wach.js = Handy bleibt wach,
+//   (dazu modi.js, jokerlohn.js = Joker-Lohn-Münze, als-app.js, update.js = Update-Hinweis, wach.js = Handy bleibt wach,
 //   symbole.js = Linien-Symbole statt Emoji, steht VOR app.js,
 //   sprueche.js = seltene Seitenhiebe, gleich nach dialoge.js,
 //   zugleiste.js = Kartenreihe oben „wer ist dran", gleich nach tisch.js)
@@ -98,7 +98,7 @@ function slAnsichtUebernehmen(server) {
   return geaendert;
 }
 
-const ASSET_VERSION = "2.0.67";   // muss mit ?v= in index.html und APP_VERSION (Server) übereinstimmen
+const ASSET_VERSION = "2.0.68";   // muss mit ?v= in index.html und APP_VERSION (Server) übereinstimmen
 
 const $ = (id) => document.getElementById(id);
 
@@ -533,6 +533,7 @@ function bennyFlug() {
   const vorher = App._bennyVorher && App._bennyVorher.id === mine.id ? App._bennyVorher.n : undefined;
   App._bennyVorher = { id: mine.id, n };
   if (vorher === undefined || vorher === n || wenigBewegung() || !funktionAn("bennies")) return;
+  if (n > vorher && App._jlHalt > Date.now()) return;   // 🃏 Joker-Lohn zeigt seine eigene Münze
   const ziele = [...document.querySelectorAll(".handy-kopf .muenzen .muenze")]
     .filter((m) => m.getBoundingClientRect().width > 0);
   const zielEl = ziele[ziele.length - 1] || document.querySelector(".handy-kopf .muenzen");

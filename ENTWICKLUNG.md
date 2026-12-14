@@ -49,9 +49,30 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.68 (13.12.2026): Joker-Lohn
+
+Kalles Wahl aus der Morgenrunde 13.12. (Nachtlauf-Vorschlag „🃏 Joker-Lohn“,
+Setting-Regel „Joker's Wild“).
+
+- Server (`game.py`): Beim Ziehen eines Jokers (Austeilen, „neu ziehen“) merkt
+  sich die Figur `jokerLohnOffen`. `_joker_lohn_pruefen` (nach jeder Aktion,
+  nach `reveal` und beim Offline-Aufdecken) zahlt, sobald die Karte offen
+  liegt: +1 Benny je Spieler-Wild-Card (nicht pausiert), SL-Pool +1 je
+  Wild-Card-Gegner. Erst beim Aufdecken, sonst verriete die Münze den Joker
+  eines Spielers. Der Merker sorgt dafür, dass ein Joker genau einmal zahlt
+  (auch beim Abwarten über die Runde). `jokerLohn` {nr, von, spieler, sl} im
+  Stand. Schalter `jokerlohn` in FUNKTIONEN (🎛), braucht `bennies`.
+- Handy (`jokerlohn.js`, CSS `jl-`): nr steigt → nach 3 s (erst JOKER-Moment
+  der Karte) Münze aus der Mitte in die Münzen oben, Plakette „JOKER · +1
+  Benny für alle“. Der normale Benny-Flug (`bennyFlug`) schweigt so lange
+  (`App._jlHalt`). Beim ersten Laden nur merken, kein alter Lohn.
+- Tests: `tests/test_joker_lohn.py`, `tests/browser/test_joker_lohn_browser.py`.
+
 ## Nachtlauf 3 (14.12.2026): Effekte mit Rundenzahl enden mit dem Kampf
 
 Ohne Versionssprung (kommt mit 2.0.68 aus PR #149).
+
+
 
 - **Neu (Kalle 14.12.2026, Vorschlag „Effekte als Messing-Plaketten"):**
   Dauer-Effekte als Messing-Medaille mit Symbol + Runden-Ring (bis 5
@@ -81,6 +102,8 @@ Ohne Versionssprung (kommt mit 2.0.68 aus PR #149).
   Effekte + Countdown über 3 Runden („jetzt!"), Flüstern an zwei mit Benny,
   Beamer-Nachricht auf dem TV und wieder weg, 2-s-Zug-Uhr läuft ab während
   das Handy offline ist, Auto-Freigabe durch eine Runde. Kein JS-/Serverfehler.
+
+
 
 ## Namen in der Zug-Leiste (14.12.2026, Kalles Wahl aus Nachtlauf 1)
 
@@ -115,9 +138,10 @@ Ohne Versionssprung (kommt mit 2.0.68 aus PR #149).
   `tests/browser/test_rundgang_1412b.py` (Heilen-Runde mit 3 Handys: K.O. +
   Verletzung, Handy offline beim Heilen, Spieler verlässt mitten drin,
   Rast + ↶, Server-Neustart in der Runde). Sonst keine Funde.
+
 ## Nachtlauf 1 (14.12.2026): Kampf beenden räumt Kampf-Zustände ab
 
-Ohne Versionssprung (kommt mit dem nächsten Release, z. B. 2.0.68 aus PR #149).
+Ohne Versionssprung, kommt mit 2.0.68 (PR #149).
 
 - **Bug:** Verwundbar/Abgelenkt enden „am Ende des nächsten Zugs" – nach
   🏁 Kampf beenden (auch 🌙 Abend beenden) kommt keiner mehr. Sie standen

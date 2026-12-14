@@ -205,6 +205,8 @@ function render() {
     playTokens(prevTokens);
     // Haptik-Runde 19.11.2026: 4 Rollende Zahlen, 5 Benny-Flug (app.js).
     if (typeof zahlenRollen === "function") zahlenRollen(root);
+    // Joker-Lohn vor dem Benny-Flug: er hält den normalen Flug an (eine Münze reicht).
+    if (typeof jokerLohnPruefen === "function") jokerLohnPruefen();
     if (typeof bennyFlug === "function") bennyFlug();
   }
 
