@@ -2447,6 +2447,22 @@ class Game:
                 bis.pop(cond, None)
         st["bis"] = bis
 
+    def _kampfzustaende_weg(self, c: dict) -> None:
+        """Kampf vorbei: Zustände, die nur in Zügen leben, sind weg. Verwundbar/
+        Abgelenkt enden „am Ende des nächsten Zugs" - nach dem Kampf kommt keiner
+        mehr, also standen sie samt Betäubt, Am Boden und Angeschlagen bis in den
+        nächsten Kampf (auch nach 🌙 Abend beenden): am nächsten Abend hielt die
+        Uhr beim ersten Zug für eine Probe aus dem alten Kampf an (Nachtlauf 1,
+        14.12.2026). Wunden, K.O. und Verletzungen bleiben."""
+        st = c.get("status")
+        if not isinstance(st, dict):
+            return
+        st["shaken"] = False
+        for cond in CONDITIONS:
+            st[cond] = False
+        st["bis"] = {}
+        c["zuege"] = 0
+
     def _zustaende_ablaufen(self, c: dict) -> None:
         """Ein Zug der Figur ist zu Ende: Zähler hoch, fällige Zustände weg."""
         c["zuege"] = int(c.get("zuege") or 0) + 1
@@ -2999,6 +3015,7 @@ class Game:
         for c in self.combatants:
             c["groupId"] = None
             c["zone"] = DEFAULT_ZONE_PLAYER
+            self._kampfzustaende_weg(c)
         self.groups = []
         self._do_reset(a)   # sammelt die Karten ein, Runde/Phase/Anfragen auf null
         self._resort()
