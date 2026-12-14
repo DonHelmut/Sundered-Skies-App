@@ -10,3 +10,6 @@
   Auf jedem Handy springt eine Goldmünze in die Münzen oben. Der Spielleiter
   bekommt +1 Benny je Wild-Card-Gegner. Abschalten: 🎛 „Was nutzen wir heute?“
   → Joker-Lohn.
+- 🩹 **Zustände nach dem Kampf:** Verwundbar, Abgelenkt, Betäubt, Am Boden und
+  Angeschlagen hingen nach „Kampf beenden“ bis in den nächsten Kampf – jetzt
+  sind sie mit dem Kampfende weg. Wunden bleiben.

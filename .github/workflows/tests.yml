@@ -22,8 +22,10 @@ concurrency:
 jobs:
   pytest:
     runs-on: windows-latest
-    # Normal ~20 min; hängt ein Browser, nicht 6 h Runner verbrennen.
-    timeout-minutes: 45
+    # Hängt ein Browser, nicht 6 h Runner verbrennen. Seit den Nacht-Rundgängen
+    # läuft die Suite ~44 min (912 Tests) - 45 brach am 13./14.12. grüne Läufe
+    # Sekunden vor Schluss ab (#149, #150). Darum 75.
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
