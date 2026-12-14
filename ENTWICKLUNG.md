@@ -49,6 +49,21 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## Namen in der Zug-Leiste (14.12.2026, Kalles Wahl aus Nachtlauf 1)
+
+Ohne Versionssprung (Versions-PR zuletzt mergen).
+
+- Bei mehreren gleichen Gegnern stand viermal „Wolkenpira…" in der Leiste –
+  man sah nicht, welcher dran ist. Jetzt: Nummer als Messing-Marke an der
+  Karte (`.zl-nr`, rot bei Gegnern, aktive größer), Name ohne Nummer.
+  Gruppenkarte („×4") und eigene Karte am Handy ohne Marke.
+- Zu lange Namen (`zlNamePasst` in `zugleiste.js`): erst nur der Rufname
+  („Razgar von Jendrichingen" → „Razgar"), dann bis 70 % gestaucht
+  (`.zl-nt`, scaleX + negativer Rand), erst danach „…". Breite per Canvas
+  gemessen (`ZL_PLATZ`), kein Layout-Lesen beim Zeichnen.
+- Test `tests/browser/test_zugleiste.py::test_nummer_als_marke_und_name_passt`.
+  Mockup/Skript: Projektordner `screenshots/vorschlaege-2026-12-14/lauf1-namen-leiste/`.
+
 ## Nachtlauf 1 (14.12.2026): Kampf beenden räumt Kampf-Zustände ab
 
 Ohne Versionssprung (kommt mit dem nächsten Release, z. B. 2.0.68 aus PR #149).

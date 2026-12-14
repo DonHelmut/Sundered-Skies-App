@@ -85,3 +85,36 @@ def test_handy_leiste_freigegeben_sagt_du_bist_dran(tisch):
     h.warte_bis("() => App.state.phase === 'running'")
     h.warte_bis("() => /Du bist dran!/.test(document.querySelector('.zl-handy .zl-text').textContent)")
     assert "gleich" not in h.js("() => document.querySelector('.zl-handy .zl-text').textContent")
+
+
+def test_nummer_als_marke_und_name_passt(tisch):
+    """Nachtlauf-Vorschlag 14.12.2026: „Wolkenpirat 3" stand als „Wolkenpira…"
+    in der Leiste. Jetzt Name + Messing-Marke mit der Nummer; lange Namen
+    zeigen den Rufnamen bzw. werden gestaucht statt abgeschnitten."""
+    sl = tisch.sl()
+    h = tisch.handy("Flix")
+    g = tisch.gm
+    g({"type": "roster_upsert", "name": "Razgar von Jendrichingen", "isWildCard": True})
+    g({"type": "add_from_roster", "id": sl.state()["roster"][-1]["id"]})
+    g({"type": "bestiary_upsert", "name": "Wolkenpirat", "isWildCard": False, "parade": 5, "robustheit": 6})
+    g({"type": "add_npc_from_bestiary", "id": sl.state()["bestiary"][0]["id"], "count": 3})
+    g({"type": "new_round", "runde": 0})
+    sl.warte_bis("() => document.querySelectorAll('#zugleiste .zl-fenster:not(.zl-warten) .zl-nr').length >= 3", frist=8000)
+    nummern = sl.js("() => [...document.querySelectorAll('#zugleiste .zl-z:not(.spaeter) .zl-nr')].map(n => n.textContent).sort()")
+    assert nummern == ["1", "2", "3"]
+    namen = sl.js("() => [...document.querySelectorAll('#zugleiste .zl-z:not(.spaeter) .zl-name')].map(n => n.textContent)")
+    assert "Razgar" in namen and "Wolkenpirat" in namen
+    assert not any(n.endswith(("1", "2", "3")) for n in namen), namen
+    # Kein Name läuft in den Nachbarn: Breite (nach Stauchen) im Platz der Karte.
+    zu_breit = sl.js("""() => [...document.querySelectorAll('#zugleiste .zl-z:not(.spaeter) .zl-name')]
+        .filter(n => n.getBoundingClientRect().width > n.parentElement.getBoundingClientRect().width * 1.25 + 14)
+        .map(n => n.textContent)""")
+    assert zu_breit == []
+    # Handy: Marken an Gegnern, eigene Karte „Du" ohne Marke.
+    for c in sl.state()["combatants"]:
+        if not c.get("revealed"):
+            g({"type": "reveal", "id": c["id"]})
+    h.warte_bis("() => document.querySelectorAll('.zl-handy .zl-nr').length >= 3", frist=8000)
+    assert h.js("() => !document.querySelector('.zl-handy .zl-z.du .zl-nr')")
+    h.kein_waagrechtes_scrollen("Zug-Leiste mit Marken")
+    assert not tisch.alle_fehler()
