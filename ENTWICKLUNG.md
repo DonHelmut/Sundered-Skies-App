@@ -59,6 +59,8 @@ Ohne Versionssprung (kommt mit dem nächsten Release, z. B. 2.0.68 aus PR #149).
   nächsten Abend; dort hielt die Uhr beim ersten Zug für eine Probe aus dem
   alten Kampf an. Fix `Game._kampfzustaende_weg` in `end_combat`; Wunden,
   K.O. und Verletzungen bleiben. Test `tests/test_zustaende_1412.py`.
+- CI: `timeout-minutes` 45 → 75 (`tests.yml`) – die Suite läuft inzwischen
+  ~44 min, 45 brach grüne Läufe kurz vor Schluss ab (#149, #150).
 - `tests/browser/test_rundgang_1412.py`: 2 Handys; Verwundbar läuft mit dem
   eigenen Zug ab (Am Boden nicht), Betäubt + Angeschlagen zugleich (Uhr
   wartet auf beides), Betäubt „nicht geschafft" beendet den Zug,
