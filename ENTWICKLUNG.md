@@ -66,6 +66,41 @@ Ohne Versionssprung (kommt mit 2.0.68 aus PR #149).
   Beamer-Nachricht auf dem TV und wieder weg, 2-s-Zug-Uhr läuft ab während
   das Handy offline ist, Auto-Freigabe durch eine Runde. Kein JS-/Serverfehler.
 
+## Nachtlauf 2 (14.12.2026): Heilen-Runde – „Verblutet" und Heiler wie auf der Karte
+
+Ohne Versionssprung (kommt mit 2.0.68 aus PR #149).
+
+- **Bug:** „🩸 Verblutet" blieb auf der Karte der Heilen-Runde stehen, wenn
+  die Figur auf anderem Weg wach wurde (🩹 Heilung, Alle heilen, ⋯-Feld,
+  Rast) – auch ganz ohne Wunden. Ebenso, wenn die K.O.-Probe erst nach dem
+  Aufwecken eingetragen wurde („Nicht geschafft" bei einer wachen Figur).
+  Fix: `Game._blutet_pruefen` nach jeder Aktion, `heil_ko` setzt es nur bei
+  K.O.
+- `heil_wurf` nimmt nur noch Heiler an, die die Karte anbietet (nicht der
+  Patient selbst, nicht K.O./pausiert, nur Spieler).
+- Tests: `tests/test_heilrunde_zufall.py` (60 × 250 Zufalls-Schritte der
+  Heilen-Runde mit Treffern, Pausieren, Rast, ↶; Wunden, Verletzungen,
+  Heiler, Verblutet müssen zusammenpassen) und
+  `tests/browser/test_rundgang_1412b.py` (Heilen-Runde mit 3 Handys: K.O. +
+  Verletzung, Handy offline beim Heilen, Spieler verlässt mitten drin,
+  Rast + ↶, Server-Neustart in der Runde). Sonst keine Funde.
+## Nachtlauf 1 (14.12.2026): Kampf beenden räumt Kampf-Zustände ab
+
+Ohne Versionssprung (kommt mit dem nächsten Release, z. B. 2.0.68 aus PR #149).
+
+- **Bug:** Verwundbar/Abgelenkt enden „am Ende des nächsten Zugs" – nach
+  🏁 Kampf beenden (auch 🌙 Abend beenden) kommt keiner mehr. Sie standen
+  samt Betäubt, Am Boden und Angeschlagen bis in den nächsten Kampf bzw. den
+  nächsten Abend; dort hielt die Uhr beim ersten Zug für eine Probe aus dem
+  alten Kampf an. Fix `Game._kampfzustaende_weg` in `end_combat`; Wunden,
+  K.O. und Verletzungen bleiben. Test `tests/test_zustaende_1412.py`.
+- CI: `timeout-minutes` 45 → 75 (`tests.yml`) – die Suite läuft inzwischen
+  ~44 min, 45 brach grüne Läufe kurz vor Schluss ab (#149, #150).
+- `tests/browser/test_rundgang_1412.py`: 2 Handys; Verwundbar läuft mit dem
+  eigenen Zug ab (Am Boden nicht), Betäubt + Angeschlagen zugleich (Uhr
+  wartet auf beides), Betäubt „nicht geschafft" beendet den Zug,
+  Server-Neustart mit laufendem „bis Zugende", Kampf beenden + neuer Kampf.
+
 ## 2.0.67 (12.12.2026): Nachtlauf 1 – Verletzungen bleiben beim Bearbeiten des Charakters
 
 - **Bug:** SL bearbeitet einen Charakter in der Bibliothek (Name, Wild Card,
