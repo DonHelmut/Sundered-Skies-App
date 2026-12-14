@@ -3573,6 +3573,13 @@ class Game:
         # die Frage sonst weiter am Handy (Nachttest 10.12.2026).
         for c in self.combatants:
             c.pop("wegstecken", None)
+            # Effekte mit Rundenzahl („Schutz, 3 Runden") leben nur im Kampf.
+            # Sie standen sonst nach 🏁 Kampf beenden weiter am Spieler und
+            # liefen im nächsten Kampf (auch am nächsten Abend) noch volle
+            # 3 Runden (Nachtlauf 3, 14.12.2026). Ohne Ablauf (0) bleibt.
+            if isinstance(c.get("effekte"), list):
+                c["effekte"] = [e for e in c["effekte"]
+                                if isinstance(e, dict) and not e.get("runden")]
         # Runden gibt es nur im Kampf - ein Countdown aus dem alten Kampf
         # liefe sonst im nächsten weiter („Schiff bricht" im Wirtshaus).
         self.countdown = None
