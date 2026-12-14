@@ -63,6 +63,11 @@ Ohne Versionssprung (kommt mit 2.0.68 aus PR #149).
   Menübreite (Kalle: „nicht übermalen, muss rein passen"). CSS-Präfix `ef-`,
   `tisch.js` effektPlakette/effektSteuerung. Test
   `tests/browser/test_effekt_plaketten.py`.
+- **Bug (CI-Fund):** Nach Server-Neustart mitten im Kampf, solange
+  „Fortsetzen?" wartet, sah der vorläufige Stand (ohne Karten) am Handy wie
+  Ruhe aus → die Chronik „Was bisher geschah" ging an jedem Handy auf und lag
+  nach dem Fortsetzen über den Knöpfen. Jetzt nicht, solange
+  `hasSavedSession`. Test `tests/browser/test_chronik_neustart.py`.
 
 - **Bug:** Effekt mit Rundenzahl („Schutz, 3 Runden") stand nach 🏁 Kampf
   beenden / Zurücksetzen / Kampf abräumen weiter am Spieler und lief im

@@ -142,7 +142,11 @@ function protokollKnopfAuffrischen() {
   // „Was bisher geschah" (Kalle 02.11.2026): ein neu freigegebenes Protokoll
   // geht einmal von selbst auf - aber nur, wenn gerade kein Kampf läuft
   // (App.kampfRuhe, spieler.js). Mitten im Kampf bleibt es beim Punkt am 📜.
-  if (zeigen && !Prot.offen && App.joined && App.kampfRuhe
+  // Nicht, solange nach einem Neustart „Fortsetzen?" wartet: der vorläufige
+  // Stand hat keine Karten, sah wie Ruhe aus - mitten im Kampf ging an jedem
+  // Handy die Chronik auf und lag nach dem Fortsetzen über den Knöpfen
+  // (CI 14.12.2026, test_wegstecken_neustart_offline).
+  if (zeigen && !Prot.offen && App.joined && App.kampfRuhe && !(App.state && App.state.hasSavedSession)
       && protokollNeuster() > protokollGelesen() && protokollNeuster() > protokollAutoStand()) {
     try { localStorage.setItem("protokollAuto", String(protokollNeuster())); } catch { /* privates Fenster */ }
     Prot.offen = true;
