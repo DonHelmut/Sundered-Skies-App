@@ -42,7 +42,7 @@ def test_uhr_effekte_nachrichten(tisch, server):
     # Gesunder Spieler sieht seinen Effekt oben (vorher verschluckte „✓ Gesund"
     # die ganze Zeile).
     hs[1].reiter("kampf")
-    hs[1].warte_bis("() => [...document.querySelectorAll('.kopf-zustand .kz')].some(e => e.textContent.includes('Schutz'))", frist=8000)
+    hs[1].warte_bis("() => [...document.querySelectorAll('.kopf-zustand .ef-pl')].some(e => e.textContent.includes('Schutz'))", frist=8000)
     for _ in range(3):
         g({"type": "new_round"})
     st = sl.state()

@@ -392,11 +392,11 @@ document.addEventListener("click", (e) => {
       App.bogenEntwurf[liste].splice(parseInt(target.getAttribute("data-i"), 10), 1);
       render();
     },
-    "effekt-add": () => {
-      const name = (($("effname-" + id) || {}).value || "").trim();
-      if (!name) { toast("Erst einen Effekt eintragen"); return; }
-      const runden = parseInt(($("effrunden-" + id) || {}).value, 10) || 0;
-      gmAction({ type: "effect_add", id, name, runden });
+    "effekt-runden": () => { App.effektRunden = parseInt(target.getAttribute("data-r"), 10) || 0; render(); },
+    "effekt-schnell": () => gmAction({ type: "effect_add", id, name: target.getAttribute("data-name"), runden: App.effektRunden ?? 5 }),
+    "effekt-eigener": async () => {
+      const name = await eingabe("Effekt", "", "Hinzufügen");
+      if (name) gmAction({ type: "effect_add", id, name, runden: App.effektRunden ?? 5 });
     },
     "effekt-weg": () => gmAction({ type: "effect_remove", id, effekt: target.getAttribute("data-effekt") }),
     "effekt-plus": () => gmAction({ type: "effect_adjust", id, effekt: target.getAttribute("data-effekt"), delta: 1 }),

@@ -72,6 +72,24 @@ Setting-Regel „Joker's Wild“).
 
 Ohne Versionssprung (kommt mit 2.0.68 aus PR #149).
 
+
+
+- **Neu (Kalle 14.12.2026, Vorschlag „Effekte als Messing-Plaketten"):**
+  Dauer-Effekte als Messing-Medaille mit Symbol + Runden-Ring (bis 5
+  Segmente), „noch 4" / „letzte Runde" (glimmt) / „bleibt" (∞). Am Handy oben
+  über der Karte, beim SL in der Reihenfolge. SL-⋯-Menü: Runden-Leiste
+  1/2/3/5/∞ (5 vorgewählt, `App.effektRunden`) + Knöpfe Schutz/Brennt/
+  Unsichtbar/Verwirrt/Gebunden/Tempo + ✎ Eigener (`eingabe`) = 2 Tipps statt
+  Name tippen + Zahl + „+ Effekt". Alles in 3 Spalten innerhalb der
+  Menübreite (Kalle: „nicht übermalen, muss rein passen"). CSS-Präfix `ef-`,
+  `tisch.js` effektPlakette/effektSteuerung. Test
+  `tests/browser/test_effekt_plaketten.py`.
+- **Bug (CI-Fund):** Nach Server-Neustart mitten im Kampf, solange
+  „Fortsetzen?" wartet, sah der vorläufige Stand (ohne Karten) am Handy wie
+  Ruhe aus → die Chronik „Was bisher geschah" ging an jedem Handy auf und lag
+  nach dem Fortsetzen über den Knöpfen. Jetzt nicht, solange
+  `hasSavedSession`. Test `tests/browser/test_chronik_neustart.py`.
+
 - **Bug:** Effekt mit Rundenzahl („Schutz, 3 Runden") stand nach 🏁 Kampf
   beenden / Zurücksetzen / Kampf abräumen weiter am Spieler und lief im
   nächsten Kampf (auch am nächsten Abend) noch volle 3 Runden. Fix in
@@ -84,6 +102,23 @@ Ohne Versionssprung (kommt mit 2.0.68 aus PR #149).
   Effekte + Countdown über 3 Runden („jetzt!"), Flüstern an zwei mit Benny,
   Beamer-Nachricht auf dem TV und wieder weg, 2-s-Zug-Uhr läuft ab während
   das Handy offline ist, Auto-Freigabe durch eine Runde. Kein JS-/Serverfehler.
+
+
+
+## Namen in der Zug-Leiste (14.12.2026, Kalles Wahl aus Nachtlauf 1)
+
+Ohne Versionssprung (Versions-PR zuletzt mergen).
+
+- Bei mehreren gleichen Gegnern stand viermal „Wolkenpira…" in der Leiste –
+  man sah nicht, welcher dran ist. Jetzt: Nummer als Messing-Marke an der
+  Karte (`.zl-nr`, rot bei Gegnern, aktive größer), Name ohne Nummer.
+  Gruppenkarte („×4") und eigene Karte am Handy ohne Marke.
+- Zu lange Namen (`zlNamePasst` in `zugleiste.js`): erst nur der Rufname
+  („Razgar von Jendrichingen" → „Razgar"), dann bis 70 % gestaucht
+  (`.zl-nt`, scaleX + negativer Rand), erst danach „…". Breite per Canvas
+  gemessen (`ZL_PLATZ`), kein Layout-Lesen beim Zeichnen.
+- Test `tests/browser/test_zugleiste.py::test_nummer_als_marke_und_name_passt`.
+  Mockup/Skript: Projektordner `screenshots/vorschlaege-2026-12-14/lauf1-namen-leiste/`.
 
 ## Nachtlauf 2 (14.12.2026): Heilen-Runde – „Verblutet" und Heiler wie auf der Karte
 

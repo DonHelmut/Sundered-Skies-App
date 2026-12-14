@@ -1615,13 +1615,68 @@ details.section:not([open]) { padding-top: 8px; padding-bottom: 8px; }
 }
 
 /* Dauer-Effekte (⏱ Betäubt · 2) */
-.pill.effekt { border-color: var(--accent); color: var(--accent); }
-.effekt-steuerung { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
-.effekt-zeile { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px;
-  border: 1px solid var(--accent); border-radius: 8px; font-size: 0.85rem; }
-.effekt-neu { display: inline-flex; gap: 4px; align-items: center; }
-.effekt-neu input[list] { width: 150px; padding: 3px 6px; }
-.effekt-neu input[type=number] { width: 52px; padding: 3px 4px; }
+/* Dauer-Effekte als Messing-Plaketten (14.12.2026). Die Plakette ist ein
+   „Spielstein" mit eigener Pergament-Farbe - liest sich auf hellen wie dunklen
+   Skins. Letzte Runde: fester Schein auf ::after, nur opacity glimmt. */
+.ef-pl { display: inline-flex; align-items: center; gap: 5px; vertical-align: middle; position: relative;
+  max-width: 100%; min-width: 0; padding: 1px 9px 1px 1px; border-radius: 999px;
+  background: var(--panel2); border: 1px solid var(--line); }
+.ef-med { position: relative; flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f6dc9a, #b98a3c 55%, #6e4f1e); box-shadow: inset 0 0 0 1px rgba(60,40,10,.6); }
+.ef-med b { font-size: 12px; line-height: 1; }
+.ef-ring { position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); }
+.ef-ring path { fill: none; stroke-width: 3; stroke-linecap: round; }
+.ef-ring path.an { stroke: #c8902e; }
+.ef-ring path.aus { stroke: var(--line); opacity: .6; }
+.ef-unendlich { position: absolute; right: -5px; bottom: -5px; font-style: normal; font-size: 10px; font-weight: 800;
+  background: #2b2011; color: #f2d08a; border: 1px solid #b98a3c; border-radius: 999px; padding: 0 3px; line-height: 13px; }
+.ef-txt { display: inline-flex; flex-direction: column; line-height: 1.08; min-width: 0; }
+.ef-txt b { color: var(--text); font-size: .8rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ef-txt small { color: var(--muted); font-size: .66rem; font-weight: 600; white-space: nowrap; }
+.ef-pl.letzte { border-color: var(--warn); }
+.ef-pl.letzte .ef-txt small { color: var(--warn); }
+.ef-pl.letzte::after { content: ""; position: absolute; inset: -3px; border-radius: 999px; pointer-events: none;
+  box-shadow: 0 0 0 2px rgba(255,150,60,.75), 0 0 12px 2px rgba(255,140,40,.5); animation: glimmen 1.6s ease-in-out infinite; }
+.ef-pl.gross { padding-right: 12px; }
+.ef-pl.gross .ef-med { width: 30px; height: 30px; }
+.ef-pl.gross .ef-med b { font-size: 15px; }
+.ef-pl.gross .ef-txt b { font-size: .9rem; }
+.ef-pl.gross .ef-txt small { font-size: .72rem; }
+.kopf-zustand .ef-pl { margin: 2px 0; }
+/* Klein (Reihenfolge, Listen): eine Zeile in Höhe und Form der .tag daneben
+   (Kalle 14.12.2026: sonst „Fremdkörper"). */
+.ef-pl.klein { border-radius: 6px; padding: 0 7px 0 0; gap: 6px; height: 22px; vertical-align: middle; }
+.ef-pl.klein .ef-med { width: 18px; height: 18px; margin-left: 1px; }
+.ef-pl.klein .ef-med b { font-size: 10px; }
+.ef-pl.klein .ef-ring { inset: -2px; width: calc(100% + 4px); height: calc(100% + 4px); }
+.ef-pl.klein .ef-ring path { stroke-width: 2.4; }
+.ef-pl.klein .ef-unendlich { display: none; }
+.ef-pl.klein .ef-txt { flex-direction: row; align-items: baseline; gap: 5px; }
+.ef-pl.klein .ef-txt b { font-size: .72rem; font-weight: 600; color: var(--accent); }
+.ef-pl.klein .ef-txt small { font-size: .68rem; }
+.ef-pl.klein.letzte::after { border-radius: 7px; inset: -2px; box-shadow: 0 0 0 1px var(--warn), 0 0 8px 1px rgba(255,140,40,.45); }
+/* SL-Steuerung im ⋯-Menü: alles in der Menübreite (nichts ragt heraus). */
+.ef-steuer { display: flex; flex-direction: column; gap: 6px; width: 100%; min-width: 0; }
+.ef-da { display: flex; flex-direction: column; gap: 5px; }
+.ef-zeile { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.ef-zeile .ef-pl { flex: 1; }
+.ef-mini { flex: none; width: 34px; height: 32px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--panel2); color: var(--text); font-weight: 800; font-size: 1rem; cursor: pointer; }
+.ef-mini:hover, .ef-r:hover, .ef-chip:hover { border-color: var(--accent); }
+.ef-mini.weg { color: var(--bad); }
+.ef-runden { display: flex; }
+.ef-r { flex: 1 1 0; min-width: 0; height: 34px; border: 1px solid var(--line); background: var(--panel2); color: var(--text);
+  font-weight: 800; font-size: .95rem; margin-left: -1px; cursor: pointer; }
+.ef-r:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+.ef-r:last-child { border-radius: 0 8px 8px 0; }
+.ef-r.an { background: linear-gradient(180deg, #f3d48a, #b98a3c); color: #2a1c08; border-color: #b98a3c; position: relative; }
+.ef-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.ef-chip { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; height: 38px; padding: 0 5px;
+  border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--text);
+  font-weight: 700; font-size: .8rem; cursor: pointer; }
+.ef-chip b { flex: none; font-size: .95rem; }
+.ef-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ef-chip.frei { border-style: dashed; background: transparent; color: var(--muted); }
 
 /* Spieler: Vorwarnung, wenn man als Naechster dran ist. */
 .gleich-dran { margin: 6px auto 4px; padding: 6px 10px; border-radius: 10px; text-align: center;
@@ -3837,7 +3892,6 @@ button:where(:not(.zone-token):not(.muenze):not(:disabled)):active { transform: 
 .anfragen-schweb .req-item { gap: 8px; align-items: center; }
 .anfragen-schweb .req-ja, .anfragen-schweb .req-nein { padding: 7px 12px; font-weight: 700; white-space: nowrap; min-height: 34px; }
 /* ⋯-Menü: Effekte stehen jetzt auch im schwebenden Menü. */
-.kontext-menue .km-effekt .effekt-steuerung { margin-top: 0; }
 /* Handy-Anfragen: großes 2er-Raster statt ~24 px hoher Chips (Vorschlag 5). */
 .req-box .req-raster { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .req-box .req-raster > button { min-height: 46px; font-size: 1rem; border-radius: 10px; padding: 8px 6px; margin: 0; white-space: normal; line-height: 1.15; }
@@ -5019,6 +5073,20 @@ body.theme-pergament .st-name { color: #5a1c0a; }
   font: 600 12.5px/1.15 "EB Garamond", Georgia, serif; color: #ead7ae; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.4s ease; }
 .zl-name .verdeckt { filter: blur(2px); }
+/* Gestaucht statt abgeschnitten (zlNamePasst). */
+.zl-nt { display: inline-block; transform-origin: 50% 100%; }
+/* Nummer als Messing-Marke an der Karte statt im Namen („Wolkenpirat 3"). */
+.zl-nr { position: absolute; z-index: 3; left: calc(50% + 6px); bottom: 15px; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; font: 700 13px/1 "Cinzel", "EB Garamond", Georgia, serif; color: #2a1608;
+  background: radial-gradient(circle at 35% 30%, #fff1c4 0%, #e6c06c 38%, #b2843a 72%, #7a5520 100%);
+  box-shadow: 0 0 0 1.5px #4b2e10, 0 2px 4px rgba(0, 0, 0, 0.6), inset 0 -1px 1px rgba(0, 0, 0, 0.35);
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.6); pointer-events: none;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.zl-z.feind .zl-nr { background: radial-gradient(circle at 35% 30%, #ffd8c4 0%, #e08a62 40%, #a9472a 75%, #6b2414 100%); color: #2a0c04; }
+.zl-z.jetzt .zl-nr { transform: translate(14px, -4px) scale(1.25); }
+.zl-handy .zl-nr { width: 15px; height: 15px; font-size: 9.5px; bottom: 13px;
+  box-shadow: 0 0 0 1px #4b2e10, 0 1px 3px rgba(0, 0, 0, 0.6); }
+.zl-handy .zl-z.jetzt .zl-nr { transform: translate(10px, -2px) scale(1.2); }
 /* Seite als feiner Strich unter dem Namen: rot Gegner, grün Verbündete. */
 .zl-z::after { content: ""; position: absolute; left: 18px; right: 18px; bottom: -4px; height: 2px; border-radius: 2px;
   background: rgba(234, 215, 174, 0.22); }
