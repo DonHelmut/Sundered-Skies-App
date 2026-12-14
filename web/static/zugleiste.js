@@ -67,6 +67,33 @@ function zugleisteKarte(c, offen) {
   return `<div class="zl-karte">${svg}</div>`;
 }
 
+// Name passend machen statt abschneiden: zu breit → bei mehrteiligen Namen nur
+// der Rufname („Razgar von Jendrichingen" → „Razgar"), dann leicht schmaler
+// stauchen (bis 70 %). Erst was dann noch nicht passt, endet auf „…". Gemessen
+// per Canvas - kein Layout-Lesen bei jedem Zeichnen.
+const ZL_PLATZ = { sl: [72, 96], handy: [40, 56] };
+let zlMessCanvas = null;
+function zlTextBreite(text, px, fett) {
+  zlMessCanvas = zlMessCanvas || document.createElement("canvas");
+  const ctx = zlMessCanvas.getContext("2d");
+  ctx.font = `${fett ? 700 : 600} ${px}px "EB Garamond", Georgia, serif`;
+  return ctx.measureText(text).width;
+}
+function zlNamePasst(text, handy, aktiv) {
+  const platz = ZL_PLATZ[handy ? "handy" : "sl"][aktiv ? 1 : 0];
+  const px = handy ? 10.5 : 12.5;
+  let t = String(text || "").trim();
+  let breit = zlTextBreite(t, px, aktiv);
+  if (breit > platz && /\s/.test(t)) {
+    t = t.split(/\s+/)[0];
+    breit = zlTextBreite(t, px, aktiv);
+  }
+  if (breit <= platz) return esc(t);
+  const f = Math.max(0.7, platz / breit);
+  const rand = ((breit * (1 - f)) / 2).toFixed(1);
+  return `<span class="zl-nt" style="transform:scaleX(${f.toFixed(3)});margin-inline:-${rand}px">${esc(t)}</span>`;
+}
+
 // Inhalt der Reihe. handy: nur tischweit aufgedeckte Karten in Reihenfolge,
 // noch verdeckte (fremde Spieler) als Rückseiten hinten dran - die verraten
 // sonst die Reihenfolge. Name „Du" statt des eigenen.
@@ -80,28 +107,39 @@ function zugleisteReihe(s, handy) {
     eintraege = eintraege.filter((e) => e.c.revealed || e.c.playerId === ich);
   }
   const jetzt = eintraege.findIndex((e) => e.gruppe.some((x) => x.id === s.activeId));
-  const name = (e) => {
-    if (handy && e.c.playerId === ich) return "Du";
-    const n = e.gruppe.length > 1 ? `${grundname(e.c.name)} ×${e.gruppe.length}` : e.c.name;
-    return handy && e.c.anon ? `<span class="verdeckt">${esc(n)}</span>` : esc(n);
+  // Name + Nummer: „Wolkenpirat 3" wird Name „Wolkenpirat" plus Messing-Marke
+  // „3" an der Karte. Vorher stand viermal „Wolkenpira…" in der Leiste - man
+  // sah nicht, WELCHER Pirat dran ist (Vorschlag Nachtlauf 1, 14.12.2026).
+  const nummer = (e) => {
+    if (e.gruppe.length > 1 || (handy && (e.c.anon || e.c.playerId === ich))) return null;
+    const m = /^(.*?)\s+(\d+)$/.exec(String(e.c.name || "").trim());
+    return m && m[1] ? { text: m[1], nr: m[2] } : null;
   };
+  const name = (e, aktiv) => {
+    if (handy && e.c.playerId === ich) return "Du";
+    const nn = nummer(e);
+    const n = nn ? nn.text : e.gruppe.length > 1 ? `${grundname(e.c.name)} ×${e.gruppe.length}` : e.c.name;
+    if (handy && e.c.anon) return `<span class="verdeckt">${esc(n)}</span>`;
+    return zlNamePasst(n, handy, aktiv);
+  };
+  const marke = (e) => { const nn = nummer(e); return nn ? `<span class="zl-nr">${esc(nn.nr)}</span>` : ""; };
   const seite = (c) => (c.kind === "npc" ? (c.ally ? "freund" : "feind") : "");
   const teile = eintraege.map((e, j) => {
     const raus = e.gruppe.every((x) => (x.status || {}).out);
     const cls = ["zl-z", seite(e.c), handy && e.c.playerId === ich ? "du" : "",
       jetzt >= 0 && j < jetzt ? "vorbei" : j === jetzt ? "jetzt" : "", raus ? "raus" : ""].filter(Boolean).join(" ");
     return `<div class="${cls}" data-rkey="zl:${esc(e.c.id)}" title="${esc(e.gruppe.length > 1 ? grundname(e.c.name) : (handy && e.c.anon ? "" : e.c.name))}">
-      ${zugleisteKarte(e.c, true)}<span class="zl-name">${name(e)}</span></div>`;
+      ${zugleisteKarte(e.c, true)}${marke(e)}<span class="zl-name">${name(e, j === jetzt)}</span></div>`;
   });
   verdeckt.forEach((e) => {
-    teile.push(`<div class="zl-z spaeter" data-rkey="zl:${esc(e.c.id)}">${zugleisteKarte(e.c, false)}<span class="zl-name">${esc(e.c.name)}</span></div>`);
+    teile.push(`<div class="zl-z spaeter" data-rkey="zl:${esc(e.c.id)}">${zugleisteKarte(e.c, false)}<span class="zl-name">${zlNamePasst(e.c.name, handy, false)}</span></div>`);
   });
   // SL: hinter einem Trenner die nächste Runde angedeutet (verdeckt) - die
   // Reihe läuft nicht ins Leere, und man sieht, dass danach neu gezogen wird.
   if (!handy && eintraege.length) {
     teile.push(`<div class="zl-trenner" data-rkey="zl:trenner"><i></i><b>${s.round + 1}</b><i></i></div>`);
     eintraege.slice(0, 4).forEach((e) => {
-      teile.push(`<div class="zl-z spaeter ${seite(e.c)}" data-rkey="zl:n:${esc(e.c.id)}">${zugleisteKarte(e.c, false)}<span class="zl-name">${name(e)}</span></div>`);
+      teile.push(`<div class="zl-z spaeter ${seite(e.c)}" data-rkey="zl:n:${esc(e.c.id)}">${zugleisteKarte(e.c, false)}${marke(e)}<span class="zl-name">${name(e, false)}</span></div>`);
     });
   }
   // Die Reihe rutscht so, dass vor dem Aktiven höchstens ein paar Vorbei-

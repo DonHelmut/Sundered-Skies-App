@@ -5019,6 +5019,20 @@ body.theme-pergament .st-name { color: #5a1c0a; }
   font: 600 12.5px/1.15 "EB Garamond", Georgia, serif; color: #ead7ae; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.4s ease; }
 .zl-name .verdeckt { filter: blur(2px); }
+/* Gestaucht statt abgeschnitten (zlNamePasst). */
+.zl-nt { display: inline-block; transform-origin: 50% 100%; }
+/* Nummer als Messing-Marke an der Karte statt im Namen („Wolkenpirat 3"). */
+.zl-nr { position: absolute; z-index: 3; left: calc(50% + 6px); bottom: 15px; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; font: 700 13px/1 "Cinzel", "EB Garamond", Georgia, serif; color: #2a1608;
+  background: radial-gradient(circle at 35% 30%, #fff1c4 0%, #e6c06c 38%, #b2843a 72%, #7a5520 100%);
+  box-shadow: 0 0 0 1.5px #4b2e10, 0 2px 4px rgba(0, 0, 0, 0.6), inset 0 -1px 1px rgba(0, 0, 0, 0.35);
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.6); pointer-events: none;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.zl-z.feind .zl-nr { background: radial-gradient(circle at 35% 30%, #ffd8c4 0%, #e08a62 40%, #a9472a 75%, #6b2414 100%); color: #2a0c04; }
+.zl-z.jetzt .zl-nr { transform: translate(14px, -4px) scale(1.25); }
+.zl-handy .zl-nr { width: 15px; height: 15px; font-size: 9.5px; bottom: 13px;
+  box-shadow: 0 0 0 1px #4b2e10, 0 1px 3px rgba(0, 0, 0, 0.6); }
+.zl-handy .zl-z.jetzt .zl-nr { transform: translate(10px, -2px) scale(1.2); }
 /* Seite als feiner Strich unter dem Namen: rot Gegner, grün Verbündete. */
 .zl-z::after { content: ""; position: absolute; left: 18px; right: 18px; bottom: -4px; height: 2px; border-radius: 2px;
   background: rgba(234, 215, 174, 0.22); }
