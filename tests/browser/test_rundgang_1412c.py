@@ -4,7 +4,8 @@ Effekte mit Rundenzahl + Countdown über mehrere Runden, Flüstern an zwei,
 Bild-Nachricht an den Beamer, kurze Zug-Uhr läuft ab (auch wenn das Handy
 gerade offline ist), Auto-Freigabe durch eine ganze Runde, 🏁 Kampf beenden.
 Gefunden: „Schutz, 3 Runden" stand nach Kampf beenden weiter am Spieler und
-lief im nächsten Kampf noch volle 3 Runden."""
+lief im nächsten Kampf noch volle 3 Runden. Und: ein GESUNDER Spieler sah
+seine Effekte am Handy nie („✓ Gesund" blendete die Zeile aus)."""
 from hilfe import voller_tisch
 
 
@@ -38,6 +39,10 @@ def test_uhr_effekte_nachrichten(tisch, server):
     g({"type": "effect_add", "id": korgo["id"], "name": "Schutz", "runden": 2})
     g({"type": "effect_add", "id": naxor["id"], "name": "Verflucht", "runden": 0})
     g({"type": "countdown_setzen", "text": "Schiff bricht", "runden": 2})
+    # Gesunder Spieler sieht seinen Effekt oben (vorher verschluckte „✓ Gesund"
+    # die ganze Zeile).
+    hs[1].reiter("kampf")
+    hs[1].warte_bis("() => [...document.querySelectorAll('.kopf-zustand .kz')].some(e => e.textContent.includes('Schutz'))", frist=8000)
     for _ in range(3):
         g({"type": "new_round"})
     st = sl.state()

@@ -58,6 +58,9 @@ Ohne Versionssprung (kommt mit 2.0.68 aus PR #149).
   nächsten Kampf (auch am nächsten Abend) noch volle 3 Runden. Fix in
   `Game._do_reset`: Effekte mit Runden weg, ohne Ablauf (0) bleiben.
   Tests `tests/test_effekte_1412.py`.
+- **Bug:** Ein gesunder Spieler sah seine Effekte am Handy nie: `kopfZustand`
+  setzte „✓ Gesund" auch bei Effekten, und das Handy blendet die Zeile bei
+  `kz-ok` ganz aus. Jetzt „✓ Gesund" nur ohne Effekte.
 - `tests/browser/test_rundgang_1412c.py`: 3 Handys + TV; Talente vom Handy,
   Effekte + Countdown über 3 Runden („jetzt!"), Flüstern an zwei mit Benny,
   Beamer-Nachricht auf dem TV und wieder weg, 2-s-Zug-Uhr läuft ab während
