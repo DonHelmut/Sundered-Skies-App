@@ -155,15 +155,15 @@ function effektRing(r) {
   }
   return `<svg class="ef-ring" viewBox="0 0 36 36" aria-hidden="true">${pfade}</svg>`;
 }
-function effektPlakette(e, gross) {
+function effektPlakette(e, gross, klein) {
   const r = e.runden || 0;
-  const rest = !r ? "bleibt" : r === 1 ? "letzte Runde" : `noch ${r}`;
-  return `<span class="ef-pl${gross ? " gross" : ""}${r === 1 ? " letzte" : ""}">`
+  const rest = klein ? (!r ? "∞" : r === 1 ? "letzte" : r) : !r ? "bleibt" : r === 1 ? "letzte Runde" : `noch ${r}`;
+  return `<span class="ef-pl${gross ? " gross" : ""}${klein ? " klein" : ""}${r === 1 ? " letzte" : ""}">`
     + `<span class="ef-med">${effektRing(r)}<b>${effektSymbol(e.name)}</b></span>`
     + `<span class="ef-txt"><b>${esc(e.name)}</b><small>${rest}</small></span></span>`;
 }
 function effektBadges(c) {
-  return (c.effekte || []).map((e) => " " + effektPlakette(e, false)).join("");
+  return (c.effekte || []).map((e) => " " + effektPlakette(e, false, true)).join("");
 }
 
 // SL: Effekte im ⋯-Menü. Runden wählen (5 = übliche Mächte-Dauer), dann Effekt
