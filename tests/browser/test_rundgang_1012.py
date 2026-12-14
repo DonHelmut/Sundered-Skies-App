@@ -41,6 +41,10 @@ def test_wegstecken_neustart_offline(tisch, server):
     sl.warte_bis("() => !App.state.resumeAvailable", frist=10000)
     for h in hs:
         h.locator("[data-act=wegstecken-ja]").wait_for(timeout=25000)
+    for h in hs:
+        # Vorher ging in der Wartezeit bis „Fortsetzen" die Chronik auf (der
+        # vorläufige Stand sah wie Ruhe aus) und lag über den Knöpfen.
+        assert not h.locator(".protokoll-fenster").count(), "Chronik ging nach Neustart auf"
     h0 = hs[0]
     h0.page.wait_for_timeout(750)
     h0.locator("[data-act=wegstecken-ja]").click()

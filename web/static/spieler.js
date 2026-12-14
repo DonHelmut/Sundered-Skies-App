@@ -258,7 +258,7 @@ function renderPlayer() {
   // „Angeschlagen" dazu und ging beim Erholen wieder weg - jedes Mal sprang
   // die ganze Karte (Messung 15.11.2026). Im Kampf hängt sie an der festen
   // Leiste oben; ohne Leiste (Ruhe) bleibt sie eine normale Zeile.
-  const zustandDa = !(/kz-ok/.test(zustand) || !/class="kz/.test(zustand));
+  const zustandDa = /class="ef-pl/.test(zustand) || !(/kz-ok/.test(zustand) || !/class="kz/.test(zustand));
   const zustandSchwebt = zustandDa && !!dranLeiste;
   const zustandZeile = zustandDa && !zustandSchwebt ? `<div class="zustand-zeile">${zustand}</div>` : "";
   const zustandSchweb = zustandSchwebt ? `<div class="zustand-schweb">${zustand}</div>` : "";
