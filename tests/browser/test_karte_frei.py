@@ -27,7 +27,8 @@ ZONEN = """() => [...document.querySelectorAll('.zone-band')].map(b => {
   const n = b.querySelector('.zb-name'); const l = b.querySelector('.zb-label');
   return { name: n.textContent, hoch: n.getBoundingClientRect().height,
            zeile: parseFloat(getComputedStyle(n).lineHeight) || 20,
-           breite: Math.round(l.getBoundingClientRect().width) };
+           breite: Math.round(l.getBoundingClientRect().width),
+           oben: !!b.closest('.zd-an') && !b.classList.contains('empty') };
 })"""
 
 
@@ -66,7 +67,11 @@ def test_kleines_handy_sehr_gross(tisch):
             zonen = h.js(ZONEN)
             # Jede Zonen-Beschriftung einzeilig, alle Spalten gleich breit.
             assert all(z["hoch"] < z["zeile"] * 1.6 for z in zonen), (skin, schrift, zonen)
-            assert len({z["breite"] for z in zonen}) == 1, (skin, schrift, zonen)
+            # Seit „Zonen dicht" (15.12.2026) steht der Name besetzter Zonen am
+            # Handy oben über die ganze Breite - gleich breit sind nur noch
+            # die Spalten der Ziel-Bänder, die den Namen links tragen.
+            seitlich = [z for z in zonen if not z["oben"]]
+            assert len({z["breite"] for z in seitlich}) <= 1, (skin, schrift, zonen)
     assert not tisch.alle_fehler()
 
 
