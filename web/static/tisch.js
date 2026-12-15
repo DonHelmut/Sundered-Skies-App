@@ -11,8 +11,13 @@
 //               nur wenn tischweit aufgedeckt). opts.tappable = eigene verdeckte
 //               Großkarte, die der Spieler antippen darf.
 function cardSlot(cid, card, status, extraClass = "", opts = {}) {
-  const { open = true, tappable = false } = opts;
+  const { open = true, tappable = false, ko = false } = opts;
   if (!funktionAn("wunden")) status = null;     // 🎛 keine 😵/☠ auf den Karten
+  // Ausgeschaltet am Handy (Kalle 15.12.2026, Vorschlag C): die eigene große
+  // Karte liegt gefallen da – schräg, dunkel, Riss, Messing-Plakette, Wunden
+  // als rote Punkte. Vorher nur grau mit kleinem ☠, man sah es kaum.
+  const gefallen = ko && status && status.out;
+  const koHtml = gefallen ? koUeberlagerung(status) : "";
   const key = card ? `${cid}:${card.id}` : `${cid}:none`;
   // Char-Bild dieser Figur: Vorder- UND Rückseite im Design des Bildes.
   const fig = (App.state && App.state.combatants.find((x) => x.id === cid)) || {};
@@ -23,7 +28,9 @@ function cardSlot(cid, card, status, extraClass = "", opts = {}) {
   const holderCls = ["card-holder", extraClass,
     status && status.out ? "is-out" : "",
     status && status.shaken ? "is-shaken" : "",
-    isJoker ? "joker-slot" : ""].filter(Boolean).join(" ");
+    isJoker ? "joker-slot" : "",
+    gefallen ? "ko-gross" : "",
+    ko && !gefallen && App._koAufstehen > Date.now() ? "ko-aufstehen" : ""].filter(Boolean).join(" ");
   const faces = `<div class="flip-inner">
       <div class="flip-face flip-front">${front}</div>
       <div class="flip-face flip-back">${Cards.renderBackSVG(cimg, rwahl)}</div>
@@ -46,8 +53,8 @@ function cardSlot(cid, card, status, extraClass = "", opts = {}) {
       const flipCls = "flip rv-" + revealStyleFor(key) + " await-tap" + (fresh ? " dealin-seal" : "");
       return `<div class="${holderCls}">
         <div class="${flipCls}" data-rkey="${esc(key)}" data-cid="${esc(cid)}" data-act="reveal-card">${faces}</div>
-        ${statusOverlay(status)}
-        <div class="tap-hint">👆 Antippen zum Aufdecken</div>
+        ${statusOverlay(status)}${koHtml}
+        ${gefallen ? "" : `<div class="tap-hint">👆 Antippen zum Aufdecken</div>`}
       </div>`;
     }
     // Fremde verdeckte Karte: beim nächsten Aufdecken wieder drehen, auch
@@ -55,7 +62,7 @@ function cardSlot(cid, card, status, extraClass = "", opts = {}) {
     App.revealed.delete(key);
     return `<div class="${holderCls}">
       <div class="flip rv-${revealStyleFor(key)}" data-rkey="${esc(key)}">${faces}</div>
-      ${statusOverlay(status)}
+      ${statusOverlay(status)}${koHtml}
     </div>`;
   }
 
@@ -65,8 +72,19 @@ function cardSlot(cid, card, status, extraClass = "", opts = {}) {
   const attr = animate ? ` data-newreveal="${esc(key)}"` : "";
   return `<div class="${holderCls}">
     <div class="${flipCls}"${attr}>${faces}</div>
-    ${statusOverlay(status)}
+    ${statusOverlay(status)}${koHtml}
   </div>`;
+}
+
+function koUeberlagerung(st) {
+  const w = Math.max(0, Math.min(6, Number(st.wounds) || 0));
+  const riss = "M58 0 L52 22 L60 34 L47 55 L55 70 L44 92 L51 108 L40 140";
+  return `<div class="ko-schleier"></div>` +
+    `<svg class="ko-riss" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">` +
+    `<path d="${riss}" fill="none" stroke="rgba(0,0,0,.75)" stroke-width="1.6"/>` +
+    `<path d="${riss}" fill="none" stroke="rgba(255,190,150,.25)" stroke-width=".5" transform="translate(.8,0)"/></svg>` +
+    `<div class="ko-plakette">AUSGESCHALTET</div>` +
+    (w ? `<div class="ko-wunden">${"<i></i>".repeat(w)}</div>` : "");
 }
 
 function statusOverlay(st) {
@@ -591,6 +609,7 @@ function renderZonesPanel() {
     zones: s.zones, activeId: s.activeId, interactive: true, mover, pending: App.pendingMove,
     draggable: isGM, groupIndex: gruppenFarben(), groupNames: gruppenNamen(),
     blurAnon: !isGM,        // der SL soll seine verdeckten Gegner lesen können
+    dicht: !isGM,           // Handy: leere Zonen als Kerbe (zones.js dichtHtml)
     auswahl: isGM ? App.auswahl : null,
   });
   // Auswahl-Leiste (Kalle 29.11.2026): alles, was man mit den Gewählten tun
@@ -856,11 +875,12 @@ function angriffMelden(id) {
 // schließt; sonst blieb man bei „Was steht da?" 5 Sekunden blind.
 function showKampfToast(text, art) {
   const [kopf, ...rest] = String(text || "").split("\n");
-  const eigen = art === "getroffen" || art === "geheilt";
+  const eigen = art === "getroffen" || art === "geheilt" || art === "geweckt";
   document.querySelectorAll(".kampf-toast").forEach((n) => n.remove());
   if (art === "getroffen" && window.mimiEreignis) window.mimiEreignis("treffer");
   if (art === "getroffen") { momentZeigen(() => trefferMoment(kopf, rest), 2600); return; }
   if (art === "weggesteckt") { momentZeigen(() => wegMoment(kopf, rest), 2600); return; }
+  if (art === "geweckt") { momentZeigen(() => wachMoment(kopf, rest), 2600); return; }
   const t = el(`<div class="kampf-toast${eigen ? ` eigen ${art}` : ""}">
     <div class="kt-kopf">${esc(kopf)}</div>${rest.length ? `<div class="kt-unter">${esc(rest.join(" · "))}</div>` : ""}</div>`);
   t.addEventListener("click", () => t.remove());
@@ -920,6 +940,26 @@ function wegMoment(kopf, rest) {
     ${funktionAn("wunden") ? `<div class="tm-pips">${pips}</div>` : ""}
     ${rest.length ? `<div class="tm-unter">${esc(rest.join(" · "))}</div>` : ""}
   </div>`);
+  document.body.appendChild(n);
+  setTimeout(() => n.remove(), 2600);
+}
+
+// Eigene Figur gerade aufgewacht? Dann richtet sich die große Karte beim
+// nächsten Zeichnen kurz auf (Merker mit Ablauf, sonst bei jedem Zeichnen).
+function koWechselPruefen() {
+  const mine = App.role === "player" && typeof myCombatant === "function" ? myCombatant() : null;
+  const out = !!(mine && mine.status && mine.status.out);
+  if (App._koWar && mine && !out) App._koAufstehen = Date.now() + 1000;
+  App._koWar = out;
+}
+
+// Wieder auf den Beinen (Kalle 15.12.2026, Vorschlag C): Gegenstück zu
+// „AUSGESCHALTET". Grünes Band, darunter wer geholfen hat; die große Karte
+// richtet sich dabei auf (ko-aufstehen, nur transform).
+function wachMoment(kopf, rest) {
+  document.querySelectorAll(".treffer-moment, .ko-wach-band").forEach((n) => n.remove());
+  const unter = [String(kopf || "").replace(/^\S+\s/, ""), ...rest].filter(Boolean).join(" · ");
+  const n = el(`<div class="ko-wach-band" aria-live="assertive">WIEDER AUF DEN BEINEN${unter ? `<small>${esc(unter)}</small>` : ""}</div>`);
   document.body.appendChild(n);
   setTimeout(() => n.remove(), 2600);
 }

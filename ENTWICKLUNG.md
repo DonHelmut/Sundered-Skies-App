@@ -49,6 +49,24 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.72 (15.12.2026): Zonen dicht, Misch-Moment, Ausgeschaltet am Handy
+
+Morgenrunde, Kalle: „Alle Vorschläge bauen“ (Nachtläufe 1–3).
+- **A Kampfzonen dicht** (`zones.js` `dichtHtml`, Option `dicht` nur Handy aus
+  `tisch.js`): leere Zonen ohne Zugziel nebeneinander → eine Messing-Kerbe
+  (`.zd-kerbe`), leerer Nahkampf → rote Mittellinie (`.zd-mitte`). Besetzte
+  Zone: Name klein oben, Figuren volle Breite. Ziele beim Bewegen bleiben
+  große Bänder. SL/TV unverändert (SL braucht alle Bänder als Ablageziel).
+- **B Misch-Moment** (`app.js` `rundenBanner`): stand im letzten Zustand
+  `reshuffleNext` (jetzt auch im Spieler-Snapshot), zeigt das Rundenband den
+  Stapel (`.mi-band`, 2,6 s, nur transform/opacity) mit „NEU GEMISCHT“.
+- **C Ausgeschaltet am Handy** (`cardSlot(..., {ko: true})` nur für `#bigcard`):
+  schräge dunkle Karte, Riss, Messing-Plakette, Wunden-Punkte; kein
+  „Karte aufdecken“ mehr. Server meldet Aufwachen mit `art: "geweckt"`
+  (apply_heal, heil_wurf, heal_players) → `wachMoment` grünes Band
+  „WIEDER AUF DEN BEINEN“; `koWechselPruefen` lässt die Karte sich aufrichten.
+- Test: `tests/browser/test_vorschlaege_1512.py` (mit `BILDER=<ordner>` Screenshots).
+
 ## 2.0.71 (15.12.2026): Nachtlauf 3 – K.O. läuft nicht mehr
 
 Rundgang Kampfzonen mit 3 Handys (Bahn tippen + bestätigen, einmal je Runde,

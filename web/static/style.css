@@ -3884,7 +3884,7 @@ button:where(:not(.zone-token):not(.muenze):not(:disabled)):active { transform: 
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   .zug-moment, .zm-karte, .zm-titel, .runden-band, .treffer-moment { animation-duration: 0.01s; animation-delay: 0s; }
-  .zug-moment, .runden-band, .treffer-moment { display: none; }
+  .zug-moment, .runden-band, .treffer-moment, .mi-band { display: none; }
 }
 
 /* --- Bedienbarkeit 15.11.2026 ------------------------------------------------ */
@@ -5875,3 +5875,97 @@ button.eig-neu { display: flex; align-items: center; justify-content: center; ga
 .jl-plus { position: absolute; font: 800 13px/1 system-ui, sans-serif; color: #ffd36a; text-shadow: 0 1px 2px #000;
   opacity: 0; animation: jl-plus 1400ms 1720ms ease-out forwards; pointer-events: none; z-index: 9001; }
 @keyframes jl-plus { 0% { opacity: 0; transform: translateY(4px) } 20% { opacity: 1 } 70% { opacity: 1 } 100% { opacity: 0; transform: translateY(-14px) } }
+
+/* Kampfzonen dicht (Kalle 15.12.2026, Vorschlag A): leere Zonen am Handy als
+   Messing-Kerbe, besetzte Zone mit Namen oben, Figuren über die ganze Breite
+   (vorher stand der Name links und drückte die Figuren in 2–3 Zeilen). */
+.zd-kerbe { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 28px; margin: 2px 0; padding: 0 6px; flex-wrap: nowrap; overflow: hidden;
+  font-size: 0.7rem; letter-spacing: 0.01em; color: var(--muted); }
+.zd-kerbe::before, .zd-kerbe::after { content: ""; flex: 1 1 8px; height: 1px; min-width: 6px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold) 70%, transparent)); }
+.zd-kerbe::after { background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 70%, transparent), transparent); }
+.zd-st { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; opacity: 0.85; }
+.zd-st .ic { width: 11px; height: 11px; }
+.zd-st i { font-style: normal; font-weight: 700; }
+.zd-pkt { flex: 0 0 4px; width: 4px; height: 4px; transform: rotate(45deg); background: color-mix(in srgb, var(--gold) 80%, transparent); }
+.zd-kerbe.zd-mitte { min-height: 32px; color: color-mix(in srgb, var(--bad) 75%, var(--text)); font-size: 0.68rem; }
+.zd-kerbe.zd-mitte::before, .zd-kerbe.zd-mitte::after { height: 2px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--bad) 55%, transparent)); }
+.zd-kerbe.zd-mitte::after { background: linear-gradient(90deg, color-mix(in srgb, var(--bad) 55%, transparent), transparent); }
+
+/* Besetzte Zone: Name als kleine Zeile oben, Figuren nutzen die ganze Breite
+   (heute steht der Name links und drückt die Figuren in 2–3 Zeilen). */
+.zones-target.zd-an .zone-band:not(.empty) { flex-direction: column; align-items: stretch; gap: 3px; padding: 4px 8px 7px; }
+.zones-target.zd-an .zone-band:not(.empty) .zb-label { display: flex; min-width: 0; gap: 5px; align-items: center; }
+.zones-target.zd-an .zone-band:not(.empty) .zb-name { font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; }
+.zones-target.zd-an .zone-band:not(.empty) .zb-hint { margin-left: auto; }
+.zones-target.zd-an .zone-band:not(.empty) .zb-emoji .ic { width: 12px; height: 12px; }
+
+/* Misch-Moment (Kalle 15.12.2026, Vorschlag B): Rundenband nach Joker zeigt den
+   Stapel – zwei Hälften fächern auf, rutschen ineinander, klopfen zusammen.
+   Nur transform/opacity (kein Filter, ruckelt am Handy). */
+.mi-band { position: fixed; left: 0; right: 0; top: 18vh; z-index: 9400; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 0 14px;
+  background: linear-gradient(90deg, transparent, rgba(24,16,6,.9) 16%, rgba(24,16,6,.9) 84%, transparent);
+  animation: miBand 2.6s cubic-bezier(.2,.8,.2,1) both; }
+.mi-band::before, .mi-band::after { content: ""; position: absolute; left: 12%; right: 12%; height: 1px;
+  background: linear-gradient(90deg, transparent, #e9b448 30%, #e9b448 70%, transparent); opacity: .7; }
+.mi-band::before { top: 0; } .mi-band::after { bottom: 0; }
+.mi-zeile { display: flex; align-items: center; gap: 18px; }
+.mi-zeile b { white-space: nowrap; font-family: var(--schrift-titel); font-size: clamp(1.5rem, 7vw, 2rem); letter-spacing: .14em;
+  background: linear-gradient(180deg, #fff3c4, #e9b448); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.mi-z { width: min(90px, 14vw); height: 1px; background: linear-gradient(90deg, transparent, #e9b448); }
+.mi-z.r { transform: scaleX(-1); }
+.mi-stapel { position: relative; width: 150px; height: 74px; }
+.mi-k { position: absolute; left: 50%; top: 4px; width: 46px; height: 66px; margin-left: -23px; border-radius: 5px;
+  background: #1b2a44 url("/static/rueckseite.svg") center/cover; border: 1.5px solid #caa04a;
+  box-shadow: 0 2px 5px rgba(0,0,0,.55); animation: miK 2.6s cubic-bezier(.45,.05,.25,1) both; animation-delay: calc(var(--i) * 28ms); }
+.mi-k.l { --dx: -46px; --r: -14deg; } .mi-k.r { --dx: 46px; --r: 14deg; }
+.mi-glanz { position: absolute; left: 50%; top: 4px; width: 46px; height: 66px; margin-left: -23px; border-radius: 5px; overflow: hidden; }
+.mi-glanz::after { content: ""; position: absolute; inset: -20% -60%; background: linear-gradient(105deg, transparent 40%, rgba(255,240,200,.75) 50%, transparent 60%);
+  animation: miGlanz 2.6s ease both; }
+.mi-unter { font-size: .72rem; font-weight: 700; letter-spacing: .32em; color: #f0c45a; text-transform: uppercase; opacity: .95;
+  animation: miUnter 2.6s ease both; }
+@keyframes miBand { 0% { opacity: 0; transform: translateY(-14px); } 10%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(8px); } }
+/* Zwei Hälften links/rechts aufgefächert -> abwechselnd ineinander -> Stapel klopft zusammen */
+@keyframes miK {
+  0% { transform: translate(calc(var(--dx) * 1.6), 10px) rotate(var(--r)); opacity: 0; }
+  12% { transform: translate(var(--dx), 0) rotate(var(--r)); opacity: 1; }
+  34% { transform: translate(var(--dx), -4px) rotate(calc(var(--r) * 1.4)); }
+  58% { transform: translate(0, calc(var(--i) * -1px)) rotate(calc(var(--r) * .15)); }
+  66% { transform: translate(0, calc(var(--i) * -1px + 3px)) rotate(0); }
+  72%, 100% { transform: translate(0, calc(var(--i) * -.6px)) rotate(0); opacity: 1; } }
+@keyframes miGlanz { 0%, 70% { transform: translateX(-60%); opacity: 0; } 72% { opacity: 1; } 90%, 100% { transform: translateX(60%); opacity: 0; } }
+@keyframes miUnter { 0%, 60% { opacity: 0; transform: translateY(4px); } 70%, 100% { opacity: .95; transform: none; } }
+
+/* Ausgeschaltet am Handy (Kalle 15.12.2026, Vorschlag C): eigene große Karte
+   liegt gefallen da. Grau/Dunkel ist fest (kein animierter filter, ruckelt),
+   Aufrichten nur per transform. */
+.card-holder.ko-gross { position: relative; }
+.card-holder.ko-gross .st-cover { display: none; }
+.card-holder.ko-gross .flip { transform: rotate(-7deg) scale(.93); }
+.card-holder.ko-gross .flip-face { filter: grayscale(1) brightness(.55) contrast(1.1); }
+.ko-schleier { position: absolute; inset: 0; pointer-events: none; transform: rotate(-7deg) scale(.93); border-radius: 16px;
+  background: radial-gradient(120% 90% at 50% 55%, transparent 35%, rgba(60,0,0,.55) 75%, rgba(20,0,0,.85) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,200,150,.08); }
+.ko-riss { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transform: rotate(-7deg) scale(.93); }
+.ko-plakette { position: absolute; left: -14px; right: -14px; top: 47%; pointer-events: none; transform: rotate(-7deg);
+  padding: 9px 0 8px; text-align: center; font-family: var(--schrift-titel, "Cinzel", serif); font-weight: 700; font-size: 21px; letter-spacing: .18em;
+  color: #2b1a08; background: linear-gradient(180deg, #f3dc9a 0%, #d4a94e 38%, #9c6f22 62%, #e2c070 100%);
+  border-top: 1px solid #fff2c4; border-bottom: 1px solid #5a3a0c;
+  box-shadow: 0 6px 18px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.5); text-shadow: 0 1px 0 rgba(255,240,200,.6); }
+.ko-plakette::before, .ko-plakette::after { content: ""; position: absolute; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff4cf, #8a5d18 70%); box-shadow: 0 1px 1px rgba(0,0,0,.5); }
+.ko-plakette::before { left: 22px; } .ko-plakette::after { right: 22px; }
+.ko-wunden { position: absolute; left: 0; right: 0; bottom: 22%; display: flex; justify-content: center; gap: 9px; transform: rotate(-7deg); pointer-events: none; }
+.ko-wunden i { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8a7a, #a3110b 60%, #4a0402);
+  box-shadow: 0 0 0 2px rgba(20,0,0,.6), 0 2px 4px rgba(0,0,0,.6); }
+.card-holder.ko-aufstehen .flip { animation: koAufstehen .9s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes koAufstehen { from { transform: rotate(-7deg) scale(.93); } to { transform: none; } }
+.ko-wach-band { position: fixed; left: 0; right: 0; top: 40%; z-index: 9999; text-align: center; pointer-events: none;
+  padding: 16px 0; font-family: var(--schrift-titel, "Cinzel", serif); font-weight: 700; font-size: clamp(16px, 5.4vw, 22px); letter-spacing: .16em; color: #fff6dd;
+  background: linear-gradient(90deg, transparent, rgba(22,70,40,.92) 18%, rgba(30,96,56,.96) 50%, rgba(22,70,40,.92) 82%, transparent);
+  border-top: 1px solid rgba(220,255,220,.35); border-bottom: 1px solid rgba(220,255,220,.35); text-shadow: 0 2px 6px rgba(0,0,0,.6);
+  animation: miBand 2.6s cubic-bezier(.2,.8,.2,1) both; }
+.ko-wach-band small { display: block; font-family: inherit; font-size: 12px; letter-spacing: .2em; opacity: .85; margin-top: 4px; }
+@media (prefers-reduced-motion: reduce) { .card-holder.ko-aufstehen .flip, .ko-wach-band { animation: none; } }

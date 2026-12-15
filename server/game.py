@@ -1406,6 +1406,9 @@ class Game:
             "probeWartet": self.probe_wartet_id,
             "probeVerpatzt": self.probe_verpatzt_id,
             "jokerActive": self.joker_active,
+            # Misch-Moment (15.12.2026): Handys zeigen „neu gemischt" im
+            # Rundenband, wenn das vor der neuen Runde anstand.
+            "reshuffleNext": self.reshuffle_next,
             "jokerFlash": self.joker_flash,
             "jokerLohn": self.joker_lohn,
             "soundEnabled": self.sound_enabled,
@@ -2695,9 +2698,11 @@ class Game:
         if not c:
             return
         st = c.setdefault("status", default_status())
+        art = "geheilt"
         if st.get("out"):
             st["out"] = False
             text = "🩹 Du bist wieder bei Bewusstsein"
+            art = "geweckt"   # Handy: „WIEDER AUF DEN BEINEN" statt kleiner Meldung
         elif st.get("wounds", 0) > 0:
             st["wounds"] = max(0, st.get("wounds", 0) - 1)
             w = st["wounds"]
@@ -2710,7 +2715,7 @@ class Game:
             return
         # Gegenstück zur Treffer-Meldung: auch das Gute soll ankommen.
         if c.get("kind") == "player" and c.get("playerId"):
-            self._do_message({"target": c["playerId"], "sender": "kampf", "art": "geheilt", "text": text})
+            self._do_message({"target": c["playerId"], "sender": "kampf", "art": art, "text": text})
 
     def _do_heal_players(self, a: dict) -> None:
         """Kampfende: alle Spieler-Figuren auf einmal ganz heil - wach, keine
@@ -2723,11 +2728,12 @@ class Game:
             st = c.setdefault("status", default_status())
             if not (st.get("out") or st.get("wounds", 0) or st.get("shaken")):
                 continue
+            art = "geweckt" if st.get("out") else "geheilt"
             st["out"] = False
             st["wounds"] = 0
             st["shaken"] = False
             if c.get("playerId"):
-                self._do_message({"target": c["playerId"], "sender": "kampf", "art": "geheilt",
+                self._do_message({"target": c["playerId"], "sender": "kampf", "art": art,
                                   "text": "🩹 Der Spielleiter heilt euch\nKeine Wunden mehr – du bist wieder fit"})
 
     # 🩹 Heilen-Runde ------------------------------------------------------------
@@ -2882,8 +2888,11 @@ class Game:
         e["blutet"] = False
         if st.get("out"):
             st["out"] = False
-            text = f"🩹 {h['name']} holt dich zurück\n{self._wunden_text(st)}"
+            text = f"🩹 {h['name']} hat dich geweckt\n{self._wunden_text(st)}"
             self._heil_log(e, f"✓ {h['name']} hat dich geweckt")
+            if c.get("kind") == "player" and c.get("playerId"):
+                self._do_message({"target": c["playerId"], "sender": "kampf", "art": "geweckt", "text": text})
+            return
         else:
             st["wounds"] = max(0, st.get("wounds", 0) - int(erg))
             text = f"🩹 {h['name']} hat dich geheilt\n{self._wunden_text(st)}"
@@ -3962,7 +3971,7 @@ class Game:
             "ts": now_ms(),
         }
         # Treffer/Heilung am eigenen Handy anders einfärben als Angriffsergebnisse.
-        if a.get("art") in ("getroffen", "geheilt", "weggesteckt"):
+        if a.get("art") in ("getroffen", "geheilt", "weggesteckt", "geweckt"):
             msg["art"] = a["art"]
         self.messages.append(msg)
         self.messages = self.messages[-MAX_MESSAGES:]

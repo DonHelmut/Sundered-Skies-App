@@ -59,6 +59,8 @@ def test_ko_probe_verletzung_und_aufwecken(fresh_game):
     g.apply({"type": "heil_wurf", "id": korgo["id"], "heiler": mira["id"], "erg": "2"})
     st = _c(g, korgo)["status"]
     assert not st["out"] and st["wounds"] == 3
+    m = g.snapshot(fuer_spieler=True, player_id=pk["id"])["messages"][-1]
+    assert m["art"] == "geweckt" and m["text"].startswith("🩹 Mira hat dich geweckt")
     # Alle Wunden weg -> „bis alle Wunden heil" verschwindet von selbst
     g.apply({"type": "set_status", "id": korgo["id"], "wounds": 0})
     assert _c(g, korgo)["verletzungen"] == []

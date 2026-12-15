@@ -144,6 +144,7 @@ function connect() {
       checkEffektMeldungen(); // SL: Dauer-Effekt abgelaufen -> Hinweis
       checkTurnNotify();     // Spieler: dran -> Vibration/Ton
       rundenBanner();        // alle: „RUNDE 3" schwebt kurz durchs Bild
+      koWechselPruefen();    // Spieler: wieder wach -> Karte richtet sich auf
       pruefeAktivenWechsel();  // SL: aktive Zeile ins Bild holen
       // SL: wartender Update-Hinweis kommt im nächsten ruhigen Moment (nach
       // Kampfende, nach „Fortsetzen/Verwerfen"). update.js lädt später - darum typeof.

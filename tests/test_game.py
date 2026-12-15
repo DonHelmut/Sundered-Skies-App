@@ -2109,6 +2109,7 @@ def test_getroffener_spieler_bekommt_meldung(fresh_game):
     # Heilen meldet sich auch, Schritt für Schritt.
     g.apply({"type": "apply_heal", "id": c["id"]})
     assert meldungen()[-1]["text"] == "🩹 Du bist wieder bei Bewusstsein"
+    assert meldungen()[-1]["art"] == "geweckt"     # Handy: WIEDER AUF DEN BEINEN
     g.apply({"type": "apply_heal", "id": c["id"]})
     assert meldungen()[-1]["art"] == "geheilt" and "Noch 2 Wunden" in meldungen()[-1]["text"]
     # Treffer auf Gegner: keine Meldung an Spieler.
@@ -2155,6 +2156,6 @@ def test_alle_spieler_heilen(fresh_game):
         assert not st["out"] and st["wounds"] == 0 and not st["shaken"]
     assert g._combatant(ork["id"])["status"]["shaken"]
     m = g.snapshot(fuer_spieler=True, player_id=p["id"])["messages"][-1]
-    assert m["art"] == "geheilt" and "heilt euch" in m["text"]
+    assert m["art"] == "geweckt" and "heilt euch" in m["text"]   # Tessa war K.O.
     g.apply({"type": "undo"})
     assert g._combatant(tessa["id"])["status"]["out"]
