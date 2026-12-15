@@ -14,6 +14,12 @@ function renderPlayer() {
   kampfReiterPruefen(s, mine);
   // Für „Weiter als …" beim nächsten Beitritt (auch nach „Verlassen").
   if (mine.characterId && App._gemerkterChar !== mine.characterId) {
+    // Anderer Charakter als eben (Verlassen + neu beigetreten, SL hat
+    // umgesetzt): halb Getipptes gehört dem alten. Vorher blieb der offene
+    // Bogen-Entwurf stehen, und „✓ Speichern" schrieb Tessas Werte und
+    // Talente auf Korgo (Nachtlauf 2, 15.12.2026). Beim ersten Stand nach dem
+    // Laden ist _gemerkterChar leer - dann bleiben die Entwürfe (gruppe.js).
+    if (App._gemerkterChar) eigeneEntwuerfeVerwerfen();
     App._gemerkterChar = mine.characterId;
     merkeLetztenCharakter(mine.characterId, mine.name);
     // Auch fürs stille Wiederbeitreten merken: wer am Handy einen NEUEN
