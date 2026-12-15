@@ -49,6 +49,20 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.70 (15.12.2026): Nachtlauf 2 – Entwürfe bleiben beim Charakter
+
+Rundgang Spieler verlassen/neu beitreten mit offenen Entwürfen.
+
+- **Bug:** Bogen-Entwurf, Talent-Entwurf, angefangene Notiz und noch nicht
+  bestätigte eigene Notizen (`App.notizenLokal`) lagen nur im Handy-Speicher
+  und überlebten „Spiel verlassen". Wer danach als anderer Charakter beitrat,
+  sah den Bogen im Bearbeiten-Modus – „✓ Speichern" schrieb Tessas Parade,
+  Talente und Glück auf Korgo. Jetzt `eigeneEntwuerfeVerwerfen()`
+  (`aktionen.js`) in `doLeave` und in `renderPlayer`, sobald die eigene Figur
+  einen anderen Charakter hat als vorher (nicht beim ersten Stand nach dem
+  Laden – dort holt `gruppe.js` die Entwürfe bewusst zurück).
+- Test: `tests/browser/test_entwurf_wechsel.py` (Wechsel + Gegenprobe Neuladen).
+
 ## 2.0.69 (15.12.2026): Nachtlauf 1 – verdeckter Joker zahlt nach dem Zug
 
 Rundgang mit 3 Handys über die Neuheiten aus 2.0.68 (Joker-Lohn beim

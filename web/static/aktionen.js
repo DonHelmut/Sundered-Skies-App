@@ -256,5 +256,16 @@ function doLeave() {
   localStorage.removeItem("schluessel");
   localStorage.removeItem("characterId");
   App.myPlayerId = null; App.mySchluessel = null; App.myCharacterId = null; App.joined = false;
+  eigeneEntwuerfeVerwerfen();
   render();
+}
+
+// Offene Entwürfe der eigenen Figur (Bogen, Talente, Steckbrief, Notiz, noch
+// nicht bestätigte Notizen) gehören zum Charakter, nicht zum Handy. Nach dem
+// Verlassen oder einem Charakterwechsel landeten sie sonst beim nächsten
+// „Speichern" auf dem neuen Charakter.
+function eigeneEntwuerfeVerwerfen() {
+  App.bogenEntwurf = null; App.talentEntwurf = null; App.steckEntwurf = null;
+  App.notizEdit = null; App.notizenLokal = null; App.notizWahl = null;
+  try { sessionStorage.removeItem("entwuerfe"); } catch { /* egal */ }
 }

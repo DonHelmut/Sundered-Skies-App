@@ -1,4 +1,4 @@
-# 2.0.69 – Joker zahlt auch, wenn der Zug ohne Aufdecken endet
+# 2.0.70 – Halb Bearbeitetes bleibt beim eigenen Charakter
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
@@ -6,7 +6,8 @@
   für die Spieler. Bei jedem Release-PR neu schreiben.
 -->
 
-- 🃏 **Joker-Lohn:** Hat ein Spieler seinen Joker nicht selbst umgedreht und
-  der Spielleiter hat seinen Zug beendet, blieb die Karte für alle verdeckt –
-  und der Benny für alle fiel weg. Jetzt liegt die Karte nach dem Zug offen,
-  der Joker-Lohn kommt.
+- 📜 **Charakter wechseln:** Hatte jemand seinen Bogen gerade in Bearbeitung
+  (oder eine Notiz angefangen), ist dann aus dem Spiel gegangen und mit einem
+  anderen Charakter wieder beigetreten, stand der alte Entwurf noch offen –
+  „✓ Speichern" schrieb die Werte und Talente auf den neuen Charakter. Jetzt
+  verfällt der Entwurf beim Wechsel.
