@@ -98,7 +98,7 @@ function slAnsichtUebernehmen(server) {
   return geaendert;
 }
 
-const ASSET_VERSION = "2.0.71";   // muss mit ?v= in index.html und APP_VERSION (Server) übereinstimmen
+const ASSET_VERSION = "2.0.72";   // muss mit ?v= in index.html und APP_VERSION (Server) übereinstimmen
 
 const $ = (id) => document.getElementById(id);
 
@@ -458,11 +458,28 @@ function zugMoment() {
 function rundenBanner() {
   const s = App.state;
   if (!s) return;
+  // Misch-Moment (Kalle 15.12.2026, Vorschlag B): Nach einem Joker wird vor
+  // der nächsten Runde komplett gemischt (SWADE) – das merkte am Tisch keiner.
+  // Stand im letzten Zustand „reshuffleNext", hat der Server beim Austeilen
+  // gemischt; dann zeigt das Band den Stapel. Sonst bleibt es schlicht.
+  const gemischt = !!App._prevMischen;
+  App._prevMischen = !!s.reshuffleNext;
   if (App._prevRunde === undefined) { App._prevRunde = s.round; return; }
   const neu = s.round > App._prevRunde && s.round > 0;
   App._prevRunde = s.round;
   if (!neu) return;
-  document.querySelectorAll(".runden-band").forEach((n) => n.remove());
+  document.querySelectorAll(".runden-band, .mi-band").forEach((n) => n.remove());
+  if (gemischt) {
+    const karten = Array.from({ length: 10 }, (_, i) =>
+      `<i class="mi-k ${i % 2 ? "r" : "l"}" style="--i:${i}"></i>`).join("");
+    const m = el(`<div class="mi-band" aria-hidden="true">
+      <div class="mi-stapel">${karten}<span class="mi-glanz"></span></div>
+      <div class="mi-zeile"><i class="mi-z"></i><b>RUNDE ${s.round}</b><i class="mi-z r"></i></div>
+      <div class="mi-unter">neu gemischt</div></div>`);
+    document.body.appendChild(m);
+    setTimeout(() => m.remove(), 2700);
+    return;
+  }
   const n = el(`<div class="runden-band" aria-hidden="true"><i class="rb-z"></i><b>RUNDE ${s.round}</b><i class="rb-z rb-r"></i></div>`);
   document.body.appendChild(n);
   setTimeout(() => n.remove(), 1600);

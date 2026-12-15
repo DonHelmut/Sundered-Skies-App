@@ -1,4 +1,4 @@
-# 2.0.71 – Wer K.O. ist, läuft nicht mehr über die Kampfzonen
+# 2.0.72 – Kampfzonen dicht, Misch-Moment und Ausgeschaltet am Handy
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
@@ -6,8 +6,9 @@
   für die Spieler. Bei jedem Release-PR neu schreiben.
 -->
 
-- ⚔ **Kampfzonen am Handy:** Wer ausgeschaltet, betäubt oder pausiert ist,
-  bekommt keine „→ hierher"/„🏃 Rennen"-Bahnen mehr – vorher konnte eine
-  bewusstlose Figur noch in den Nahkampf laufen. Der Spielleiter setzt
-  Figuren weiter frei.
-- 👥 **Gruppen-Feld beim SL** zählt nur noch Stehende (K.O. zählten mit).
+- 🧭 **Kampfzonen dicht:** Leere Zonen liegen am Handy als schmale Messing-Linie
+  zusammen – weniger Wischen, die Reihenfolge steht weiter oben.
+- 🔀 **Misch-Moment:** Nach einem Joker zeigt „RUNDE x“ kurz, wie der Stapel
+  neu gemischt wird.
+- ☠ **Ausgeschaltet:** Wer K.O. ist, sieht es sofort an der gefallenen Karte;
+  wer geweckt wird, bekommt „Wieder auf den Beinen“.

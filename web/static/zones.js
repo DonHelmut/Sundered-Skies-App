@@ -94,7 +94,26 @@
       `<span class="nk-seite nk-freund">${seite(freunde, diff < 0)}</span>`;
   }
 
-  // combatants: Array; opts: { zones, activeId, interactive, mover:{id,zone,canMove} }
+  // Kampfzonen dicht (Kalle 15.12.2026, Vorschlag A): am Handy waren meist
+  // 6–7 von 9 Zeilen leer und schoben die Initiative weit nach unten. Leere
+  // Zonen ohne Zugziel nebeneinander werden zu einer schmalen Messing-Kerbe
+  // mit den Zonen-Namen; Nahkampf bleibt eigene (rote) Mittellinie, damit man
+  // sieht, wo „vorn" ist. Ziele beim Bewegen bleiben groß – sonst trifft man sie nicht.
+  function dichtHtml(baender) {
+    let out = "", lauf = [];
+    const kerbe = (teil, mitte) => `<div class="zd-kerbe${mitte ? " zd-mitte" : ""}">` +
+      teil.map((r) => `<span class="zd-st">${r.z.emoji}<i>${esc(r.z.label)}</i></span>`).join('<span class="zd-pkt"></span>') +
+      `</div>`;
+    const leeren = () => { if (lauf.length) out += kerbe(lauf, false); lauf = []; };
+    baender.forEach((r) => {
+      if (r.mitte) { leeren(); out += r.leer ? kerbe([r], true) : r.html; return; }
+      if (r.leer) lauf.push(r); else { leeren(); out += r.html; }
+    });
+    leeren();
+    return out;
+  }
+
+  // combatants: Array; opts: { zones, activeId, interactive, mover:{id,zone,canMove}, dicht }
   function renderTarget(combatants, opts) {
     opts = opts || {};
     const zones = (opts.zones && opts.zones.length === 5) ? opts.zones : FALLBACK;
@@ -104,7 +123,7 @@
     // Pausierte (benched) Figuren nehmen nicht am Kampf teil -> nicht auf der Karte.
     const list = (combatants || []).filter((c) => !c.benched);
 
-    const rows = BANDS.map((b) => {
+    const baender = BANDS.map((b) => {
       let members;
       if (b.side === "melee") members = list.filter((c) => zoneOf(c) === 0);
       else if (b.side === "npc") members = list.filter((c) => isEnemy(c) && zoneOf(c) === b.z);
@@ -137,17 +156,22 @@
       const cls = "zone-band band-" + b.side + empty + reachCls;
       // data-zone macht das Band zum Ablageziel fuers Ziehen (nur SL).
       const ziel = opts.draggable ? ` data-zone="${b.z}"` : "";
-      return `<div class="${cls}"${ziel}${goAttr}>` +
-        `<div class="zb-label"><span class="zb-emoji">${z.emoji}</span>` +
-        `<span class="zb-name">${esc(z.label)}</span>${hint}</div>` +
-        `<div class="zb-tokens">${chips}</div></div>`;
-    }).join("");
+      return {
+        leer: !members.length && !reachCls, mitte: b.side === "melee", z,
+        html: `<div class="${cls}"${ziel}${goAttr}>` +
+          `<div class="zb-label"><span class="zb-emoji">${z.emoji}</span>` +
+          `<span class="zb-name">${esc(z.label)}</span>${hint}</div>` +
+          `<div class="zb-tokens">${chips}</div></div>`,
+      };
+    });
+    const rows = opts.dicht ? dichtHtml(baender) : baender.map((r) => r.html).join("");
 
     // „waehlt": es ist schon etwas ausgewaehlt - dann zeigen alle Figuren ihren
     // Kreis, und jeder Klick waehlt weiter aus (wie im Fotoalbum am Handy).
     const waehlt = opts.auswahl && opts.auswahl.size ? " waehlt" : "";
     const waehlbar = opts.draggable ? " waehlbar" : "";
-    return `<div class="zones-target zones-conv${waehlt}${waehlbar}"${opts.interactive ? "" : ' data-readonly="1"'}>${rows}</div>`;
+    const dicht = opts.dicht ? " zd-an" : "";
+    return `<div class="zones-target zones-conv${waehlt}${waehlbar}${dicht}"${opts.interactive ? "" : ' data-readonly="1"'}>${rows}</div>`;
   }
 
   window.Zones = { LABELS: FALLBACK, renderTarget, zoneOf };

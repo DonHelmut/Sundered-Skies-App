@@ -167,7 +167,7 @@ function renderPlayer() {
          <div class="muted small" style="margin-top:4px">Der Spielleiter nimmt dich wieder rein.</div>
        </div>`
     : `<div class="panel" style="padding:12px">
-      <div class="karten-buehne"><div class="big-card tilt3d" id="bigcard" style="max-width:250px">${cardSlot(mine.id, mine.card, mine.status, "", { open: !!mine.revealed, tappable: !mine.revealed })}</div>
+      <div class="karten-buehne"><div class="big-card tilt3d" id="bigcard" style="max-width:250px">${cardSlot(mine.id, mine.card, mine.status, "", { open: !!mine.revealed, tappable: !mine.revealed, ko: true })}</div>
       ${hints}
       ${timer ? `<div class="karten-uhr">${timer}</div>` : ""}</div>
       ${angeschlagenHinweis}
@@ -1589,7 +1589,8 @@ function daumenKnopf(o) {
     if (App.angriffWahl) blatt = `<div class="angriff-blatt" data-scroll-merk="angriff">${angriffWahlHtml(mine)}</div>`;
   } else if (isMyTurn) {
     haupt = o.confirmBtn; neben = o.holdBtn;
-  } else if (mine.card && !mine.revealed && !mine.benched && !o.ruhe) {
+  } else if (mine.card && !mine.revealed && !mine.benched && !o.ruhe && !(mine.status && mine.status.out)) {
+    // Ausgeschaltet: nichts zu tun, also kein Riesenknopf (Kalle 15.12.2026, C).
     haupt = `<button class="primary big" data-act="daumen-aufdecken">🂠 Karte aufdecken</button>`;
   }
   if (!haupt) return "";
