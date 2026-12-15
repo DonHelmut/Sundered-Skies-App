@@ -581,7 +581,11 @@ function renderZonesPanel() {
   const s = App.state;
   if (!s.combatants.length) return "";
   const mine = myCombatant();
-  const mover = mine ? { id: mine.id, zone: Zones.zoneOf(mine), canMove: !mine.moved } : null;
+  // K.O., pausiert oder betäubt läuft niemand (wie _kann_laufen im Server) -
+  // vorher bot das Handy einer bewusstlosen Figur weiter „→ hierher" an.
+  const stm = (mine && mine.status) || {};
+  const laeuft = mine && !mine.moved && !stm.out && !stm.stunned && !mine.benched;
+  const mover = mine ? { id: mine.id, zone: Zones.zoneOf(mine), canMove: !!laeuft } : null;
   const isGM = App.role === "gm";
   const target = Zones.renderTarget(s.combatants, {
     zones: s.zones, activeId: s.activeId, interactive: true, mover, pending: App.pendingMove,
@@ -625,7 +629,8 @@ function auswahlLeisteHtml() {
 function gruppenAblageHtml() {
   const s = App.state;
   const farben = gruppenFarben();
-  const kaempfer = (s.combatants || []).filter((c) => !c.out);
+  // „out" steckt im Status-Objekt (c.out gab es nie: K.O. zählte mit).
+  const kaempfer = (s.combatants || []).filter((c) => !(c.status || {}).out);
   const feld = (g) => {
     const n = kaempfer.filter((c) => c.groupId === g.id).length;
     return `<div class="grp-ablage grp${farben[g.id]}${App.gruppeMenue === g.id ? " offen" : ""}" data-group="${g.id}"

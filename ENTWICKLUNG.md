@@ -49,6 +49,26 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.71 (15.12.2026): Nachtlauf 3 – K.O. läuft nicht mehr
+
+Rundgang Kampfzonen mit 3 Handys (Bahn tippen + bestätigen, einmal je Runde,
+fremde Figur, Nahkampf-Überzahl mit K.O., Server-Neustart, neue Runde, Gruppe
+mit Spielerin) → sauber, bis auf:
+
+- **Bug:** Eine K.O. gegangene Spielerfigur bekam am Handy weiter die Bahnen
+  „→ hierher"/„🏃 Rennen", und `move_zone` mit `byPlayer` nahm es an – die
+  bewusstlose Figur lief in den Nahkampf. Genauso pausiert (Server) und
+  betäubt (SWADE: keine Bewegung bis zur geschafften Probe). Jetzt
+  `_kann_laufen` in `server/game.py` + `canMove` in `renderZonesPanel`
+  (`tisch.js`). Der SL setzt weiter frei.
+- **Bug:** `gruppenAblageHtml` filterte `c.out` (gibt es nicht, steht in
+  `status`) – das Gruppen-Feld zählte K.O. Mitglieder mit, das Gruppen-Menü
+  listete sie.
+- Beobachtet, bewusst gelassen: nach Neuladen des SL deckt `runReveals` alle
+  Karten nacheinander auf (bis ~3–4 s); Stände in der Zeit kommen gesammelt
+  danach (Anti-Hakeln).
+- Tests: `tests/test_zonen_laufen.py`, `tests/browser/test_rundgang_1512c.py`.
+
 ## 2.0.70 (15.12.2026): Nachtlauf 2 – Entwürfe bleiben beim Charakter
 
 Rundgang Spieler verlassen/neu beitreten mit offenen Entwürfen.
