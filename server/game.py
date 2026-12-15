@@ -168,6 +168,17 @@ def _wunden_stand(st: dict) -> list:
     return [int(st.get("wounds", 0) or 0), bool(st.get("shaken")), bool(st.get("out"))]
 
 
+def _kann_laufen(c: dict) -> bool:
+    """Darf ein Spieler seine Figur selbst über die Zonen ziehen? Nicht, wenn
+    sie ausgeschaltet, pausiert oder betäubt ist (SWADE: Betäubt = keine
+    Bewegung, bis die Probe geschafft ist). Vorher bot das Handy einem K.O.
+    gegangenen Spieler weiter „→ hierher"/„🏃 Rennen" an, und der Server
+    nahm es an - die bewusstlose Figur lief in den Nahkampf (Nachtlauf 3,
+    15.12.2026). Der SL setzt weiter frei (Aufstellung, Wegschleifen)."""
+    st = c.get("status") or {}
+    return not (st.get("out") or st.get("stunned") or c.get("benched"))
+
+
 def _kampfwert(v) -> Optional[int]:
     """Parade/Robustheit/Panzer einer Vorlage: ganze Zahl 0..30 oder None
     (leer = nicht eingetragen)."""
@@ -2243,6 +2254,8 @@ class Game:
         by_player = bool(a.get("byPlayer"))
         if by_player and c.get("moved"):
             return   # Spieler hat sich diesen Zug schon bewegt
+        if by_player and not _kann_laufen(c):
+            return
         try:
             direction = 1 if int(a.get("dir", 0)) > 0 else -1 if int(a.get("dir", 0)) < 0 else 0
         except (TypeError, ValueError):
