@@ -713,8 +713,11 @@ def test_angeschlagen_uhr_wartet_auf_probe(fresh_game):
     # Benny (vom Handy)
     dran()
     assert g.timer_ends_at is None
+    # Vorher zählen: zieht jemand beim Austeilen einen Joker, gibt der
+    # Joker-Lohn (seit 2.0.68) allen +1 – sonst wackelt der Test zufällig.
+    vorher = held["bennies"]
     g.apply({"type": "request", "combatantId": held["id"], "kind": "recover", "detail": {"benny": True}})
-    assert g.timer_ends_at is not None and held["bennies"] == 1
+    assert g.timer_ends_at is not None and held["bennies"] == vorher - 1
 
     # Erholt per SL-Leiste
     dran()

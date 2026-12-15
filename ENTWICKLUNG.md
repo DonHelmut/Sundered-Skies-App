@@ -49,6 +49,22 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.73 (16.12.2026): Nachtlauf 1 – K.O. im eigenen Zug, K.O.-Karte offen
+
+Rundgang mit 3 Handys rund um „Ausgeschaltet“ (2.0.72), Joker, Heilen mitten
+in der Runde, Server-Neustart (`tests/browser/test_rundgang_1612.py`).
+- **K.O. im eigenen Zug** (`Game._ko_im_zug`, in `apply` nach dem Handler):
+  fiel die Figur, die dran war (Treffer, SL stellt Wunden), blieb sie dran –
+  Handy zeigte unter „Ausgeschaltet“ „Du bist dran!“, Uhr, ⚔ Angreifen und
+  Abwarten. Jetzt endet der Zug beim Wechsel auf K.O. (nicht bei
+  Gruppenkarten; wer schon K.O. ist und vom SL drangesetzt wird, bleibt dran).
+- **K.O.-Karte offen** (`Game._ko_aufdecken`): K.O.-Spieler bekommen eine
+  Karte, kommen aber nie dran und haben seit 2.0.72 keinen Aufdecken-Knopf →
+  Karte blieb verdeckt, Joker-Lohn fiel weg. Server legt sie offen.
+- Wackliger Test `test_angeschlagen_uhr_wartet_auf_probe`: Joker beim
+  Austeilen gab +1 Benny (Joker-Lohn) → zählt jetzt vom Stand davor.
+  `test_rundgang_1512` zieht Joker auch, wenn beide in fremder Hand liegen.
+
 ## 2.0.72 (15.12.2026): Zonen dicht, Misch-Moment, Ausgeschaltet am Handy
 
 Morgenrunde, Kalle: „Alle Vorschläge bauen“ (Nachtläufe 1–3).
