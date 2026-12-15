@@ -106,3 +106,19 @@ def test_joker_wartet_ab_zahlt_nicht_nochmal(fresh_game):
     # Behält er die Karte (Abwarten), zahlt derselbe Joker kein zweites Mal.
     g.apply({"type": "benny_adjust", "id": korgo["id"], "delta": 0})
     assert tessa["bennies"] == 3 and g.joker_lohn["nr"] == 1
+
+
+def test_verdeckter_joker_zahlt_nach_dem_zug(fresh_game):
+    """Nachtlauf 1 (15.12.2026): Spieler deckt seinen Joker nicht auf, der SL
+    beendet den Zug trotzdem -> vorher blieb die Karte verdeckt und der Lohn
+    fiel mit der nächsten Runde weg. Jetzt liegt sie nach dem Zug offen."""
+    g = fresh_game
+    tessa, korgo = _tisch(g)
+    _joker_fuer(g, tessa)
+    g.apply({"type": "set_active", "id": tessa["id"]})
+    g.apply({"type": "release"})
+    assert not tessa["revealed"] and tessa["bennies"] == 2   # im Zug: Spieler deckt selbst auf
+    g.apply({"type": "confirm_turn"})
+    assert tessa["revealed"]
+    assert (tessa["bennies"], korgo["bennies"]) == (3, 3)
+    assert not tessa.get("jokerLohnOffen")                  # zahlt nur einmal
