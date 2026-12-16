@@ -401,22 +401,26 @@ def _bogen_sauber(roh: dict) -> dict:
     def zeilen(v, n=40, maxz=30):
         return [z for z in (txt(x, n) for x in (v if isinstance(v, list) else [])) if z][:maxz]
 
+    # Zeilen-Längen großzügig: bei 40 Zeichen schnitt der Server Talente wie
+    # „Kampfreflexe (+2 auf Erholung von Angeschlagen)" still ab - am Handy
+    # stand nach dem Speichern „… von Angesc" (Nachtlauf 3, 16.12.2026).
+    # Die Felder haben keine Zeichenbremse, also merkte das keiner beim Tippen.
     attr_roh = roh.get("attribute") if isinstance(roh.get("attribute"), dict) else {}
     attribute = {k: wuerfel_wert(attr_roh.get(k)) for k in ("ge", "ve", "wi", "st", "ko")}
     fert = []
     for f in (roh.get("fertigkeiten") if isinstance(roh.get("fertigkeiten"), list) else [])[:30]:
         if isinstance(f, dict) and txt(f.get("name")):
-            fert.append({"name": txt(f.get("name")), "wert": wuerfel_wert(f.get("wert"))})
+            fert.append({"name": txt(f.get("name"), 60), "wert": wuerfel_wert(f.get("wert"))})
     waffen = []
     for w in (roh.get("waffen") if isinstance(roh.get("waffen"), list) else [])[:12]:
         if isinstance(w, dict) and txt(w.get("name")):
-            waffen.append({"name": txt(w.get("name")),
+            waffen.append({"name": txt(w.get("name"), 60),
                            # Nah- oder Fernkampf: davon haengt ab, wogegen man
                            # wuerfelt (Parade bzw. 4) - steht jetzt im Tipp.
                            "art": "fern" if w.get("art") == "fern" else "nah",
-                           "fertigkeit": txt(w.get("fertigkeit"), 30),
-                           "schaden": txt(w.get("schaden"), 20),
-                           "info": txt(w.get("info"), 40)})
+                           "fertigkeit": txt(w.get("fertigkeit"), 40),
+                           "schaden": txt(w.get("schaden"), 30),
+                           "info": txt(w.get("info"), 120)})
     bogen = {
         "parade": txt(roh.get("parade"), 6),
         "robustheit": txt(roh.get("robustheit"), 6),
@@ -426,9 +430,9 @@ def _bogen_sauber(roh: dict) -> dict:
         "attribute": attribute,
         "fertigkeiten": fert,
         "waffen": waffen,
-        "talente": zeilen(roh.get("talente")),
-        "handicaps": zeilen(roh.get("handicaps")),
-        "ausruestung": zeilen(roh.get("ausruestung"), 60, 40),
+        "talente": zeilen(roh.get("talente"), 160),
+        "handicaps": zeilen(roh.get("handicaps"), 160),
+        "ausruestung": zeilen(roh.get("ausruestung"), 160, 40),
     }
     # Foto vom Papierbogen (Kalle 10.11.2026): wer seinen Bogen auf Papier
     # führt, will ihn nicht abtippen. Nur ein eigener Upload, und das Feld nur,
