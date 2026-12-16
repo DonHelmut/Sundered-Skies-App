@@ -11,3 +11,6 @@
   „Ausgeschaltet“.
 - 🃏 **Karte beim K.O.:** Wer ausgeschaltet ist, hat seine Karte offen liegen.
   Ein Joker zahlt so auch dann allen seinen Benny.
+- 📶 **WLAN-Aussetzer:** Was man getippt hat, kurz bevor das WLAN weg war
+  (Geld, Notiz, Zug beenden …), geht nicht mehr verloren – es kommt nach,
+  sobald das Handy wieder verbunden ist, und zählt nur einmal.

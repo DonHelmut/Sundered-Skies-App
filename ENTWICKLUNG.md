@@ -65,6 +65,23 @@ in der Runde, Server-Neustart (`tests/browser/test_rundgang_1612.py`).
   Austeilen gab +1 Benny (Joker-Lohn) → zählt jetzt vom Stand davor.
   `test_rundgang_1512` zieht Joker auch, wenn beide in fremder Hand liegen.
 
+## Nachtlauf 2 (16.12.2026): Eingaben im WLAN-Aussetzer gehen nicht mehr verloren
+
+Rundgang Geld/👥 Notizen/eigene Notizen mit drei Handys, ein Handy im
+Aussetzer, einmal mit Server-Neustart (`tests/browser/test_rundgang_1612b.py`).
+- **Bug:** Bis der Herzschlag eine tote Leitung bemerkt (~9–12 s), steht der
+  Socket auf „offen". Was in der Zeit getippt wurde, lag nur im Puffer und
+  war mit dem Schließen still weg (Kasse, Notiz). Die Warteschlange griff erst
+  NACH dem Bemerken.
+- **Fix:** `verbindung.js` merkt sich jede gesendete `gm_action` kurz
+  (`merkeGesendet`); kam danach nichts mehr vom Server, reiht
+  `unbeantwortetEinreihen` sie beim Verlust vorn in die Warteschlange ein.
+  Jede `gm_action` trägt eine Kennung `aid`; `server/app.py`
+  `_schon_erledigt` verwirft eine schon gelaufene (sonst doppelt gebucht,
+  falls sie doch noch durchkam). Nur im Speicher: nach einem Server-Neustart
+  zählt, was gespeichert ist. Alte Handys ohne `aid` wie bisher.
+- Ohne Versionssprung (kommt mit 2.0.73, PR #159).
+
 ## 2.0.72 (15.12.2026): Zonen dicht, Misch-Moment, Ausgeschaltet am Handy
 
 Morgenrunde, Kalle: „Alle Vorschläge bauen“ (Nachtläufe 1–3).
