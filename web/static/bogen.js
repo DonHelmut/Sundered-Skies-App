@@ -147,22 +147,22 @@ function bogenReiterLeiste(reiter, act, mitFoto = true) {
 // ``c`` ist Figur oder Roster-Charakter: von dort kommen die Initiative-Talente.
 function bogenLesenHtml(b, c, reiter) {
   if (reiter === "foto") return bogenFotoBildHtml(b) || `<div class="muted small" style="padding:6px 0">Kein Foto.</div>`;
+  // Würfel-Bogen (Kalle 16.12.2026, Präfix wb-): Werte als Messing-Würfel in
+  // Würfelform, Waffen als Karte „Treffen | Schaden". Sonst stand da eine
+  // Textzeile („Kämpfen W10 + Wild-Würfel W6 gegen die Parade · Schaden
+  // W8+W6"), die man mitten im Kampf erst lesen musste.
   if (reiter === "kampf") {
-    return `<div class="zeile2"><span>Parade</span><b>${b.parade ? esc(b.parade) : (autoParade(b) !== null ? `${autoParade(b)} <span class="auto-wert">automatisch</span>` : "–")}</b></div>
-         <div class="zeile2"><span>Robustheit</span><b>${b.robustheit ? esc(b.robustheit) : (autoRobustheit(b) !== null ? `${autoRobustheit(b)} <span class="auto-wert">automatisch</span>` : "–")}${b.panzer && !panzerSchonDrin(b) ? ` (${esc(b.panzer)})` : ""}</b></div>
-         <div class="zeile2"><span>Tempo</span><b>${esc(b.tempo || "–")}${b.rennen ? ` · Rennen ${esc(b.rennen)}` : ""}</b></div>
-         ${b.waffen.map((w) => `<div class="zeile2"><span>${w.art === "fern" ? "🏹" : "⚔"} ${esc(w.name)}</span><b>${esc([w.schaden, w.info].filter(Boolean).join(" · "))}</b></div>
-           <div class="wuerfel-tipp">${wuerfelTipp(w, b)}</div>`).join("")}`;
+    const p = b.parade || autoParade(b), r = b.robustheit || autoRobustheit(b);
+    const rText = String(r ?? ""), rKlammer = (rText.match(/\(([^)]*)\)/) || [])[1] || (b.panzer && !panzerSchonDrin(b) ? b.panzer : "");
+    const med = (zahl, name, klein) => `<div class="wb-med"><b>${esc(String(zahl ?? "").trim() || "–")}${klein ? `<small>${esc(klein)}</small>` : ""}</b><span>${name}</span></div>`;
+    return `<div class="wb-meds">${med(p, "Parade")}${med(rText.replace(/\s*\(.*\)/, ""), "Robustheit", rKlammer ? `(${rKlammer})` : "")}${med(b.tempo, "Tempo", b.rennen ? `+${b.rennen}` : "")}</div>
+      ${b.waffen.map((w) => wbWaffeHtml(w, b)).join("")}`;
   }
   if (reiter === "werte") {
-    // Fruehere Kuerzel (GE/VE/WI/ST/KO) waren nicht eindeutig - jetzt
-    // ausgeschrieben, untereinander statt in fuenf schmalen Kaestchen.
-    return `<div class="attr-liste">${ATTRIBUTE.map(([k, kurz, lang]) =>
-        `<div class="attr-zeile"><span>${lang} <span class="muted small">(${kurz})</span></span>
-          <b>${esc(b.attribute[k] || "–")}</b></div>`).join("")}</div>
+    return `<div class="wb-attr">${ATTRIBUTE.map(([k, , lang]) => `<div class="wb-a">${wbWuerfel(b.attribute[k], true)}<span>${lang}</span></div>`).join("")}</div>
       <div class="bogen-titel">Fertigkeiten</div>
       ${b.fertigkeiten.length
-        ? `<div class="fert">${b.fertigkeiten.map((f) => `<span>${esc(f.name)}</span><span class="w">${esc(f.wert || "–")}</span>`).join("")}</div>`
+        ? `<div class="wb-fert">${b.fertigkeiten.map((f) => `<div class="wb-f"><span>${esc(f.name)}</span>${wbWuerfel(f.wert)}</div>`).join("")}</div>`
         : `<div class="muted small">–</div>`}`;
   }
   if (reiter === "talente") {
@@ -351,6 +351,47 @@ function bogenAnsichtHtml() {
       <div class="bogen">${inhalt}</div>
     </div>
   </div>`;
+}
+
+// --- 🎲 Würfel-Bogen ----------------------------------------------------------
+// Würfel in ihrer echten Form (W4 Dreieck … W12 Fünfeck), damit man am Tisch
+// den richtigen greift, ohne zu lesen. Bonus („W8+1") als rotes Siegel.
+const WB_FORM = {
+  4: '<polygon points="20,3 37,35 3,35"/>',
+  6: '<rect x="5" y="5" width="30" height="30" rx="5"/>',
+  8: '<polygon points="20,2 38,20 20,38 2,20"/>',
+  10: '<polygon points="20,2 37,16 20,38 3,16"/>',
+  12: '<polygon points="20,2 38,15 31,37 9,37 2,15"/>',
+};
+let wbZaehler = 0;
+function wbWuerfel(wert, gross) {
+  const roh = String(wert || "").replace(/\s/g, "");
+  const m = /^[wWdD](4|6|8|10|12)([+-]\d+)?$/.exec(roh);
+  // Freitext („W8 (Elan)") nicht verschlucken – dann eben als Text.
+  if (!m) return `<span class="wb-w wb-leer${gross ? " gross" : ""}">${esc(roh ? String(wert) : "–")}</span>`;
+  const n = m[1], bonus = m[2] || "";
+  // Eigene Verlaufs-id je Würfel: sonst verweisen alle auf den ersten, und
+  // steckt der in einem versteckten Bereich, malt Chrome die Würfel leer.
+  const id = `wbg${++wbZaehler}`;
+  return `<span class="wb-w${gross ? " gross" : ""}" title="${esc(roh)}"><svg viewBox="0 0 40 40" aria-hidden="true">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dc9a"/><stop offset=".55" stop-color="#c99a45"/><stop offset="1" stop-color="#8a6224"/></linearGradient></defs>
+    <g class="wb-form" fill="url(#${id})">${WB_FORM[n]}</g><text x="20" y="${n === "4" ? 29 : 25}" text-anchor="middle">${n}</text></svg>${bonus ? `<i class="wb-bonus">${esc(bonus)}</i>` : ""}<span class="wb-text">W${n}${esc(bonus)}</span></span>`;
+}
+function wbWaffeHtml(w, b) {
+  const fern = w.art === "fern";
+  const fert = (name) => (b.fertigkeiten.find((f) => f.name.trim().toLowerCase() === String(name || "").trim().toLowerCase()) || {}).wert;
+  const fw = fert(w.fertigkeit) || fert(fern ? "schießen" : "kämpfen") || fert(fern ? "schiessen" : "kaempfen");
+  const und = '<i class="wb-und">+</i>';
+  // „St+W6": Stärke-Würfel eingesetzt, „2W8": zwei Würfel nebeneinander.
+  const schaden = String(w.schaden || "").split("+").map((t) => t.trim()).filter(Boolean).map((t) => {
+    if (/^(st|stärke|staerke)$/i.test(t)) return b.attribute.st ? wbWuerfel(b.attribute.st) : `<b class="wb-plus">Stärke</b>`;
+    const m = /^(\d*)[wWdD](4|6|8|10|12)$/.exec(t);
+    if (m) return Array.from({ length: Math.min(parseInt(m[1] || "1", 10) || 1, 6) }, () => wbWuerfel("W" + m[2])).join(und);
+    return `<b class="wb-plus">${esc(t)}</b>`;
+  }).join(und);
+  return `<div class="wb-waffe"><div class="wb-wkopf"><span class="wb-art">${fern ? "🏹" : "⚔"}</span><b>${esc(w.name)}</b>${w.info ? `<em>${esc(w.info)}</em>` : ""}</div>
+    <div class="wb-wurf"><div class="wb-teil"><span class="wb-lab">Treffen</span><span class="wb-reihe">${fw ? wbWuerfel(fw) : `<b class="wb-plus">${esc(w.fertigkeit || (fern ? "Schießen" : "Kämpfen"))}</b>`}<span class="wb-wild">${wbWuerfel("W6")}</span></span><span class="wb-gegen">gegen <b>${fern ? "4" : "Parade"}</b></span></div>
+    ${schaden ? `<div class="wb-teil"><span class="wb-lab">Schaden</span><span class="wb-reihe">${schaden}</span></div>` : ""}</div></div>`;
 }
 
 // „Womit würfle ich?" - aus den eigenen Werten für GENAU diese Waffe.

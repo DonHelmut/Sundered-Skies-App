@@ -759,15 +759,24 @@ function auftragsBrettHtml(offen, zeile) {
 // „Alle" als Inhaltsverzeichnis (Variante C): eine Kachel je Thema mit den
 // ersten Namen, darunter die zuletzt geänderten Einträge. Die festen Themen
 // stehen immer da - sie sind der Weg zu „＋ Ort"/„＋ Person".
+// „Alle" als Register wie ein Inhaltsverzeichnis: eine Zeile je Thema mit
+// Einträgen, leere Themen nur als schmale Messing-Leiste. Sonst standen 8
+// gleich große Kacheln da (auch leere „Beute/Schiff…") und die Einträge
+// rutschten weit nach unten. Klasse notiz-kachel bleibt als Griff für beide.
 function notizKachelnHtml(alle) {
   const themen = notizThemenAlle(alle).filter((t) => NOTIZ_THEMEN.some(([n]) => n === t) || alle.some((e) => e.thema === t));
   if (alle.some((e) => !e.thema)) themen.push("");
-  return `<div class="notiz-kacheln">${themen.map((t) => {
-    const l = alle.filter((e) => e.thema === t && !e.erledigt);
-    return `<button type="button" class="notiz-kachel" data-act="notiz-filter" data-thema="${esc(t)}">${notizSymbolHtml(t)}
-      <span class="nk-k-name">${esc(notizThemaName(t))}${l.length ? ` <b>${l.length}</b>` : ""}</span>
-      <span class="nk-k-namen">${esc(l.slice(0, 4).map((e) => notizTitel(e).slice(0, 40)).join(" · "))}</span></button>`;
-  }).join("")}</div>`;
+  const offen = (t) => alle.filter((e) => e.thema === t && !e.erledigt);
+  const voll = themen.filter((t) => offen(t).length), leer = themen.filter((t) => !offen(t).length);
+  const zeile = (t) => {
+    const l = offen(t);
+    return `<button type="button" class="notiz-kachel nd-zeile" data-act="notiz-filter" data-thema="${esc(t)}">${notizSymbolHtml(t)}
+      <span class="nd-name">${esc(notizThemaName(t))}</span>
+      <span class="nd-vorschau">${esc(l.slice(0, 4).map((e) => notizTitel(e).slice(0, 40)).join(" · "))}</span>
+      <span class="nd-zahl">${l.length}</span><span class="nd-chev">${symbolSvg("chevron-right")}</span></button>`;
+  };
+  const knopf = (t) => `<button type="button" class="notiz-kachel nd-leer" data-act="notiz-filter" data-thema="${esc(t)}"><span class="nd-plus">${notizSymbolHtml(t)}</span><span class="nd-leer-name">${esc(notizThemaName(t))}</span></button>`;
+  return `${voll.length ? `<div class="nd-register">${voll.map(zeile).join("")}</div>` : ""}${leer.length ? `<div class="nd-leiste">${leer.map(knopf).join("")}</div>` : ""}`;
 }
 // Leiste über der aufgeklappten Erledigt-Liste: immer gleich hoch (Auswählen
 // ↔ „N ausgewählt · Fertig"), damit beim Umschalten nichts springt.
