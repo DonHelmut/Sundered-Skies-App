@@ -118,3 +118,29 @@ def test_broadcast_fluestern_nur_an_ziel_handy(fresh_game, monkeypatch):
     hat = lambda ws: any(m["text"] == "Psst" for m in ws.sent[-1]["state"]["messages"])
     assert hat(a) and hat(gm)
     assert not hat(b) and not hat(tv)
+
+
+def test_nachgereichte_aktion_bucht_nur_einmal(fresh_game, monkeypatch):
+    """Nach einem WLAN-Aussetzer schickt das Handy alles nach, worauf keine
+    Antwort mehr kam - auch was doch noch durchging. Gleiche Kennung „aid"
+    = schon erledigt: „10 Funken in die Kasse" bucht nicht zweimal
+    (Nachtlauf 2, 16.12.2026)."""
+    monkeypatch.setattr(A, "game", fresh_game)
+    monkeypatch.setattr(A, "_ERLEDIGT", type(A._ERLEDIGT)())
+    fresh_game.apply({"type": "roster_upsert", "name": "Korgo", "isWildCard": True})
+    korgo = fresh_game.roster[-1]
+    fresh_game.add_combatant_from_character(korgo, "plr-ich")
+    fresh_game.apply({"type": "geld", "was": "geben", "art": "funken", "anzahl": 100, "ziele": [korgo["id"]]})
+    meta = {"role": "player", "playerId": "plr-ich", "ip": "10.0.0.5"}
+    zahlen = {"type": "gm_action", "aid": "k1abc", "action": {
+        "type": "geld", "was": "einlegen", "art": "funken", "anzahl": 10}}
+    for _ in range(2):
+        ws = FakeWS()
+        asyncio.run(A.handle_message(ws, meta, zahlen))
+    assert fresh_game.gruppenkasse["stand"]["funken"] == 10
+    assert korgo["geld"]["funken"] == 90
+    assert ws.sent and ws.sent[-1]["type"] == "state"     # Handy bekommt trotzdem den Stand
+    # Neue Kennung = neue Aktion; ohne Kennung (altes Handy) wie bisher.
+    asyncio.run(A.handle_message(FakeWS(), meta, {**zahlen, "aid": "k1abd"}))
+    asyncio.run(A.handle_message(FakeWS(), meta, {k: v for k, v in zahlen.items() if k != "aid"}))
+    assert fresh_game.gruppenkasse["stand"]["funken"] == 30

@@ -12,6 +12,7 @@ import copy
 import hashlib
 import io
 from contextlib import asynccontextmanager
+from collections import OrderedDict
 import json
 import math
 import os
@@ -1086,6 +1087,24 @@ def _endlich(x, tiefe: int = 0) -> bool:
     return True
 
 
+# Kennungen der zuletzt ausgeführten Aktionen (siehe gm_action). Nur im
+# Speicher: über einen Server-Neustart hinweg zählt, was gespeichert ist.
+_ERLEDIGT: "OrderedDict[str, None]" = OrderedDict()
+_ERLEDIGT_MAX = 2000
+
+
+def _schon_erledigt(aid) -> bool:
+    """True, wenn die Aktion mit dieser Kennung schon lief; merkt sie sonst."""
+    if not isinstance(aid, str) or not aid or len(aid) > 40:
+        return False
+    if aid in _ERLEDIGT:
+        return True
+    _ERLEDIGT[aid] = None
+    while len(_ERLEDIGT) > _ERLEDIGT_MAX:
+        _ERLEDIGT.popitem(last=False)
+    return False
+
+
 async def handle_message(ws: WebSocket, meta: dict, msg: dict) -> None:
     meta["letzte"] = time.monotonic()   # fuer die Diagnose beim Trennen
     mtype = msg.get("type")
@@ -1226,6 +1245,14 @@ async def handle_message(ws: WebSocket, meta: dict, msg: dict) -> None:
     if mtype == "gm_action":
         action = msg.get("action") or {}
         if not isinstance(action, dict):
+            return
+        # Schon einmal angekommen? Das Gerät schickt nach einem Aussetzer
+        # alles nach, worauf keine Antwort mehr kam (verbindung.js) - auch
+        # wenn es doch noch durchging. Zweimal „5 Funken bezahlen" wäre falsch.
+        if _schon_erledigt(msg.get("aid")):
+            await ws.send_json({"type": "state",
+                                "state": game.snapshot(fuer_spieler=meta["role"] != "gm",
+                                                       player_id=meta.get("playerId"))})
             return
         atype = action.get("type")
 
