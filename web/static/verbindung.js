@@ -200,6 +200,7 @@ function leitungVerloren(ws) {
   if (App.ws !== ws) return;
   App.ws = null;
   stopHeartbeat();
+  unbeantwortetEinreihen();
   if (aufMobilfunk()) App.warMobilfunk = true;
   if (!App.wentOfflineAt) App.wentOfflineAt = Date.now();
   App.reconnectTries = (App.reconnectTries || 0) + 1;
@@ -348,9 +349,11 @@ function merkeFuerSpaeter(obj) {
   // Herzschlag und Protokollmeldungen nachzureichen wäre sinnlos.
   if (obj.type === "ping" || obj.type === "clientlog") return;
   const text = JSON.stringify(obj);
-  // Wer aus Ungeduld fünfmal tippt, soll nicht fünf Aktionen auslösen.
-  if (App.warteschlange.some((e) => e.text === text)) return;
-  App.warteschlange.push({ text, zeit: Date.now() });
+  // Wer aus Ungeduld fünfmal tippt, soll nicht fünf Aktionen auslösen
+  // (verglichen ohne die Kennung „aid" - die ist bei jedem Tipp neu).
+  const gleich = JSON.stringify({ ...obj, aid: undefined });
+  if (App.warteschlange.some((e) => e.gleich === gleich)) return;
+  App.warteschlange.push({ text, gleich, zeit: Date.now() });
   if (App.warteschlange.length > WARTE_MAX_ANZAHL) App.warteschlange.shift();
   zeigeOfflineHinweis();      // Zähler im Hinweis mitführen
 }
@@ -362,17 +365,49 @@ function warteschlangeSenden() {
   const verworfen = App.warteschlange.length - frisch.length;
   App.warteschlange = [];
   let ok = 0;
-  frisch.forEach((e) => { try { App.ws.send(e.text); ok++; } catch { /* Leitung doch wieder weg */ } });
+  frisch.forEach((e) => {
+    try { App.ws.send(e.text); merkeGesendet(e.text, e.zeit); ok++; } catch { /* Leitung doch wieder weg */ }
+  });
   if (ok) toast(`${ok} Aktion${ok === 1 ? "" : "en"} nachgereicht.`);
   if (verworfen) toast(`${verworfen} zu alte Aktion${verworfen === 1 ? "" : "en"} verworfen.`);
+}
+
+// Ins Leere getippt: Bei einem WLAN-Aussetzer steht der Socket noch bis zu
+// ~12 s auf „offen", bis der Herzschlag merkt, dass er tot ist. Was in dieser
+// Zeit gesendet wurde, lag nur im Puffer und verschwand mit dem Schließen -
+// still, ohne Hinweis (Nachtlauf 2, 16.12.2026: offline „10 Funken in die
+// Kasse" + neue Notiz, danach war beides weg). Darum merkt sich das Gerät
+// jede Aktion kurz; kam danach nichts mehr vom Server, kommt sie beim
+// Verlust in die Warteschlange. Die Kennung „aid" lässt den Server eine
+// Aktion verwerfen, die doch schon angekommen war.
+function merkeGesendet(text, zeit) {
+  const jetzt = Date.now();
+  App.gesendet = (App.gesendet || []).filter((e) => jetzt - e.zeit < WARTE_MAX_ALTER).slice(-WARTE_MAX_ANZAHL);
+  App.gesendet.push({ text, zeit: zeit || jetzt, gesendet: jetzt });
+}
+function unbeantwortetEinreihen() {
+  const seit = App.lastRecv || 0, jetzt = Date.now();
+  const offen = (App.gesendet || []).filter((e) => e.gesendet > seit && jetzt - e.zeit < WARTE_MAX_ALTER
+    && !App.warteschlange.some((w) => w.text === e.text));
+  App.gesendet = [];
+  if (!offen.length) return;
+  App.warteschlange = offen.map(({ text, zeit }) => ({ text, zeit, gleich: text })).concat(App.warteschlange)
+    .slice(-WARTE_MAX_ANZAHL);
 }
 
 function gmAction(action) { wsSend({ type: "gm_action", action }); }
 
 function wsSend(obj) {
+  if (obj.type === "gm_action" && !obj.aid) {
+    obj.aid = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  }
   if (App.ws && App.ws.readyState === 1) {
-    try { App.ws.send(JSON.stringify(obj)); return true; }
-    catch { /* Socket kippte genau jetzt -> unten einreihen */ }
+    try {
+      const text = JSON.stringify(obj);
+      App.ws.send(text);
+      if (obj.type === "gm_action") merkeGesendet(text);
+      return true;
+    } catch { /* Socket kippte genau jetzt -> unten einreihen */ }
   }
   merkeFuerSpaeter(obj);
   return false;
