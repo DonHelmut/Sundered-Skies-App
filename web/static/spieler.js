@@ -128,8 +128,12 @@ function renderPlayer() {
   const msgs = gmMsgs.slice().reverse().slice(0, 8)
     .map((m) => `<div class="msg${geflustert(m) ? " gefluestert" : ""}"><div class="to"><span>${anWen(m)}</span>${m.ts ? `<span class="msg-zeit">${zeitKurz(m.ts)}</span>` : ""}${merk(m)}</div>${m.text ? mehrzeilig(m.text) : ""}${m.imageUrl ? `<img src="${esc(m.imageUrl)}" data-act="open-image" data-url="${esc(m.imageUrl)}">` : ""}</div>`).join("");
 
-  // Blockierendes Banner für jede neue SL-Nachricht.
-  const newest = gmMsgs[gmMsgs.length - 1];
+  // Blockierendes Banner für jede neue SL-Nachricht - die älteste ungelesene
+  // zuerst. Vorher kam nur die neueste, und „Verstanden" galt für alle: schickte
+  // der SL zwei kurz hintereinander, sah man ein Flüstern davor nie als Banner
+  // (Nachtlauf 2, 17.12.2026). Höchstens die letzten 3 der Reihe nach, sonst
+  // klickte ein neues Handy erst den ganzen Verlauf durch (der steht unter ✉).
+  const newest = gmMsgs.filter((m) => m.ts > App.lastSeenMsgTs).slice(-3)[0];
   // Im eigenen Zug als Leiste oben (Kalle, 26.11.2026, V1): das Vollbild
   // verdeckte die Probe-Knöpfe und die Uhr. Läuft gerade eine Überblendung
   // („Du bist dran", Treffer), wartet die Nachricht, bis sie vorbei ist (V2).

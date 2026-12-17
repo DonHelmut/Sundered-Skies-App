@@ -74,7 +74,9 @@ TIMER_STANDARD = 10
 _TIMER_ALT = 6
 UPLOAD_DIR = DATA_DIR / "uploads"
 
-MAX_MESSAGES = 50
+MAX_MESSAGES = 50      # SL-Nachrichten, die JEDES Handy höchstens im Verlauf hat
+MAX_MELDUNGEN = 30     # Kampf-/Mimi-Meldungen (nur kurz als Toast gebraucht)
+MAX_NACHRICHTEN = 400  # harte Obergrenze für alles zusammen
 MAX_ANFRAGEN = 40       # offene Spieler-Anfragen beim SL
 # Was ein Handy anfragen darf (siehe Game._anfrage_sauber).
 ANFRAGE_ARTEN = ("benny", "status", "recover", "attack")
@@ -467,6 +469,43 @@ def _nachricht_an(target, player_id) -> bool:
     if not player_id:
         return False
     return target == player_id or (isinstance(target, list) and player_id in target)
+
+
+def _nachrichten_kuerzen(nachrichten) -> list:
+    """Alte Nachrichten wegwerfen - aber getrennt nach Art und Empfänger.
+    Vorher galt EIN Topf mit 50 für alles: Kampf-Meldungen (jeder Treffer,
+    jede Heilung, jedes Angriffsergebnis schreibt eine, oft zwei) und Mimi
+    drückten nach einem längeren Kampf alle SL-Nachrichten aus dem ✉-Verlauf,
+    und 50 Flüsterer an einen Spieler löschten den Verlauf aller anderen
+    (Nachtlauf 2, 17.12.2026). Jetzt: von den Meldungen die letzten
+    MAX_MELDUNGEN; von den SL-Nachrichten bleibt jede, die für irgendeinen
+    Empfänger noch unter seinen letzten MAX_MESSAGES ist."""
+    if not isinstance(nachrichten, list):
+        return []
+    behalten, meldungen, alle = [], 0, 0
+    je_spieler: dict = {}
+    for m in reversed(nachrichten):
+        if not isinstance(m, dict):
+            continue
+        if m.get("sender") in ("kampf", "mimi"):
+            meldungen += 1
+            if meldungen <= MAX_MELDUNGEN:
+                behalten.append(m)
+            continue
+        ziel = m.get("target")
+        if ziel == "all":
+            # Sieht jeder - zählt bei allen mit.
+            if alle < MAX_MESSAGES:
+                behalten.append(m)
+            alle += 1
+            continue
+        ids = [t for t in (ziel if isinstance(ziel, list) else [ziel]) if isinstance(t, str)]
+        if any(alle + je_spieler.get(t, 0) < MAX_MESSAGES for t in ids):
+            behalten.append(m)
+        for t in ids:
+            je_spieler[t] = je_spieler.get(t, 0) + 1
+    behalten.reverse()
+    return behalten[-MAX_NACHRICHTEN:]
 
 
 def _notiz_eintrag(e, i: int) -> Optional[dict]:
@@ -1076,7 +1115,7 @@ class Game:
         _write_json(SESSION_FILE, {
             "combatants": self.combatants,
             "players": [{**p, "connected": False} for p in self.players],
-            "messages": self.messages[-MAX_MESSAGES:],
+            "messages": self.messages,
             "requests": self.requests,
             "tvImage": self.tv_image,
             "round": self.round,
@@ -1140,7 +1179,7 @@ class Game:
         self.players += [p for pid, p in jetzt.items() if pid not in bekannt]
         self.requests = data.get("requests", [])
         self.tv_image = data.get("tvImage")
-        self.messages = data.get("messages", [])
+        self.messages = _nachrichten_kuerzen(data.get("messages", []))
         self.round = data.get("round", 0)
         self.kampf_nr = data.get("kampfNr", 0)
         self.deck = data.get("deck") or engine.shuffle(engine.full_deck())
@@ -1315,7 +1354,7 @@ class Game:
         """Nachrichten, die EIN Handy sehen darf: an alle plus die an diesen
         Spieler. Geflüstertes an andere bleibt auf dem Server - nur im Handy
         ausblenden reichte nicht, im Entwicklerwerkzeug stand sonst alles."""
-        return [m for m in self.messages[-MAX_MESSAGES:] if _nachricht_an(m.get("target"), player_id)]
+        return [m for m in self.messages if _nachricht_an(m.get("target"), player_id)]
 
     # --- Spielabend-Protokolle ------------------------------------------------
     # Der SL fügt das fertige Protokoll (aus Claude, siehe Aufnahme-Panel) ein
@@ -1458,7 +1497,7 @@ class Game:
             "effektMeldungen": [] if fuer_spieler else self.effekt_meldungen,
             "slAnsicht": {} if fuer_spieler else self.sl_ansicht,
             "combatants": self._fuer_spieler(self.combatants) if fuer_spieler else self.combatants,
-            "messages": self.nachrichten_fuer(player_id) if fuer_spieler else self.messages[-MAX_MESSAGES:],
+            "messages": self.nachrichten_fuer(player_id) if fuer_spieler else self.messages,
             "requests": self.requests,
             "tvImage": self.tv_image,
             "talents": TALENTS,
@@ -3975,7 +4014,7 @@ class Game:
         if a.get("art") in ("getroffen", "geheilt", "weggesteckt", "geweckt"):
             msg["art"] = a["art"]
         self.messages.append(msg)
-        self.messages = self.messages[-MAX_MESSAGES:]
+        self.messages = _nachrichten_kuerzen(self.messages)
 
     def _do_resolve_attack(self, a: dict) -> None:
         """SL entscheidet über einen gemeldeten Angriff eines Spielers:

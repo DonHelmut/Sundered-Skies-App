@@ -49,6 +49,29 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## Nachtlauf 2 (17.12.2026): ✉ Nachrichten – kein Flüstern geht mehr unter
+
+Rundgang mit drei (dann vier) Handys: Flüstern an einen/mehrere, „an alle",
+Bennies mitschicken, Lesezeichen in Notizen, Server-Neustart + Fortsetzen,
+viele Nachrichten, Verlauf leeren, neues Handy kommt dazu.
+- **Bug 1:** Zwei SL-Nachrichten kurz hintereinander (Flüstern, dann „an
+  alle") → am Handy kam nur die neueste als Banner, „Verstanden" galt für
+  beide – das Flüstern sah man nie. **Fix:** `spieler.js` zeigt die älteste
+  ungelesene zuerst, der Reihe nach (höchstens die letzten 3, sonst klickt ein
+  neues Handy den ganzen Verlauf durch).
+- **Bug 2:** Alle Nachrichten lagen in EINEM 50er-Topf. Kampf-Meldungen
+  (jeder Treffer/jede Heilung/jedes Angriffsergebnis) und Mimi drückten nach
+  einem längeren Kampf alle SL-Nachrichten aus ✉ und aus dem Bild-Archiv;
+  50 Flüsterer an einen Spieler löschten den Verlauf der anderen. **Fix:**
+  `game._nachrichten_kuerzen`: Meldungen die letzten 30, SL-Nachrichten
+  bleiben, solange sie für irgendeinen Empfänger unter seinen letzten 50
+  sind (Obergrenze 400).
+- Nebenbei: wackliger Test `test_angeschlagen_uhr_wartet_auf_probe`
+  (Joker-Lohn gab zufällig einen Benny) → Stapel ohne Joker.
+- Tests: `tests/test_nachrichten_verlauf.py`,
+  `tests/browser/test_rundgang_1712b.py`.
+- Ohne Versionssprung (kommt mit dem nächsten Release-PR).
+
 ## Nachtlauf 1 (17.12.2026): 🎛 Teile an/aus mitten im Kampf
 
 Rundgang mit drei Handys: alle 16 Schalter aus „Was nutzen wir heute?" einzeln
