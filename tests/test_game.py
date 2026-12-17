@@ -688,6 +688,9 @@ def _angeschlagen_dran(g):
     held = g.combatants[-1]
     held["bennies"] = 2
     feind = _add_npc(g, "Feind")
+    # Ohne Joker im Stapel: sonst zahlte der Joker-Lohn ab und zu einen Benny
+    # dazu und „bennies == 1" nach dem Erholen-Benny war zufällig rot.
+    g.deck = [k for k in g.deck if "joker" not in str(k.get("id", ""))]
     g.apply({"type": "new_round"})
 
     def dran():
