@@ -161,6 +161,7 @@ function connect() {
       // auf die Beitrittsseite, mit Erklärung.
       App.joined = false;
       App.joinFehler = msg.message || null;
+      App.joinFehlerChar = msg.grund === "belegt" ? msg.charakterId || null : null;
       if (msg.grund === "unbekannt") {
         // Gemerkte ID stammt von einem anderen/alten Server: vergessen, damit
         // das Handy nicht bei jedem Verbinden wieder anklopft.

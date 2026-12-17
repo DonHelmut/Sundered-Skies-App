@@ -49,6 +49,20 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## Nachtlauf 3 (17.12.2026): Kommen und Gehen mitten im Kampf
+
+Rundgang mit drei Handys: neues Handy mitten in der Runde, SL wirft eine
+Figur im eigenen Zug raus (Kick, mit offenem Abwarten), Verlassen im eigenen
+Zug mit offenem Angriff, SL benennt Charakter um, zweites Handy will eine
+gespielte Figur und übernimmt sie, sobald das alte weg ist. Dazu
+Zufalls-Abläufe (200 Seeds) mit Beitreten/Verlassen/Weg/Kick/Charakter
+löschen/umbenennen zwischen SL-Aktionen: Server sauber.
+- **Bug:** „„Korgo“ ist gerade auf einem anderen Handy“ blieb über der Liste
+  stehen, obwohl Korgo darunter schon wieder frei war (altes Handy weg).
+  Der Server schickt jetzt `grund: "belegt"` + `charakterId` mit, das Handy
+  nimmt die Meldung weg, sobald der Charakter frei ist (`App.joinFehlerChar`).
+- Neu: `tests/browser/test_rundgang_1712c.py`, `tests/test_beitritt_zufall.py`.
+
 ## Nachtlauf 2 (17.12.2026): ✉ Nachrichten – kein Flüstern geht mehr unter
 
 Rundgang mit drei (dann vier) Handys: Flüstern an einen/mehrere, „an alle",

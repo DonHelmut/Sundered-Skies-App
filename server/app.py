@@ -1168,6 +1168,11 @@ async def handle_message(ws: WebSocket, meta: dict, msg: dict) -> None:
                      f"(ip={meta.get('ip', '?')})")
             await ws.send_json({
                 "type": "joinError",
+                # Welcher Charakter: das Handy nimmt die Meldung weg, sobald er
+                # frei ist (sonst stand „ist gerade auf einem anderen Handy“
+                # noch über der Liste, als die Figur längst übernehmbar war).
+                "grund": "belegt",
+                "charakterId": msg.get("characterId"),
                 # Wichtig: der Server merkt einen Abbruch erst nach ein paar
                 # Sekunden (Ping-Zeitfenster). Wer gerade das Gerät gewechselt
                 # hat, muss also kurz warten - das gehoert in die Meldung.
