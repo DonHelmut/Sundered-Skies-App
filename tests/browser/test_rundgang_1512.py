@@ -22,9 +22,14 @@ def _c(sl, cid):
 
 
 def _joker_fuer(g, sl, cid):
-    for _ in range(120):
+    for i in range(120):
         if (_c(sl, cid).get("card") or {}).get("suit") == "joker":
             return
+        if i % 30 == 29:
+            # Beide Joker in fremder Hand -> nie zu ziehen (wackelte selten).
+            for c in sl.state()["combatants"]:
+                if c["id"] != cid and (c.get("card") or {}).get("suit") == "joker":
+                    g({"type": "redraw", "id": c["id"]})
         g({"type": "redraw", "id": cid})
     raise AssertionError("kein Joker gezogen")
 

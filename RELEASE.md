@@ -1,4 +1,4 @@
-# 2.0.72 – Kampfzonen dicht, Misch-Moment und Ausgeschaltet am Handy
+# 2.0.73 – Wer im eigenen Zug fällt, ist nicht mehr dran
 <!--
   Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
   GitHub nach dem Merge auf main automatisch das Release
@@ -6,9 +6,13 @@
   für die Spieler. Bei jedem Release-PR neu schreiben.
 -->
 
-- 🧭 **Kampfzonen dicht:** Leere Zonen liegen am Handy als schmale Messing-Linie
-  zusammen – weniger Wischen, die Reihenfolge steht weiter oben.
-- 🔀 **Misch-Moment:** Nach einem Joker zeigt „RUNDE x“ kurz, wie der Stapel
-  neu gemischt wird.
-- ☠ **Ausgeschaltet:** Wer K.O. ist, sieht es sofort an der gefallenen Karte;
-  wer geweckt wird, bekommt „Wieder auf den Beinen“.
+- ☠ **K.O. im eigenen Zug:** Fällt die Figur, die gerade dran ist, ist ihr Zug
+  vorbei – kein „Du bist dran!“, keine Uhr und kein Angreifen mehr unter
+  „Ausgeschaltet“.
+- 🃏 **Karte beim K.O.:** Wer ausgeschaltet ist, hat seine Karte offen liegen.
+  Ein Joker zahlt so auch dann allen seinen Benny.
+- 📶 **WLAN-Aussetzer:** Was man getippt hat, kurz bevor das WLAN weg war
+  (Geld, Notiz, Zug beenden …), geht nicht mehr verloren – es kommt nach,
+  sobald das Handy wieder verbunden ist, und zählt nur einmal.
+- 🛡 **Wegstecken:** Die Frage verschwindet, wenn Wunden oder Bennies für den
+  Abend ausgeschaltet sind.
