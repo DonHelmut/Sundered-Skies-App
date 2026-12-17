@@ -52,6 +52,9 @@ sich über **Export/Import** in der App umziehen.
 ## 2.0.75 (17.12.2026): Briefe vom Spielleiter, Charakterwahl als Porträtkarten
 
 Morgenrunde 17.12., Kalle wählte A + C (B „Handout-Mappe" nicht).
+2.0.74 (#162) und Nachtlauf 3 (#165) kamen hier mit hinein statt einzeln:
+nach jedem Merge auf main mussten sie neu (ENTWICKLUNG.md-Konflikt) und
+die Windows-CI braucht ~55 min. 2.0.74 erschien nie als eigenes Release.
 - **✉ Briefe** (`web/static/briefe.js`, neu, lädt vor `spieler.js`; CSS
   `br-`): `briefePostHtml` ersetzt die alte ✉-Liste (nur 8, Rest weg) –
   4 offen, Rest unter „Ältere Briefe" (`briefe-aelter`, `App.briefeAlleOffen`).
