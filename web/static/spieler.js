@@ -128,19 +128,27 @@ function renderPlayer() {
   const msgs = gmMsgs.slice().reverse().slice(0, 8)
     .map((m) => `<div class="msg${geflustert(m) ? " gefluestert" : ""}"><div class="to"><span>${anWen(m)}</span>${m.ts ? `<span class="msg-zeit">${zeitKurz(m.ts)}</span>` : ""}${merk(m)}</div>${m.text ? mehrzeilig(m.text) : ""}${m.imageUrl ? `<img src="${esc(m.imageUrl)}" data-act="open-image" data-url="${esc(m.imageUrl)}">` : ""}</div>`).join("");
 
-  // Blockierendes Banner für jede neue SL-Nachricht.
-  const newest = gmMsgs[gmMsgs.length - 1];
+  // Blockierendes Banner für neue SL-Nachrichten. Vorher kam nur die neueste,
+  // „Verstanden" galt aber für alle: schickte der SL zwei kurz hintereinander
+  // (Flüstern, dann „an alle"), sah man das Flüstern nie (Nachtlauf 2,
+  // 17.12.2026). Jetzt stehen die ungelesenen untereinander in EINER Karte,
+  // ein Tipp für alle - höchstens die letzten 3 (ein neues Handy bekäme sonst
+  // den ganzen Verlauf, der steht ja unter ✉).
+  const ungelesen = gmMsgs.filter((m) => m.ts > App.lastSeenMsgTs).slice(-3);
+  const newest = ungelesen[ungelesen.length - 1];
+  const kopfVon = (m) => !geflustert(m) ? "✉ Nachricht vom Spielleiter an alle"
+    : mitwisser(m).length ? `🤫 Der Spielleiter flüstert dir und ${mitwisser(m).join(", ")} zu`
+    : "🤫 Der Spielleiter flüstert dir zu";
+  const teil = (m) => `<div class="muted small">${kopfVon(m)}</div>
+           ${m.text ? `<div class="msg-text">${mehrzeilig(m.text)}</div>` : ""}
+           ${m.imageUrl ? `<img src="${esc(m.imageUrl)}">` : ""}`;
   // Im eigenen Zug als Leiste oben (Kalle, 26.11.2026, V1): das Vollbild
   // verdeckte die Probe-Knöpfe und die Uhr. Läuft gerade eine Überblendung
   // („Du bist dran", Treffer), wartet die Nachricht, bis sie vorbei ist (V2).
-  const msgBanner = newest && newest.ts > App.lastSeenMsgTs && !momentLaeuft()
+  const msgBanner = newest && !momentLaeuft()
     ? `<div class="msg-overlay${binDran ? " leiste" : ""}">
-         <div class="msg-card${geflustert(newest) ? " gefluestert" : ""}">
-           <div class="muted small">${!geflustert(newest) ? "✉ Nachricht vom Spielleiter an alle"
-             : mitwisser(newest).length ? `🤫 Der Spielleiter flüstert dir und ${mitwisser(newest).join(", ")} zu`
-             : "🤫 Der Spielleiter flüstert dir zu"}</div>
-           ${newest.text ? `<div class="msg-text">${mehrzeilig(newest.text)}</div>` : ""}
-           ${newest.imageUrl ? `<img src="${esc(newest.imageUrl)}">` : ""}
+         <div class="msg-card${ungelesen.some(geflustert) ? " gefluestert" : ""}${ungelesen.length > 1 ? " mehrere" : ""}">
+           ${ungelesen.map(teil).join(ungelesen.length > 1 ? '<div class="msg-trenner"></div>' : "")}
            <button class="primary big" data-act="dismiss-msg" data-ts="${newest.ts}" style="margin-top:14px;width:100%">Verstanden</button>
          </div>
        </div>`
