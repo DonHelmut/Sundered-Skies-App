@@ -198,3 +198,23 @@ def test_wegstecken_zufall(fresh_game):
         ws = h.get("wegstecken")
         if ws:
             assert ws["nach"] == [st["wounds"], bool(st["shaken"]), bool(st["out"])], (a, ws, st)
+
+
+def test_wunden_oder_bennies_aus_beenden_angebot(fresh_game):
+    """🎛 Wunden oder Bennies aus: offenes Angebot weg, auch nach dem
+    Wiedereinschalten (Nachtlauf 1, 17.12.2026)."""
+    g = fresh_game
+    for aus in ("wunden", "bennies"):
+        held = _tisch(g)
+        g.apply({"type": "apply_hit", "id": held["id"], "steigerungen": 1})
+        assert "wegstecken" in held
+        g.apply({"type": "set_funktionen", "werte": {aus: False}})
+        assert "wegstecken" not in held
+        g.apply({"type": "set_funktionen", "werte": {aus: True, "angriff": True}})
+        assert "wegstecken" not in held
+        g.apply({"type": "remove_combatant", "id": held["id"]})
+    # Solange abgeschaltet, gibt es auch kein neues.
+    held = _tisch(g)
+    g.apply({"type": "set_funktionen", "werte": {"bennies": False}})
+    g.apply({"type": "apply_hit", "id": held["id"], "steigerungen": 1})
+    assert "wegstecken" not in held

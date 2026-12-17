@@ -2586,7 +2586,8 @@ class Game:
         Stand VOR dem Treffer - das Handy fragt, der Spieler tippt das Ergebnis."""
         c.pop("wegstecken", None)
         if (wunden <= 0 or c.get("kind") != "player" or not c.get("playerId") or not c.get("isWildCard")
-                or not self.funktion("bennies") or int(c.get("bennies", 0) or 0) <= 0):
+                or not self.funktion("bennies") or not self.funktion("wunden")
+                or int(c.get("bennies", 0) or 0) <= 0):
             return
         st = c.get("status") or {}
         # Stand NACH dem Treffer dazu: _do_wegstecken rechnet vom Stand davor
@@ -4238,6 +4239,14 @@ class Game:
             self.requests = [r for r in self.requests if r.get("kind") != "attack"]
         if not self.funktionen["timer"] and self.phase == "running":
             self.timer_ends_at = None
+        # Wegstecken kostet einen Benny und dreht Wunden zurück: schaltet der
+        # SL eins davon ab, gilt ein offenes Angebot nicht mehr. Sonst stand
+        # „1 Wunde – wegstecken?" weiter groß am Handy, obwohl Wunden
+        # ausgeblendet waren, und kam beim Wiedereinschalten Runden später
+        # zurück (Nachtlauf 1, 17.12.2026).
+        if not (self.funktionen["wunden"] and self.funktionen["bennies"]):
+            for c in self.combatants:
+                c.pop("wegstecken", None)
         self.save_settings()
 
     def _do_set_rueckseite(self, a: dict) -> None:

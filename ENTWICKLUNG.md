@@ -49,6 +49,19 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## Nachtlauf 1 (17.12.2026): 🎛 Teile an/aus mitten im Kampf
+
+Rundgang mit drei Handys: alle 16 Schalter aus „Was nutzen wir heute?" einzeln
+aus- und wieder eingeschaltet, während Zug, Angriffs-Anfrage, Countdown,
+Effekt, Angeschlagen und ein offenes Wegstecken-Angebot liefen; alle
+Handy-Reiter je Schalter. Keine JS-Fehler.
+- **Bug:** 🩸 Wunden aus → „1 Wunde – wegstecken?" stand weiter groß am
+  Handy (Wunden selbst ausgeblendet), und nach Bennies aus/an kam ein altes
+  Angebot zurück.
+- **Fix:** `_do_set_funktionen` räumt offene Angebote ab, sobald Wunden oder
+  Bennies aus sind; `_wegstecken_anbieten` bietet dann nichts an; Handy
+  prüft `funktionAn("wunden")` mit. Test in `tests/test_wegstecken.py`.
+- Ohne Versionssprung (kommt mit dem nächsten Release-PR).
 ## Nachtlauf 3 (16.12.2026): Lange Zeilen im Charakterbogen bleiben ganz
 
 Rundgang Charakterbogen am Handy mit drei Handys: Werte über die echten
