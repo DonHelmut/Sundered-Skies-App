@@ -1,7 +1,7 @@
 """Rundgang Nachtlauf 2 (17.12.2026): ✉ Nachrichten mit drei Handys.
 Gefunden: Schickte der SL zwei Nachrichten kurz hintereinander (Flüstern,
 dann „an alle"), kam nur die neueste als Banner - „Verstanden" galt für
-beide, das Flüstern sah man nie. Und nach vielen Kampf-Meldungen war der
+beide, das Flüstern sah man nie. Jetzt alle ungelesenen (max. 3) in einer Karte. Und nach vielen Kampf-Meldungen war der
 ✉-Verlauf leer (gemeinsamer 50er-Topf, siehe test_nachrichten_verlauf.py)."""
 from hilfe import voller_tisch
 
@@ -31,15 +31,15 @@ def test_zwei_nachrichten_kurz_hintereinander(tisch):
     g({"type": "message", "target": "all", "text": "Sturm zieht auf"})
     for h in (t, k):
         h.warte_bis("() => !!document.querySelector('.msg-overlay')")
-        assert "Der Kapitän lügt" in _banner(h) and "flüstert" in _banner(h)
-        h.klick("[data-act=dismiss-msg]")
-        h.warte_bis("() => (document.querySelector('.msg-overlay .msg-card') || {}).innerText"
-                    "?.includes('Sturm zieht auf')")
+        # Beide in EINER Karte, das Flüstern zuerst; ein Tipp für alle.
+        b = _banner(h)
+        assert "Der Kapitän lügt" in b and "flüstert" in b and "Sturm zieht auf" in b
+        assert b.index("Der Kapitän lügt") < b.index("Sturm zieht auf")
         h.klick("[data-act=dismiss-msg]")
         h.warte_bis("() => !document.querySelector('.msg-overlay')")
     # Naxor bekam das Flüstern nicht - nur die eine Nachricht.
     n.warte_bis("() => !!document.querySelector('.msg-overlay')")
-    assert "Sturm zieht auf" in _banner(n)
+    assert "Sturm zieht auf" in _banner(n) and "Kapitän" not in _banner(n)
     n.klick("[data-act=dismiss-msg]")
     n.warte_bis("() => !document.querySelector('.msg-overlay')")
 
@@ -52,14 +52,12 @@ def test_zwei_nachrichten_kurz_hintereinander(tisch):
     if neu.locator(".protokoll-fenster [data-act=prot-zu]").count():
         neu.klick(".protokoll-fenster [data-act=prot-zu]")
         neu.warte_bis("() => !document.querySelector('.protokoll-hg')")
-    gesehen = []
-    for _ in range(6):
-        if not neu.locator("[data-act=dismiss-msg]").count():
-            break
-        gesehen.append(_banner(neu))
-        neu.klick("[data-act=dismiss-msg]")
-        neu.page.wait_for_timeout(250)
-    assert len(gesehen) == 3 and "Zeile 3" in gesehen[0] and "Zeile 5" in gesehen[-1]
+    neu.warte_bis("() => !!document.querySelector('.msg-overlay')")
+    b = _banner(neu)
+    assert "Zeile 3" in b and "Zeile 5" in b and "Zeile 2" not in b
+    neu.klick("[data-act=dismiss-msg]")
+    neu.warte_bis("() => !document.querySelector('.msg-overlay')")
+    neu.kein_waagrechtes_scrollen("banner")
 
     # Langer Kampf: viele Treffer-Meldungen, der Verlauf unter ✉ bleibt.
     for h in hs:

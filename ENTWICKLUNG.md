@@ -56,9 +56,10 @@ Bennies mitschicken, Lesezeichen in Notizen, Server-Neustart + Fortsetzen,
 viele Nachrichten, Verlauf leeren, neues Handy kommt dazu.
 - **Bug 1:** Zwei SL-Nachrichten kurz hintereinander (Flüstern, dann „an
   alle") → am Handy kam nur die neueste als Banner, „Verstanden" galt für
-  beide – das Flüstern sah man nie. **Fix:** `spieler.js` zeigt die älteste
-  ungelesene zuerst, der Reihe nach (höchstens die letzten 3, sonst klickt ein
-  neues Handy den ganzen Verlauf durch).
+  beide – das Flüstern sah man nie. **Fix:** `spieler.js` zeigt alle
+  ungelesenen (höchstens die letzten 3) untereinander in EINER Karte, mit
+  Trennlinie, ein Tipp „Verstanden" (nacheinander wären es mehr Tipps
+  gewesen, und ein neues Handy hätte den ganzen Verlauf bekommen).
 - **Bug 2:** Alle Nachrichten lagen in EINEM 50er-Topf. Kampf-Meldungen
   (jeder Treffer/jede Heilung/jedes Angriffsergebnis) und Mimi drückten nach
   einem längeren Kampf alle SL-Nachrichten aus ✉ und aus dem Bild-Archiv;
