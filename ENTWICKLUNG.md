@@ -73,6 +73,22 @@ viele Nachrichten, Verlauf leeren, neues Handy kommt dazu.
   `tests/browser/test_rundgang_1712b.py`.
 - Ohne Versionssprung (kommt mit dem nächsten Release-PR).
 
+## 2.0.73 (16.12.2026): Nachtlauf 1 – K.O. im eigenen Zug, K.O.-Karte offen
+
+Rundgang mit 3 Handys rund um „Ausgeschaltet“ (2.0.72), Joker, Heilen mitten
+in der Runde, Server-Neustart (`tests/browser/test_rundgang_1612.py`).
+- **K.O. im eigenen Zug** (`Game._ko_im_zug`, in `apply` nach dem Handler):
+  fiel die Figur, die dran war (Treffer, SL stellt Wunden), blieb sie dran –
+  Handy zeigte unter „Ausgeschaltet“ „Du bist dran!“, Uhr, ⚔ Angreifen und
+  Abwarten. Jetzt endet der Zug beim Wechsel auf K.O. (nicht bei
+  Gruppenkarten; wer schon K.O. ist und vom SL drangesetzt wird, bleibt dran).
+- **K.O.-Karte offen** (`Game._ko_aufdecken`): K.O.-Spieler bekommen eine
+  Karte, kommen aber nie dran und haben seit 2.0.72 keinen Aufdecken-Knopf →
+  Karte blieb verdeckt, Joker-Lohn fiel weg. Server legt sie offen.
+- Wackliger Test `test_angeschlagen_uhr_wartet_auf_probe`: Joker beim
+  Austeilen gab +1 Benny (Joker-Lohn) → zählt jetzt vom Stand davor.
+  `test_rundgang_1512` zieht Joker auch, wenn beide in fremder Hand liegen.
+
 ## Nachtlauf 1 (17.12.2026): 🎛 Teile an/aus mitten im Kampf
 
 Rundgang mit drei Handys: alle 16 Schalter aus „Was nutzen wir heute?" einzeln
@@ -86,6 +102,21 @@ Handy-Reiter je Schalter. Keine JS-Fehler.
   Bennies aus sind; `_wegstecken_anbieten` bietet dann nichts an; Handy
   prüft `funktionAn("wunden")` mit. Test in `tests/test_wegstecken.py`.
 - Ohne Versionssprung (kommt mit dem nächsten Release-PR).
+## Nachtlauf 3 (16.12.2026): Lange Zeilen im Charakterbogen bleiben ganz
+
+Rundgang Charakterbogen am Handy mit drei Handys: Werte über die echten
+Felder, Foto vom Papierbogen mitten im Bearbeiten, Talente/Glück, zwei
+gleichzeitig (einer speichert, einer bricht ab), SL ändert den Charakter,
+„Alte Bilder aufräumen", Gerätewechsel (verlassen, neues Handy nimmt den
+Charakter), Server-Neustart + Fortsetzen (`tests/browser/test_rundgang_1612c.py`).
+- **Bug:** `_bogen_sauber` schnitt Talente/Handicaps nach 40, Ausrüstung nach
+  60, Waffen-Notiz nach 40 Zeichen still ab. Die Felder hatten keine
+  Zeichenbremse - nach dem Speichern stand „Kampfreflexe (+2 auf Erholung
+  von Angesc".
+- **Fix:** Zeilen bis 160, Waffen-Name 60, Notiz 120 (Server); Eingabefelder
+  tragen dieselben Grenzen als `maxlength` (`BOGEN_MAX` in `bogen.js`).
+  Passt auch auf 320 px ohne Seitwärts-Wischen.
+- Ohne Versionssprung (kommt mit 2.0.73, PR #159).
 
 ## Nachtlauf 2 (16.12.2026): Eingaben im WLAN-Aussetzer gehen nicht mehr verloren
 

@@ -565,7 +565,7 @@ def test_sheet_is_kept_on_character_and_sanitized(fresh_game):
     bogen = fresh_game.roster[-1]["bogen"]
     assert bogen["attribute"] == {"ge": "W8", "ve": "", "wi": "", "st": "", "ko": ""}   # Unsinn raus
     assert [f["name"] for f in bogen["fertigkeiten"]] == ["Kämpfen"]                   # leere Zeile raus
-    assert len(bogen["talente"][1]) == 40 and "boese" not in bogen
+    assert len(bogen["talente"][1]) == 160 and "boese" not in bogen
     assert len(fresh_game._history) == undo_vorher          # kein Eintrag im Rückgängig des SL
 
     # Figur fliegt raus, Spieler kommt neu: der Bogen ist wieder da.
@@ -716,8 +716,11 @@ def test_angeschlagen_uhr_wartet_auf_probe(fresh_game):
     # Benny (vom Handy)
     dran()
     assert g.timer_ends_at is None
+    # Vorher zählen: zieht jemand beim Austeilen einen Joker, gibt der
+    # Joker-Lohn (seit 2.0.68) allen +1 – sonst wackelt der Test zufällig.
+    vorher = held["bennies"]
     g.apply({"type": "request", "combatantId": held["id"], "kind": "recover", "detail": {"benny": True}})
-    assert g.timer_ends_at is not None and held["bennies"] == 1
+    assert g.timer_ends_at is not None and held["bennies"] == vorher - 1
 
     # Erholt per SL-Leiste
     dran()

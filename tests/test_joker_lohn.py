@@ -122,3 +122,37 @@ def test_verdeckter_joker_zahlt_nach_dem_zug(fresh_game):
     assert tessa["revealed"]
     assert (tessa["bennies"], korgo["bennies"]) == (3, 3)
     assert not tessa.get("jokerLohnOffen")                  # zahlt nur einmal
+
+
+def test_ausgeschalteter_spieler_joker_liegt_offen_und_zahlt(fresh_game):
+    """Nachtlauf 1, 16.12.2026: K.O. kommt nie dran und hat am Handy keinen
+    Aufdecken-Knopf mehr (2.0.72) - der Joker blieb verdeckt, kein Lohn."""
+    g = fresh_game
+    tessa, korgo = _tisch(g)
+    g.apply({"type": "set_status", "id": tessa["id"], "wounds": 3, "out": True})
+    _joker_fuer(g, tessa)
+    assert engine.is_joker(tessa["card"]) and tessa["revealed"]
+    assert (tessa["bennies"], korgo["bennies"]) == (3, 3)
+    # Auch wer mitten in der Runde fällt, liegt danach offen.
+    g.apply({"type": "new_round"})
+    korgo["revealed"] = False
+    g.apply({"type": "set_status", "id": korgo["id"], "wounds": 3, "out": True})
+    assert korgo["revealed"]
+
+
+def test_ko_im_eigenen_zug_beendet_den_zug(fresh_game):
+    """Nachtlauf 1, 16.12.2026: fiel die Figur, die dran war, blieb sie dran -
+    am Handy „Du bist dran!" + Uhr + ⚔ Angreifen unter „Ausgeschaltet"."""
+    g = fresh_game
+    tessa, korgo = _tisch(g)
+    g.apply({"type": "new_round"})
+    g.apply({"type": "set_active", "id": korgo["id"]})
+    g.apply({"type": "release"})
+    assert g.active_id == korgo["id"] and g.phase == "running"
+    g.apply({"type": "set_status", "id": korgo["id"], "wounds": 4})
+    assert korgo["status"]["out"] and korgo["done"]
+    assert g.active_id != korgo["id"] and g.phase == "gate"
+    # Wer schon K.O. ist und vom SL bewusst drangesetzt wird, bleibt dran.
+    g.apply({"type": "set_active", "id": korgo["id"]})
+    g.apply({"type": "set_status", "id": korgo["id"], "shaken": True})
+    assert g.active_id == korgo["id"]
