@@ -565,7 +565,7 @@ def test_sheet_is_kept_on_character_and_sanitized(fresh_game):
     bogen = fresh_game.roster[-1]["bogen"]
     assert bogen["attribute"] == {"ge": "W8", "ve": "", "wi": "", "st": "", "ko": ""}   # Unsinn raus
     assert [f["name"] for f in bogen["fertigkeiten"]] == ["Kämpfen"]                   # leere Zeile raus
-    assert len(bogen["talente"][1]) == 40 and "boese" not in bogen
+    assert len(bogen["talente"][1]) == 160 and "boese" not in bogen
     assert len(fresh_game._history) == undo_vorher          # kein Eintrag im Rückgängig des SL
 
     # Figur fliegt raus, Spieler kommt neu: der Bogen ist wieder da.
