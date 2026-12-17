@@ -32,8 +32,11 @@ function bogenIstLeer(b) {
 // platz: Rennen ist nur ein Würfel - „6 oder 6+2" wurde dort am Handy zu „6 oder" abgeschnitten.
 const wuerfelWahl = (pfad, wert, breite, platz) =>
   `<input class="wuerfel-feld" list="wuerfel-vorschlaege" data-bogen="${pfad}" value="${esc(wert || "")}" placeholder="${platz || "6 oder 6+2"}" inputmode="text"${breite ? ` style="width:${breite}"` : ""}>`;
+// Gleiche Grenzen wie der Server (_bogen_sauber) - sonst schnitt er nach dem
+// Speichern still ab, und keiner merkte es beim Tippen (Nachtlauf 3, 16.12.2026).
+const BOGEN_MAX = { parade: 6, robustheit: 6, panzer: 6, tempo: 6, name: 60, fertigkeit: 40, schaden: 30, info: 120 };
 const bogenFeld = (pfad, wert, platz, breite) =>
-  `<input data-bogen="${pfad}" value="${esc(wert || "")}" placeholder="${esc(platz || "")}"${breite ? ` style="width:${breite}"` : ""}>`;
+  `<input data-bogen="${pfad}" value="${esc(wert || "")}" placeholder="${esc(platz || "")}" maxlength="${BOGEN_MAX[pfad.split(".").pop()] || 60}"${breite ? ` style="width:${breite}"` : ""}>`;
 
 function renderBogen(mine) {
   if (!mine) return "";
