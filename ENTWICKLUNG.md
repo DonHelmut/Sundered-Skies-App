@@ -69,6 +69,30 @@ Morgenrunde 16.12., Kalle wählte B + C (A „Zustände auf einen Blick" nicht).
 - Test: `tests/browser/test_vorschlaege_1612.py` (mit `BILDER=` Screenshots,
   Kontrast in dunklen Skins).
 
+## Nachtlauf 2 (17.12.2026): ✉ Nachrichten – kein Flüstern geht mehr unter
+
+Rundgang mit drei (dann vier) Handys: Flüstern an einen/mehrere, „an alle",
+Bennies mitschicken, Lesezeichen in Notizen, Server-Neustart + Fortsetzen,
+viele Nachrichten, Verlauf leeren, neues Handy kommt dazu.
+- **Bug 1:** Zwei SL-Nachrichten kurz hintereinander (Flüstern, dann „an
+  alle") → am Handy kam nur die neueste als Banner, „Verstanden" galt für
+  beide – das Flüstern sah man nie. **Fix:** `spieler.js` zeigt alle
+  ungelesenen (höchstens die letzten 3) untereinander in EINER Karte, mit
+  Trennlinie, ein Tipp „Verstanden" (nacheinander wären es mehr Tipps
+  gewesen, und ein neues Handy hätte den ganzen Verlauf bekommen).
+- **Bug 2:** Alle Nachrichten lagen in EINEM 50er-Topf. Kampf-Meldungen
+  (jeder Treffer/jede Heilung/jedes Angriffsergebnis) und Mimi drückten nach
+  einem längeren Kampf alle SL-Nachrichten aus ✉ und aus dem Bild-Archiv;
+  50 Flüsterer an einen Spieler löschten den Verlauf der anderen. **Fix:**
+  `game._nachrichten_kuerzen`: Meldungen die letzten 30, SL-Nachrichten
+  bleiben, solange sie für irgendeinen Empfänger unter seinen letzten 50
+  sind (Obergrenze 400).
+- Nebenbei: wackliger Test `test_angeschlagen_uhr_wartet_auf_probe`
+  (Joker-Lohn gab zufällig einen Benny) → Stapel ohne Joker.
+- Tests: `tests/test_nachrichten_verlauf.py`,
+  `tests/browser/test_rundgang_1712b.py`.
+- Ohne Versionssprung (kommt mit dem nächsten Release-PR).
+
 ## 2.0.73 (16.12.2026): Nachtlauf 1 – K.O. im eigenen Zug, K.O.-Karte offen
 
 Rundgang mit 3 Handys rund um „Ausgeschaltet“ (2.0.72), Joker, Heilen mitten
