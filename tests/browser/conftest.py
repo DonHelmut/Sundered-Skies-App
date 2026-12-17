@@ -141,7 +141,12 @@ class Seite:
         # test_server_neustart_und_fortsetzen je nach Timing rot (CI 03.12.).
         if m.type != "error" or "Failed to load resource" in m.text:
             return
-        if "WebSocket connection" in m.text and "ERR_CONNECTION_REFUSED" in m.text:
+        # Ebenso ERR_INTERNET_DISCONNECTED: Tests, die ein Handy absichtlich
+        # offline schalten (ctx.set_offline), sehen jeden Wiederverbinde-Versuch
+        # in dieser Zeit so - je nach Timing einer oder keiner (CI 17.12.2026,
+        # test_rundgang_1612b rot nur wegen dieser Meldung).
+        if "WebSocket connection" in m.text and ("ERR_CONNECTION_REFUSED" in m.text
+                                                  or "ERR_INTERNET_DISCONNECTED" in m.text):
             return
         self.fehler.append(f"{self.name} (Konsole): {m.text}")
 
