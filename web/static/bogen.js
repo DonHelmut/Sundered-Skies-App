@@ -606,6 +606,8 @@ document.addEventListener("pointerdown", () => { zeigerUnten = true; }, true);
 // Beitritt: „Los" auf der Handy-Tastatur tritt direkt bei.
 document.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && e.target && e.target.id === "joinneu") { e.preventDefault(); e.target.blur(); doJoin(null, true); }
+  // Spielername (Porträt-Auswahl): Enter klappt das Feld wieder zum Chip zu.
+  if (e.key === "Enter" && e.target && e.target.id === "joinname" && App.joinEntwurf.nameOffen) { e.preventDefault(); App.joinEntwurf.nameOffen = false; render(); }
 });
 const zeigerOben = () => { zeigerUnten = false; setTimeout(bogenNachholen, 60); };
 document.addEventListener("pointerup", zeigerOben, true);

@@ -205,6 +205,16 @@ document.addEventListener("click", (e) => {
     // Spieler
     "join-als": () => doJoin(id || null, false),
     "join-neu": () => doJoin(null, true),
+    // Belegter Charakter: kurzes Wackeln statt Meldung - das Siegel „Am Tisch"
+    // sagt schon, warum es nicht geht.
+    "join-belegt": () => {
+      target.classList.remove("lo-wackel"); void target.offsetWidth; target.classList.add("lo-wackel");
+    },
+    "join-name": () => {
+      App.joinEntwurf.nameOffen = true; render();
+      const f = $("joinname"); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); }
+    },
+    "join-name-ok": () => { App.joinEntwurf.nameOffen = false; render(); },
     "join-modus": () => {
       App.joinEntwurf.modus = target.dataset.modus; App.joinFehler = null; render();
       if (target.dataset.modus === "neu") { const f = $("joinneu"); if (f) f.focus(); }
@@ -293,6 +303,7 @@ document.addEventListener("click", (e) => {
       render();
     },
     "close-overlay": () => { App.overlayImage = null; App.overlayName = null; render(); },
+    "briefe-aelter": () => { App.briefeAlleOffen = !App.briefeAlleOffen; render(); },
     "dismiss-msg": () => {
       App.lastSeenMsgTs = Number(target.getAttribute("data-ts")) || Date.now();
       localStorage.setItem("lastSeenMsgTs", App.lastSeenMsgTs);

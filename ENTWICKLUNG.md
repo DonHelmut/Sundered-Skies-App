@@ -49,6 +49,24 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.75 (17.12.2026): Briefe vom Spielleiter, Charakterwahl als Porträtkarten
+
+Morgenrunde 17.12., Kalle wählte A + C (B „Handout-Mappe" nicht).
+- **✉ Briefe** (`web/static/briefe.js`, neu, lädt vor `spieler.js`; CSS
+  `br-`): `briefePostHtml` ersetzt die alte ✉-Liste (nur 8, Rest weg) –
+  4 offen, Rest unter „Ältere Briefe" (`briefe-aelter`, `App.briefeAlleOffen`).
+  `briefAnkunftHtml` ersetzt das Banner: ungelesene (max. 3, Nachtlauf 2) als
+  große Briefe in EINER `.msg-overlay .msg-card`, im eigenen Zug als Leiste.
+  Pergament mit festen Farben auf jedem Skin; Siegel als SVG mit eigener
+  Schattenform statt CSS-filter.
+- **🎴 Porträtkarten** (`renderJoin` in `spieler.js`, CSS `lo-`): nur noch
+  zwei Modi – Auswahl-Gitter und „Neuer Charakter". `join-belegt` wackelt nur,
+  `join-name`/`join-name-ok` klappen den Spielernamen auf/zu (Enter auch).
+  Klassen `join-char`/`belegt`/`join-titel`/`join-spieler` bleiben für Tests.
+- Tests: `tests/browser/test_vorschlaege_1712.py`; alte Tests auf Briefe/
+  Gitter umgestellt (test_design, test_rundgang_1712b, test_spielabend,
+  test_entwurf_wechsel, test_bedienbarkeit_leiste).
+
 ## 2.0.74 (16.12.2026): Notizen als Register, Würfel-Bogen
 
 Morgenrunde 16.12., Kalle wählte B + C (A „Zustände auf einen Blick" nicht).

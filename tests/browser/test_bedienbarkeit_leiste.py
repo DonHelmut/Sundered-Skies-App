@@ -79,14 +79,15 @@ def test_leiste_feste_plaetze_und_woerter(tisch):
 
 
 def test_beitritt_name_zuerst_kasse_anders_gleiche_woerter(tisch):
-    """4 Beitritt fragt den Namen vor der Charakterwahl, 5 Gruppenkasse sieht
+    """4 Spielername als Chip unter der Charakterwahl, 5 Gruppenkasse sieht
     anders aus als die Börse, 6 SL-Panels heißen wie am Handy."""
     sl, hs = voller_tisch(tisch)
     neu = tisch.handy_offen("se", "Neu")
+    # Seit den Porträtkarten (17.12.2026) steht der Name als kleiner Chip
+    # UNTER der Wahl (optional, wirkte oben wie eine Hürde); Tipp öffnet das Feld.
     neu.warte_bis("() => !!document.querySelector('.join-titel')")
-    assert neu.js("""() => !!(document.querySelector('.join-spieler').compareDocumentPosition(
-        document.querySelector('.join-titel')) & Node.DOCUMENT_POSITION_FOLLOWING)""")
-    assert "Wie heißt du?" in neu.page.locator(".join-spieler").inner_text()
+    neu.klick("[data-act=join-name]")
+    neu.warte_bis("() => document.activeElement && document.activeElement.id === 'joinname'")
     _bild(neu, "4_beitritt.png", full_page=True)
 
     h = hs[0]

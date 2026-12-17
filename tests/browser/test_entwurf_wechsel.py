@@ -26,8 +26,7 @@ def test_entwurf_bleibt_beim_alten_charakter(tisch):
         App.notizenLokal = [{id: 'n1', text: 'Nur Tessa weiß das', thema: '', erledigt: false}]; }""")
 
     h.js("() => doLeave()")
-    h.warte_bis("() => !!document.querySelector('[data-act=join-modus][data-modus=liste]')")
-    h.klick("[data-act=join-modus][data-modus=liste]")
+    h.warte_bis("() => !!document.querySelector('.join-char')")
     h.page.locator(".join-char", has_text="Korgo").click()
     h.warte_bis("() => App.state.combatants.some(c => c.playerId === App.myPlayerId && c.name === 'Korgo')",
                 frist=15000)

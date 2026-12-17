@@ -112,7 +112,7 @@ def test_abend(tisch):
     sl.warte_bis("() => !App.state.heilrunde")
     # Zweites Gerät: alle Charaktere sind vergeben, keiner lässt sich wegnehmen.
     zweit = tisch.handy_offen("iphone", name="Doppel")
-    assert zweit.text().count("wird gespielt") == 5
+    assert zweit.page.locator(".join-char.belegt").count() == 5
     log = tisch.server.daten / "log.txt"
     fehler = [z for z in log.read_text(encoding="utf-8", errors="replace").splitlines() if "FEHLER" in z]
     assert not fehler, fehler[:10]

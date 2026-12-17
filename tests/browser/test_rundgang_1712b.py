@@ -33,7 +33,7 @@ def test_zwei_nachrichten_kurz_hintereinander(tisch):
         h.warte_bis("() => !!document.querySelector('.msg-overlay')")
         # Beide in EINER Karte, das Flüstern zuerst; ein Tipp für alle.
         b = _banner(h)
-        assert "Der Kapitän lügt" in b and "flüstert" in b and "Sturm zieht auf" in b
+        assert "Der Kapitän lügt" in b and "flüstert" in b.lower() and "Sturm zieht auf" in b
         assert b.index("Der Kapitän lügt") < b.index("Sturm zieht auf")
         h.klick("[data-act=dismiss-msg]")
         h.warte_bis("() => !document.querySelector('.msg-overlay')")
@@ -65,6 +65,8 @@ def test_zwei_nachrichten_kurz_hintereinander(tisch):
     for i in range(40):
         g({"type": "message", "target": pid[0], "sender": "kampf", "text": f"⚔ Treffer {i}"})
     t.reiter("msgs")
+    # Seit den Briefen (17.12.2026) liegen ältere unter „Ältere Briefe".
+    t.klick("[data-act=briefe-aelter]")
     t.warte_bis("() => document.body.innerText.includes('Sturm zieht auf')")
     assert "Der Kapitän lügt" in t.text()
     for h in hs:
