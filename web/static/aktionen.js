@@ -235,7 +235,7 @@ function doJoin(characterId, neu) {
   // ein ANDERER Charakter, wäre man „Korgo, gespielt von Tessa".
   if (spieler && roster.some((r) => gleich(r.name, spieler)) && !gleich(spieler, char ? char.name : neuerCharakter)) spieler = "";
   const name = spieler || (char && char.name) || neuerCharakter;
-  App.joinFehler = null;              // alte Meldung verwerfen
+  App.joinFehler = null; App.joinFehlerChar = null;   // alte Meldung verwerfen
   App.myName = name; App.myCharacterId = char ? char.id : null;
   try {
     localStorage.setItem("playerName", name);

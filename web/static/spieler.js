@@ -1638,6 +1638,10 @@ function renderJoin() {
   document.body.classList.remove("mit-kopf");
   const s = App.state;
   const E = App.joinEntwurf;
+  // „Korgo ist gerade auf einem anderen Handy“ gilt nur, solange das stimmt.
+  // Ist das andere Handy weg, steht Korgo unten wieder frei - die Meldung
+  // darüber widersprach dann der Liste (Nachtlauf 3, 17.12.2026).
+  if (App.joinFehlerChar && !charakterBelegt(App.joinFehlerChar)) { App.joinFehler = null; App.joinFehlerChar = null; }
   const fehler = App.joinFehler
     ? `<div class="pill bad" style="display:block; line-height:1.5; margin-bottom:10px">${esc(App.joinFehler)}</div>`
     : "";
