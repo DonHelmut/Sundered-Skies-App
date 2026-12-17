@@ -6100,7 +6100,7 @@ button.eig-neu { display: flex; align-items: center; justify-content: center; ga
 .br-brief.gross .br-zeit::before { content: "·"; margin-right: 8px; }
 .br-brief.gross .br-text { font-size: 1.35rem; }
 .br-brief.gross .br-bild img { max-height: 46vh; object-fit: contain; }
-.br-gelesen { width: 100%; min-height: 52px; padding: 15px; border-radius: 12px; border: 1px solid #e0bb66 !important; margin: -12px 0 0;
+button.big.br-gelesen { width: 100%; min-height: 52px; padding: 15px; border-radius: 12px; border: 1px solid #e0bb66 !important; margin: -12px 0 0;
   background: linear-gradient(180deg, #d9ad55, #a87a2c) !important; color: #2c1a07 !important; font: 700 1.05rem/1 "Cinzel", serif; letter-spacing: .08em;
   box-shadow: 0 1px 0 rgba(255,240,200,.6) inset, 0 6px 16px -6px rgba(0,0,0,.7); }
 /* Im eigenen Zug: kleine Briefe oben, „Verstanden" daneben - schiebt nichts. */
