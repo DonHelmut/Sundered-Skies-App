@@ -14,3 +14,5 @@
 - 📶 **WLAN-Aussetzer:** Was man getippt hat, kurz bevor das WLAN weg war
   (Geld, Notiz, Zug beenden …), geht nicht mehr verloren – es kommt nach,
   sobald das Handy wieder verbunden ist, und zählt nur einmal.
+- 🛡 **Wegstecken:** Die Frage verschwindet, wenn Wunden oder Bennies für den
+  Abend ausgeschaltet sind.

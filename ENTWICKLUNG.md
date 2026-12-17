@@ -65,6 +65,20 @@ in der Runde, Server-Neustart (`tests/browser/test_rundgang_1612.py`).
   Austeilen gab +1 Benny (Joker-Lohn) → zählt jetzt vom Stand davor.
   `test_rundgang_1512` zieht Joker auch, wenn beide in fremder Hand liegen.
 
+## Nachtlauf 1 (17.12.2026): 🎛 Teile an/aus mitten im Kampf
+
+Rundgang mit drei Handys: alle 16 Schalter aus „Was nutzen wir heute?" einzeln
+aus- und wieder eingeschaltet, während Zug, Angriffs-Anfrage, Countdown,
+Effekt, Angeschlagen und ein offenes Wegstecken-Angebot liefen; alle
+Handy-Reiter je Schalter. Keine JS-Fehler.
+- **Bug:** 🩸 Wunden aus → „1 Wunde – wegstecken?" stand weiter groß am
+  Handy (Wunden selbst ausgeblendet), und nach Bennies aus/an kam ein altes
+  Angebot zurück.
+- **Fix:** `_do_set_funktionen` räumt offene Angebote ab, sobald Wunden oder
+  Bennies aus sind; `_wegstecken_anbieten` bietet dann nichts an; Handy
+  prüft `funktionAn("wunden")` mit. Test in `tests/test_wegstecken.py`.
+- Ohne Versionssprung (kommt mit dem nächsten Release-PR).
+
 ## Nachtlauf 2 (16.12.2026): Eingaben im WLAN-Aussetzer gehen nicht mehr verloren
 
 Rundgang Geld/👥 Notizen/eigene Notizen mit drei Handys, ein Handy im

@@ -1536,7 +1536,9 @@ function daumenKnopf(o) {
   // großen Knöpfen. Wer nicht will, tippt „Nein" (Benny bleibt).
   // Nie im eigenen Zug (der Server räumt die Frage beim Freigeben ab; hier
   // auch, falls der Stand mit Angebot und laufendem Zug zugleich ankommt).
-  const ws = mine.wegstecken && !isMyTurn && funktionAn("bennies") && (mine.bennies || 0) > 0 ? mine.wegstecken : null;
+  // Ohne 🩸 Wunden (🎛) auch keine Frage – die Wunden sind dann ja
+  // ausgeblendet (Nachtlauf 1, 17.12.2026: stand trotzdem groß unten).
+  const ws = mine.wegstecken && !isMyTurn && funktionAn("bennies") && funktionAn("wunden") && (mine.bennies || 0) > 0 ? mine.wegstecken : null;
   const wsWartet = App.wsGetippt && App.wsGetippt.id === mine.id && Date.now() - App.wsGetippt.t < 4000;
   const wsN = ws ? Math.max(1, Math.min(4, Number(ws.wunden) || 1)) : 0;
   if (ws && wsWartet) {
