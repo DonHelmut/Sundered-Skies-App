@@ -387,7 +387,7 @@ function wbWaffeHtml(w, b) {
   const und = '<i class="wb-und">+</i>';
   // „St+W6": Stärke-Würfel eingesetzt, „2W8": zwei Würfel nebeneinander.
   const schaden = String(w.schaden || "").split("+").map((t) => t.trim()).filter(Boolean).map((t) => {
-    if (/^(st|stärke|staerke)$/i.test(t)) return b.attribute.st ? wbWuerfel(b.attribute.st) : `<b class="wb-plus">Stärke</b>`;
+    if (/^(st|str|stärke|staerke)$/i.test(t)) return b.attribute.st ? wbWuerfel(b.attribute.st) : `<b class="wb-plus">Stärke</b>`;
     const m = /^(\d*)[wWdD](4|6|8|10|12)$/.exec(t);
     if (m) return Array.from({ length: Math.min(parseInt(m[1] || "1", 10) || 1, 6) }, () => wbWuerfel("W" + m[2])).join(und);
     return `<b class="wb-plus">${esc(t)}</b>`;
