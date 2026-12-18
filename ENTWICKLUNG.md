@@ -61,6 +61,12 @@ Stand vergleichen → weiterspielen): Neustart sauber.
   Wunden stehen statt auszufallen. **Fix:** `sl.js` angriffPopupHtml – der
   letzte Knopf wird dann +4 (Server zählt ohnehin höchstens 4). Treffer mit
   🧮 meldete „+ 6 Wunden (jetzt 6)", eingetragen wurden 4 → auf 4 begrenzt.
+- **Bug 2 (CI, Windows):** Gleich nach „Fortsetzen" sind alle Handys noch
+  getrennt. Die erste SL-Aktion deckte die Karte dessen auf, der dran war
+  (`_offline_aufdecken`), und zahlte so einen verdeckten Joker-Lohn aus,
+  bevor sein Handy zurück war. **Fix:** `game.py` – 30 s Gnadenfrist nach
+  dem Fortsetzen (`FORTSETZEN_GNADE`); fehlt das Handy danach noch, deckt
+  der Server wie bisher auf.
 - Neu: `tests/browser/test_rundgang_1812c.py`, `tests/test_neustart_zufall.py`.
 
 ---

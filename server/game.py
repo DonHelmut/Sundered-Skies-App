@@ -95,6 +95,10 @@ MAX_PROTOKOLL = 60000   # Zeichen je Protokoll (1–2 Seiten sind ~6000; Schutz 
 
 
 COUNTDOWN_MAX = 99
+# Sekunden nach „Fortsetzen", in denen ein getrenntes Handy noch nicht als
+# „weg" gilt (Karte nicht vom Server aufdecken) - so lange brauchen die Handys
+# höchstens, um sich nach einem Neustart wieder anzumelden.
+FORTSETZEN_GNADE = 30
 
 
 def _countdown_sauber(roh) -> Optional[dict]:
@@ -1204,6 +1208,7 @@ class Game:
         hr = data.get("heilrunde")
         self.heilrunde = hr if isinstance(hr, dict) and isinstance(hr.get("e"), dict) else None
         self.resume_available = False
+        self._fortgesetzt_um = time.monotonic()
         # Was die Spieler selbst pflegen, gilt vom Charakter: Bogen, Talente,
         # Rückseite und Bild durften sie schon VOR dem Fortsetzen speichern (dann am
         # Charakter, die gespeicherte Sitzung bleibt unberührt) - die Figur aus
@@ -4404,6 +4409,13 @@ class Game:
             return False
         p = next((p for p in self.players if p["id"] == c.get("playerId")), None)
         if p and p.get("connected"):
+            return False
+        # Gleich nach „Fortsetzen" sind ALLE Handys noch getrennt - sie melden
+        # sich erst in den nächsten Sekunden zurück. Die erste SL-Aktion deckte
+        # sonst die Karte dessen auf, der gerade dran war (und zahlte einen
+        # verdeckten Joker-Lohn aus), obwohl sein Handy gleich wieder da war
+        # (Nachtlauf 3, 18.12.2026; fiel in CI auf dem langsamen Windows auf).
+        if p and time.monotonic() - getattr(self, "_fortgesetzt_um", -1e9) < FORTSETZEN_GNADE:
             return False
         c["revealed"] = True
         return True
