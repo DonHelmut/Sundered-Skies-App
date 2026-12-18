@@ -54,7 +54,7 @@ sich über **Export/Import** in der App umziehen.
 Rundgang mit zwei 320er-Handys durch Briefe, Porträtkarten, Notizen-Register
 und Würfel-Bogen, mit sperrigen Werten (lange Briefe, Flüstern an jemanden,
 der danach geht, Waffen mit langem Schaden, lange Fertigkeiten). Keine
-JS-Fehler. Ohne Versionssprung, nach #166 (2.0.75) mergen.
+JS-Fehler. Ohne Versionssprung (kommt mit dem nächsten Release-PR).
 
 - **Briefe im eigenen Zug** (`style.css`, `.br-ankunft.leiste`): „Verstanden"
   stand neben dem Brief, der Text bekam keine 100 px (ein Wort je Zeile); bei
@@ -71,12 +71,72 @@ JS-Fehler. Ohne Versionssprung, nach #166 (2.0.75) mergen.
   Parade/Robustheit; SWADE sagt evtl. „halber Bonus, abgerundet" – Regelbuch
   nachsehen, nicht geändert.
 
+## 2.0.74 (16.12.2026): Notizen als Register, Würfel-Bogen
+
+Morgenrunde 16.12., Kalle wählte B + C (A „Zustände auf einen Blick" nicht).
+- **📖 Notizen als Register** (`notizKachelnHtml` in `spieler.js`, CSS
+  `nd-`): „Alle" zeigt Themen mit offenen Einträgen als Register-Zeilen
+  (Symbol, Name, Namen kursiv, Messing-Zahl, ›), leere Themen nur als
+  Messing-Leiste mit „+"-Marken (Raster, bricht bei vielen um). Vorher 8
+  gleich große Kacheln, „Zuletzt geändert" rutschte weit nach unten. Klasse
+  `notiz-kachel` bleibt auf beiden als Griff (alte Tests klicken sie).
+- **🎲 Würfel-Bogen** (`bogenLesenHtml` Werte/Kampf, `wbWuerfel`,
+  `wbWaffeHtml` in `bogen.js`, CSS `wb-`): Attribute/Fertigkeiten als
+  Messing-Würfel in Würfelform (W4 Dreieck … W12 Fünfeck, Bonus als rotes
+  Siegel), Parade/Robustheit/Tempo als Medaillons, je Waffe Karte
+  Treffen (Fertigkeit + schwarzer Wild-Würfel, gegen Parade/4) | Schaden
+  (Stärke eingesetzt, „2W8" = zwei Würfel). Verlaufs-id je Würfel eindeutig
+  (sonst malt Chrome leer, wenn der erste versteckt ist). Freitext-Werte
+  bleiben als Text. `wuerfelTipp` lebt weiter in den Regeln.
+- Test: `tests/browser/test_vorschlaege_1612.py` (mit `BILDER=` Screenshots,
+  Kontrast in dunklen Skins).
+
+## Nachtlauf 3 (18.12.2026): Schaden eintippen – Vorschlag über +3 hatte keinen Knopf
+
+Rundgang Kampfhilfen „🎯 Schaden eintippen" + Gruppenkarte mit 2 Handys
+(Angriff vom Handy, Schaden im Angriffs-Fenster, Treffer-Auswahl mit 🧮) und
+Neustart-Fuzz (zufällige Abläufe → speichern → neue Instanz → Fortsetzen →
+Stand vergleichen → weiterspielen): Neustart sauber.
+- **Bug:** Schaden mehr als 3 Steigerungen über der Robustheit (22 gegen 6)
+  → Vorschlag „+4 Steigerungen", aber die Knöpfe gingen nur bis +3, keiner
+  war markiert. Der SL nahm +3, eine Wild Card ohne Wunden blieb mit 3
+  Wunden stehen statt auszufallen. **Fix:** `sl.js` angriffPopupHtml – der
+  letzte Knopf wird dann +4 (Server zählt ohnehin höchstens 4). Treffer mit
+  🧮 meldete „+ 6 Wunden (jetzt 6)", eingetragen wurden 4 → auf 4 begrenzt.
+- **Bug 2 (CI, Windows):** Gleich nach „Fortsetzen" sind alle Handys noch
+  getrennt. Die erste SL-Aktion deckte die Karte dessen auf, der dran war
+  (`_offline_aufdecken`), und zahlte so einen verdeckten Joker-Lohn aus,
+  bevor sein Handy zurück war. **Fix:** `game.py` – 30 s Gnadenfrist nach
+  dem Fortsetzen (`FORTSETZEN_GNADE`); fehlt das Handy danach noch, deckt
+  der Server wie bisher auf.
+- Neu: `tests/browser/test_rundgang_1812c.py`, `tests/test_neustart_zufall.py`.
+
+---
+
+## Nachtlauf 2 (18.12.2026): SL am kleinen Laptop – Tasten hinter Fenstern, „Kampf beenden" abgeschnitten
+
+Rundgang SL bei 1024/1280/1366 px, Kampf nur per Tastatur, alle Fenster aus
+Kopfzeile, „Mehr"-Menü und Seitenleiste geöffnet und jeweils Tasten gedrückt.
+- **Bug 1:** Leertaste/Enter/W/T/H liefen weiter, während ein Fenster den
+  Kampf verdeckte (🎛 „Was nutzen wir heute?", 📖 Anleitung, Tastenkürzel,
+  Charakterbogen, Chronik, Geld-Blatt, Angriffs-Fenster vom Handy) → der SL
+  gab dahinter unsichtbar den nächsten Zug frei bzw. beendete den Zug mit
+  offenem Angriff. **Fix:** `ereignisse.js` – Tasten ruhen, solange eins
+  davon offen ist (`KAMPF_VERDECKT`); Esc und ? gehen weiter.
+- **Bug 2:** Kampf-Knopfzeile bricht absichtlich nie um. Im schmalen Panel
+  (1024–1100 px, oder mit „… weg"/„Alle heilen" dazu) ragte „🏁 Kampf
+  beenden" über den Rand – abgeschnitten, nicht klickbar. **Fix:**
+  `kampfKnoepfeEinpassen` (sl.js, nach jedem Zeichnen + bei Größenänderung)
+  setzt `.eng`, wenn sie nicht passt → Zurück/Countdown/Beenden nur mit
+  Zeichen (Tooltip bleibt). Bei normaler Breite unverändert.
+- Test: `tests/browser/test_rundgang_1812b.py`.
+- Ohne Versionssprung (kommt mit dem nächsten Release-PR).
+
 ## 2.0.75 (17.12.2026): Briefe vom Spielleiter, Charakterwahl als Porträtkarten
 
 Morgenrunde 17.12., Kalle wählte A + C (B „Handout-Mappe" nicht).
-2.0.74 (#162) und Nachtlauf 3 (#165) kamen hier mit hinein statt einzeln:
-nach jedem Merge auf main mussten sie neu (ENTWICKLUNG.md-Konflikt) und
-die Windows-CI braucht ~55 min. 2.0.74 erschien nie als eigenes Release.
+Nachtlauf 3 (#165) kam hier mit hinein statt einzeln (nach jedem Merge
+auf main wieder ENTWICKLUNG.md-Konflikt, Windows-CI ~55 min).
 - **✉ Briefe** (`web/static/briefe.js`, neu, lädt vor `spieler.js`; CSS
   `br-`): `briefePostHtml` ersetzt die alte ✉-Liste (nur 8, Rest weg) –
   4 offen, Rest unter „Ältere Briefe" (`briefe-aelter`, `App.briefeAlleOffen`).
@@ -125,47 +185,6 @@ löschen/umbenennen zwischen SL-Aktionen: Server sauber.
   Der Server schickt jetzt `grund: "belegt"` + `charakterId` mit, das Handy
   nimmt die Meldung weg, sobald der Charakter frei ist (`App.joinFehlerChar`).
 - Neu: `tests/browser/test_rundgang_1712c.py`, `tests/test_beitritt_zufall.py`.
-
-## Nachtlauf 3 (18.12.2026): Schaden eintippen – Vorschlag über +3 hatte keinen Knopf
-
-Rundgang Kampfhilfen „🎯 Schaden eintippen" + Gruppenkarte mit 2 Handys
-(Angriff vom Handy, Schaden im Angriffs-Fenster, Treffer-Auswahl mit 🧮) und
-Neustart-Fuzz (zufällige Abläufe → speichern → neue Instanz → Fortsetzen →
-Stand vergleichen → weiterspielen): Neustart sauber.
-- **Bug:** Schaden mehr als 3 Steigerungen über der Robustheit (22 gegen 6)
-  → Vorschlag „+4 Steigerungen", aber die Knöpfe gingen nur bis +3, keiner
-  war markiert. Der SL nahm +3, eine Wild Card ohne Wunden blieb mit 3
-  Wunden stehen statt auszufallen. **Fix:** `sl.js` angriffPopupHtml – der
-  letzte Knopf wird dann +4 (Server zählt ohnehin höchstens 4). Treffer mit
-  🧮 meldete „+ 6 Wunden (jetzt 6)", eingetragen wurden 4 → auf 4 begrenzt.
-- **Bug 2 (CI, Windows):** Gleich nach „Fortsetzen" sind alle Handys noch
-  getrennt. Die erste SL-Aktion deckte die Karte dessen auf, der dran war
-  (`_offline_aufdecken`), und zahlte so einen verdeckten Joker-Lohn aus,
-  bevor sein Handy zurück war. **Fix:** `game.py` – 30 s Gnadenfrist nach
-  dem Fortsetzen (`FORTSETZEN_GNADE`); fehlt das Handy danach noch, deckt
-  der Server wie bisher auf.
-- Neu: `tests/browser/test_rundgang_1812c.py`, `tests/test_neustart_zufall.py`.
-
----
-
-## Nachtlauf 2 (18.12.2026): SL am kleinen Laptop – Tasten hinter Fenstern, „Kampf beenden" abgeschnitten
-
-Rundgang SL bei 1024/1280/1366 px, Kampf nur per Tastatur, alle Fenster aus
-Kopfzeile, „Mehr"-Menü und Seitenleiste geöffnet und jeweils Tasten gedrückt.
-- **Bug 1:** Leertaste/Enter/W/T/H liefen weiter, während ein Fenster den
-  Kampf verdeckte (🎛 „Was nutzen wir heute?", 📖 Anleitung, Tastenkürzel,
-  Charakterbogen, Chronik, Geld-Blatt, Angriffs-Fenster vom Handy) → der SL
-  gab dahinter unsichtbar den nächsten Zug frei bzw. beendete den Zug mit
-  offenem Angriff. **Fix:** `ereignisse.js` – Tasten ruhen, solange eins
-  davon offen ist (`KAMPF_VERDECKT`); Esc und ? gehen weiter.
-- **Bug 2:** Kampf-Knopfzeile bricht absichtlich nie um. Im schmalen Panel
-  (1024–1100 px, oder mit „… weg"/„Alle heilen" dazu) ragte „🏁 Kampf
-  beenden" über den Rand – abgeschnitten, nicht klickbar. **Fix:**
-  `kampfKnoepfeEinpassen` (sl.js, nach jedem Zeichnen + bei Größenänderung)
-  setzt `.eng`, wenn sie nicht passt → Zurück/Countdown/Beenden nur mit
-  Zeichen (Tooltip bleibt). Bei normaler Breite unverändert.
-- Test: `tests/browser/test_rundgang_1812b.py`.
-- Ohne Versionssprung (kommt mit dem nächsten Release-PR).
 
 ## Nachtlauf 2 (17.12.2026): ✉ Nachrichten – kein Flüstern geht mehr unter
 
