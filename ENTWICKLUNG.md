@@ -63,6 +63,26 @@ löschen/umbenennen zwischen SL-Aktionen: Server sauber.
   nimmt die Meldung weg, sobald der Charakter frei ist (`App.joinFehlerChar`).
 - Neu: `tests/browser/test_rundgang_1712c.py`, `tests/test_beitritt_zufall.py`.
 
+## 2.0.74 (16.12.2026): Notizen als Register, Würfel-Bogen
+
+Morgenrunde 16.12., Kalle wählte B + C (A „Zustände auf einen Blick" nicht).
+- **📖 Notizen als Register** (`notizKachelnHtml` in `spieler.js`, CSS
+  `nd-`): „Alle" zeigt Themen mit offenen Einträgen als Register-Zeilen
+  (Symbol, Name, Namen kursiv, Messing-Zahl, ›), leere Themen nur als
+  Messing-Leiste mit „+"-Marken (Raster, bricht bei vielen um). Vorher 8
+  gleich große Kacheln, „Zuletzt geändert" rutschte weit nach unten. Klasse
+  `notiz-kachel` bleibt auf beiden als Griff (alte Tests klicken sie).
+- **🎲 Würfel-Bogen** (`bogenLesenHtml` Werte/Kampf, `wbWuerfel`,
+  `wbWaffeHtml` in `bogen.js`, CSS `wb-`): Attribute/Fertigkeiten als
+  Messing-Würfel in Würfelform (W4 Dreieck … W12 Fünfeck, Bonus als rotes
+  Siegel), Parade/Robustheit/Tempo als Medaillons, je Waffe Karte
+  Treffen (Fertigkeit + schwarzer Wild-Würfel, gegen Parade/4) | Schaden
+  (Stärke eingesetzt, „2W8" = zwei Würfel). Verlaufs-id je Würfel eindeutig
+  (sonst malt Chrome leer, wenn der erste versteckt ist). Freitext-Werte
+  bleiben als Text. `wuerfelTipp` lebt weiter in den Regeln.
+- Test: `tests/browser/test_vorschlaege_1612.py` (mit `BILDER=` Screenshots,
+  Kontrast in dunklen Skins).
+
 ## Nachtlauf 3 (18.12.2026): Schaden eintippen – Vorschlag über +3 hatte keinen Knopf
 
 Rundgang Kampfhilfen „🎯 Schaden eintippen" + Gruppenkarte mit 2 Handys
