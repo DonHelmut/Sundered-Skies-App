@@ -69,6 +69,25 @@ Morgenrunde 16.12., Kalle wählte B + C (A „Zustände auf einen Blick" nicht).
 - Test: `tests/browser/test_vorschlaege_1612.py` (mit `BILDER=` Screenshots,
   Kontrast in dunklen Skins).
 
+## Nachtlauf 2 (18.12.2026): SL am kleinen Laptop – Tasten hinter Fenstern, „Kampf beenden" abgeschnitten
+
+Rundgang SL bei 1024/1280/1366 px, Kampf nur per Tastatur, alle Fenster aus
+Kopfzeile, „Mehr"-Menü und Seitenleiste geöffnet und jeweils Tasten gedrückt.
+- **Bug 1:** Leertaste/Enter/W/T/H liefen weiter, während ein Fenster den
+  Kampf verdeckte (🎛 „Was nutzen wir heute?", 📖 Anleitung, Tastenkürzel,
+  Charakterbogen, Chronik, Geld-Blatt, Angriffs-Fenster vom Handy) → der SL
+  gab dahinter unsichtbar den nächsten Zug frei bzw. beendete den Zug mit
+  offenem Angriff. **Fix:** `ereignisse.js` – Tasten ruhen, solange eins
+  davon offen ist (`KAMPF_VERDECKT`); Esc und ? gehen weiter.
+- **Bug 2:** Kampf-Knopfzeile bricht absichtlich nie um. Im schmalen Panel
+  (1024–1100 px, oder mit „… weg"/„Alle heilen" dazu) ragte „🏁 Kampf
+  beenden" über den Rand – abgeschnitten, nicht klickbar. **Fix:**
+  `kampfKnoepfeEinpassen` (sl.js, nach jedem Zeichnen + bei Größenänderung)
+  setzt `.eng`, wenn sie nicht passt → Zurück/Countdown/Beenden nur mit
+  Zeichen (Tooltip bleibt). Bei normaler Breite unverändert.
+- Test: `tests/browser/test_rundgang_1812b.py`.
+- Ohne Versionssprung (kommt mit dem nächsten Release-PR).
+
 ## Nachtlauf 2 (17.12.2026): ✉ Nachrichten – kein Flüstern geht mehr unter
 
 Rundgang mit drei (dann vier) Handys: Flüstern an einen/mehrere, „an alle",

@@ -59,6 +59,18 @@ function renderGM() {
     ${angriffPopupHtml()}`;
 }
 
+// Kampf-Knopfzeile bricht nie um (feste Höhe, sonst rückt die Reihenfolge).
+// Passt sie nicht in das Panel, nur Zeichen statt Text - sonst lag „Kampf
+// beenden" abgeschnitten hinter dem Rand (Nachtlauf 18.12.2026, CSS .eng).
+// Erst ohne „eng" messen: sonst bliebe es nach dem Breiterziehen klein.
+function kampfKnoepfeEinpassen() {
+  const kk = document.querySelector("#app .kampf-knoepfe");
+  if (!kk) return;
+  kk.classList.remove("eng");
+  if (kk.scrollWidth > kk.clientWidth + 1) kk.classList.add("eng");
+}
+window.addEventListener("resize", () => { if (App.role === "gm") kampfKnoepfeEinpassen(); });
+
 // --- Panels selbst anordnen (nur SL) -----------------------------------------
 // Jedes Panel laesst sich an seiner Ueberschrift auf einen anderen Platz ziehen,
 // auch in die andere Spalte. Die Anordnung gilt pro Geraet (wie das Auf-/
