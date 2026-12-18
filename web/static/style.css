@@ -6020,11 +6020,15 @@ button.eig-neu { display: flex; align-items: center; justify-content: center; ga
 .wb-w.wb-leer { width: auto; min-width: 30px; color: var(--text); font-weight: 700; }
 /* Lesbarer Wert für Kopieren/Suchen/Vorlesen, sichtbar nur das Bild. */
 .wb-w .wb-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.wb-attr { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 10px 0 6px; }
+.wb-attr { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 10px 0 6px; }
 .wb-a { display: flex; flex-direction: column; align-items: center; gap: 5px; }
-.wb-a span { font-size: .7rem; letter-spacing: .02em; color: var(--muted); text-align: center; }
-.wb-fert { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; }
-.wb-f { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 3px 0; border-bottom: 1px dotted var(--line); font-size: .9rem; }
+.wb-a span { font-size: .7rem; letter-spacing: .02em; color: var(--muted); text-align: center; max-width: 100%; hyphens: auto; overflow-wrap: anywhere; }
+.wb-fert { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 14px; }
+/* Lange Fertigkeiten („Allgemeinwissen", „Einschüchtern") trennen statt den
+   Würfel über den Rand zu schieben - am 320er Handy ist eine Spalte nur
+   ~120 px breit (Nachtlauf 1, 18.12.2026). */
+.wb-f > span:first-child { min-width: 0; hyphens: auto; overflow-wrap: anywhere; }
+.wb-f { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 3px 10px 3px 0; border-bottom: 1px dotted var(--line); font-size: .9rem; }
 .wb-meds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 12px; }
 .wb-med { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px 6px; border-radius: 12px;
   background: radial-gradient(circle at 50% 30%, rgba(255,255,255,.35), transparent 60%), linear-gradient(180deg, rgba(201,154,69,.18), rgba(138,98,36,.12));
@@ -6037,10 +6041,12 @@ button.eig-neu { display: flex; align-items: center; justify-content: center; ga
 .wb-wkopf { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
 .wb-wkopf b { font-family: "Cinzel", Georgia, serif; font-size: 1rem; }
 .wb-wkopf em { flex-basis: 100%; font-size: .78rem; color: var(--muted); font-style: normal; }
-.wb-wurf { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.wb-wurf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 8px; }
 .wb-teil { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border-radius: 9px; background: rgba(90,61,20,.07); }
 .wb-lab { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
-.wb-reihe { display: flex; align-items: center; gap: 6px; min-height: 32px; }
+/* Umbrechen: „St+W4+W6+2" oder „3W10" passten am kleinen Handy nicht in die
+   halbe Karte und schoben die ganze Seite seitwärts (Nachtlauf 1, 18.12.). */
+.wb-reihe { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 32px; }
 .wb-wild { display: inline-flex; }
 .wb-wild .wb-form > * { fill: #2c2c2c !important; stroke: #b48a3e; }
 .wb-wild text { fill: #f3dc9a; }
@@ -6123,6 +6129,18 @@ button.big.br-gelesen { width: 100%; min-height: 52px; padding: 15px; border-rad
 .msg-overlay.br-ankunft.leiste .br-bild img { max-height: 24vh; }
 .msg-overlay.br-ankunft.leiste .br-gelesen { grid-column: 2; grid-row: 1 / span 3; align-self: start; width: auto; margin: 0;
   min-height: 44px; padding: 10px 14px; font-size: .9rem; }
+/* Schmale Handys: „Verstanden" daneben ließ dem Brief keine 100 px - ein Wort
+   je Zeile, die Leiste wuchs über Karte und Uhr. Und bei mehreren Briefen
+   gewann die 88vh der großen Ankunft, die Leiste deckte „Angreifen" zu
+   (Nachtlauf 1, 18.12.2026). Darum: Knopf unter die Briefe, Leiste höchstens
+   bis zur Bildschirmmitte, der Rest scrollt in ihr. */
+.msg-overlay.br-ankunft.leiste .msg-card.br-ank { max-height: 45vh; overflow-y: auto; }
+@media (max-width: 479px) {
+  .msg-overlay.br-ankunft.leiste .msg-card.br-ank { grid-template-columns: 1fr; }
+  .msg-overlay.br-ankunft.leiste .br-gelesen { grid-column: 1; grid-row: auto; justify-self: end; }
+}
+/* „Verstanden" bleibt sichtbar, auch wenn die Briefe in der Leiste scrollen. */
+.msg-overlay.br-ankunft.leiste .br-gelesen { position: sticky; bottom: 0; }
 
 /* 🎴 Charakterwahl als Porträtkarten (Morgenrunde 17.12.2026, Präfix lo-).
    Bühne kleiner, damit Gitter + Name ohne Scrollen passen. */

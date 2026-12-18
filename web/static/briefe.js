@@ -30,8 +30,11 @@ function briefBand(an) {
 // Wer das Flüstern noch bekam - sonst redet man am Tisch aneinander vorbei.
 function briefMitwisser(m) {
   const s = App.state;
+  // Wer inzwischen gegangen ist, fällt weg - sonst stand „mit ?" auf dem
+  // Brief, sobald ein Mitwisser das Spiel verlassen hatte (Nachtlauf 1, 18.12.).
   return [].concat(m.target).filter((id) => id !== App.myPlayerId)
-    .map((id) => esc(spielerAnzeige((s.players || []).find((p) => p.id === id))));
+    .map((id) => (s.players || []).find((p) => p.id === id)).filter(Boolean)
+    .map((p) => esc(spielerAnzeige(p)));
 }
 
 // opt.gross: Ankunft (Siegel oben mittig, kein Lesezeichen - erst lesen).

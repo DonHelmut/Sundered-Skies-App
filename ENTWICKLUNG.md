@@ -49,6 +49,28 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## Nachtlauf 1 (18.12.2026): Neuheiten 2.0.75 am kleinen Handy
+
+Rundgang mit zwei 320er-Handys durch Briefe, Porträtkarten, Notizen-Register
+und Würfel-Bogen, mit sperrigen Werten (lange Briefe, Flüstern an jemanden,
+der danach geht, Waffen mit langem Schaden, lange Fertigkeiten). Keine
+JS-Fehler. Ohne Versionssprung (kommt mit dem nächsten Release-PR).
+
+- **Briefe im eigenen Zug** (`style.css`, `.br-ankunft.leiste`): „Verstanden"
+  stand neben dem Brief, der Text bekam keine 100 px (ein Wort je Zeile); bei
+  mehreren Briefen gewann die 88vh der großen Ankunft, die Leiste deckte
+  „Angreifen" zu. Jetzt unter 480 px Knopf unter den Briefen (klebt unten),
+  Leiste höchstens 45vh, Rest scrollt in ihr.
+- **„mit ?"** (`briefe.js` `briefMitwisser`): gegangene Mitwisser fallen weg.
+- **Würfel-Bogen zu breit** (`style.css` `wb-`): Schaden „St+W4+W6+W8+2"/„6W10"
+  brach nicht um (Seite seitwärts), lange Fertigkeiten („Allgemeinwissen")
+  schoben den Würfel über den Rand → `flex-wrap`, `minmax(0, 1fr)`,
+  Silbentrennung. „Str" (englische Bögen) wird zum Stärke-Würfel.
+- Test: `tests/browser/test_rundgang_1812.py`.
+- Offen zum Prüfen: `halberWuerfel` rechnet bei W12+x den vollen Bonus auf
+  Parade/Robustheit; SWADE sagt evtl. „halber Bonus, abgerundet" – Regelbuch
+  nachsehen, nicht geändert.
+
 ## 2.0.74 (16.12.2026): Notizen als Register, Würfel-Bogen
 
 Morgenrunde 16.12., Kalle wählte B + C (A „Zustände auf einen Blick" nicht).
