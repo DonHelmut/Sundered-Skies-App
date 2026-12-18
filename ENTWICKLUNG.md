@@ -63,6 +63,28 @@ löschen/umbenennen zwischen SL-Aktionen: Server sauber.
   nimmt die Meldung weg, sobald der Charakter frei ist (`App.joinFehlerChar`).
 - Neu: `tests/browser/test_rundgang_1712c.py`, `tests/test_beitritt_zufall.py`.
 
+## Nachtlauf 3 (18.12.2026): Schaden eintippen – Vorschlag über +3 hatte keinen Knopf
+
+Rundgang Kampfhilfen „🎯 Schaden eintippen" + Gruppenkarte mit 2 Handys
+(Angriff vom Handy, Schaden im Angriffs-Fenster, Treffer-Auswahl mit 🧮) und
+Neustart-Fuzz (zufällige Abläufe → speichern → neue Instanz → Fortsetzen →
+Stand vergleichen → weiterspielen): Neustart sauber.
+- **Bug:** Schaden mehr als 3 Steigerungen über der Robustheit (22 gegen 6)
+  → Vorschlag „+4 Steigerungen", aber die Knöpfe gingen nur bis +3, keiner
+  war markiert. Der SL nahm +3, eine Wild Card ohne Wunden blieb mit 3
+  Wunden stehen statt auszufallen. **Fix:** `sl.js` angriffPopupHtml – der
+  letzte Knopf wird dann +4 (Server zählt ohnehin höchstens 4). Treffer mit
+  🧮 meldete „+ 6 Wunden (jetzt 6)", eingetragen wurden 4 → auf 4 begrenzt.
+- **Bug 2 (CI, Windows):** Gleich nach „Fortsetzen" sind alle Handys noch
+  getrennt. Die erste SL-Aktion deckte die Karte dessen auf, der dran war
+  (`_offline_aufdecken`), und zahlte so einen verdeckten Joker-Lohn aus,
+  bevor sein Handy zurück war. **Fix:** `game.py` – 30 s Gnadenfrist nach
+  dem Fortsetzen (`FORTSETZEN_GNADE`); fehlt das Handy danach noch, deckt
+  der Server wie bisher auf.
+- Neu: `tests/browser/test_rundgang_1812c.py`, `tests/test_neustart_zufall.py`.
+
+---
+
 ## Nachtlauf 2 (18.12.2026): SL am kleinen Laptop – Tasten hinter Fenstern, „Kampf beenden" abgeschnitten
 
 Rundgang SL bei 1024/1280/1366 px, Kampf nur per Tastatur, alle Fenster aus
