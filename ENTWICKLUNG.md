@@ -110,6 +110,60 @@ Kopfzeile, „Mehr"-Menü und Seitenleiste geöffnet und jeweils Tasten gedrück
 - Test: `tests/browser/test_rundgang_1812b.py`.
 - Ohne Versionssprung (kommt mit dem nächsten Release-PR).
 
+## 2.0.75 (17.12.2026): Briefe vom Spielleiter, Charakterwahl als Porträtkarten
+
+Morgenrunde 17.12., Kalle wählte A + C (B „Handout-Mappe" nicht).
+Nachtlauf 3 (#165) kam hier mit hinein statt einzeln (nach jedem Merge
+auf main wieder ENTWICKLUNG.md-Konflikt, Windows-CI ~55 min).
+- **✉ Briefe** (`web/static/briefe.js`, neu, lädt vor `spieler.js`; CSS
+  `br-`): `briefePostHtml` ersetzt die alte ✉-Liste (nur 8, Rest weg) –
+  4 offen, Rest unter „Ältere Briefe" (`briefe-aelter`, `App.briefeAlleOffen`).
+  `briefAnkunftHtml` ersetzt das Banner: ungelesene (max. 3, Nachtlauf 2) als
+  große Briefe in EINER `.msg-overlay .msg-card`, im eigenen Zug als Leiste.
+  Pergament mit festen Farben auf jedem Skin; Siegel als SVG mit eigener
+  Schattenform statt CSS-filter.
+- **🎴 Porträtkarten** (`renderJoin` in `spieler.js`, CSS `lo-`): nur noch
+  zwei Modi – Auswahl-Gitter und „Neuer Charakter". `join-belegt` wackelt nur,
+  `join-name`/`join-name-ok` klappen den Spielernamen auf/zu (Enter auch).
+  Klassen `join-char`/`belegt`/`join-titel`/`join-spieler` bleiben für Tests.
+- Tests: `tests/browser/test_vorschlaege_1712.py`; alte Tests auf Briefe/
+  Gitter umgestellt (test_design, test_rundgang_1712b, test_spielabend,
+  test_entwurf_wechsel, test_bedienbarkeit_leiste).
+
+## 2.0.74 (16.12.2026): Notizen als Register, Würfel-Bogen
+
+Morgenrunde 16.12., Kalle wählte B + C (A „Zustände auf einen Blick" nicht).
+- **📖 Notizen als Register** (`notizKachelnHtml` in `spieler.js`, CSS
+  `nd-`): „Alle" zeigt Themen mit offenen Einträgen als Register-Zeilen
+  (Symbol, Name, Namen kursiv, Messing-Zahl, ›), leere Themen nur als
+  Messing-Leiste mit „+"-Marken (Raster, bricht bei vielen um). Vorher 8
+  gleich große Kacheln, „Zuletzt geändert" rutschte weit nach unten. Klasse
+  `notiz-kachel` bleibt auf beiden als Griff (alte Tests klicken sie).
+- **🎲 Würfel-Bogen** (`bogenLesenHtml` Werte/Kampf, `wbWuerfel`,
+  `wbWaffeHtml` in `bogen.js`, CSS `wb-`): Attribute/Fertigkeiten als
+  Messing-Würfel in Würfelform (W4 Dreieck … W12 Fünfeck, Bonus als rotes
+  Siegel), Parade/Robustheit/Tempo als Medaillons, je Waffe Karte
+  Treffen (Fertigkeit + schwarzer Wild-Würfel, gegen Parade/4) | Schaden
+  (Stärke eingesetzt, „2W8" = zwei Würfel). Verlaufs-id je Würfel eindeutig
+  (sonst malt Chrome leer, wenn der erste versteckt ist). Freitext-Werte
+  bleiben als Text. `wuerfelTipp` lebt weiter in den Regeln.
+- Test: `tests/browser/test_vorschlaege_1612.py` (mit `BILDER=` Screenshots,
+  Kontrast in dunklen Skins).
+
+## Nachtlauf 3 (17.12.2026): Kommen und Gehen mitten im Kampf
+
+Rundgang mit drei Handys: neues Handy mitten in der Runde, SL wirft eine
+Figur im eigenen Zug raus (Kick, mit offenem Abwarten), Verlassen im eigenen
+Zug mit offenem Angriff, SL benennt Charakter um, zweites Handy will eine
+gespielte Figur und übernimmt sie, sobald das alte weg ist. Dazu
+Zufalls-Abläufe (200 Seeds) mit Beitreten/Verlassen/Weg/Kick/Charakter
+löschen/umbenennen zwischen SL-Aktionen: Server sauber.
+- **Bug:** „„Korgo“ ist gerade auf einem anderen Handy“ blieb über der Liste
+  stehen, obwohl Korgo darunter schon wieder frei war (altes Handy weg).
+  Der Server schickt jetzt `grund: "belegt"` + `charakterId` mit, das Handy
+  nimmt die Meldung weg, sobald der Charakter frei ist (`App.joinFehlerChar`).
+- Neu: `tests/browser/test_rundgang_1712c.py`, `tests/test_beitritt_zufall.py`.
+
 ## Nachtlauf 2 (17.12.2026): ✉ Nachrichten – kein Flüstern geht mehr unter
 
 Rundgang mit drei (dann vier) Handys: Flüstern an einen/mehrere, „an alle",

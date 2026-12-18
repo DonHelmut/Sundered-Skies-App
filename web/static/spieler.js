@@ -112,47 +112,14 @@ function renderPlayer() {
   // nur die zweite Sicherung.
   const gmMsgs = s.messages.filter((m) => (m.target === "all" || [].concat(m.target).includes(App.myPlayerId))
     && m.sender !== "mimi" && m.sender !== "kampf");
-  const geflustert = (m) => m.target !== "all";
-  // Flüstern an mehrere: sagen, wer es noch weiß - sonst redet man am Tisch
-  // aneinander vorbei („Hast du das auch gekriegt?").
-  const mitwisser = (m) => [].concat(m.target).filter((id) => id !== App.myPlayerId)
-    .map((id) => esc(spielerAnzeige(s.players.find((p) => p.id === id))));
-  const anWen = (m) => !geflustert(m) ? "An alle"
-    : mitwisser(m).length ? `🤫 Nur an dich und ${mitwisser(m).join(", ")}` : "🤫 Nur an dich";
-  // Kopfzeile je Nachricht: an wen · Uhrzeit · Lesezeichen (Studio-Runde
-  // Notizen, 16.11.2026). Das Lesezeichen merkt den Hinweis als eigene Notiz -
-  // vorher ein eigener „📝 Merken"-Knopf unter jedem Text, das war laut.
-  const merk = (m) => !(m.text && m.id) ? ""
-    : nachrichtGemerkt(m.id) ? `<span class="msg-merk ok" title="Steht in deinen Notizen">${symbolSvg("bookmark-check")}In Notizen</span>`
-    : `<button type="button" class="msg-merk" data-act="notiz-merken" data-id="${esc(m.id)}" aria-label="In Notizen merken" title="In Notizen merken">🔖</button>`;
-  const msgs = gmMsgs.slice().reverse().slice(0, 8)
-    .map((m) => `<div class="msg${geflustert(m) ? " gefluestert" : ""}"><div class="to"><span>${anWen(m)}</span>${m.ts ? `<span class="msg-zeit">${zeitKurz(m.ts)}</span>` : ""}${merk(m)}</div>${m.text ? mehrzeilig(m.text) : ""}${m.imageUrl ? `<img src="${esc(m.imageUrl)}" data-act="open-image" data-url="${esc(m.imageUrl)}">` : ""}</div>`).join("");
-
-  // Blockierendes Banner für neue SL-Nachrichten. Vorher kam nur die neueste,
-  // „Verstanden" galt aber für alle: schickte der SL zwei kurz hintereinander
-  // (Flüstern, dann „an alle"), sah man das Flüstern nie (Nachtlauf 2,
-  // 17.12.2026). Jetzt stehen die ungelesenen untereinander in EINER Karte,
-  // ein Tipp für alle - höchstens die letzten 3 (ein neues Handy bekäme sonst
-  // den ganzen Verlauf, der steht ja unter ✉).
+  // Post-Reiter und Ankunft als Pergamentbriefe: briefe.js (Morgenrunde
+  // 17.12.2026). Blockierendes Banner: alle ungelesenen (höchstens die letzten
+  // 3) in EINER Karte, ein Tipp - schickte der SL zwei kurz hintereinander
+  // (Flüstern, dann „an alle"), sah man sonst das Flüstern nie (Nachtlauf 2,
+  // 17.12.2026). Im eigenen Zug als Leiste oben (Kalle, 26.11.2026, V1); läuft
+  // gerade eine Überblendung („Du bist dran", Treffer), wartet sie (V2).
   const ungelesen = gmMsgs.filter((m) => m.ts > App.lastSeenMsgTs).slice(-3);
-  const newest = ungelesen[ungelesen.length - 1];
-  const kopfVon = (m) => !geflustert(m) ? "✉ Nachricht vom Spielleiter an alle"
-    : mitwisser(m).length ? `🤫 Der Spielleiter flüstert dir und ${mitwisser(m).join(", ")} zu`
-    : "🤫 Der Spielleiter flüstert dir zu";
-  const teil = (m) => `<div class="muted small">${kopfVon(m)}</div>
-           ${m.text ? `<div class="msg-text">${mehrzeilig(m.text)}</div>` : ""}
-           ${m.imageUrl ? `<img src="${esc(m.imageUrl)}">` : ""}`;
-  // Im eigenen Zug als Leiste oben (Kalle, 26.11.2026, V1): das Vollbild
-  // verdeckte die Probe-Knöpfe und die Uhr. Läuft gerade eine Überblendung
-  // („Du bist dran", Treffer), wartet die Nachricht, bis sie vorbei ist (V2).
-  const msgBanner = newest && !momentLaeuft()
-    ? `<div class="msg-overlay${binDran ? " leiste" : ""}">
-         <div class="msg-card${ungelesen.some(geflustert) ? " gefluestert" : ""}${ungelesen.length > 1 ? " mehrere" : ""}">
-           ${ungelesen.map(teil).join(ungelesen.length > 1 ? '<div class="msg-trenner"></div>' : "")}
-           <button class="primary big" data-act="dismiss-msg" data-ts="${newest.ts}" style="margin-top:14px;width:100%">Verstanden</button>
-         </div>
-       </div>`
-    : "";
+  const msgBanner = ungelesen.length && !momentLaeuft() ? briefAnkunftHtml(ungelesen, binDran) : "";
 
   // Feste Kopfleiste an (CSS: Abstand oben, Pille nur bei Verbindungsärger).
   document.body.classList.add("mit-kopf");
@@ -245,7 +212,7 @@ function renderPlayer() {
     order: orderPanel,
     zones: mine.benched ? "" : renderZonesPanel(),
     bogen: renderBogen(mine),
-    msgs: `<div class="panel"><h2>Nachrichten vom Spielleiter</h2>${msgs || `<div class="muted small">Noch keine Nachrichten.</div>`}</div>`,
+    msgs: briefePostHtml(gmMsgs),
     notizen: notizenPanelHtml(),
     geld: geldSeiteHtml(),
     gruppe: gruppeSeiteHtml(mine),
@@ -1645,54 +1612,49 @@ function charakterBelegt(charId) {
 function merkeLetztenCharakter(id, name) {
   try { localStorage.setItem("letzterCharakter", JSON.stringify({ id: id || null, name: name || "" })); } catch { /* egal */ }
 }
-function joinAvatar(r) {
-  const k = zoneInitials(r.name);
-  return `<span class="avatar join-av">${r.image ? `<img src="${esc(r.image)}" alt="">`
-    : `<span class="av-init${k.length > 2 ? " eng" : ""}">${esc(k)}</span>`}</span>`;
-}
-
 function renderJoin() {
   document.body.classList.remove("mit-kopf");
   const s = App.state;
   const E = App.joinEntwurf;
+  // „Korgo ist gerade auf einem anderen Handy“ gilt nur, solange das stimmt.
+  // Ist das andere Handy weg, steht Korgo unten wieder frei - die Meldung
+  // darüber widersprach dann der Liste (Nachtlauf 3, 17.12.2026).
+  if (App.joinFehlerChar && !charakterBelegt(App.joinFehlerChar)) { App.joinFehler = null; App.joinFehlerChar = null; }
   const fehler = App.joinFehler
     ? `<div class="pill bad" style="display:block; line-height:1.5; margin-bottom:10px">${esc(App.joinFehler)}</div>`
     : "";
   let letzter = letzterCharakter();
   if (letzter && charakterBelegt(letzter.id)) letzter = null;   // gerade woanders im Spiel
   // Ohne Charakterliste (erster Abend) gleich das Namensfeld.
-  let modus = !s.roster.length ? "neu" : (E.modus || (letzter ? "weiter" : "liste"));
-  if (modus === "weiter" && !letzter) modus = "liste";
+  const modus = !s.roster.length || E.modus === "neu" ? "neu" : "wahl";
   const spielerFeld = `<label class="field join-spieler"><span>Wie heißt du? <small class="muted">(optional)</small></span>
       <input id="joinname" value="${esc(E.spielerName)}" placeholder="z. B. Stefan" maxlength="40" autocomplete="off"></label>`;
-
-  // Neuen Charakter erstellen: ein eigener, großer Knopf unter der Auswahl -
-  // als kleiner Link bzw. gestrichelte Kachel wurde er übersehen (Stefan).
-  const neuKnopf = `<div class="join-oder"><span>oder</span></div>
-      <button class="big join-erstellen" data-act="join-modus" data-modus="neu">
-        <span class="join-plus">＋</span><span>Neuen Charakter erstellen</span></button>`;
   let inhalt;
-  if (modus === "weiter") {
+  if (modus === "wahl") {
+    // Charakterwahl als Porträtkarten (Kalle, Morgenrunde 17.12.2026, C).
+    // Vorher zwei Wege („Weiter als Flix" ODER „Anderen Charakter wählen …"
+    // → Namensfeld, Liste, „oder", großer Knopf, zurück). Jetzt eine Seite:
+    // zuletzt gespielter vorne mit WEITER (ein Tipp wie vorher), belegte
+    // dunkel mit Siegel „Am Tisch" (Tipp wackelt nur, keine Meldung),
+    // „＋ Neuer Charakter" als letzte Kachel, Spielername klein darunter.
+    const rs = s.roster.slice();
+    if (letzter) rs.sort((a, b) => (b.id === letzter.id) - (a.id === letzter.id));
+    const med = (r) => `<span class="lo-med">${r.image ? `<img src="${esc(r.image)}" alt="">` : esc(zoneInitials(r.name))}</span>`;
+    const kacheln = rs.map((r) => charakterBelegt(r.id)
+      ? `<button type="button" class="join-char belegt lo-k lo-belegt" data-act="join-belegt" title="Spielt gerade jemand anderes">${med(r)}<span class="lo-name">${esc(r.name)}</span><span class="lo-siegel">Am Tisch</span></button>`
+      : `<button type="button" class="join-char lo-k${letzter && letzter.id === r.id ? " zuletzt lo-zuletzt" : ""}" data-act="join-als" data-id="${r.id}">
+          ${letzter && letzter.id === r.id ? `<span class="lo-plak">Weiter</span>` : ""}${med(r)}<span class="lo-name">${esc(r.name)}</span></button>`).join("");
+    const neu = `<button type="button" class="lo-k lo-neu" data-act="join-modus" data-modus="neu"><span class="lo-med">＋</span><span class="lo-name">Neuer Charakter</span></button>`;
+    const name = (E.spielerName || "").trim();
+    // Der Spielername ist optional - als Pflichtfeld oben wirkte er wie eine
+    // Hürde vor der Wahl. Tipp auf den Chip macht das Feld auf.
+    const spieler = E.nameOffen
+      ? `<div class="lo-feld join-spieler"><input id="joinname" value="${esc(E.spielerName)}" placeholder="Dein Name" maxlength="40" autocomplete="off" enterkeyhint="done"><button type="button" class="primary" data-act="join-name-ok">OK</button></div>`
+      : `<div class="lo-spieler join-spieler"><button type="button" class="lo-chip" data-act="join-name">${name ? `Spieler <b>${esc(name)}</b>` : "Dein Name"} ✎</button></div>`;
     inhalt = `
-      <button class="primary big join-weiter" data-act="join-als" data-id="${letzter.id}">
-        ${joinAvatar(letzter)}<span>Weiter als <b>${esc(letzter.name)}</b></span></button>
-      <div class="join-links"><button class="ghost small" data-act="join-modus" data-modus="liste">Anderen Charakter wählen …</button></div>
-      ${neuKnopf}`;
-  } else if (modus === "liste") {
-    const knoepfe = s.roster.map((r) => charakterBelegt(r.id)
-      ? `<div class="join-char belegt" title="Spielt gerade jemand anderes">${joinAvatar(r)}<span class="join-char-name">${esc(r.name)}<small>wird gespielt</small></span></div>`
-      : `<button class="join-char${letzter && letzter.id === r.id ? " zuletzt" : ""}" data-act="join-als" data-id="${r.id}">
-        ${joinAvatar(r)}<span class="join-char-name">${esc(r.name)}</span></button>`).join("");
-    const frei = s.roster.some((r) => !charakterBelegt(r.id));
-    // Name ZUERST (Bedienbarkeit 25.11.2026): unter der Liste kam er zu spät -
-    // wer einen Charakter antippt, ist sofort drin, und das Feld blieb leer.
-    inhalt = `
-      ${spielerFeld}
-      <div class="join-titel">Charakter wählen</div>
-      ${frei ? "" : `<div class="muted small" style="margin-bottom:8px">Alle Charaktere sind vergeben.</div>`}
-      <div class="join-liste">${knoepfe}</div>
-      ${neuKnopf}
-      ${letzter ? `<div class="join-links"><button class="ghost small" data-act="join-modus" data-modus="weiter">← zurück</button></div>` : ""}`;
+      <div class="join-titel lo-titel">Charakter wählen</div>
+      <div class="join-liste lo-gitter">${kacheln}${neu}</div>
+      ${spieler}`;
     // „Nur zuschauen" gibt es nicht mehr: der „Gast" landete als Figur in
     // Reihenfolge und Zonen (Kalle). Zuschauen geht über die TV-Ansicht.
   } else {
@@ -1704,14 +1666,14 @@ function renderJoin() {
         <input id="joinneu" value="${esc(E.neuName)}" placeholder="z. B. Tessa" maxlength="40" autocomplete="off" enterkeyhint="go"></label>
       ${spielerFeld}
       <button class="primary big" data-act="join-neu" style="width:100%">Charakter erstellen &amp; beitreten</button>
-      ${s.roster.length ? `<div class="join-links"><button class="ghost small" data-act="join-modus" data-modus="liste">← zur Liste</button></div>` : ""}`;
+      ${s.roster.length ? `<div class="join-links"><button class="ghost small" data-act="join-modus" data-modus="liste">← zur Auswahl</button></div>` : ""}`;
   }
   // Erster Eindruck (Kalle, 14.11.2026, Studio-Runde 3A): Kartenkunst als
   // Bühne + Wortmarke statt einer Georgia-Überschrift über einem Formular.
   // Die Bühne ist ein fester Block (feste Höhe) – nichts rückt, wenn das Bild
   // lädt; es liegt als Hintergrund drin.
   return `
-    <div class="join-buehne" aria-hidden="true">
+    <div class="join-buehne${modus === "wahl" ? " lo-klein" : ""}" aria-hidden="true">
       <div class="join-buehne-bild"></div>
       <div class="join-marke"><div class="wortmarke">Sundered Skies</div>
         <div class="zier"><span>Initiative</span></div></div>

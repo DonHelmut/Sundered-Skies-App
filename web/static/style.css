@@ -6047,3 +6047,128 @@ button.eig-neu { display: flex; align-items: center; justify-content: center; ga
 .wb-plus { font-family: "Cinzel", Georgia, serif; font-size: 1.05rem; }
 .wb-gegen { font-size: .74rem; color: var(--muted); }
 .wb-und { font-style: normal; color: var(--muted); font-weight: 700; }
+
+/* ✉ Briefe vom Spielleiter (Morgenrunde 17.12.2026, Präfix br-, briefe.js).
+   Pergament mit festen Farben auf JEDEM Skin - ein Brief ist ein Gegenstand
+   aus der Spielwelt, kein Panel. Feder-Schrift für den Text, Cinzel für Kopf. */
+.br-post { padding-bottom: 14px; }
+.br-titel { font-family: "Cinzel", serif; letter-spacing: .06em; }
+.br-brief { position: relative; margin: 0 2px 16px; padding: 14px 52px 16px 58px; border-radius: 3px; color: #3a2614; text-align: left;
+  background:
+    radial-gradient(120% 80% at 10% 0%, rgba(255,255,255,.55), transparent 55%),
+    radial-gradient(90% 70% at 100% 100%, rgba(150,105,50,.20), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(120,85,40,.035) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #fbf3df, #f1e2bf);
+  box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 0 0 1px rgba(140,100,45,.28), 0 6px 14px -6px rgba(60,35,10,.45), 0 1px 2px rgba(60,35,10,.25); }
+.br-brief.gefl { background:
+    radial-gradient(120% 80% at 10% 0%, rgba(255,255,255,.5), transparent 55%),
+    radial-gradient(90% 70% at 100% 100%, rgba(140,40,30,.14), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(120,85,40,.035) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #f8eedb, #eedcc0); }
+.br-siegel { position: absolute; left: 12px; top: 12px; width: 36px; height: 38px; transform: rotate(-8deg); }
+.br-siegel-svg { width: 100%; height: 100%; display: block; }
+.br-kopf { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 4px; }
+.br-wem { font: 700 .7rem/1 "Cinzel", serif; letter-spacing: .14em; text-transform: uppercase; color: #7d5e24; }
+.br-brief.gefl .br-wem { color: #9b2a1f; }
+.br-mit { font: italic .9rem/1 "IM Fell English", Georgia, serif; color: #6e5030; }
+.br-zeit { margin-left: auto; font: 600 .72rem/1 "Cinzel", serif; color: #7d6238; letter-spacing: .04em; }
+.br-text { font: 1.16rem/1.38 "IM Fell English", Georgia, serif; color: #2e1c0c; overflow-wrap: anywhere; }
+.br-text p { margin: 0 0 .35em; }
+.br-bild { position: relative; margin: 10px 0 2px; padding: 5px; background: #2a1c10; border-radius: 2px;
+  box-shadow: 0 0 0 1px #8a6a2e, 0 0 0 3px #3a2814, 0 0 0 4px #c9a050, 0 8px 14px -6px rgba(0,0,0,.6); }
+.br-bild img { display: block; width: 100%; max-height: 240px; object-fit: cover; cursor: zoom-in; border-radius: 0; margin: 0; }
+.br-bild i { position: absolute; width: 14px; height: 14px; border: 2px solid #e2bf6b; }
+.br-bild i:nth-of-type(1) { left: -3px; top: -3px; border-right: 0; border-bottom: 0; }
+.br-bild i:nth-of-type(2) { right: -3px; top: -3px; border-left: 0; border-bottom: 0; }
+.br-bild i:nth-of-type(3) { left: -3px; bottom: -3px; border-right: 0; border-top: 0; }
+.br-bild i:nth-of-type(4) { right: -3px; bottom: -3px; border-left: 0; border-top: 0; }
+/* Lesezeichen: 40×48 Trefferfläche, das Band selbst hängt oben über die Kante. */
+.br-merk { position: absolute; right: 8px; top: -4px; width: 40px; height: 48px; padding: 0; margin: 0;
+  background: none !important; border: 0 !important; box-shadow: none !important; display: flex; justify-content: center; align-items: flex-start; }
+.br-band svg { width: 16px; height: 34px; display: block; fill: #a88f63; opacity: .6; }
+.br-band.an svg { fill: #a3261c; opacity: 1; }
+.br-aelter { width: calc(100% - 4px); display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 14px; margin: 4px 2px 0;
+  background: linear-gradient(180deg, #4b3520, #33230f) !important; color: #f0d99c !important; border: 1px solid #9a7535 !important; border-radius: 10px;
+  font: 600 .9rem/1 "Cinzel", serif; letter-spacing: .06em; box-shadow: 0 1px 0 rgba(255,230,170,.18) inset; }
+.br-aelter b { margin-left: auto; min-width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, #f6dc94, #b8852c 70%); color: #3a2610; font: 700 .8rem/1 "Cinzel", serif; }
+.br-pfeil { color: #d9b765; transition: transform .2s; }
+.br-aelter.offen .br-pfeil { transform: rotate(180deg); }
+.br-stapel { position: relative; width: 26px; height: 20px; flex: none; }
+.br-stapel i { position: absolute; inset: 0; border-radius: 2px; background: linear-gradient(180deg, #fbf3df, #e7d3a8); box-shadow: 0 0 0 1px rgba(90,60,20,.5); }
+.br-stapel i:nth-child(1) { transform: rotate(-8deg) translate(-2px, 1px); }
+.br-stapel i:nth-child(2) { transform: rotate(5deg) translate(2px, 0); }
+.br-alt { margin-top: 16px; }
+/* Ankunft: der Brief selbst ist die Karte (keine Panel-Karte drumherum). */
+.msg-overlay.br-ankunft:not(.leiste) { background: radial-gradient(120% 90% at 50% 30%, rgba(40,22,8,.84), rgba(8,4,2,.95)); }
+.msg-card.br-ank { background: none; border: 0; box-shadow: none; padding: 26px 4px 4px; max-width: 380px; text-align: center;
+  display: flex; flex-direction: column; align-items: stretch; gap: 30px; }
+.msg-card.br-ank.mehrere { max-height: 88vh; overflow-y: auto; }
+.br-brief.gross { margin: 0; padding: 46px 22px 22px; text-align: center; transform: rotate(-.6deg); }
+.br-brief.gross .br-siegel { left: 50%; top: -22px; width: 58px; height: 61px; transform: translateX(-50%) rotate(-6deg); }
+.br-brief.gross .br-kopf { justify-content: center; }
+.br-brief.gross .br-zeit { margin-left: 0; }
+.br-brief.gross .br-zeit::before { content: "·"; margin-right: 8px; }
+.br-brief.gross .br-text { font-size: 1.35rem; }
+.br-brief.gross .br-bild img { max-height: 46vh; object-fit: contain; }
+button.big.br-gelesen { width: 100%; min-height: 52px; padding: 15px; border-radius: 12px; border: 1px solid #e0bb66 !important; margin: -12px 0 0;
+  background: linear-gradient(180deg, #d9ad55, #a87a2c) !important; color: #2c1a07 !important; font: 700 1.05rem/1 "Cinzel", serif; letter-spacing: .08em;
+  box-shadow: 0 1px 0 rgba(255,240,200,.6) inset, 0 6px 16px -6px rgba(0,0,0,.7); }
+/* Im eigenen Zug: kleine Briefe oben, „Verstanden" daneben - schiebt nichts. */
+.msg-overlay.br-ankunft.leiste .msg-card.br-ank { display: grid; grid-template-columns: 1fr auto; align-items: center;
+  gap: 8px 10px; padding: 0; max-width: 480px; text-align: left; }
+.msg-overlay.br-ankunft.leiste .br-brief { grid-column: 1; margin: 0; padding: 10px 14px 10px 50px; }
+.msg-overlay.br-ankunft.leiste .br-siegel { left: 9px; top: 9px; width: 30px; height: 32px; }
+.msg-overlay.br-ankunft.leiste .br-text { font-size: 1.05rem; }
+.msg-overlay.br-ankunft.leiste .br-bild img { max-height: 24vh; }
+.msg-overlay.br-ankunft.leiste .br-gelesen { grid-column: 2; grid-row: 1 / span 3; align-self: start; width: auto; margin: 0;
+  min-height: 44px; padding: 10px 14px; font-size: .9rem; }
+
+/* 🎴 Charakterwahl als Porträtkarten (Morgenrunde 17.12.2026, Präfix lo-).
+   Bühne kleiner, damit Gitter + Name ohne Scrollen passen. */
+.join-buehne.lo-klein { height: 196px; }
+.join-buehne.lo-klein .join-buehne-bild { inset: -150px -12% 0; }
+.join-buehne.lo-klein .join-marke { bottom: 14px; }
+.lo-titel { margin: 0 2px 12px; font-family: "Cinzel", serif; font-weight: 700; font-size: 1.02rem; letter-spacing: .06em; color: var(--text); }
+.join-liste.lo-gitter { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.lo-k, button.lo-k { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  gap: 8px; padding: 14px 6px 10px; margin: 0; min-height: 128px; width: auto; border-radius: 14px; cursor: pointer;
+  background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--gold) 14%, var(--panel2)) 0%, var(--panel2) 62%), var(--panel2);
+  border: 1px solid color-mix(in srgb, var(--gold) 38%, var(--line));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 8px 18px -10px rgba(0,0,0,.6);
+  color: var(--text); font: inherit; text-align: center; }
+.lo-med { width: 62px; height: 62px; flex: none; border-radius: 50%; display: grid; place-items: center; position: relative;
+  background: radial-gradient(circle at 35% 30%, #5a4126, #2a1c0f 70%);
+  box-shadow: 0 0 0 2px #b8893f, 0 0 0 4px #3a2814, 0 0 0 5px #d9b064, 0 6px 14px -4px rgba(0,0,0,.7);
+  font-family: "Cinzel", serif; font-weight: 700; font-size: 1.25rem; color: #f2d58a; letter-spacing: .02em; text-shadow: 0 1px 0 #000; }
+.lo-med img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.lo-name { font-family: "Cinzel", serif; font-weight: 700; font-size: .8rem; line-height: 1.15; letter-spacing: .02em;
+  overflow-wrap: anywhere; hyphens: auto; max-width: 100%; }
+.lo-k.lo-zuletzt { border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold), 0 0 22px -6px color-mix(in srgb, var(--gold) 70%, transparent), 0 8px 18px -10px rgba(0,0,0,.6); }
+.lo-plak { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); padding: 2px 9px; border-radius: 6px;
+  font-family: "Cinzel", serif; font-weight: 700; font-size: .58rem; letter-spacing: .16em; text-transform: uppercase; color: #2a1a08;
+  background: linear-gradient(180deg, #f4d98c, #c79a45 55%, #a87a30); box-shadow: 0 2px 6px rgba(0,0,0,.5), inset 0 1px 0 #fff6; white-space: nowrap; }
+button.lo-k.lo-belegt { cursor: default; background: var(--panel2); border-color: var(--line); box-shadow: none; }
+.lo-k.lo-belegt .lo-med, .lo-k.lo-belegt .lo-name { opacity: .38; }
+.lo-siegel { position: absolute; top: 44px; left: 50%; transform: translateX(-50%) rotate(-9deg);
+  padding: 3px 10px; border-radius: 4px; border: 1.5px solid #c9a24f; color: #f0d48a; background: rgba(20,12,6,.86);
+  font-family: "Cinzel", serif; font-weight: 700; font-size: .6rem; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(0,0,0,.5); }
+.lo-k.lo-wackel { animation: lo-wackel .36s; }
+@keyframes lo-wackel { 20% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 80% { transform: translateX(-2px); } }
+button.lo-k.lo-neu { background: transparent; border: 1.5px dashed color-mix(in srgb, var(--gold) 55%, transparent); box-shadow: none; }
+.lo-k.lo-neu .lo-med { background: transparent; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--gold) 60%, transparent);
+  color: var(--gold); font-family: inherit; font-size: 2rem; font-weight: 300; text-shadow: none; }
+.lo-k.lo-neu .lo-name { color: var(--gold); }
+button.lo-k:hover, button.lo-k:focus-visible, button.lo-k:active { color: var(--text); outline: none; }
+button.lo-k:not(.lo-belegt):not(.lo-neu):active { transform: scale(.97); }
+.lo-spieler { display: flex; justify-content: center; margin-top: 14px; }
+.lo-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; width: auto; padding: 0 16px; border-radius: 22px;
+  border: 1px solid var(--line); background: var(--panel2); color: var(--muted); font: inherit; font-size: .9rem; }
+.lo-chip b { color: var(--text); font-weight: 600; }
+.lo-feld { display: flex; gap: 8px; margin-top: 14px; }
+.lo-feld input { flex: 1; min-width: 0; }
+.lo-feld button { min-width: 64px; width: auto; }
+.join-char.lo-k, .join-char.belegt.lo-k { opacity: 1; padding: 14px 6px 10px; gap: 8px; flex-direction: column; }
+.br-ankunft .br-merk { display: none; }

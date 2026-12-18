@@ -4,7 +4,7 @@
 // Bis 1.5.6 war alles in dieser einen Datei (5 300 Zeilen). Jetzt aufgeteilt,
 // damit man schneller findet und zwei PCs seltener in derselben Datei kollidieren:
 //   app.js → verbindung.js → dialoge.js → zurueck.js → tisch.js → render.js → sl.js → heilen.js →
-//   bogen.js → spieler.js → gruppe.js → ereignisse.js → aktionen.js → protokoll.js → regeln.js → start.js
+//   bogen.js → briefe.js → spieler.js → gruppe.js → ereignisse.js → aktionen.js → protokoll.js → regeln.js → start.js
 //   (dazu modi.js, jokerlohn.js = Joker-Lohn-Münze, als-app.js, update.js = Update-Hinweis, wach.js = Handy bleibt wach,
 //   symbole.js = Linien-Symbole statt Emoji, steht VOR app.js,
 //   sprueche.js = seltene Seitenhiebe, gleich nach dialoge.js,
@@ -98,7 +98,7 @@ function slAnsichtUebernehmen(server) {
   return geaendert;
 }
 
-const ASSET_VERSION = "2.0.74";   // muss mit ?v= in index.html und APP_VERSION (Server) übereinstimmen
+const ASSET_VERSION = "2.0.75";   // muss mit ?v= in index.html und APP_VERSION (Server) übereinstimmen
 
 const $ = (id) => document.getElementById(id);
 

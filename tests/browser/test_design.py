@@ -528,10 +528,10 @@ def test_notizen_studio_runde_2026_11_16(tisch):
     h.kein_waagrechtes_scrollen("Notizen")
     # Post: Lesezeichen merkt die Nachricht als Notiz, dann „In Notizen".
     h.reiter("msgs")
-    assert h.js("!!document.querySelector('.msg .msg-zeit')")
+    assert h.js("!!document.querySelector('.br-brief .br-zeit')")
     h.locator("[data-act=notiz-merken]").first.click()
     h.warte_bis("() => (App.state.meineNotizen || []).some(n => n.text === 'Der Wirt lügt.')")
-    h.warte_bis("() => !!document.querySelector('.msg span.msg-merk.ok')")
+    h.warte_bis("() => !!document.querySelector('.br-brief span.br-merk.an')")
     # Protokoll: A+ macht die Schrift größer und bleibt gemerkt.
     h.js("() => { Prot.offen = true; protokollOeffnen(); render(); }")
     vorher = h.js("parseFloat(getComputedStyle(document.querySelector('.protokoll-fenster .pt-text')).fontSize)")
