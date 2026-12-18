@@ -69,6 +69,26 @@ Morgenrunde 16.12., Kalle wählte B + C (A „Zustände auf einen Blick" nicht).
 - Test: `tests/browser/test_vorschlaege_1612.py` (mit `BILDER=` Screenshots,
   Kontrast in dunklen Skins).
 
+## Nachtlauf 1 (19.12.2026): Sicherung zurückholen + Aufnahme-Routen – sauber
+
+Kein Bug, nur neue Tests (ohne Versionssprung).
+- Zufalls-Abläufe SL + Handys, dazwischen ältere oder verstümmelte
+  Sicherungen eingespielt (Charakter fehlt, der gerade am Handy gespielt
+  wird; Notizen/Kasse/Schiff/Einstellungen fehlen), Handys schreiben
+  Bogen/Notizen/Truhe/Kasse: 12 Seeds sauber → `tests/test_sicherung_zufall.py`.
+- Rundgang 2 Handys (Würfel-Bogen + Notizen-Register offen): 🛟 Zurückholen
+  über die Oberfläche, 🌙 Abend beenden, Server-Neustart + Fortsetzen,
+  drittes Handy steigt über Porträtkarte ein → `tests/browser/test_rundgang_1912.py`.
+- Müll-Fuzz auf alle Aufnahme-/Sprache-/Sicherungs-HTTP-Routen (2000
+  Anfragen, auch Start/Pause/Stück/Löschen durcheinander): kein 500er.
+- Kaputte `session.json`-Briefe (Text als Zahl, ts fehlt): kein JS-Fehler,
+  nur „NaN"-Datum – bleibt (kommt aus der App selbst nie vor).
+- Offen weiter: `halberWuerfel` (bogen.js) zählt bei W12+x den vollen
+  Bonus auf Parade/Robustheit; SWADE evtl. halber Bonus abgerundet –
+  Regeltext nicht bestätigt, nicht geändert.
+
+---
+
 ## Nachtlauf 3 (18.12.2026): Schaden eintippen – Vorschlag über +3 hatte keinen Knopf
 
 Rundgang Kampfhilfen „🎯 Schaden eintippen" + Gruppenkarte mit 2 Handys
