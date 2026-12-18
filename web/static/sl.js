@@ -1393,9 +1393,13 @@ function trefferAuf(id, offenLassen, stufe) {
   render();
 }
 
-// Ein Spieler hat angegriffen: Fenster mit allem, was der SL zum Entscheiden
-// braucht (Ziel, Werte, gemeldeter Schaden, Vorschlag). Ein Klick trägt das
-// Ergebnis ein; der Spieler bekommt nur die Ergebnis-Meldung.
+// Ein Spieler hat angegriffen: Duell-Karte mit allem, was der SL zum
+// Entscheiden braucht (Ziel, Werte, gemeldeter Schaden, Vorschlag). Ein Klick
+// trägt das Ergebnis ein; der Spieler bekommt nur die Ergebnis-Meldung.
+// Seit 18.12.2026 (Kalle wählte „Duell-Karte"): vorher cremefarbener Kasten
+// im dunklen SL-Look, die Knöpfe brachen um (+3 allein in der 2. Zeile) und
+// die Folge musste der SL im Kopf rechnen. Jetzt zeigt jede Kachel, was
+// danach ist (Wunden-Punkte, neue glimmen, AUS-Stempel).
 function angriffPopupHtml() {
   const s = App.state;
   const r = (s.requests || []).find((x) => x.kind === "attack" && !App.angriffSpaeter.has(x.id));
@@ -1406,23 +1410,16 @@ function angriffPopupHtml() {
   // hier ein und bekommt den Vorschlag (Feld überlebt das Neuzeichnen).
   const schadenRoh = s.schadenRechnen ? parseInt(App.angriffSchaden, 10) : NaN;
   const schaden = isNaN(schadenRoh) ? null : schadenRoh;
-  // Parade/Robustheit groß, damit der SL den Wurf sofort vergleichen kann
-  // (vorher nur ein kleines „P 6 · R 8(2)"). Nur was eingetragen ist.
   const kw = ziel ? kampfwerte(ziel) : {};
-  const wertKasten = (titel, zahl, zusatz) => zahl == null ? ""
-    : `<div class="ap-wert"><span class="ap-wert-titel">${titel}</span><b>${zahl}</b>${zusatz ? `<small>${zusatz}</small>` : ""}</div>`;
-  const werte = wertKasten("🛡 Parade", kw.p, "")
-    + wertKasten("💪 Robustheit", kw.r, kw.panzer ? `davon ${kw.panzer} Panzer` : "");
   const zst = ziel ? (ziel.status || {}) : {};
-  // Vorschlag aus gemeldetem Schaden gegen die Robustheit (nur mit Kampfhilfe)
-  let vorschlag = null, vorschlagText = "";
-  const rob = ziel ? kampfwerte(ziel).r : null;
-  if (s.schadenRechnen && schaden != null && rob != null) {
-    if (schaden < rob) { vorschlag = "kein"; vorschlagText = `${schaden} gegen Robustheit ${rob} → kein Schaden`; }
-    else {
-      vorschlag = Math.floor((schaden - rob) / 4);
-      vorschlagText = `${schaden} gegen Robustheit ${rob} → ${vorschlag ? `+${vorschlag} Steigerung${vorschlag > 1 ? "en" : ""}` : "Erfolg (angeschlagen)"}`;
-    }
+  const w0 = zst.wounds || 0, angeschlagen = !!zst.shaken;
+  // Gleiche Grenze wie am Server (max_wounds): Statisten nach Hausregel,
+  // Wild Cards bei der 4. Wunde.
+  const grenze = ziel && ziel.isWildCard ? 4 : (s.statistenKo || 3);
+  const punkte = Math.max(1, grenze - 1);
+  let vorschlag = null;
+  if (s.schadenRechnen && schaden != null && kw.r != null) {
+    vorschlag = schaden < kw.r ? "kein" : Math.floor((schaden - kw.r) / 4);
   }
   // Mehr als drei Steigerungen (22 gegen Robustheit 6 = +4): der Vorschlag
   // stand da, aber kein Knopf passte - der SL nahm +3, und eine Wild Card
@@ -1430,43 +1427,65 @@ function angriffPopupHtml() {
   // 18.12.2026). Dann wird der letzte Knopf zu +4 (mehr zählt der Server
   // ohnehin nicht: die 4. Wunde schaltet jede Figur aus).
   const hoch = typeof vorschlag === "number" && vorschlag > 3 ? 4 : 3;
-  const knopf = (ergebnis, stg, text, extra = "") => {
+  // Folge je Kachel: Wunden danach als Punkte (wie die Wunden-Punkte in der
+  // Liste), die neuen glimmen; reicht es zum Ausschalten, roter AUS-Stempel.
+  // Ein Erfolg auf ein angeschlagenes Ziel macht 1 Wunde (SWADE).
+  const folge = (stg) => {
+    const w = w0 + (stg || (angeschlagen ? 1 : 0));
+    if (s.autoIncap !== false && w >= grenze) return `<span class="ad-aus">AUS</span>`;
+    if (w === w0) return `<span class="ad-folge"><b class="ad-wirbel" title="angeschlagen">😵</b></span>`;
+    return `<span class="ad-folge">${Array.from({ length: Math.max(punkte, w) }, (_, i) =>
+      `<i class="${i < w0 ? "voll" : i < w ? "neu" : ""}"></i>`).join("")}</span>`;
+  };
+  const kachel = (ergebnis, stg, titel, extra = "") => {
     const vorgeschlagen = (ergebnis === "kein_schaden" && vorschlag === "kein")
       || (ergebnis === "treffer" && (vorschlag === stg || (stg === 4 && vorschlag > 4)));
-    return `<button class="ap-knopf ${extra}${vorgeschlagen ? " vorschlag" : ""}" data-act="angriff-ergebnis" data-id="${r.id}"
-      data-ergebnis="${ergebnis}" data-stg="${stg}">${text}</button>`;
+    return `<button class="ap-knopf ad-kachel ${extra}${vorgeschlagen ? " vorschlag" : ""}" data-act="angriff-ergebnis" data-id="${r.id}"
+      data-ergebnis="${ergebnis}" data-stg="${stg}"><span class="ad-k-titel">${titel}</span>${ergebnis === "treffer" ? folge(stg) : `<span class="ad-folge leer">–</span>`}</button>`;
   };
+  const medaillon = (c, art) => c && c.image
+    ? `<span class="ad-med ${art} bild"><img src="${esc(c.image)}" alt=""></span>`
+    : `<span class="ad-med ${art}">${esc(zoneInitials(c ? c.name : r.name))}</span>`;
+  // Schadens-Leiter: Kerben bei Robustheit und je 4 darüber, die Nadel steht
+  // beim angesagten Schaden. Nur mit der Kampfhilfe „Schaden eintippen".
+  let leiter = "";
+  if (s.schadenRechnen && kw.r != null) {
+    const lo = Math.max(0, kw.r - 4), hi = kw.r + 17;
+    const pos = (x) => ((Math.max(lo, Math.min(hi, x)) - lo) / (hi - lo)) * 100;
+    const kerben = [["✪", kw.r, 0], ["+1", kw.r + 4, 1], ["+2", kw.r + 8, 2], ["+3", kw.r + 12, 3], ["+4", kw.r + 16, 4]]
+      .map(([t, x, n]) => `<span class="ad-kerbe${vorschlag === n || (n === 4 && vorschlag > 4) ? " an" : ""}" style="left:${pos(x)}%"><em>${x}</em><b>${t}</b></span>`).join("");
+    leiter = `<div class="ad-leiter">
+      <label class="ad-schaden"><span>Schaden</span><input id="angriff-schaden" type="number" min="0" max="99" inputmode="numeric" value="${esc(App.angriffSchaden || "")}" placeholder="–"></label>
+      <div class="ad-skala"><div class="ad-fuell" style="width:${schaden != null ? pos(schaden) : 0}%"></div>${kerben}
+        ${schaden != null ? `<span class="ad-nadel" style="left:${pos(schaden)}%"></span>` : ""}</div>
+    </div>`;
+  }
+  const schild = (titel, zahl, zusatz) => zahl == null ? ""
+    : `<span class="ad-schild"><small>${titel}</small>${zahl}${zusatz ? `<sup>(${zusatz})</sup>` : ""}</span>`;
   const aktiv = angreifer && s.activeId === angreifer.id;
   const weitere = (s.requests || []).filter((x) => x.kind === "attack").length - 1;
-  return `<div class="angriff-popup-hg">
-    <div class="angriff-popup panel">
-      <div class="ap-titel">⚔ Angriff${weitere > 0 ? ` <span class="muted small">(+${weitere} weitere)</span>` : ""}</div>
-      <div class="ap-wer"><b>${esc(angreifer ? angreifer.name : r.name)}</b> greift <b class="ap-ziel">${esc(ziel ? ziel.name : "?")}</b> an</div>
-      ${werte ? `<div class="ap-werte">${werte}</div>` : ""}
-      <div class="ap-infos">
-        ${zst.shaken ? `<span class="tag" style="color:var(--warn);border-color:var(--warn)">😵 angeschlagen</span>` : ""}
-        ${zst.wounds ? `<span class="tag" style="color:var(--bad);border-color:var(--bad)">${zst.wounds} 🩸</span>` : ""}
+  return `<div class="angriff-popup-hg ad-hg">
+    <div class="angriff-popup ad-karte" role="dialog" aria-label="Angriff">
+      ${weitere > 0 ? `<span class="ad-zahl" title="${weitere} weitere Angriffe warten">+${weitere}</span>` : ""}
+      <div class="ad-duell">
+        <div class="ad-seite">${medaillon(angreifer, "freund")}<div class="ad-name">${esc(angreifer ? angreifer.name : r.name)}</div></div>
+        <div class="ad-mitte"><span class="ad-schwerter">⚔</span></div>
+        <div class="ad-seite">${medaillon(ziel, "feind")}<div class="ad-name ap-ziel">${esc(ziel ? ziel.name : "?")}</div>
+          <div class="ad-schilde">${schild("Parade", kw.p)}${schild("Robustheit", kw.r, kw.panzer)}</div>
+        </div>
       </div>
-      ${s.schadenRechnen ? `<label class="treffer-schaden ap-schadenfeld" title="Angesagten Schaden eintippen – die App vergleicht mit der Robustheit">
-        Angesagter Schaden <input id="angriff-schaden" type="number" min="0" max="99" inputmode="numeric" value="${esc(App.angriffSchaden || "")}" placeholder="z. B. 14"></label>` : ""}
-      ${vorschlagText ? `<div class="ap-vorschlag">Vorschlag: ${vorschlagText}</div>` : ""}
-      <div class="ap-knoepfe">
-        ${knopf("daneben", 0, "✗ Daneben", "ghost")}
-        ${knopf("kein_schaden", 0, "🛡 Kein Schaden", "ghost")}
-        ${/* War das Ziel schon angeschlagen, macht ein Erfolg 1 Wunde - der Knopf
-            zeigte trotzdem nur 😵 (Kalle 09.12.2026 fragte, was er bedeutet). */""}
-        ${knopf("treffer", 0, `💥 Erfolg <small>${zst.shaken ? "🩸" : "😵"}</small>`)}
-        ${/* Zahl nur einmal (Kalle 09.12.2026): „+1 😵+1🩸" las sich wie „1 +1".
-            Die Wunden stehen als Punkte da (wie die Wunden-Punkte), angeschlagen kommt ohnehin dazu. */""}
-        ${knopf("treffer", 1, `+1 <span class="ap-pips">${"<i></i>".repeat(1)}</span>`)}
-        ${knopf("treffer", 2, `+2 <span class="ap-pips">${"<i></i>".repeat(2)}</span>`)}
-        ${knopf("treffer", hoch, `+${hoch} <span class="ap-pips">${"<i></i>".repeat(hoch)}</span>`)}
+      ${leiter}
+      <div class="ad-kacheln">
+        ${kachel("daneben", 0, "Daneben", "grau")}
+        ${kachel("kein_schaden", 0, "Kein Schaden", "grau")}
+        ${kachel("treffer", 0, "Erfolg")}
+        ${kachel("treffer", 1, "+1")}
+        ${kachel("treffer", 2, "+2")}
+        ${kachel("treffer", hoch, `+${hoch}`)}
       </div>
-      <div class="row spread" style="align-items:center; margin-top:10px">
-        ${aktiv ? `<label class="row tight" style="align-items:center; cursor:pointer; gap:6px">
-          <input type="checkbox" id="angriff-zugende" data-act="angriff-zugende" ${App.angriffZugEnde ? "checked" : ""} style="width:auto">
-          <span class="small">Zug von ${esc(angreifer.name)} danach beenden</span></label>` : "<span></span>"}
-        <button class="ghost small" data-act="angriff-spaeter" data-id="${r.id}" title="Fenster schließen – die Meldung bleibt unter „Anfragen" stehen">Später</button>
+      <div class="ad-fuss">
+        ${aktiv ? `<label class="ad-schalter"><input type="checkbox" id="angriff-zugende" data-act="angriff-zugende" ${App.angriffZugEnde ? "checked" : ""}><span class="ad-knubbel"></span>Zug danach beenden</label>` : "<span></span>"}
+        <button class="ad-spaeter" data-act="angriff-spaeter" data-id="${r.id}" title="Schließen – die Meldung bleibt unter „Anfragen" stehen">Später</button>
       </div>
     </div>
   </div>`;
