@@ -175,6 +175,7 @@ function render() {
     root.querySelectorAll("[data-scroll-merk]").forEach((e) => {
       if (scrollMerk[e.dataset.scrollMerk]) e.scrollTop = scrollMerk[e.dataset.scrollMerk];
     });
+    if (App.role === "gm" && typeof kampfKnoepfeEinpassen === "function") kampfKnoepfeEinpassen();
     document.body.classList.toggle("blatt-offen", !!root.querySelector(".angriff-blatt, .g-blatt"));
     // 💰 Geld-Blatt: Bestätigung oben zeigen - unten lag sie über „Bezahlen".
     document.body.classList.toggle("geld-offen", !!root.querySelector(".g-blatt"));
