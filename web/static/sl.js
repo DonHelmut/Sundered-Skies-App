@@ -1372,7 +1372,9 @@ function trefferAuf(id, offenLassen, stufe) {
       render();
       return;
     } else {
-      stg = Math.floor((schaden - r) / 4);
+      // Höchstens 4 - so viel nimmt der Server an; die Meldung sagte sonst
+      // „+ 6 Wunden (jetzt 6)", eingetragen wurden 4.
+      stg = Math.min(4, Math.floor((schaden - r) / 4));
       zusatz = ` (${schaden} gegen R ${r})`;
     }
   }
@@ -1422,8 +1424,15 @@ function angriffPopupHtml() {
       vorschlagText = `${schaden} gegen Robustheit ${rob} → ${vorschlag ? `+${vorschlag} Steigerung${vorschlag > 1 ? "en" : ""}` : "Erfolg (angeschlagen)"}`;
     }
   }
+  // Mehr als drei Steigerungen (22 gegen Robustheit 6 = +4): der Vorschlag
+  // stand da, aber kein Knopf passte - der SL nahm +3, und eine Wild Card
+  // ohne Wunden blieb mit 3 Wunden stehen statt auszufallen (Nachtlauf 3,
+  // 18.12.2026). Dann wird der letzte Knopf zu +4 (mehr zählt der Server
+  // ohnehin nicht: die 4. Wunde schaltet jede Figur aus).
+  const hoch = typeof vorschlag === "number" && vorschlag > 3 ? 4 : 3;
   const knopf = (ergebnis, stg, text, extra = "") => {
-    const vorgeschlagen = (ergebnis === "kein_schaden" && vorschlag === "kein") || (ergebnis === "treffer" && vorschlag === stg);
+    const vorgeschlagen = (ergebnis === "kein_schaden" && vorschlag === "kein")
+      || (ergebnis === "treffer" && (vorschlag === stg || (stg === 4 && vorschlag > 4)));
     return `<button class="ap-knopf ${extra}${vorgeschlagen ? " vorschlag" : ""}" data-act="angriff-ergebnis" data-id="${r.id}"
       data-ergebnis="${ergebnis}" data-stg="${stg}">${text}</button>`;
   };
@@ -1451,7 +1460,7 @@ function angriffPopupHtml() {
             Die Wunden stehen als Punkte da (wie die Wunden-Punkte), angeschlagen kommt ohnehin dazu. */""}
         ${knopf("treffer", 1, `+1 <span class="ap-pips">${"<i></i>".repeat(1)}</span>`)}
         ${knopf("treffer", 2, `+2 <span class="ap-pips">${"<i></i>".repeat(2)}</span>`)}
-        ${knopf("treffer", 3, `+3 <span class="ap-pips">${"<i></i>".repeat(3)}</span>`)}
+        ${knopf("treffer", hoch, `+${hoch} <span class="ap-pips">${"<i></i>".repeat(hoch)}</span>`)}
       </div>
       <div class="row spread" style="align-items:center; margin-top:10px">
         ${aktiv ? `<label class="row tight" style="align-items:center; cursor:pointer; gap:6px">
