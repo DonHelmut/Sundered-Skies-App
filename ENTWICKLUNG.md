@@ -49,6 +49,18 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.76 (18.12.2026): Angriffs-Fenster als Duell-Karte
+
+Kalle wählte aus der Morgenrunde C (Nachtlauf-3-Vorschlag). `angriffPopupHtml`
+(sl.js) neu als dunkle Messing-Karte, CSS-Präfix `ad-` (style.css, alte
+`.ap-*`-Regeln raus). Klassen `angriff-popup`/`angriff-popup-hg`/`ap-knopf`
+und `data-act` angriff-ergebnis/-zugende/-spaeter sowie `#angriff-schaden`
+bleiben (Fokus-Logik in bogen.js, Tests). Jede Kachel zeigt die Folge mit der
+gleichen Grenze wie der Server (Wild Card 4. Wunde, Statisten `statistenKo`,
+`autoIncap`). „Zug danach beenden" ist ein Schalter; `tipptImBogen` zählt
+Haken/Schalter nicht mehr als Tippen (sonst hielt der Schalter Updates zurück).
+Test: tests/browser/test_vorschlaege_1812.py (mit BILDER=… Screenshots).
+
 ## Nachtlauf 1 (18.12.2026): Neuheiten 2.0.75 am kleinen Handy
 
 Rundgang mit zwei 320er-Handys durch Briefe, Porträtkarten, Notizen-Register

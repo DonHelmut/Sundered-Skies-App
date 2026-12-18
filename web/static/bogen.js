@@ -568,7 +568,10 @@ function tipptImBogen() {
   // bei jedem Server-Update weg.
   // Und die Beitrittsseite: kam dort ein Update (jemand anderes trat bei),
   // verlor man mitten im Tippen Fokus und Tastatur.
-  return !!(a && a.closest && a.closest(".bogen-form, .al-treffer, .angriff-popup, .join-form, .kampf-bau, .protokoll-form") && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+  // Haken/Schalter zählen nicht als Tippen: sonst hielt der „Zug danach
+  // beenden"-Schalter der Duell-Karte nach dem Antippen jedes Update zurück.
+  return !!(a && a.closest && a.closest(".bogen-form, .al-treffer, .angriff-popup, .join-form, .kampf-bau, .protokoll-form") && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)
+    && !/^(checkbox|radio)$/.test(a.type));
 }
 document.addEventListener("input", (e) => {
   if (e.target && e.target.id === "treffer-schaden") App.trefferSchaden = e.target.value;

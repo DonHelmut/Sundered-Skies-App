@@ -12,7 +12,7 @@ def _schaden(sl, wert):
         el.dispatchEvent(new Event('input', {bubbles: true})); }""", str(wert))
     sl.page.wait_for_timeout(300)
     return sl.js("""() => ({v: (document.querySelector('.ap-vorschlag') || {}).textContent || '',
-        mark: [...document.querySelectorAll('.ap-knopf.vorschlag')].map(b => b.textContent.trim())})""")
+        mark: [...document.querySelectorAll('.ap-knopf.vorschlag .ad-k-titel')].map(b => b.textContent.trim())})""")
 
 
 def test_schaden_ueber_drei_steigerungen(tisch):
@@ -41,7 +41,7 @@ def test_schaden_ueber_drei_steigerungen(tisch):
     tessa.js("(z) => gmAction({type: 'request', kind: 'attack', detail: {targetId: z}, label: '⚔'})", ziel)
     sl.warte_bis("() => !!document.querySelector('.angriff-popup-hg')")
 
-    assert _schaden(sl, 6)["mark"] == ["🛡 Kein Schaden"]
+    assert _schaden(sl, 6)["mark"] == ["Kein Schaden"]
     assert _schaden(sl, 7)["mark"] == ["Erfolg"]
     assert _schaden(sl, 19)["mark"] == ["+3"]
     for wert in (23, 31):

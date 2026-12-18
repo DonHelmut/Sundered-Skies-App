@@ -2418,17 +2418,81 @@ body.sl-ansicht .grid2 .panel-body .panel { padding: 10px 12px; border-radius: 8
 /* SL: Angriffs-Fenster */
 .angriff-popup-hg { position: fixed; inset: 0; z-index: 110; background: rgba(0,0,0,0.35); display: flex;
   align-items: flex-start; justify-content: center; padding: 70px 16px 16px; }
-.angriff-popup { width: min(560px, 100%); padding: 16px 18px; border: 2px solid var(--bad); box-shadow: 0 16px 40px rgba(0,0,0,0.45); }
-.ap-titel { font-weight: 800; font-size: 1.05rem; color: var(--bad); margin-bottom: 6px; }
-.ap-wer { font-size: 1.1rem; }
-.ap-ziel { color: var(--foe-name); }
-.ap-infos { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-.ap-schadenfeld { margin: 2px 0 8px; }
-.ap-vorschlag { margin: 4px 0 8px; font-weight: 700; color: var(--accent); }
-.ap-knoepfe { display: flex; flex-wrap: wrap; gap: 6px; }
-.ap-knopf { padding: 9px 12px; }
-.ap-knopf small { color: var(--muted); margin-left: 3px; }
-.ap-knopf.vorschlag { box-shadow: 0 0 0 3px var(--gold); font-weight: 800; }
+/* SL: Angriffs-Fenster als Duell-Karte (Präfix ad-, Kalle 18.12.2026). Dunkles
+   Messing wie die übrigen SL-Panels - der cremefarbene Kasten wirkte im
+   dunklen SL-Look wie ein Fremdkörper. Jede Ergebnis-Kachel zeigt die Folge. */
+.ad-hg { background: radial-gradient(60% 60% at 50% 45%, rgba(10,5,2,.45), rgba(10,5,2,.78)) !important; }
+.ad-karte { position: relative; width: 640px; max-width: calc(100vw - 32px); max-height: calc(100vh - 86px); overflow-y: auto; box-sizing: border-box; padding: 22px 24px 16px; border-radius: 16px;
+  background: radial-gradient(120% 120% at 50% 0%, #3b2717 0%, #24160c 55%, #170d06 100%);
+  border: 1px solid #b8893a; color: #f1e3c4;
+  box-shadow: inset 0 0 0 1px rgba(255,220,150,.08), inset 0 1px 0 rgba(255,230,170,.2), 0 24px 60px rgba(0,0,0,.7); }
+.ad-karte::before { content: ""; position: absolute; inset: 5px; border-radius: 12px; border: 1px solid rgba(214,170,90,.28); pointer-events: none; }
+.ad-zahl { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+  font: 700 14px Cinzel, serif; color: #fff; background: radial-gradient(circle at 35% 30%, #d9533f, #8e2317);
+  box-shadow: 0 0 0 2px #1a0f08, 0 0 0 4px #c9a24e; }
+.ad-duell { display: grid; grid-template-columns: 1fr 70px 1fr; align-items: start; }
+.ad-seite { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.ad-med { width: 78px; height: 78px; border-radius: 50%; display: grid; place-items: center; background-size: cover; background-position: center;
+  font: 600 26px Cinzel, Georgia, serif; color: #f6e7c6;
+  box-shadow: 0 0 0 2px #1a0f08, 0 0 0 5px #c9a24e, 0 0 0 6px #5a3d16, 0 6px 14px rgba(0,0,0,.6); }
+.ad-med.freund { background-color: #2a3d5c; background-image: radial-gradient(circle at 35% 30%, #4a6386, #1d2a40 70%); }
+.ad-med.feind { background-image: radial-gradient(circle at 35% 30%, #8a3a2c, #3d130c 70%); }
+.ad-med.bild { background: #1a0f08; overflow: hidden; }
+.ad-med img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.ad-name { font: 600 19px Cinzel, Georgia, serif; letter-spacing: .03em; color: #f6e2b0; text-align: center; }
+.ad-mitte { display: grid; place-items: center; height: 78px; }
+.ad-schwerter { font-size: 34px; color: #e9c46a; text-shadow: 0 0 14px rgba(233,196,106,.5); }
+.ad-schilde { display: flex; gap: 8px; }
+.ad-schild { min-width: 74px; padding: 4px 10px 6px; text-align: center; font: 700 24px Cinzel, serif; color: #f6e2b0;
+  clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%);
+  background: linear-gradient(180deg, #5a3d1c, #2e1d0e); box-shadow: inset 0 0 0 2px #c9a24e; }
+.ad-schild small { display: block; font: 600 10px Cinzel, serif; letter-spacing: .12em; text-transform: uppercase; color: #c9a86a; }
+.ad-schild sup { font-size: 12px; color: #c9a86a; margin-left: 2px; }
+.ad-leiter { display: grid; grid-template-columns: 120px 1fr; gap: 18px; align-items: center; margin: 18px 4px 6px; }
+.ad-schaden { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.ad-schaden span { font: 600 11px Cinzel, serif; letter-spacing: .14em; text-transform: uppercase; color: #c9a86a; }
+.ad-schaden input { width: 92px; height: 50px; text-align: center; font: 700 30px Cinzel, serif; color: #fff3d2;
+  background: #120a05; border: 0; border-radius: 10px; box-shadow: inset 0 2px 6px rgba(0,0,0,.8), 0 0 0 2px #c9a24e; }
+.ad-skala { position: relative; height: 12px; border-radius: 999px; background: #120a05; box-shadow: inset 0 1px 3px rgba(0,0,0,.8), 0 0 0 1px rgba(201,162,78,.5); margin: 22px 8px 26px; }
+.ad-fuell { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, #6b4a1c, #e0a640 70%, #ffd27a); }
+.ad-kerbe { position: absolute; top: -18px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.ad-kerbe em { font: 600 11px Cinzel, serif; font-style: normal; color: #a88c5f; }
+.ad-kerbe::after { content: ""; position: absolute; top: 16px; width: 2px; height: 16px; background: #c9a24e; opacity: .7; }
+.ad-kerbe b { font: 700 13px Cinzel, serif; color: #bfa47a; }
+.ad-kerbe.an b, .ad-kerbe.an em { color: #ffe3a0; text-shadow: 0 0 8px rgba(255,200,100,.7); }
+.ad-nadel { position: absolute; top: -6px; width: 4px; height: 24px; transform: translateX(-50%); border-radius: 2px; background: #fff3d2; box-shadow: 0 0 10px #ffd27a; }
+.ad-kacheln { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 10px; }
+.ad-kachel { height: 82px; padding: 4px; min-width: 0; font: inherit; border-radius: 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  background: linear-gradient(180deg, #3a2716, #22150b); border: 1px solid rgba(201,162,78,.55); color: #f6e2b0;
+  box-shadow: inset 0 1px 0 rgba(255,230,170,.15), 0 4px 10px rgba(0,0,0,.45); }
+.ad-kachel.grau { background: linear-gradient(180deg, #2a2119, #18110b); color: #cdb894; border-color: rgba(201,162,78,.3); }
+.ad-k-titel { font: 700 18px Cinzel, Georgia, serif; letter-spacing: .02em; }
+.ad-kachel.grau .ad-k-titel { font-size: 14px; }
+.ad-kachel.vorschlag { border-color: #ffd27a; background: linear-gradient(180deg, #6a4718, #3a240c);
+  box-shadow: 0 0 0 2px #ffd27a, 0 0 22px rgba(255,190,80,.45), inset 0 1px 0 rgba(255,240,200,.35); }
+.ad-folge { display: inline-flex; gap: 4px; align-items: center; min-height: 14px; }
+.ad-folge.leer { color: #7d6646; }
+.ad-folge i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #c9a24e; }
+.ad-folge i.voll { background: #a32d1f; border-color: #e0614a; }
+.ad-folge i.neu { background: #d9442c; border-color: #ffd27a; box-shadow: 0 0 0 2px rgba(255,210,122,.3), 0 0 8px rgba(255,120,80,.9); }
+.ad-wirbel { font-size: 15px; }
+.ad-aus { font: 700 12px Cinzel, serif; letter-spacing: .16em; color: #ffd9cf; padding: 2px 8px; border-radius: 4px;
+  background: #8e2317; box-shadow: 0 0 0 1px #e0614a, 0 0 10px rgba(224,97,74,.6); transform: rotate(-4deg); }
+.ad-fuss { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+.ad-schalter { position: relative; display: flex; align-items: center; gap: 10px; cursor: pointer; font: 600 15px "EB Garamond", Georgia, serif; color: #e8d6b0; }
+.ad-schalter input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.ad-knubbel { width: 42px; height: 24px; border-radius: 999px; background: #120a05; box-shadow: inset 0 1px 3px #000, 0 0 0 1px #c9a24e; position: relative; }
+.ad-knubbel::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #8a7552; transition: transform .15s, background .15s; }
+.ad-schalter input:checked + .ad-knubbel::after { transform: translateX(18px); background: #e9c46a; }
+.ad-spaeter { background: none; border: 1px solid rgba(201,162,78,.45); color: #d9c39a; border-radius: 999px; padding: 6px 16px; font: 600 14px "EB Garamond", Georgia, serif; cursor: pointer; }
+.ad-kachel:hover { border-color: #e9c46a; }
+.ad-kachel:focus-visible, .ad-spaeter:focus-visible { outline: 2px solid #ffd27a; outline-offset: 2px; }
+.ad-schalter input:focus-visible + .ad-knubbel { box-shadow: inset 0 1px 3px #000, 0 0 0 2px #ffd27a; }
+/* Schmaler Laptop/Fenster: zwei Reihen à drei statt gequetschter Kacheln. */
+@media (max-width: 620px) {
+  .ad-kacheln { grid-template-columns: repeat(3, 1fr); }
+  .ad-leiter { grid-template-columns: 1fr; }
+}
 
 /* Zielwahl am Handy: Reichweite als Überschrift, Zustand + Standort am Ziel */
 .aw-reichweite { font-weight: 800; font-size: 0.85rem; color: var(--accent); margin-top: 4px; }
@@ -2515,16 +2579,6 @@ body.hat-leiste:has(.mit-frage) .wrap { padding-bottom: 124px; }
 .km-treffer { font-weight: 700; }
 .km-klein .km-btn { font-size: 0.78rem; padding: 4px 7px; }
 
-/* Angriffs-Fenster: Parade/Robustheit des Ziels groß (nur wenn eingetragen). */
-.ap-werte { display: flex; gap: 8px; margin: 8px 0 4px; }
-.ap-wert {
-  flex: 1; display: flex; flex-direction: column; align-items: center;
-  padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2);
-}
-.ap-wert-titel { font-size: 0.78rem; color: var(--muted); }
-.ap-wert b { font-size: 1.7rem; line-height: 1.1; color: var(--gold); }
-.ap-wert small { font-size: 0.72rem; color: var(--muted); }
-.ap-infos:not(:has(*)) { display: none; }
 
 /* Zielwahl als Blatt direkt über dem Daumen-Knopf (statt oben in der Karte). */
 /* Zielwahl beim Angreifen: ganzer Bildschirm über der Seite, eigener Scroll,
@@ -5861,10 +5915,6 @@ button.eig-neu { display: flex; align-items: center; justify-content: center; ga
 .buch-nurdu { color: var(--warn); letter-spacing: 0.05em; }
 .buch-stueck { display: block; margin: 4px auto 10px; }
 
-/* Angriffs-Fenster SL: Wunden je Steigerung als rote Punkte statt „😵+2🩸"
-   - die Zahl stand sonst zweimal da (Kalle 09.12.2026). */
-.ap-pips { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle; }
-.ap-pips i { width: 9px; height: 9px; border-radius: 50%; background: var(--bad); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15); }
 
 /* 🃏 Joker-Lohn (jokerlohn.js, 13.12.2026): Münze springt aus der Mitte in die
    Münzen oben. Nur transform/opacity animiert (kein filter, kein box-shadow). */
