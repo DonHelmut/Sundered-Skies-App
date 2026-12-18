@@ -578,6 +578,9 @@ document.addEventListener("click", (e) => {
   if (App.kontextMenue && !e.target.closest(".kontext-menue")) kontextMenueZu();
 }, true);
 
+// Vollbild-Fenster des SL, hinter denen der Kampf nicht zu sehen ist.
+const KAMPF_VERDECKT = ".app-dialog-hg, .modus-hg, .tasten-hilfe-hg, .bogen-ansicht-hg, .foto-gross-hg, "
+  + ".protokoll-hg, .g-blatt-hg, .angriff-popup-hg";
 // Tastatur für den SL: bei 25 Figuren ist jeder gesparte Mausweg spürbar.
 //   Leertaste / Enter → freigeben bzw. Zug bestätigen (der jeweils passende Schritt)
 //   W                 → weiter (ohne Timer)
@@ -594,6 +597,12 @@ document.addEventListener("keydown", (e) => {
   const t = e.target;
   if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
   if (e.key === "?") { e.preventDefault(); App.tastenHilfe = !App.tastenHilfe; render(); return; }
+  // Ein Fenster liegt über dem Kampf (🎛, 📖, Tastenkürzel, Bogen, Chronik,
+  // Angriff vom Handy …): Tasten ruhen. Sonst las der SL im Fenster, drückte
+  // die Leertaste und gab dahinter unsichtbar den nächsten Zug frei - beim
+  // Angriffs-Fenster endete so der Zug mit offenem Angriff (Nachtlauf
+  // 18.12.2026). Esc und ? oben schließen weiter.
+  if (document.querySelector(KAMPF_VERDECKT)) return;
   const s = App.state;
   // 🩹 Heilen-Runde: ihr Panel steht an Stelle des Kampfs. Die Kampf-Tasten
   // teilten sonst still eine neue Runde aus (Leertaste ohne aktiven Zug) –

@@ -3474,6 +3474,17 @@ body.sl-ansicht .kampf-knoepfe > button { white-space: nowrap; }
 body.sl-ansicht .kampf-knoepfe > button.primary { min-width: 132px; flex: 1 0 132px; overflow: hidden; text-overflow: ellipsis; }
 body.sl-ansicht .kampf-knoepfe-rest { flex: none; }
 body.sl-ansicht .kampf-knoepfe-rest button { white-space: nowrap; }
+/* Schmales Kampf-Panel (Laptop 1024–1100 px, 1280 px mit Windows-Zoom, oder
+   mit „… weg" + „Alle heilen" dazu): die Zeile darf nicht umbrechen (s. o.),
+   also ragte „🏁 Kampf beenden" über den Rand und war abgeschnitten - nicht
+   mehr zu klicken (Nachtlauf 18.12.2026). Passt sie nicht (Klasse „eng",
+   misst kampfKnoepfeEinpassen in sl.js), zeigen Zurück, Countdown und Beenden
+   nur ihr Zeichen; was sie tun, steht im Tooltip. Knöpfe mit Zahl (… weg,
+   noch 3) behalten ihren Text. */
+body.sl-ansicht .kampf-knoepfe.eng .kampf-knoepfe-rest :is([data-act=undo], [data-act=countdown]:not(.an), [data-act=kampf-beenden]) {
+  font-size: 0; min-width: 38px; padding-left: 10px; padding-right: 10px; }
+body.sl-ansicht .kampf-knoepfe.eng .kampf-knoepfe-rest :is([data-act=undo], [data-act=countdown]:not(.an), [data-act=kampf-beenden]) .ic {
+  width: 16px; height: 16px; vertical-align: middle; }
 
 /* Handy-Reihenfolge: eine Zeile je Figur (Kalle, 11.11.2026, Vorschlag 2). */
 body:not(.sl-ansicht) .order .combatant .who { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
