@@ -1408,6 +1408,11 @@ function angriffPopupHtml() {
   const ziel = s.combatants.find((c) => c.id === (r.detail || {}).targetId);
   // Schaden sagt der Spieler am Tisch an; mit der Kampfhilfe tippt der SL ihn
   // hier ein und bekommt den Vorschlag (Feld überlebt das Neuzeichnen).
+  // Der Wert gehört zu DIESEM Angriff: Schob der SL ihn auf „Später" (oder
+  // zog der Spieler ihn zurück), stand der Schaden sonst schon im nächsten
+  // Fenster samt Vorschlag - für ein ganz anderes Ziel (Nachtlauf 2,
+  // 19.12.2026: 14 gegen Pirat 2 getippt, Pirat 1 kam mit „+2" vorgewählt).
+  if (App.angriffSchadenFuer !== r.id) { App.angriffSchadenFuer = r.id; App.angriffSchaden = ""; }
   const schadenRoh = s.schadenRechnen ? parseInt(App.angriffSchaden, 10) : NaN;
   const schaden = isNaN(schadenRoh) ? null : schadenRoh;
   const kw = ziel ? kampfwerte(ziel) : {};

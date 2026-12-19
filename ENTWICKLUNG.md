@@ -49,6 +49,19 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## Nachtlauf 2 (19.12.2026): Duell-Karte – getippter Schaden gilt nur für seinen Angriff
+
+Rundgang Angriffs-Fenster als Duell-Karte (2.0.76) mit 3 Handys: zwei
+Angriffe gleichzeitig (+1), Tippen im Schaden-Feld während ein Handy etwas
+schickt (Fokus bleibt), „Später", Spieler gegen Spieler + Wegstecken, Ziel
+entfernt / Angreifer geht mit offenem Angriff, kleiner Laptop 1024×640.
+- **Bug:** Schaden für Angriff A getippt, A auf „Später" → das nächste
+  Fenster (anderes Ziel) zeigte denselben Schaden samt vorgewähltem
+  Ergebnis. Fix `sl.js`: `App.angriffSchadenFuer` merkt die Anfrage, bei
+  anderer Anfrage beginnt das Feld leer.
+- Test: `tests/browser/test_rundgang_1912b.py` (rot ohne Fix).
+- Baut auf #170 (2.0.76) auf → nach #170 mergen; ohne eigenen Versionssprung.
+
 ## 2.0.76 (18.12.2026): Angriffs-Fenster als Duell-Karte
 
 Kalle wählte aus der Morgenrunde C (Nachtlauf-3-Vorschlag). `angriffPopupHtml`
