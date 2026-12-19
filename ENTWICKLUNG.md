@@ -69,6 +69,20 @@ Morgenrunde 16.12., Kalle wählte B + C (A „Zustände auf einen Blick" nicht).
 - Test: `tests/browser/test_vorschlaege_1612.py` (mit `BILDER=` Screenshots,
   Kontrast in dunklen Skins).
 
+## Nachtlauf 3 (19.12.2026): Neu ziehen bei pausierter Figur
+
+Rundgang „mitten in der Runde umbauen" mit 3 Handys: Spielerin im eigenen Zug
+pausieren und zurückholen, neue Karte im eigenen Zug, Verstärkung, aktiven
+Gegner entfernen, Ausgeschaltete abräumen, dann Handy offline + Pausieren +
+Server-Neustart + Fortsetzen: überall derselbe Aktive, Zug-Knöpfe nur beim
+Richtigen, Stand nach Neustart gleich.
+- **Bug:** „🔄 Neu ziehen" stand auch im Menü einer pausierten Figur und gab
+  ihr eine Karte – die fehlte dann bis zur nächsten Runde im Stapel (Pausierte
+  bekommen sonst nie Karten). **Fix:** `game._do_redraw` lehnt bei pausierten
+  ab, Knopf in `sl.js` (Rechtsklick-Menü) und `tisch.js` (⋯) ausgeblendet.
+- Neu: `tests/browser/test_rundgang_1912c.py`, Regel „pausiert = keine Karte"
+  in `tests/test_zufallsablaeufe.py`.
+
 ## Nachtlauf 3 (18.12.2026): Schaden eintippen – Vorschlag über +3 hatte keinen Knopf
 
 Rundgang Kampfhilfen „🎯 Schaden eintippen" + Gruppenkarte mit 2 Handys
