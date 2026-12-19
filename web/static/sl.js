@@ -1992,7 +1992,7 @@ function kontextMenueHtml() {
   const zug = `${ueber("Reihenfolge")}<div class="km-zeile">
       ${c.id === App.state.activeId ? "" : b("set-active", "▶ Aktiv setzen")}
       ${c.card && !st.out ? b(c.held ? "intervene" : "hold", c.held ? "⚡ Eingreifen" : "⏸ Abwarten") : ""}
-      ${b("redraw", "🔄 Neu ziehen")}
+      ${c.benched ? "" : b("redraw", "🔄 Neu ziehen")}
     </div>`;
   const verwalten = `${ueber("Figur")}<div class="km-zeile km-klein">
       ${hatBogen(c) || hatSpielwerte(c) ? b("bogen-ansicht", c.kind === "npc" ? "📜 Spielwerte" : "📜 Bogen") : ""}
