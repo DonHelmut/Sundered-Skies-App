@@ -16,17 +16,18 @@ def test_nahkampf_seiten_und_ueberzahl(tisch):
     st = sl.state(); cid = {c["name"]: c["id"] for c in st["combatants"]}
     # Nur eine Seite im Nahkampf: keine Gegenüberstellung.
     tisch.gm({"type": "set_zone", "id": cid["Pirat 1"], "zone": 0})
-    sl.warte_bis("() => !!document.querySelector('.band-melee .zone-token')")
-    assert sl.js("() => !document.querySelector('.band-melee .nk-x')")
+    # SL-Laptop = Zonen-Karte (2.0.78): Nahkampf-Zellen Gegner oben / Helden unten.
+    sl.warte_bis("() => !!document.querySelector('.zkt-zelle.npc.mitte .zone-token')")
+    assert sl.js("() => !document.querySelector('.zkt-zelle.player.mitte .zone-token')")
     for n in ("Korgo", "Pirat 2"):
         tisch.gm({"type": "set_zone", "id": cid[n], "zone": 0})
-    sl.warte_bis("() => document.querySelectorAll('.sp1 .band-melee .nk-feind .zone-token').length === 2")
-    assert sl.js("() => document.querySelectorAll('.sp1 .band-melee .nk-freund .zone-token').length") == 1
+    sl.warte_bis("() => document.querySelectorAll('.zkt-zelle.npc.mitte .zone-token').length === 2")
+    assert sl.js("() => document.querySelectorAll('.zkt-zelle.player.mitte .zone-token').length") == 1
     assert sorted(_ueber(sl)) == ["Pirat 1:+1", "Pirat 2:+1"]
     # Plakette schiebt nichts: Token gleich breit wie ohne.
     assert sl.js("() => getComputedStyle(document.querySelector('.nk-ueber')).position") == "absolute"
     if BILDER:
-        sl.page.locator(".sp1 .band-melee").screenshot(path=f"{BILDER}/nahkampf_sl.png")
+        sl.page.locator(".zkt").screenshot(path=f"{BILDER}/nahkampf_sl.png")
     # Gleichstand: kein Bonus. K.O. zählt nicht.
     tisch.gm({"type": "set_zone", "id": cid["Tessa"], "zone": 0})
     sl.warte_bis("() => !document.querySelector('.sp1 .nk-ueber')")
