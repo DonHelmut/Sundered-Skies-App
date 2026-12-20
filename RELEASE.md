@@ -14,3 +14,10 @@
 - 🛠 **Behoben:** Briefe im eigenen Zug sind lesbar und verdecken „Angreifen“
   nicht mehr; kein „mit ?“, wenn der Mitwisser gegangen ist. Würfel-Bogen
   schiebt am kleinen Handy nicht mehr seitwärts.
+- 🛠 Getippter Schaden springt nicht mehr auf den nächsten Angriff.
+- 🛠 „Neu ziehen“ gibt pausierten Figuren keine Karte mehr.
+- 🛠 Wegstecken: beim nächsten Treffer kommt die Frage wieder mit „Nein“
+  (Ablehnen kostet keinen Benny).
+- 🛠 Aufdecken mit Talenten: das Schild auf verworfenen Karten nennt die
+  Talente vom Ziehen, nicht die später umgestellten.
+- 🛠 Fater höchstens 999 – ein Vertipper legte sonst den Server lahm.
