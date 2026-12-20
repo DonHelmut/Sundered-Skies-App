@@ -6185,3 +6185,54 @@ button.lo-k:not(.lo-belegt):not(.lo-neu):active { transform: scale(.97); }
 .lo-feld button { min-width: 64px; width: auto; }
 .join-char.lo-k, .join-char.belegt.lo-k { opacity: 1; padding: 14px 6px 10px; gap: 8px; flex-direction: column; }
 .br-ankunft .br-merk { display: none; }
+
+/* Zonen-Karte (Kalle 20.12.2026, nur SL-Laptop; zones.js karteHtml): Entfernung
+   nach rechts, Gegner oben, Helden unten, Nahkampf links mit ⚔-Siegel. Ab 4
+   Figuren in einer Zelle werden daraus Marken mit Zahl (Name im Tooltip). */
+.zones-target.zkt-an { display: block; padding: 0; max-width: none; }
+
+.zkt{position:relative;display:grid;grid-template-columns:26px 1.35fr 1fr 1fr 1fr .72fr;grid-template-rows:auto minmax(92px,auto) minmax(92px,auto);border-radius:12px;overflow:hidden;
+  border:1px solid color-mix(in srgb,var(--gold) 50%,transparent);box-shadow:inset 0 0 24px rgba(0,0,0,.45);
+  background:linear-gradient(90deg,rgba(255,214,110,.07),transparent 18%,transparent 82%,rgba(0,0,0,.25))}
+.zkt-kopf{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 6px;font-size:.7rem;font-weight:700;color:var(--text);
+  background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,.15));border-bottom:1px solid color-mix(in srgb,var(--gold) 45%,transparent);position:relative}
+.zkt-kopf .ic{width:14px;height:14px;color:var(--gold)}
+.zkt-kopf small{font-size:.6rem;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.zkt-kopf.mitte{color:#ffd9d0;background:linear-gradient(180deg,color-mix(in srgb,var(--bad) 40%,rgba(0,0,0,.4)),rgba(0,0,0,.15))}
+.zkt-kopf.mitte .ic{color:#ff9d8a}
+.zkt-seite{grid-column:1;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:.66rem;letter-spacing:.14em;font-weight:700;color:rgba(255,255,255,.7)}
+.zkt-seite.npc{grid-row:2;background:color-mix(in srgb,var(--bad) 55%,#1a0a06)}
+.zkt-seite.player{grid-row:3;background:color-mix(in srgb,var(--gold) 45%,#1a1006);color:#fff4d8}
+.zkt-kopf:first-child{grid-column:1}
+.zkt-zelle{position:relative;padding:8px 7px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;justify-content:center;border-left:1px solid rgba(255,214,110,.12)}
+.zkt-zelle.npc{background:radial-gradient(120% 140% at 50% 0%,color-mix(in srgb,var(--bad) 26%,transparent),color-mix(in srgb,var(--bad) 5%,transparent))}
+.zkt-zelle.player{background:radial-gradient(120% 140% at 50% 100%,color-mix(in srgb,var(--gold) 26%,transparent),color-mix(in srgb,var(--gold) 5%,transparent))}
+.zkt-zelle.leer::before{content:"";position:absolute;inset:9px;border:1px dashed rgba(255,214,110,.16);border-radius:9px}
+.zkt-zelle.mitte{border-left:0;padding-right:20px}
+.zkt-zelle.mitte.npc{border-right:2px solid color-mix(in srgb,var(--bad) 70%,transparent)}
+.zkt-zelle.mitte.player{border-right:2px solid color-mix(in srgb,var(--bad) 70%,transparent)}
+.zkt-zelle.aussen{opacity:.7;background-blend-mode:multiply}
+.zkt-zelle .zone-token{position:relative}
+.zkt-linie{grid-column:2 / -1;grid-row:2 / span 2;align-self:center;height:0;border-top:1px solid color-mix(in srgb,var(--gold) 55%,transparent);pointer-events:none;box-shadow:0 0 8px rgba(255,214,110,.25);z-index:1}
+.zkt-siegel{grid-column:2;grid-row:2 / span 2;justify-self:end;align-self:center;transform:translateX(50%);z-index:3;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 35% 30%,#8a2a1a,#3a0f08);border:2px solid var(--gold);box-shadow:0 2px 8px rgba(0,0,0,.6),0 0 0 3px rgba(0,0,0,.35);color:#ffe4b0;font-weight:800;font-size:.78rem;pointer-events:none}
+.zkt-siegel .ic{width:16px;height:16px}
+.zkt-trenn{grid-column:3 / -1;grid-row:2 / span 2;pointer-events:none}
+.zkt-zelle.kompakt{flex-direction:row;flex-wrap:wrap;align-content:center;justify-content:flex-start;gap:5px}
+.zkt-zelle.kompakt .zone-token{padding:2px;gap:0;border-radius:999px;min-width:0}
+.zkt-zelle.kompakt .zone-token .tname{display:none}
+.zkt-zelle.kompakt .zone-token .tdisc{width:30px;height:30px;font-size:.68rem}
+.zkt-zahl{position:absolute;right:6px;top:4px;min-width:20px;height:18px;padding:0 6px;border-radius:9px;background:rgba(0,0,0,.55);border:1px solid color-mix(in srgb,var(--gold) 60%,transparent);color:#ffe4b0;font:800 .68rem/16px system-ui,sans-serif;text-align:center;z-index:2}
+.zkt-zelle.kompakt{padding-top:24px}
+
+/* Ziehen: Zelle unter der Maus wie früher die Bahn (Farbe der Auswahl, Siegel „＋3"). */
+.zkt-zelle[data-zone].ablage-aktiv { --mz: var(--auswahl); outline: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--mz) 42%, transparent), color-mix(in srgb, var(--mz) 16%, transparent)) !important;
+  box-shadow: inset 0 0 0 2px var(--mz), inset 0 0 0 3px rgba(255, 255, 255, 0.25); }
+.zkt-zelle[data-zone].leer.ablage-aktiv::before { border-color: transparent; }
+.zkt-zelle[data-zone][data-plus]::after { content: attr(data-plus); position: absolute; right: 6px; bottom: 6px;
+  min-width: 30px; height: 30px; padding: 0 8px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+  color: #fff; font: 700 1rem/1 var(--schrift, Georgia, serif); z-index: 4;
+  background: radial-gradient(circle at 35% 30%, var(--lapis-hell), var(--auswahl) 55%, var(--lapis-tief));
+  box-shadow: 0 0 0 2px var(--messing, #c8994a), 0 3px 6px rgba(0, 0, 0, 0.4); }
+.zones-target[data-readonly] .zkt-zelle { cursor: default; }

@@ -85,12 +85,12 @@ def test_haken_lasso_leiste(tisch):
     # Lasso: auf freier Stelle im Board drücken und Rahmen über zwei Figuren ziehen.
     a = _token(sl, "Pirat 4").bounding_box()
     b = _token(sl, "Pirat 5").bounding_box()
-    band = sl.page.locator(f"{SEC} .zone-band", has=sl.page.locator(".zone-token", has_text="Pirat 4")).first.bounding_box()
+    band = sl.page.locator(f"{SEC} .zkt-zelle", has=sl.page.locator(".zone-token", has_text="Pirat 4")).first.bounding_box()
     start = (band["x"] + band["width"] - 6, band["y"] + band["height"] - 4)
     assert start[0] > b["x"] + b["width"]                       # wirklich freie Stelle
     sl.page.mouse.move(*start)
     sl.page.mouse.down()
-    sl.page.mouse.move(a["x"] + 6, a["y"] + 4, steps=8)
+    sl.page.mouse.move(min(a["x"], b["x"]) + 6, min(a["y"], b["y"]) + 4, steps=8)
     sl.page.wait_for_timeout(100)
     assert sl.page.locator(".lasso-rahmen").count() == 1
     drin = sl.js("() => [...document.querySelectorAll('.zone-token.lasso-drin')].map(t => t.textContent.trim())")
@@ -169,14 +169,14 @@ def _zone_ziehen(sl, figur, zone):
     }""", figur)
     sl.warte_bis("() => document.body.classList.contains('figur-zieht')")
     sl.js("""(z) => {
-      const b = document.querySelector(`.zones-target .zone-band[data-zone="${z}"]`);
+      const b = document.querySelector(`.zones-target .zkt-zelle[data-zone="${z}"]`);
       b.dispatchEvent(new DragEvent('dragover', {bubbles: true, cancelable: true, dataTransfer: window._dt}));
     }""", zone)
 
 
 def _zone_loslassen(sl):
     sl.js("""() => {
-      const b = document.querySelector('.zone-band.ablage-aktiv');
+      const b = document.querySelector('.zkt-zelle.ablage-aktiv');
       b.dispatchEvent(new DragEvent('drop', {bubbles: true, cancelable: true, dataTransfer: window._dt}));
       document.dispatchEvent(new DragEvent('dragend', {bubbles: true}));
     }""")
@@ -210,7 +210,7 @@ def test_gruppe_deutlich_markiert_und_gezogen(tisch):
     # Auswahl in eine Zone ziehen: alle drei als Lücke, Bahn mit ＋3.
     _zone_ziehen(sl, "Pirat 4", 3)
     assert _mitgehend(sl) == ["Möwe", "Pirat 4", "Pirat 5"]
-    assert sl.js("() => document.querySelector('.zone-band.ablage-aktiv').getAttribute('data-plus')") == "＋3"
+    assert sl.js("() => document.querySelector('.zkt-zelle.ablage-aktiv').getAttribute('data-plus')") == "＋3"
     sl.page.wait_for_timeout(600)
     _bild(sl, "6_auswahl_ziehen.png")
     _zone_loslassen(sl)
@@ -220,7 +220,7 @@ def test_gruppe_deutlich_markiert_und_gezogen(tisch):
     # Gruppe ohne Auswahl: in eine Zone geht die GANZE Gruppe mit (in ihrer Farbe) ...
     _zone_ziehen(sl, "Pirat 1", 2)
     assert _mitgehend(sl) == ["Pirat 1", "Pirat 2", "Pirat 3"]
-    assert sl.js("() => document.querySelector('.zone-band.ablage-aktiv').style.getPropertyValue('--mz')") != ""
+    assert sl.js("() => document.querySelector('.zkt-zelle.ablage-aktiv').style.getPropertyValue('--mz')") != ""
     sl.page.wait_for_timeout(600)
     _bild(sl, "7_gruppe_ziehen.png")
     # ... auf ein Gruppenfeld aber nur sie selbst (so verhält sich auch das Ablegen).
@@ -231,7 +231,7 @@ def test_gruppe_deutlich_markiert_und_gezogen(tisch):
     assert _mitgehend(sl) == ["Pirat 1"]
     assert sl.js("() => document.querySelector('.grp-ablage.ablage-aktiv').getAttribute('data-plus')") == "＋1"
     # zurück auf die Zone und ablegen: ganze Gruppe wandert.
-    sl.js("""() => document.querySelector('.zones-target .zone-band[data-zone="2"]').dispatchEvent(
+    sl.js("""() => document.querySelector('.zones-target .zkt-zelle[data-zone="2"]').dispatchEvent(
       new DragEvent('dragover', {bubbles: true, cancelable: true, dataTransfer: window._dt}))""")
     _zone_loslassen(sl)
     sl.warte_bis("""() => ['Pirat 1','Pirat 2','Pirat 3'].every(n => App.state.combatants.find(c => c.name === n).zone === 2)""")

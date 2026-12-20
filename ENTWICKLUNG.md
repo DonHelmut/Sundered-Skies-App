@@ -49,6 +49,24 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.78 (20.12.2026): Zonen-Karte am SL-Laptop
+
+Kalle wählte den Vorschlag „Kampfzonen als Karte" (zweiter, verbesserter
+Entwurf + Fall 10 Gegner/4 Helden). `Zones.renderTarget(…, {karte: true})`
+(zones.js `karteHtml`, nur SL – `tisch.js` setzt `karte: isGM`, Handy bleibt
+`dicht`). Grid: Spalten Nahkampf | Nah | Fern | Weit | Außer, Reihen Gegner /
+Helden, `.zkt-siegel` (⚔) auf der Grenze. Nahkampf-Überzahl `+n` kommt jetzt
+aus `nahkampfSeiten` (gemeinsam mit dem Handy-`nahkampfHtml`). Jede Zelle hat
+`data-zone` (Ablageziel für `sl.js` – `.zkt-zelle.ablage-aktiv`/`data-plus`
+ersetzen `.zone-band…`). Ab `KOMPAKT_AB` = 4 Figuren: Klasse `kompakt`, nur
+Scheibe (Name im `title`), Zahl `.zkt-zahl`, Spalte 1,9× breiter. CSS-Präfix
+`zkt-` (`zk-` gehört der Zug-Karte). Tests: `test_zonen_karte.py` neu;
+`test_gruppen_auswahl.py` (Zellen statt Bahnen, Lasso bis zur obersten Marke),
+`test_vorschlaege_1512.py` (SL: 10 Zellen). Mockups:
+screenshots/vorschlaege-2026-12-20/sl-zonen-karte/.
+
+---
+
 ## 2.0.77 (20.12.2026): Talent-Fächer beim Aufdecken
 
 Morgenrunde 20.12., Kalle wählte B (Nachtlauf-2-Vorschlag; danach „stoppe alle
