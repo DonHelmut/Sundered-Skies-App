@@ -49,6 +49,21 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.77 (20.12.2026): Talent-Fächer beim Aufdecken
+
+Morgenrunde 20.12., Kalle wählte B (Nachtlauf-2-Vorschlag; danach „stoppe alle
+Vorschläge" – Nachtläufe nur noch Bugs). `Cards.playTalentFan` (cards.js)
+ersetzt `playDiscard`/`playDrawSequence`/`drawSequenceDuration`: alle Karten
+aus `draw` fächern gleichzeitig auf (Ebene `.tf-hg` am body, fixed), Siegel ✕
+bzw. ≤5 aus `discardReasons` (liefert jetzt `{talent, schnell}`), Plakette mit
+den Talenten, die wirklich verworfen haben. Immer `FAECHER.ENDE` = 2,9 s. In
+`revealBigCard` (tisch.js) dreht sich die echte Karte unsichtbar darunter um
+und wird bei `FAECHER.PLATZ` sichtbar. Behaltener Joker → kein Fächer, normale
+Pracht-Drehung + JOKER-Moment (Kalle: „soll ja schon special sein"). CSS `tf-`
+statt `discard-*`; _lab.html-Demo spielt den Fächer.
+Test: `tests/browser/test_vorschlaege_2012.py` (mit `BILDER=` Screenshots),
+`test_rundgang_2012b` prüft jetzt die Plakette statt `.discard-tag`.
+
 ## Nachtlauf 3 (20.12.2026): Fater ohne Obergrenze legten den Server lahm
 
 Zufalls-Abläufe Geld/Gruppenkasse/Fater-Steine mit 3 Handys (bezahlen,

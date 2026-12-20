@@ -1099,20 +1099,16 @@ function cardTrail(combatant) {
     + `<span class="tt-bleibt${rot(kept)}">${cardShort(kept)}</span></span>`;
 }
 
-// --- Karten-Wechsel: ein Talent verwirft eine Karte --------------------------
-// Drei Takte, damit man den Wechsel SIEHT statt nur ein „Zack":
-//   1. Markieren  – die Karte pulsiert zweimal glutrot, ein Schild sagt warum.
-//   2. Verwerfen  – eine Kopie der Karte verglüht und kippt weg.
-//   3. Nachziehen – die neue Karte steigt darunter auf.
-// Bewegt wird nur über transform/opacity/box-shadow – kein animierter filter
-// (der würde das Karten-SVG pro Frame neu rastern, siehe style.css).
-// „Schnell" pulsiert knapper: dort koennen mehrere Nieten hintereinander
-// fliegen, und die Zeiten summieren sich. Das Verglühen (TOSS) ist bei beiden
-// gleich – seine Dauer steht fest im CSS (.discard-ghost, 0.7s).
-const DISCARD = { SEE: 300, MARK: 1100, TOSS: 700 };
-const DISCARD_SCHNELL = { SEE: 200, MARK: 700, TOSS: 700 };
-for (const d of [DISCARD, DISCARD_SCHNELL]) d.TOTAL = d.SEE + d.MARK + d.TOSS;
-const discardTiming = (reason) => (reason && reason.schnell ? DISCARD_SCHNELL : DISCARD);
+// --- Talent-Fächer: was ein Talent beim Ziehen getan hat --------------------
+// Kalle 20.12.2026 (Morgenrunde, B): Statt die verworfenen Karten nacheinander
+// über die große Karte laufen zu lassen (je ~1 s, mit Sehr Kühler Kopf +
+// Schnell bis ~7 s, das Schild verdeckte die Karte) fächern ALLE gezogenen
+// Karten auf einmal auf. Schwächere bekommen ein Messing-Siegel (✕ bzw. ≤5 für
+// „Schnell") und fallen weg, die behaltene wächst auf den Platz der großen
+// Karte. Eine Plakette darüber nennt das Talent. Immer ~2,9 s, egal wie viele.
+// Bewegt wird nur transform/opacity (kein filter, kein animierter box-shadow –
+// der Goldschein liegt fest auf ::after und blendet nur ein, siehe CLAUDE.md).
+const FAECHER = { PLATZ: 1950, ENDE: 2900 };
 
 // Vergleichswert wie engine.card_value (für die Begründung im Schild).
 const _RANK_NUM = { A: 14, K: 13, Q: 12, J: 11 };
@@ -1124,7 +1120,7 @@ function _cardVal(c) {
 
 // Warum flog welche Karte raus? Bildet engine.deal_one_combatant nach: die
 // ersten 1–3 Karten sind die Auswahl (Kühler Kopf/Zögerlich), alles danach
-// sind „Schnell"-Nachzieher. Ergebnis: Karten-ID -> Schild-HTML.
+// sind „Schnell"-Nachzieher. Ergebnis: Karten-ID -> { talent, schnell }.
 // Enthält nur feste Texte, keine Nutzereingaben.
 function discardReasons(draw, kept, talents) {
   const out = new Map();
@@ -1143,96 +1139,59 @@ function discardReasons(draw, kept, talents) {
   const chosen = mode === "worst"
     ? (jokers.length ? jokers.reduce(higher) : first.reduce(lower))
     : first.reduce(higher);
-  // Kurz halten: das Schild liegt auf einer ~250 px breiten Karte und darf die
-  // Eckwerte nicht verdecken.
-  const warum = mode === "worst"
-    ? (chosen.rank === "JOKER" ? "Joker zählt trotzdem" : "stärkere fliegt")
-    : "schwächere fliegt";
   for (const c of draw) {
     if (c.id === kept.id) continue;
     const ausAuswahl = count > 1 && first.includes(c) && c.id !== chosen.id;
-    out.set(c.id, ausAuswahl
-      ? { html: `<b>${name}</b><span>${warum}</span>`, schnell: false }
-      : { html: `<b>Schnell</b><span>5 oder weniger</span>`, schnell: true });
+    out.set(c.id, ausAuswahl ? { talent: name, schnell: false } : { talent: "Schnell", schnell: true });
   }
   return out;
 }
 
-// Ein Wechsel: die sichtbare Karte in `flip` wird markiert, verworfen und
-// durch `nextSvg` ersetzt. Dauer: MARK + TOSS der passenden Zeiten (discardTiming).
-function playDiscard(flip, nextSvg, reason) {
-  const inner = flip.querySelector(".flip-inner");
-  const front = flip.querySelector(".flip-front");
-  if (!inner || !front) return;
-  const holder = flip.closest(".card-holder") || flip.parentNode;
-  const tm = discardTiming(reason);
-
-  // Takt 1: markieren. Das Schild haengt am Halter, nicht an der pulsierenden
-  // Karte – so bleibt der Text ruhig und lesbar. Zwei Pulse passen genau in
-  // MARK; das CSS liest die Pulsdauer aus --puls.
-  const tag = document.createElement("div");
-  tag.className = "discard-tag";
-  tag.innerHTML = (reason && reason.html) || "<b>verworfen</b>";
-  holder.appendChild(tag);
-  flip.style.setProperty("--puls", tm.MARK / 2 + "ms");
-  flip.classList.add("discard-mark");
-
-  setTimeout(() => {
-    flip.classList.remove("discard-mark");
-    flip.style.removeProperty("--puls");
-    if (!flip.isConnected) { tag.remove(); return; }
-    // Takt 2: Kopie der alten Karte verglueht und kippt weg ...
-    const ghost = document.createElement("div");
-    ghost.className = "discard-ghost";
-    ghost.innerHTML = front.innerHTML;
-    inner.appendChild(ghost);
-    tag.classList.add("gone");
-    // ... Takt 3: waehrenddessen steigt darunter die neue Karte auf.
-    front.innerHTML = nextSvg;
-    front.classList.remove("draw-in");
-    flip.classList.remove("draw-glow");
-    void front.offsetWidth;            // Animation sicher neu starten
-    front.classList.add("draw-in");
-    flip.classList.add("draw-glow");   // Goldring als eigene Ebene (style.css)
-    setTimeout(() => {
-      ghost.remove();
-      tag.remove();
-      front.classList.remove("draw-in");
-      flip.classList.remove("draw-glow");
-    }, tm.TOSS + 60);
-  }, tm.MARK);
-}
-
-// Ganze Zieh-Sequenz abspielen: `seq` = gezeigte Reihenfolge (behaltene Karte
-// zuletzt), seq[0] liegt bereits offen. Startet nach `startDelay` ms und gibt
-// die Gesamtdauer zurueck (fuer die Render-Sperre in app.js).
-function playDrawSequence(flip, seq, reasons, image, startDelay = 0) {
-  if (!Array.isArray(seq) || seq.length < 2) return 0;
-  const grund = (card) => reasons && reasons.get(card.id);
-  let i = 1;
-  const next = () => {
-    if (!flip.isConnected || i >= seq.length) return;
-    const tm = discardTiming(grund(seq[i - 1]));
-    playDiscard(flip, renderCardSVG(seq[i], image), grund(seq[i - 1]));
-    i += 1;
-    // Naechster Wechsel: dieser endet nach MARK+TOSS, dann kurz die neue Karte zeigen.
-    if (i < seq.length) setTimeout(next, tm.MARK + tm.TOSS + discardTiming(grund(seq[i - 1])).SEE);
-  };
-  setTimeout(next, startDelay + discardTiming(grund(seq[0])).SEE);
-  return startDelay + drawSequenceDuration(seq, reasons);
-}
-
-// Gesamtdauer aller Wechsel (fuer die Render-Sperre in app.js).
-function drawSequenceDuration(seq, reasons) {
-  if (!Array.isArray(seq) || seq.length < 2) return 0;
-  let summe = 0;
-  for (const card of seq.slice(0, -1)) summe += discardTiming(reasons && reasons.get(card.id)).TOTAL;
-  return summe;
+// Fächer über der Karte `flip` abspielen. `draw` in Zieh-Reihenfolge, `kept`
+// die behaltene Karte, `reasons` aus discardReasons. Die Ebene hängt am body
+// (fixed), damit das Abdunkeln den ganzen Schirm nimmt. Gibt die Dauer zurück.
+function playTalentFan(flip, draw, kept, reasons, image) {
+  if (!Array.isArray(draw) || draw.length < 2 || !kept || !flip) return 0;
+  const r = flip.getBoundingClientRect();
+  const n = draw.length, W = r.width;
+  const hg = document.createElement("div");
+  hg.className = "tf-hg";
+  hg.setAttribute("aria-hidden", "true");
+  hg.style.setProperty("--cy", ((r.top + r.height / 2) / innerHeight) * 100 + "%");
+  // Abstand so, dass auch vier Karten am 320er Handy im Bild bleiben.
+  const schritt = n > 1 ? Math.min(0.34 * W, (0.86 * innerWidth - 0.62 * W) / (n - 1)) : 0;
+  const namen = [];
+  draw.forEach((c, i) => {
+    const k = i - (n - 1) / 2;
+    const bleibt = c.id === kept.id;
+    const grund = reasons && reasons.get(c.id);
+    if (grund && !namen.includes(grund.talent)) namen.push(grund.talent);
+    const d = document.createElement("div");
+    d.className = "tf-karte " + (bleibt ? "bleibt" : "weg");
+    Object.assign(d.style, { left: r.left + "px", top: r.top + "px", width: W + "px", height: r.height + "px" });
+    d.style.setProperty("--x", k * schritt + "px");
+    d.style.setProperty("--y", Math.abs(k) * 22 - 30 + "px");
+    d.style.setProperty("--r", k * 9 + "deg");
+    d.style.setProperty("--d", i * 90 + "ms");
+    d.innerHTML = renderCardSVG(c, image) + (bleibt ? ""
+      : `<i class="tf-schleier"></i><b class="tf-siegel">${grund && grund.schnell ? "≤5" : "✕"}</b>`);
+    hg.appendChild(d);
+  });
+  // Sehr Kühler Kopf vor Schnell nennen, wie man es am Tisch sagt.
+  namen.sort((a, b) => (a === "Schnell") - (b === "Schnell"));
+  const p = document.createElement("div");
+  p.className = "tf-plakette";
+  p.style.top = Math.max(8, r.top - 46) + "px";
+  p.textContent = namen.join(" · ");
+  hg.appendChild(p);
+  document.body.appendChild(hg);
+  setTimeout(() => hg.remove(), FAECHER.ENDE);
+  return FAECHER.ENDE;
 }
 
 window.Cards = {
   renderCardSVG, renderBackSVG, short: cardShort, trail: cardTrail,
-  DISCARD, DISCARD_SCHNELL, discardReasons, playDrawSequence, drawSequenceDuration,
+  FAECHER, discardReasons, playTalentFan,
   JOKER_STILE, JOKER_NAMEN, jokerAuswahlErweitern,
   // Angehakte Stile (leer/ungueltig -> alle).
   setJokerAuswahl: (liste) => {

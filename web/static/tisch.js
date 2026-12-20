@@ -364,9 +364,8 @@ function statusControls(c) {
 }
 
 // Spieler tippt seine verdeckte Großkarte an -> kurzes Aufladen, dann langsamer
-// Flip. Hat die Figur eine Ziehsequenz (Talent wie „Schnell"/„Kühler Kopf"), wird
-// erst die/die gezogene(n) Karte(n) gezeigt und dann sichtbar auf die behaltene
-// Karte nachgezogen – das Talent enthüllt sich also beim Aufdecken.
+// Flip. Hat die Figur mehrere Karten gezogen (Talent wie „Schnell"/„Kühler Kopf"),
+// fächern sie stattdessen auf – das Talent enthüllt sich also beim Aufdecken.
 function revealBigCard(node) {
   if (!node) return;
   const key = node.getAttribute("data-rkey");
@@ -389,20 +388,19 @@ function revealBigCard(node) {
   const mine = myCombatant();
   const img = (mine && mine.image) || null;
   const kept = mine && mine.card;
-  const front = node.querySelector(".flip-front");
-  // Anzeige-Reihenfolge: gezogene Karten, behaltene ganz zuletzt.
-  let seq = (mine && Array.isArray(mine.draw) && mine.draw.length > 1) ? mine.draw.slice() : null;
-  if (seq && kept) { seq = seq.filter((c) => c.id !== kept.id); seq.push(kept); }
-
-  // Begruendung je verworfener Karte – aus der ORIGINAL-Ziehreihenfolge,
-  // bevor `seq` oben umsortiert wurde.
-  const reasons = seq ? Cards.discardReasons(mine.draw, kept, Array.isArray(mine.drawTalente) ? mine.drawTalente : mine.talents) : null;
+  // Talent hat beim Ziehen Karten verworfen (Schnell/Kühler Kopf/Zögerlich)?
+  // Dann Talent-Fächer statt Drehung: alle gezogenen Karten auf einmal, die
+  // behaltene wächst auf ihren Platz (Cards.playTalentFan). Gründe nach den
+  // Talenten BEIM ZIEHEN (drawTalente), nicht den heutigen (Nachtlauf 2, 20.12.).
+  // Ein Joker bekommt KEINEN Fächer, sondern seine volle Show (Pracht-Drehung
+  // im Joker-Stil + JOKER-Moment) – er wird ohnehin immer behalten (Kalle
+  // 20.12.2026: „soll ja schon special sein").
+  const draw = (mine && Array.isArray(mine.draw) && mine.draw.length > 1 && kept && kept.suit !== "joker")
+    ? mine.draw : null;
+  const reasons = draw ? Cards.discardReasons(draw, kept, Array.isArray(mine.drawTalente) ? mine.drawTalente : mine.talents) : null;
 
   const CHARGE = 600, FLIP = 1700;
-  // Jede verworfene Karte bekommt ihren eigenen Wechsel (zeigen, markieren,
-  // wegwerfen) – siehe Cards.playDrawSequence. „Schnell" ist dabei knapper.
-  const extra = seq ? Cards.drawSequenceDuration(seq, reasons) : 0;
-  const DONE = CHARGE + FLIP + extra + 500;
+  const DONE = CHARGE + (draw ? Cards.FAECHER.ENDE : FLIP) + 500;
   App.revealLockUntil = Date.now() + DONE;
   clearTimeout(App._revealFlush);
   App._revealFlush = setTimeout(() => {
@@ -410,24 +408,31 @@ function revealBigCard(node) {
     render();
   }, DONE);
 
-  if (seq && front) front.innerHTML = Cards.renderCardSVG(seq[0], img);   // erste gezogene zeigen
-
   setTimeout(() => {
     if (!node.isConnected) return;
     node.classList.remove("await-big");
+    if (draw) {
+      // Die echte Karte dreht sich unsichtbar unter dem Fächer um und taucht
+      // genau dann auf, wenn die behaltene Fächer-Karte auf ihrem Platz liegt –
+      // sonst sähe man durch den Schleier eine zweite Drehung.
+      node.style.visibility = "hidden";
+      node.classList.add("revealed");
+      Cards.playTalentFan(node, draw, kept, reasons, img);
+      setTimeout(() => { node.style.visibility = ""; }, Cards.FAECHER.PLATZ);
+      return;
+    }
     // „flipping" zusätzlich hart setzen (Sicherheitsnetz, falls transitionstart
     // nicht feuert) – währenddessen sind die Filter aus und die Drehung bleibt flüssig.
     node.classList.add("revealed", "reveal-big", "flipping");
     playReveal(node);
     setTimeout(() => node.classList.remove("reveal-big", "flipping"), FLIP + 400);
-    if (seq) Cards.playDrawSequence(node, seq, reasons, img, FLIP);
   }, CHARGE);
 
   // Eigener Joker: „JOKER!" erst, wenn er sichtbar wird - nach knapp der halben
-  // Drehung, bzw. nach den verworfenen Karten (ein Joker wird immer behalten und
-  // kommt daher zuletzt).
+  // Drehung, bzw. wenn er im Fächer auf seinem Platz liegt (ein Joker wird
+  // immer behalten).
   if (kept && kept.suit === "joker") {
-    setTimeout(() => { if (node.isConnected) triggerJokerMoment(); }, CHARGE + FLIP * 0.35 + extra);
+    setTimeout(() => { if (node.isConnected) triggerJokerMoment(); }, CHARGE + (draw ? Cards.FAECHER.PLATZ : FLIP * 0.35));
   }
 }
 

@@ -94,13 +94,12 @@
     function play(name) {
       const s = szenarien[name];
       const kept = s.draw.find((c) => c.id === s.kept);
-      const seq = s.draw.filter((c) => c.id !== kept.id).concat([kept]);   // wie app.js
       holder.innerHTML = '<div class="flip revealed"><div class="flip-inner">'
-        + '<div class="flip-face flip-front">' + Cards.renderCardSVG(seq[0]) + '</div>'
+        + '<div class="flip-face flip-front">' + Cards.renderCardSVG(kept) + '</div>'
         + '<div class="flip-face flip-back">' + Cards.renderBackSVG() + '</div></div></div>';
       const flip = holder.querySelector(".flip");
       const reasons = Cards.discardReasons(s.draw, kept, s.talents);
-      const dauer = Cards.playDrawSequence(flip, seq, reasons, null, 400);
+      const dauer = Cards.playTalentFan(flip, s.draw, kept, reasons, null);   // wie tisch.js
       status.textContent = name + " – " + (dauer / 1000).toFixed(1) + " s";
     }
     document.getElementById("demoBtns").innerHTML = Object.keys(szenarien)

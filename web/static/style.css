@@ -1267,120 +1267,65 @@ html.nebel-laeuft, html.nebel-laeuft body { overflow-x: clip; }
 .zone-chip.z2, .zone-chip.z3 { color: var(--muted); border-color: var(--line); }
 .zone-chip.z4 { color: var(--muted); border-color: var(--line); opacity: 0.85; }
 
-/* --- Talent verwirft eine Karte (Cards.playDiscard) ---------------------------
-   Drei Takte statt hartem Austausch: markieren -> verwerfen -> nachziehen.
-   Der Puls skaliert nur per transform: das verschiebt kein Layout, die Karte
-   bleibt auf ihrer Hoehe liegen. Waehrend jeder Bewegung sind die SVG-Filter aus
-   (sonst Neu-Rastern pro Frame), das Gluehen ist ein billiger box-shadow. */
-
-/* Takt 1: zweimal glutrot pulsieren. Der Schein AUSSEN allein geht auf hellem
-   Hintergrund unter – darum heizt sich zusaetzlich die Karte selbst auf
-   (Glutrand ueber dem Kartenbild, ::before). */
-.flip.discard-mark { animation: discardPulse var(--puls, 0.55s) ease-in-out 2; }
-@keyframes discardPulse {
-  0%, 100% { transform: scale(1); }
-  50%      { transform: scale(1.08); }
-}
-/* Glut-Schein als eigene, fest gemalte Ebene (.flip-inner::after), die nur in
-   der Deckkraft pulsiert. Vorher wuchs ein 44-px-box-shadow direkt auf der
-   großen Karte: das Handy malte sie samt Bild in jedem Frame neu, genau beim
-   Ziehen mit Schnell/Kühler Kopf (Komplett-Test 04.11.2026). */
-.flip.discard-mark .flip-inner::after, .flip.draw-glow .flip-inner::after {
-  content: ""; position: absolute; inset: 0; border-radius: 7.5% / 5.36%;
-  pointer-events: none; opacity: 0;
-  backface-visibility: hidden; -webkit-backface-visibility: hidden;
-}
-.flip.discard-mark .flip-inner::after {
-  box-shadow: 0 0 44px 8px rgba(255, 90, 30, 0.95);
-  animation: glimmen var(--puls, 0.55s) ease-in-out 2;
-}
-.flip.discard-mark:not(.revealing) .flip-front::before {
-  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  border-radius: inherit;
-  background: radial-gradient(ellipse 75% 70% at 50% 50%,
-    transparent 45%, rgba(255, 110, 40, 0.45) 80%, rgba(200, 50, 10, 0.75) 100%);
-  animation: discardHeat var(--puls, 0.55s) ease-in-out 2;
-}
-@keyframes discardHeat {
-  0%, 100% { opacity: 0.25; }
-  50%      { opacity: 1; }
-}
-.flip.discard-mark .card-svg,
-.discard-ghost .card-svg,
-.flip-front.draw-in .card-svg { filter: none; }
-
-/* Schild: WARUM die Karte fliegt. Haengt am Halter, pulsiert also nicht mit. */
-.discard-tag {
-  position: absolute; left: 50%; bottom: 3%; z-index: 7;
-  transform: translateX(-50%);
-  display: flex; flex-direction: column; align-items: center; gap: 1px;
-  padding: 6px 14px; border-radius: 999px;
-  background: rgba(38, 12, 4, 0.9); color: #ffdcb8;
-  border: 1px solid rgba(255, 130, 60, 0.85);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
-  font-size: 0.8rem; line-height: 1.2; text-align: center; white-space: nowrap;
-  pointer-events: none;
-  animation: discardTagIn 0.22s ease-out both;
-}
-.discard-tag b { color: #ffab66; font-size: 0.86rem; letter-spacing: 0.02em; }
-.discard-tag.gone { animation: discardTagOut 0.28s ease-in forwards; }
-@keyframes discardTagIn {
-  from { opacity: 0; transform: translate(-50%, 8px); }
-  to   { opacity: 1; transform: translate(-50%, 0); }
-}
-@keyframes discardTagOut {
-  from { opacity: 1; transform: translate(-50%, 0); }
-  to   { opacity: 0; transform: translate(-50%, -6px); }
-}
-
-/* Takt 2: Kopie der alten Karte verglueht (Glut steigt von unten auf) und kippt
-   weg. translateZ(1px) haelt sie im 3D-Kontext sicher VOR der neuen Karte. */
-.discard-ghost {
-  position: absolute; inset: 0; z-index: 5; overflow: hidden; pointer-events: none;
-  border-radius: 7.5% / 5.36%;
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.5);
-  animation: discardToss 0.7s cubic-bezier(0.45, 0, 0.7, 0.4) forwards;
-}
-.discard-ghost > * { width: 100%; height: 100%; }
-/* Brandfront: ein doppelt hohes Overlay, dessen OBERER Teil die gewoelbte,
-   gluehende Kante traegt und dessen unterer Teil verkohlt ist. Es wird von
-   unterhalb der Karte nach oben geschoben – die Karte brennt von unten weg.
-   (Ein unten verankerter Verlauf laege beim Verschieben groesstenteils
-   unterhalb der Karte und wuerde weggeschnitten.) */
-.discard-ghost::after {
-  content: ""; position: absolute; left: -20%; right: -20%; top: 0; height: 200%;
-  pointer-events: none;
-  background: radial-gradient(ellipse 70% 100% at 50% 100%,
-    rgba(30, 8, 2, 0.96) 0%, rgba(42, 12, 3, 0.94) 52%,
-    rgba(120, 28, 6, 0.9) 66%, rgba(255, 120, 36, 0.92) 78%,
-    rgba(255, 226, 150, 0.95) 85%, transparent 92%);
-  transform: translateY(40%); opacity: 0;
-  animation: discardBurn 0.7s ease-in forwards;
-}
-@keyframes discardToss {
-  0%   { transform: translateZ(1px); opacity: 1; }
-  28%  { transform: translateZ(1px) translateY(-3%) rotate(-2deg) scale(1.03); opacity: 1; }
-  100% { transform: translateZ(1px) translate(-30%, -26%) rotate(-22deg) scale(0.62); opacity: 0; }
-}
-@keyframes discardBurn {
-  0%   { transform: translateY(40%); opacity: 0; }
-  18%  { opacity: 1; }
-  100% { transform: translateY(-30%); opacity: 1; }
-}
-
-/* Takt 3: neue Karte steigt auf, mit kurzem Goldring als „neu gezogen". */
-.flip-front.draw-in { animation: discardDrawIn 0.58s cubic-bezier(0.2, 0.8, 0.25, 1) 0.14s both; }
-@keyframes discardDrawIn {
-  0%   { transform: translateY(8%) scale(0.9); opacity: 0; }
-  55%  { opacity: 1; }
-  100% { transform: none; opacity: 1; }
-}
-/* Goldring „neu gezogen": eigene Ebene, nur Deckkraft (siehe oben). */
-.flip.draw-glow .flip-inner::after {
-  box-shadow: 0 0 36px 5px rgba(255, 220, 120, 0.9);
-  animation: drawGlow 0.58s ease-out 0.14s both;
-}
-@keyframes drawGlow { 0% { opacity: 0; } 55% { opacity: 1; } 100% { opacity: 0; } }
+/* --- Talent-Fächer (Cards.playTalentFan, Kalle 20.12.2026) -----------------
+   Alle gezogenen Karten fächern auf einmal auf, schwächere bekommen ein
+   Messing-Siegel und fallen weg, die behaltene wächst auf ihren Platz.
+   Vorher liefen die verworfenen Karten nacheinander über die große Karte
+   (bis ~7 s). Nur transform/opacity animiert; der Goldschein liegt fest auf
+   ::after und blendet nur ein (animierter box-shadow ruckelt am Handy). */
+.tf-hg { position: fixed; inset: 0; z-index: 9000; pointer-events: none; }
+.tf-hg::before { content: ""; position: fixed; inset: 0; z-index: 0;
+  background: radial-gradient(ellipse 70% 45% at 50% var(--cy, 40%), rgba(10,6,2,.35), rgba(6,4,2,.9));
+  opacity: 0; animation: tf-hg 2600ms ease both; }
+@keyframes tf-hg { 0% { opacity: 0 } 12% { opacity: 1 } 70% { opacity: 1 } 100% { opacity: 0 } }
+.tf-karte { position: absolute; transform-origin: 50% 85%; will-change: transform, opacity; }
+.tf-karte .card-svg { width: 100%; height: 100%; display: block; border-radius: 6%; filter: none;
+  box-shadow: 0 10px 28px rgba(0,0,0,.55); }
+.tf-karte { animation: tf-rein 520ms cubic-bezier(.2,.9,.3,1.15) var(--d) both; }
+.tf-karte.weg { animation: tf-rein 520ms cubic-bezier(.2,.9,.3,1.15) var(--d) both,
+  tf-weg 620ms cubic-bezier(.5,0,.8,.4) 1250ms forwards; }
+.tf-karte.bleibt { z-index: 2; animation: tf-rein 520ms cubic-bezier(.2,.9,.3,1.15) var(--d) both,
+  tf-bleibt 700ms cubic-bezier(.3,1.25,.4,1) 1250ms forwards; }
+@keyframes tf-rein {
+  from { transform: translate(0, 60px) scale(.3) rotate(0deg); opacity: 0 }
+  to { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(.5); opacity: 1 } }
+@keyframes tf-weg {
+  from { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(.5); opacity: 1 }
+  to { transform: translate(calc(var(--x) * 1.5), 260px) rotate(calc(var(--r) * 3)) scale(.45); opacity: 0 } }
+@keyframes tf-bleibt {
+  from { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(.5) }
+  to { transform: translate(0, 0) rotate(0deg) scale(1) } }
+/* Schleier auf der schwächeren Karte */
+.tf-schleier { position: absolute; inset: 0; border-radius: 6%;
+  background: linear-gradient(180deg, rgba(20,12,4,.55), rgba(20,12,4,.78));
+  opacity: 0; animation: tf-auf 260ms ease 760ms forwards; }
+.tf-karte.bleibt .tf-schleier { display: none; }
+/* Goldener Schein auf der behaltenen: fester Schein, nur opacity pulsiert */
+.tf-karte.bleibt::after { content: ""; position: absolute; inset: -6px; border-radius: 9%;
+  box-shadow: 0 0 0 3px #e9c46a, 0 0 26px 8px rgba(255,205,110,.65);
+  opacity: 0; animation: tf-glanz 1400ms ease 760ms forwards; }
+@keyframes tf-glanz { 0% { opacity: 0 } 25% { opacity: 1 } 60% { opacity: .85 } 100% { opacity: 0 } }
+/* Messing-Siegel auf der schwächeren Karte */
+.tf-siegel { position: absolute; left: 50%; top: 36%; width: 40%; aspect-ratio: 1;
+  transform: translate(-50%, -50%) scale(1.6) rotate(-14deg); border-radius: 50%; z-index: 1;
+  display: grid; place-items: center; text-align: center;
+  background: radial-gradient(circle at 35% 30%, #fbe6a6, #c99a45 55%, #7a5520);
+  box-shadow: inset 0 0 0 3px rgba(60,36,10,.55), inset 0 0 0 7px rgba(255,236,180,.35), 0 6px 14px rgba(0,0,0,.6);
+  color: #3a2108; font: 800 44px/1 "Cinzel", Georgia, serif; letter-spacing: .02em;
+  opacity: 0; animation: tf-stempel 300ms cubic-bezier(.3,1.6,.5,1) 820ms forwards; }
+.tf-siegel small { display: block; font: 700 17px/1.1 Georgia, serif; letter-spacing: .04em; margin-top: 2px; }
+@keyframes tf-stempel { to { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-14deg) } }
+@keyframes tf-auf { to { opacity: 1 } }
+/* Plakette oben: welches Talent wirkt */
+.tf-plakette { position: absolute; left: 50%; transform: translate(-50%, -8px); white-space: nowrap;
+  padding: 7px 18px 8px; border-radius: 6px;
+  background: linear-gradient(180deg, #f6dd98, #c4943f 55%, #8c6223);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 0 0 1px rgba(70,40,10,.6), 0 6px 18px rgba(0,0,0,.6);
+  color: #2e1a06; font: 800 15px/1 "Cinzel", Georgia, serif; letter-spacing: .12em; text-align: center; text-transform: uppercase;
+  opacity: 0; animation: tf-plak 2600ms ease 300ms both; }
+.tf-plakette span { display: block; font: italic 600 12px/1.2 Georgia, serif; letter-spacing: .02em; margin-top: 3px; color: #4a2c0c; }
+@keyframes tf-plak { 0% { opacity: 0; transform: translate(-50%, -18px) } 14% { opacity: 1; transform: translate(-50%, -8px) }
+  62% { opacity: 1; transform: translate(-50%, -8px) } 80%, 100% { opacity: 0; transform: translate(-50%, -8px) } }
 
 /* Verbindung weg: ruhiger Vollbild-Hinweis. Der letzte Spielstand bleibt
    dahinter sichtbar - das beruhigt mehr als eine leere Seite und macht
