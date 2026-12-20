@@ -333,10 +333,14 @@ document.addEventListener("click", (e) => {
     },
     // Wunden wegstecken (Handy): erst „Wegstecken" (nur am Handy, zeigt die
     // Ergebnis-Knöpfe), dann das Ergebnis bzw. „Nein" an den Server.
-    "wegstecken-ja": () => { App.wsWurf = id; render(); },
+    "wegstecken-ja": () => {
+      const c = (App.state.combatants || []).find((x) => x.id === id);
+      App.wsWurf = wsSchluessel(c) || null; render();
+    },
     "wegstecken": () => {
       App.wsWurf = null;
-      App.wsGetippt = { id, t: Date.now() };
+      const c = (App.state.combatants || []).find((x) => x.id === id);
+      App.wsGetippt = { id, t: Date.now(), key: wsSchluessel(c) };
       gmActionOrPlayer({ type: "wegstecken", id, weg: Number(target.getAttribute("data-weg")) || 0,
         nein: target.getAttribute("data-nein") === "1" });
       render();

@@ -65,6 +65,24 @@ direkt nach einem Neuzeichnen der Leiste verpufft – das ist die gewollte
 - Tests: `tests/test_game.py::test_zieh_talente_bleiben_bei_der_karte`,
   `tests/browser/test_rundgang_2012b.py` (rot ohne Fix).
 
+## Nachtlauf 1 (20.12.2026): Wegstecken – „wie gut?" ohne „Nein" beim nächsten Treffer
+
+Rundgang erster Abend ab leerem Datenordner, alles über die echten Knöpfe:
+drei Handys treten mit neuem Charakter bei (Porträt-Beitritt), SL legt den
+Kampf im Baukasten an (Gegner dort neu), ▶ Starten, drei Runden mit
+Gegnerzug-Leiste, Wegstecken, Erholungs-Proben, Angriffen vom Handy und
+Angriffs-Fenster, Kampf beenden. Server-Tests grün, keine JS-Fehler.
+- **Bug:** Wer „✦ Wegstecken" tippte und dann nicht antwortete (die Frage
+  verschwand: eigener Zug, Heilung, Kampfende), bekam beim NÄCHSTEN Treffer
+  gleich „Konstitution – wie gut?" ohne „Nein" – Ablehnen ging nur über
+  „Nicht geschafft" und kostete einen Benny. Das Handy merkte sich nur die
+  Figur. **Fix:** Angebot trägt eine Nummer (`game.py` `_wegstecken_anbieten`
+  → `nr`), das Handy merkt sich das Angebot (`spieler.js` `wsSchluessel`);
+  „✓ Gemeldet ⏳" gilt ebenso nur fürs selbe Angebot.
+- Neu: `tests/browser/test_rundgang_2012.py`.
+
+---
+
 ## 2.0.74 (16.12.2026): Notizen als Register, Würfel-Bogen
 
 Morgenrunde 16.12., Kalle wählte B + C (A „Zustände auf einen Blick" nicht).
@@ -84,6 +102,26 @@ Morgenrunde 16.12., Kalle wählte B + C (A „Zustände auf einen Blick" nicht).
   bleiben als Text. `wuerfelTipp` lebt weiter in den Regeln.
 - Test: `tests/browser/test_vorschlaege_1612.py` (mit `BILDER=` Screenshots,
   Kontrast in dunklen Skins).
+
+## Nachtlauf 1 (19.12.2026): Sicherung zurückholen + Aufnahme-Routen – sauber
+
+Kein Bug, nur neue Tests (ohne Versionssprung).
+- Zufalls-Abläufe SL + Handys, dazwischen ältere oder verstümmelte
+  Sicherungen eingespielt (Charakter fehlt, der gerade am Handy gespielt
+  wird; Notizen/Kasse/Schiff/Einstellungen fehlen), Handys schreiben
+  Bogen/Notizen/Truhe/Kasse: 12 Seeds sauber → `tests/test_sicherung_zufall.py`.
+- Rundgang 2 Handys (Würfel-Bogen + Notizen-Register offen): 🛟 Zurückholen
+  über die Oberfläche, 🌙 Abend beenden, Server-Neustart + Fortsetzen,
+  drittes Handy steigt über Porträtkarte ein → `tests/browser/test_rundgang_1912.py`.
+- Müll-Fuzz auf alle Aufnahme-/Sprache-/Sicherungs-HTTP-Routen (2000
+  Anfragen, auch Start/Pause/Stück/Löschen durcheinander): kein 500er.
+- Kaputte `session.json`-Briefe (Text als Zahl, ts fehlt): kein JS-Fehler,
+  nur „NaN"-Datum – bleibt (kommt aus der App selbst nie vor).
+- Offen weiter: `halberWuerfel` (bogen.js) zählt bei W12+x den vollen
+  Bonus auf Parade/Robustheit; SWADE evtl. halber Bonus abgerundet –
+  Regeltext nicht bestätigt, nicht geändert.
+
+---
 
 ## Nachtlauf 3 (18.12.2026): Schaden eintippen – Vorschlag über +3 hatte keinen Knopf
 
