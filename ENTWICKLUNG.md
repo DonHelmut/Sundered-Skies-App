@@ -49,6 +49,22 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## Nachtlauf 2 (20.12.2026): Schild der Aufdeck-Animation nach Talenten beim Ziehen
+
+Rundgang Talente beim Austeilen mit 3 Handys (Schnell, Kühler Kopf + Schnell,
+Zögerlich; Gegner mit Kühlem Kopf aus der Bibliothek), 14 Runden, Talente
+zwischen Austeilen und Aufdecken umgestellt, 🔄 Neu ziehen, Abwarten: jede
+Karte ließ sich aufdecken, keine JS-Fehler. (Tipp auf „Karte aufdecken"
+direkt nach einem Neuzeichnen der Leiste verpufft – das ist die gewollte
+700-ms-Sperre der Daumen-Leiste, kein Fehler.)
+- **Bug:** Das Schild auf einer verworfenen Karte las die AKTUELLEN Talente.
+  Zögerlich gezogen, dann abgewählt → auf dem verworfenen Ass stand
+  „Schnell – 5 oder weniger". Jetzt merkt der Server `drawTalente` (Talente
+  beim Ziehen, nur bei mehreren Karten) neben `draw`; `revealBigCard` nimmt
+  sie, alte Stände ohne Feld fallen auf `talents` zurück.
+- Tests: `tests/test_game.py::test_zieh_talente_bleiben_bei_der_karte`,
+  `tests/browser/test_rundgang_2012b.py` (rot ohne Fix).
+
 ## Nachtlauf 3 (19.12.2026): Neu ziehen bei pausierter Figur
 
 Rundgang „mitten in der Runde umbauen" mit 3 Handys: Spielerin im eigenen Zug

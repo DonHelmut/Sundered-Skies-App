@@ -2165,3 +2165,24 @@ def test_alle_spieler_heilen(fresh_game):
     assert m["art"] == "geweckt" and "heilt euch" in m["text"]   # Tessa war K.O.
     g.apply({"type": "undo"})
     assert g._combatant(tessa["id"])["status"]["out"]
+
+
+def test_zieh_talente_bleiben_bei_der_karte(fresh_game):
+    """Die Schilder der Aufdeck-Animation richten sich nach den Talenten beim
+    Ziehen, nicht nach den aktuellen: wer nach dem Austeilen Zögerlich
+    abwählte, sah sonst „Schnell – 5 oder weniger" auf einem verworfenen Ass
+    (Nachtlauf 2, 20.12.2026)."""
+    g = fresh_game
+    g.apply({"type": "roster_upsert", "name": "Korgo", "isWildCard": True})
+    pid = g.register_player("Korgo", g.roster[-1]["id"], None)["id"]
+    korgo = next(c for c in g.combatants if c["playerId"] == pid)
+    g.apply({"type": "talents_update", "id": korgo["id"], "talents": ["zoegerlich", "schnell"],
+             "gluck": False, "grosses_gluck": False})
+    g.apply({"type": "new_round"})
+    assert len(korgo["draw"]) >= 2
+    assert korgo["drawTalente"] == ["zoegerlich", "schnell"]
+    g.apply({"type": "talents_update", "id": korgo["id"], "talents": [],
+             "gluck": False, "grosses_gluck": False})
+    assert korgo["drawTalente"] == ["zoegerlich", "schnell"]     # gilt für die gezogene Karte
+    g.apply({"type": "redraw", "id": korgo["id"]})               # neu gezogen: ohne Talente
+    assert korgo["draw"] is None and korgo["drawTalente"] is None
