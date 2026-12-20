@@ -346,3 +346,27 @@ def test_gleicher_stein_zweimal_angetippt(fresh_game):
     # Ohne Wahl geht es wie bisher.
     assert g.geld_spieler(k, {"was": "herausnehmen", "art": "fater", "anzahl": 1})
     assert _stand(g, korgo["id"])["fater"] == 1
+
+
+def test_fater_haben_eine_obergrenze(fresh_game):
+    """Nachtlauf 3 (20.12.2026): Jeder Fater ist ein Stein in einer Liste.
+    Ein vertipptes „1000000" vom SL (oder eine handbearbeitete Datei) legte
+    so viele Steine an, dass der Server beim Bauen jedes Standes hing. Jetzt
+    gehen höchstens MAX_FATER - der Rest der Buchung wird abgelehnt."""
+    import time
+    g = fresh_game
+    mira, korgo, m, k = _zwei(g)
+    _gib(g, "char_mira", "fater", 1_000_000)
+    assert _stand(g, mira["id"])["fater"] == 0
+    _gib(g, "char_mira", "fater", G.MAX_FATER)
+    assert len(g.geld_fuer(mira["id"])["steine"]) == G.MAX_FATER
+    _gib(g, "char_mira", "fater", 1)                      # voll: nichts dazu
+    assert _stand(g, mira["id"])["fater"] == G.MAX_FATER
+    assert not g.geld_spieler(k, {"was": "herausnehmen", "art": "fater", "anzahl": 1})
+    # Handbearbeitete Datei mit Riesenzahl: Stand wird gedeckelt, schnell.
+    char = next(r for r in g.roster if r["id"] == "char_korgo")
+    char["geld"] = {"fater": 10 ** 9}
+    t = time.monotonic()
+    assert len(g.geld_fuer(korgo["id"])["steine"]) == G.MAX_FATER
+    assert time.monotonic() - t < 2
+    assert G.kasse({"stand": {"fater": 10 ** 9}})["stand"]["fater"] == G.MAX_FATER
