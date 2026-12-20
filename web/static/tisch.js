@@ -396,7 +396,7 @@ function revealBigCard(node) {
 
   // Begruendung je verworfener Karte – aus der ORIGINAL-Ziehreihenfolge,
   // bevor `seq` oben umsortiert wurde.
-  const reasons = seq ? Cards.discardReasons(mine.draw, kept, mine.talents) : null;
+  const reasons = seq ? Cards.discardReasons(mine.draw, kept, Array.isArray(mine.drawTalente) ? mine.drawTalente : mine.talents) : null;
 
   const CHARGE = 600, FLIP = 1700;
   // Jede verworfene Karte bekommt ihren eigenen Wechsel (zeigen, markieren,
