@@ -1506,6 +1506,13 @@ function spielerMenueHtml(mine) {
 // Was der große Knopf unten gerade anbietet - in dieser Reihenfolge: wer
 // abwartet, will eingreifen; angeschlagen heißt erst erholen; dann der Zug
 // selbst; ansonsten die eigene Karte aufdecken. Nichts zu tun: keine Leiste.
+// Ein Wegstecken-Angebot erkennen: Figur + Nummer des Angebots (Server) + Stand.
+// Ein neuer Treffer gibt einen anderen Schlüssel, auch bei derselben Figur.
+function wsSchluessel(c) {
+  const w = c && c.wegstecken;
+  return w ? `${c.id}|${w.nr || ""}|${w.wunden}|${w.w}|${w.s}|${JSON.stringify(w.nach)}` : "";
+}
+
 function daumenKnopf(o) {
   const { mine, isMyTurn, angriffMoeglich, meinAngriff, angriffZiel } = o;
   let haupt = "", neben = "", blatt = "", gleich = false, frage = "";
@@ -1523,11 +1530,16 @@ function daumenKnopf(o) {
   // Ohne 🩸 Wunden (🎛) auch keine Frage – die Wunden sind dann ja
   // ausgeblendet (Nachtlauf 1, 17.12.2026: stand trotzdem groß unten).
   const ws = mine.wegstecken && !isMyTurn && funktionAn("bennies") && funktionAn("wunden") && (mine.bennies || 0) > 0 ? mine.wegstecken : null;
-  const wsWartet = App.wsGetippt && App.wsGetippt.id === mine.id && Date.now() - App.wsGetippt.t < 4000;
+  const wsWartet = ws && App.wsGetippt && App.wsGetippt.key === wsSchluessel(mine) && Date.now() - App.wsGetippt.t < 4000;
   const wsN = ws ? Math.max(1, Math.min(4, Number(ws.wunden) || 1)) : 0;
+  // „✦ Wegstecken" gilt nur für DIESES Angebot. Vorher merkte sich das Handy
+  // nur die Figur: wer getippt hatte und die Frage dann verschwand (eigener
+  // Zug, Heilung, Kampfende), bekam beim nächsten Treffer gleich „wie gut?"
+  // ohne „Nein" - und verlor beim Ablehnen einen Benny (Nachtlauf 1, 20.12.2026).
+  if (App.wsWurf && App.wsWurf.startsWith(mine.id + "|") && App.wsWurf !== wsSchluessel(mine)) App.wsWurf = null;
   if (ws && wsWartet) {
     haupt = `<div class="angriff-wartet">✓ Gemeldet ⏳</div>`;
-  } else if (ws && App.wsWurf === mine.id) {
+  } else if (ws && App.wsWurf === wsSchluessel(mine)) {
     const stufe = ["✓ Erfolg", "✓✓ Steigerung", "2 Steigerungen", "3 Steigerungen"];
     haupt = `<span class="dl-drei"><button class="ghost big" data-act="wegstecken" data-id="${mine.id}" data-weg="0">✗ Nicht geschafft</button>${
       Array.from({ length: wsN }, (_, i) => `<button class="${i === wsN - 1 && wsN > 1 ? "good" : "primary"} big" data-act="wegstecken" data-id="${mine.id}" data-weg="${i + 1}">${stufe[i]}<small class="dl-klein">${i + 1} weg</small></button>`).join("")}</span>`;
