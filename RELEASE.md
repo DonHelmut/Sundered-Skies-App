@@ -13,4 +13,5 @@
   leuchtet golden.
 - 🛠 **Behoben:** Briefe im eigenen Zug sind lesbar und verdecken „Angreifen“
   nicht mehr; kein „mit ?“, wenn der Mitwisser gegangen ist. Würfel-Bogen
-  schiebt am kleinen Handy nicht mehr seitwärts.
+  schiebt am kleinen Handy nicht mehr seitwärts. „Wunden wegstecken?“ kommt beim
+  nächsten Treffer wieder mit „Nein“.
