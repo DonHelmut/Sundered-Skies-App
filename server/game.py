@@ -2643,8 +2643,10 @@ class Game:
         # vorbei), gilt das Angebot nicht mehr - sonst bekam ein frisch
         # Geheilter beim späten Tipp auf „Wegstecken" Wunden zurück (Nachttest
         # 10.12.2026).
+        # "nr": jedes Angebot eigen - das Handy merkt sich daran, worauf
+        # „✦ Wegstecken" getippt wurde (zwei gleiche Treffer sähen sonst gleich aus).
         c["wegstecken"] = {"wunden": wunden, "w": vorher_w, "s": vorher_s, "out": vorher_out,
-                           "nach": _wunden_stand(st)}
+                           "nach": _wunden_stand(st), "nr": uuid.uuid4().hex[:8]}
 
     def _wegstecken_pruefen(self) -> None:
         """Offene Wegstecken-Fragen abräumen, deren Treffer überholt ist:
