@@ -3660,7 +3660,11 @@ class Game:
 
     def _do_redraw(self, a: dict) -> None:
         c = self._combatant(a.get("id"))
-        if not c:
+        # Pausierte Figuren bekommen keine Karten (siehe _do_bench). Sonst lag
+        # nach „🔄 Neu ziehen" im Menü einer pausierten Figur eine Karte bei
+        # ihr fest, die bis zur nächsten Runde im Stapel fehlte (Nachtlauf
+        # 19.12.2026).
+        if not c or c.get("benched"):
             return
         self._karte_ablegen(c)          # eigene Karte -> gehört nicht mehr zur Gruppe
         dm = engine.DeckManager(self.deck, self.discard)

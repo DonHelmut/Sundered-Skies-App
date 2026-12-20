@@ -49,6 +49,20 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## Nachtlauf 3 (19.12.2026): Neu ziehen bei pausierter Figur
+
+Rundgang „mitten in der Runde umbauen" mit 3 Handys: Spielerin im eigenen Zug
+pausieren und zurückholen, neue Karte im eigenen Zug, Verstärkung, aktiven
+Gegner entfernen, Ausgeschaltete abräumen, dann Handy offline + Pausieren +
+Server-Neustart + Fortsetzen: überall derselbe Aktive, Zug-Knöpfe nur beim
+Richtigen, Stand nach Neustart gleich.
+- **Bug:** „🔄 Neu ziehen" stand auch im Menü einer pausierten Figur und gab
+  ihr eine Karte – die fehlte dann bis zur nächsten Runde im Stapel (Pausierte
+  bekommen sonst nie Karten). **Fix:** `game._do_redraw` lehnt bei pausierten
+  ab, Knopf in `sl.js` (Rechtsklick-Menü) und `tisch.js` (⋯) ausgeblendet.
+- Neu: `tests/browser/test_rundgang_1912c.py`, Regel „pausiert = keine Karte"
+  in `tests/test_zufallsablaeufe.py`.
+
 ## Nachtlauf 2 (19.12.2026): Duell-Karte – getippter Schaden gilt nur für seinen Angriff
 
 Rundgang Angriffs-Fenster als Duell-Karte (2.0.76) mit 3 Handys: zwei
