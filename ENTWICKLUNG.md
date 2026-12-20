@@ -49,6 +49,19 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.79 (21.12.2026): Zonen-Karte – lange Namen (Nachtlauf 1)
+
+Zufalls-Rundgang `tests/browser/test_rundgang_2112.py` (14 Figuren, lange/
+seltsame Namen, set_zone/set_zone_many/move_zone/bench/remove gewürfelt, 3
+Fensterbreiten) auf der neuen Zonen-Karte. Befund: bei ~1100 px Fenster
+ragte `.zkt` um 18 px über den Rand, weil `.tname` (max 120 px) die Zelle
+aufspannte. Fix nur CSS: `.zkt-zelle{min-width:0}`, Marke `max-width:100%`,
+Name kürzt mit Auslassung. Sonst sauber (jede nicht pausierte Figur genau
+einmal, keine JS-Fehler). Hinweis: Anzeige hinkt nach Änderungen bis zu
+einigen Sekunden hinterher, wenn die Cloud-CPU voll ist – kein Bug.
+
+---
+
 ## 2.0.78 (20.12.2026): Zonen-Karte am SL-Laptop
 
 Kalle wählte den Vorschlag „Kampfzonen als Karte" (zweiter, verbesserter
