@@ -358,7 +358,7 @@ function statusControls(c) {
     ${wundTeil}
     ${condBtns}
     ${c.card && !st.out ? `<button class="st-btn ${c.held ? "on" : ""}" data-act="${c.held ? "intervene" : "hold"}" data-id="${c.id}" title="${c.held ? "Jetzt eingreifen" : "Aktion aufsparen (Abwarten)"}">${c.held ? "⚡ Eingreifen" : "⏸ Abwarten"}</button>` : ""}
-    <button class="st-btn" data-act="redraw" data-id="${c.id}" title="Neue Karte ziehen">🔄 Neu ziehen</button>
+    ${c.benched ? "" : `<button class="st-btn" data-act="redraw" data-id="${c.id}" title="Neue Karte ziehen">🔄 Neu ziehen</button>`}
     <button class="st-btn" data-act="edit-combatant" data-id="${c.id}" title="Name/Wild Card/Notiz bearbeiten">✎ Bearbeiten</button>
   </div>`;
 }
@@ -396,7 +396,7 @@ function revealBigCard(node) {
 
   // Begruendung je verworfener Karte – aus der ORIGINAL-Ziehreihenfolge,
   // bevor `seq` oben umsortiert wurde.
-  const reasons = seq ? Cards.discardReasons(mine.draw, kept, mine.talents) : null;
+  const reasons = seq ? Cards.discardReasons(mine.draw, kept, Array.isArray(mine.drawTalente) ? mine.drawTalente : mine.talents) : null;
 
   const CHARGE = 600, FLIP = 1700;
   // Jede verworfene Karte bekommt ihren eigenen Wechsel (zeigen, markieren,

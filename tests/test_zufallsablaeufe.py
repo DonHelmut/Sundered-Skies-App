@@ -46,6 +46,9 @@ def inv(g, wo):
             assert a.get("card"), "aktiv ohne Karte"
     for c in g.combatants:
         if c.get("held"): assert c.get("card"), f"held ohne Karte {c['name']}"
+        # Pausierte halten keine Karte (Nachtlauf 19.12.2026: „Neu ziehen"
+        # gab einer pausierten Figur eine, die dann im Stapel fehlte).
+        if c.get("benched"): assert not c.get("card"), f"pausiert mit Karte {c['name']}"
     for r in g.requests:
         assert r.get("combatantId") in ids, f"Anfrage von weg {r.get('kind')}"
     for c in g.combatants:
@@ -140,3 +143,15 @@ def test_zufallsablauf(fresh_game, seed):
             inv(g, i)
         except AssertionError as e:
             raise AssertionError(f"Schritt {i} nach {verlauf[-6:]}: {e}") from None
+
+
+def test_neu_ziehen_bei_pausierter_figur_gibt_keine_karte():
+    from server.game import Game
+    g = neu(Game())
+    g.apply({"type": "new_round", "runde": g.round})
+    c = g.combatants[0]
+    g.apply({"type": "bench", "id": c["id"], "on": True})
+    vorher = len(g.deck)
+    g.apply({"type": "redraw", "id": c["id"]})
+    assert not c.get("card") and len(g.deck) == vorher
+    inv(g, "redraw pausiert")

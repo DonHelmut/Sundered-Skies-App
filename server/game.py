@@ -3193,6 +3193,7 @@ class Game:
             c["jokerLohnOffen"] = engine.is_joker(kept)
             # Ziehsequenz für die schrittweise Aufdeck-Animation (nur bei Talent).
             c["draw"] = seq if len(seq) > 1 else None
+            c["drawTalente"] = self._zieh_talente(c, seq)
             # Aufdeck-Status: NPCs sofort offen, Spieler verdeckt bis zum Antippen.
             c["revealed"] = (c.get("kind") == "npc")
             c["ran"] = False   # „Gerannt"-Markierung gilt nur bis zur nächsten Runde
@@ -3658,9 +3659,24 @@ class Game:
         self.heilrunde = None
         self._deal(new_round=True)
 
+    @staticmethod
+    def _zieh_talente(c: dict, seq: list) -> Optional[list]:
+        """Talente, mit denen gezogen wurde - für die Schilder der Aufdeck-
+        Animation („Kühler Kopf: schwächere fliegt"). Das Handy las sie aus den
+        AKTUELLEN Talenten: wer nach dem Austeilen noch umstellte (Zögerlich
+        raus), sah auf einem verworfenen Ass „Schnell – 5 oder weniger"
+        (Nachtlauf 2, 20.12.2026)."""
+        if len(seq) < 2:
+            return None
+        return [t for t in c.get("talents", []) if t in engine.TALENT_DRAW]
+
     def _do_redraw(self, a: dict) -> None:
         c = self._combatant(a.get("id"))
-        if not c:
+        # Pausierte Figuren bekommen keine Karten (siehe _do_bench). Sonst lag
+        # nach „🔄 Neu ziehen" im Menü einer pausierten Figur eine Karte bei
+        # ihr fest, die bis zur nächsten Runde im Stapel fehlte (Nachtlauf
+        # 19.12.2026).
+        if not c or c.get("benched"):
             return
         self._karte_ablegen(c)          # eigene Karte -> gehört nicht mehr zur Gruppe
         dm = engine.DeckManager(self.deck, self.discard)
@@ -3668,6 +3684,7 @@ class Game:
         c["card"] = kept
         c["jokerLohnOffen"] = engine.is_joker(kept)
         c["draw"] = seq if len(seq) > 1 else None
+        c["drawTalente"] = self._zieh_talente(c, seq)
         c["held"] = False
         c["revealed"] = (c.get("kind") == "npc")   # neu gezogen -> Spieler deckt neu auf
         self.deck = dm.deck

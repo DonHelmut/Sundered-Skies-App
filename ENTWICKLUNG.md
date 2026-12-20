@@ -49,6 +49,98 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## Nachtlauf 3 (20.12.2026): Fater ohne Obergrenze legten den Server lahm
+
+Zufalls-Abläufe Geld/Gruppenkasse/Fater-Steine mit 3 Handys (bezahlen,
+einlegen, herausnehmen, wechseln, fremde/doppelte/weggegebene Steine
+antippen, SL gibt/nimmt, Server-Neustart dazwischen): Buchungen sauber,
+Steine = Stand, kein Stein doppelt, Spieler erzeugen kein Geld.
+- **Bug:** Fater durften wie Geld bis 1 Milliarde gehen – aber jeder Fater
+  ist ein Stein in einer Liste (Vitrine), die mit jedem Stand ans Handy
+  geht. Ein vertipptes „1000000" vom SL oder eine handbearbeitete Datei
+  legte eine Million Steine an (200.000 = 0,6 s + 16 MB je Stand, eine
+  Milliarde = Server hängt beim Start). **Fix:** `geld.py` `MAX_FATER = 999`
+  (Stand gedeckelt, Buchungen darüber abgelehnt). Mit 999 Steinen geprüft:
+  Geld-/Gruppe-Reiter am 320er Handy < 1 s, keine JS-Fehler.
+- Neu: `tests/test_geld_zufall.py`, `test_geld::test_fater_haben_eine_obergrenze`.
+
+## Nachtlauf 2 (20.12.2026): Schild der Aufdeck-Animation nach Talenten beim Ziehen
+
+Rundgang Talente beim Austeilen mit 3 Handys (Schnell, Kühler Kopf + Schnell,
+Zögerlich; Gegner mit Kühlem Kopf aus der Bibliothek), 14 Runden, Talente
+zwischen Austeilen und Aufdecken umgestellt, 🔄 Neu ziehen, Abwarten: jede
+Karte ließ sich aufdecken, keine JS-Fehler. (Tipp auf „Karte aufdecken"
+direkt nach einem Neuzeichnen der Leiste verpufft – das ist die gewollte
+700-ms-Sperre der Daumen-Leiste, kein Fehler.)
+- **Bug:** Das Schild auf einer verworfenen Karte las die AKTUELLEN Talente.
+  Zögerlich gezogen, dann abgewählt → auf dem verworfenen Ass stand
+  „Schnell – 5 oder weniger". Jetzt merkt der Server `drawTalente` (Talente
+  beim Ziehen, nur bei mehreren Karten) neben `draw`; `revealBigCard` nimmt
+  sie, alte Stände ohne Feld fallen auf `talents` zurück.
+- Tests: `tests/test_game.py::test_zieh_talente_bleiben_bei_der_karte`,
+  `tests/browser/test_rundgang_2012b.py` (rot ohne Fix).
+
+## Nachtlauf 3 (19.12.2026): Neu ziehen bei pausierter Figur
+
+Rundgang „mitten in der Runde umbauen" mit 3 Handys: Spielerin im eigenen Zug
+pausieren und zurückholen, neue Karte im eigenen Zug, Verstärkung, aktiven
+Gegner entfernen, Ausgeschaltete abräumen, dann Handy offline + Pausieren +
+Server-Neustart + Fortsetzen: überall derselbe Aktive, Zug-Knöpfe nur beim
+Richtigen, Stand nach Neustart gleich.
+- **Bug:** „🔄 Neu ziehen" stand auch im Menü einer pausierten Figur und gab
+  ihr eine Karte – die fehlte dann bis zur nächsten Runde im Stapel (Pausierte
+  bekommen sonst nie Karten). **Fix:** `game._do_redraw` lehnt bei pausierten
+  ab, Knopf in `sl.js` (Rechtsklick-Menü) und `tisch.js` (⋯) ausgeblendet.
+- Neu: `tests/browser/test_rundgang_1912c.py`, Regel „pausiert = keine Karte"
+  in `tests/test_zufallsablaeufe.py`.
+
+## Nachtlauf 2 (19.12.2026): Duell-Karte – getippter Schaden gilt nur für seinen Angriff
+
+Rundgang Angriffs-Fenster als Duell-Karte (2.0.76) mit 3 Handys: zwei
+Angriffe gleichzeitig (+1), Tippen im Schaden-Feld während ein Handy etwas
+schickt (Fokus bleibt), „Später", Spieler gegen Spieler + Wegstecken, Ziel
+entfernt / Angreifer geht mit offenem Angriff, kleiner Laptop 1024×640.
+- **Bug:** Schaden für Angriff A getippt, A auf „Später" → das nächste
+  Fenster (anderes Ziel) zeigte denselben Schaden samt vorgewähltem
+  Ergebnis. Fix `sl.js`: `App.angriffSchadenFuer` merkt die Anfrage, bei
+  anderer Anfrage beginnt das Feld leer.
+- Test: `tests/browser/test_rundgang_1912b.py` (rot ohne Fix).
+- Baut auf #170 (2.0.76) auf → nach #170 mergen; ohne eigenen Versionssprung.
+
+## 2.0.76 (18.12.2026): Angriffs-Fenster als Duell-Karte
+
+Kalle wählte aus der Morgenrunde C (Nachtlauf-3-Vorschlag). `angriffPopupHtml`
+(sl.js) neu als dunkle Messing-Karte, CSS-Präfix `ad-` (style.css, alte
+`.ap-*`-Regeln raus). Klassen `angriff-popup`/`angriff-popup-hg`/`ap-knopf`
+und `data-act` angriff-ergebnis/-zugende/-spaeter sowie `#angriff-schaden`
+bleiben (Fokus-Logik in bogen.js, Tests). Jede Kachel zeigt die Folge mit der
+gleichen Grenze wie der Server (Wild Card 4. Wunde, Statisten `statistenKo`,
+`autoIncap`). „Zug danach beenden" ist ein Schalter; `tipptImBogen` zählt
+Haken/Schalter nicht mehr als Tippen (sonst hielt der Schalter Updates zurück).
+Test: tests/browser/test_vorschlaege_1812.py (mit BILDER=… Screenshots).
+
+## Nachtlauf 1 (18.12.2026): Neuheiten 2.0.75 am kleinen Handy
+
+Rundgang mit zwei 320er-Handys durch Briefe, Porträtkarten, Notizen-Register
+und Würfel-Bogen, mit sperrigen Werten (lange Briefe, Flüstern an jemanden,
+der danach geht, Waffen mit langem Schaden, lange Fertigkeiten). Keine
+JS-Fehler. Ohne Versionssprung, nach #166 (2.0.75) mergen.
+
+- **Briefe im eigenen Zug** (`style.css`, `.br-ankunft.leiste`): „Verstanden"
+  stand neben dem Brief, der Text bekam keine 100 px (ein Wort je Zeile); bei
+  mehreren Briefen gewann die 88vh der großen Ankunft, die Leiste deckte
+  „Angreifen" zu. Jetzt unter 480 px Knopf unter den Briefen (klebt unten),
+  Leiste höchstens 45vh, Rest scrollt in ihr.
+- **„mit ?"** (`briefe.js` `briefMitwisser`): gegangene Mitwisser fallen weg.
+- **Würfel-Bogen zu breit** (`style.css` `wb-`): Schaden „St+W4+W6+W8+2"/„6W10"
+  brach nicht um (Seite seitwärts), lange Fertigkeiten („Allgemeinwissen")
+  schoben den Würfel über den Rand → `flex-wrap`, `minmax(0, 1fr)`,
+  Silbentrennung. „Str" (englische Bögen) wird zum Stärke-Würfel.
+- Test: `tests/browser/test_rundgang_1812.py`.
+- Offen zum Prüfen: `halberWuerfel` rechnet bei W12+x den vollen Bonus auf
+  Parade/Robustheit; SWADE sagt evtl. „halber Bonus, abgerundet" – Regelbuch
+  nachsehen, nicht geändert.
+
 ## Nachtlauf 1 (20.12.2026): Wegstecken – „wie gut?" ohne „Nein" beim nächsten Treffer
 
 Rundgang erster Abend ab leerem Datenordner, alles über die echten Knöpfe:

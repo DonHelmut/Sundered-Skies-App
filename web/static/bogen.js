@@ -387,7 +387,7 @@ function wbWaffeHtml(w, b) {
   const und = '<i class="wb-und">+</i>';
   // „St+W6": Stärke-Würfel eingesetzt, „2W8": zwei Würfel nebeneinander.
   const schaden = String(w.schaden || "").split("+").map((t) => t.trim()).filter(Boolean).map((t) => {
-    if (/^(st|stärke|staerke)$/i.test(t)) return b.attribute.st ? wbWuerfel(b.attribute.st) : `<b class="wb-plus">Stärke</b>`;
+    if (/^(st|str|stärke|staerke)$/i.test(t)) return b.attribute.st ? wbWuerfel(b.attribute.st) : `<b class="wb-plus">Stärke</b>`;
     const m = /^(\d*)[wWdD](4|6|8|10|12)$/.exec(t);
     if (m) return Array.from({ length: Math.min(parseInt(m[1] || "1", 10) || 1, 6) }, () => wbWuerfel("W" + m[2])).join(und);
     return `<b class="wb-plus">${esc(t)}</b>`;
@@ -568,7 +568,10 @@ function tipptImBogen() {
   // bei jedem Server-Update weg.
   // Und die Beitrittsseite: kam dort ein Update (jemand anderes trat bei),
   // verlor man mitten im Tippen Fokus und Tastatur.
-  return !!(a && a.closest && a.closest(".bogen-form, .al-treffer, .angriff-popup, .join-form, .kampf-bau, .protokoll-form") && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+  // Haken/Schalter zählen nicht als Tippen: sonst hielt der „Zug danach
+  // beenden"-Schalter der Duell-Karte nach dem Antippen jedes Update zurück.
+  return !!(a && a.closest && a.closest(".bogen-form, .al-treffer, .angriff-popup, .join-form, .kampf-bau, .protokoll-form") && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)
+    && !/^(checkbox|radio)$/.test(a.type));
 }
 document.addEventListener("input", (e) => {
   if (e.target && e.target.id === "treffer-schaden") App.trefferSchaden = e.target.value;
