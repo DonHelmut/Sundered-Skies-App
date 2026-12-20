@@ -33,8 +33,9 @@ def test_schild_nach_talenten_beim_ziehen(tisch):
     korgo.warte_bis("() => !(App.revealLockUntil > Date.now()) && !!document.querySelector('.flip.await-tap')",
                     frist=8000)
     korgo.klick(".flip.await-tap")
-    korgo.warte_bis("() => !!document.querySelector('.discard-tag')", frist=6000)
-    schild = korgo.js("() => document.querySelector('.discard-tag').textContent")
+    # Seit dem Talent-Fächer (20.12.2026) nennt die Messing-Plakette das Talent.
+    korgo.warte_bis("() => !!document.querySelector('.tf-plakette')", frist=6000)
+    schild = korgo.js("() => document.querySelector('.tf-plakette').textContent")
     assert "Zögerlich" in schild, schild
     sl.warte_bis("(i) => App.state.combatants.find(c => c.id === i).revealed", cid)
     assert not tisch.alle_fehler(), tisch.alle_fehler()
