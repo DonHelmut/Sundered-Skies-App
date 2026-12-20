@@ -76,9 +76,11 @@
       `${haken}<span class="tdisc${tarnen ? " verdeckt" : ""}">${inner}</span>${nameHtml}</button>`;
   }
 
-  function nahkampfHtml(members, activeId, opts) {
+  // Überzahl im Nahkampf (SWADE: +1 je weiterem Gegner, höchstens +4). Die
+  // Plakette steht am Token der stärkeren Seite; K.O. zählt nicht mit.
+  function nahkampfSeiten(members, activeId, opts) {
     const feinde = members.filter(isEnemy), freunde = members.filter((c) => !isEnemy(c));
-    if (!feinde.length || !freunde.length) return "";
+    if (!feinde.length || !freunde.length) return null;
     const steht = (c) => !(c.status && c.status.out);
     const diff = feinde.filter(steht).length - freunde.filter(steht).length;
     const bonus = Math.min(4, Math.abs(diff));
@@ -88,10 +90,44 @@
         t = t.replace(/<\/button>$/, `<span class="nk-ueber" title="Überzahl: +${bonus} auf Kämpfen">+${bonus}</span></button>`);
       }
       return t;
-    }).join("");
-    return `<span class="nk-seite nk-feind">${seite(feinde, diff > 0)}</span>` +
+    });
+    return { feinde: seite(feinde, diff > 0), freunde: seite(freunde, diff < 0) };
+  }
+
+  function nahkampfHtml(members, activeId, opts) {
+    const n = nahkampfSeiten(members, activeId, opts);
+    if (!n) return "";
+    return `<span class="nk-seite nk-feind">${n.feinde.join("")}</span>` +
       `<span class="nk-x" aria-hidden="true">⚔</span>` +
-      `<span class="nk-seite nk-freund">${seite(freunde, diff < 0)}</span>`;
+      `<span class="nk-seite nk-freund">${n.freunde.join("")}</span>`;
+  }
+
+  // Zonen-Karte (Kalle 20.12.2026, nur SL-Laptop): statt 9 Zeilen untereinander
+  // (meist 6 davon leer) eine kleine Karte – Entfernung läuft nach rechts,
+  // Gegner oben, Helden unten, Nahkampf links mit ⚔-Siegel an der Grenze.
+  // Jede Zelle bleibt Ablageziel (data-zone). Ab KOMPAKT_AB Figuren in einer
+  // Zelle werden aus Namens-Chips runde Marken (Name im Tooltip) mit Zahl, und
+  // die Spalte wird breiter – sonst wüchsen 10 Gegner 10 Zeilen in die Höhe.
+  const KOMPAKT_AB = 4;
+  function karteHtml(zellen, zones) {
+    const zl = (i) => zones[i];
+    const kopf = (i, mitte) => `<div class="zkt-kopf${mitte ? " mitte" : ""}"><span class="zb-emoji">${zl(i).emoji}</span><span>${esc(zl(i).label)}</span></div>`;
+    const breite = [1, 2, 3, 4].map((z) => Math.max(zellen.npc[z].length, zellen.player[z].length) >= KOMPAKT_AB ? 1.9 : 1);
+    const spalten = `26px 1.2fr ${breite[0]}fr ${breite[1]}fr ${breite[2]}fr ${(breite[3] * 0.72).toFixed(2)}fr`;
+    const zelle = (liste, seite, zone, reihe, spalte, extra) => {
+      const k = liste.length >= KOMPAKT_AB;
+      return `<div class="zkt-zelle ${seite}${extra || ""}${liste.length ? "" : " leer"}${k ? " kompakt" : ""}" data-zone="${zone}" style="grid-row:${reihe};grid-column:${spalte}">` +
+        `${k ? `<span class="zkt-zahl">${liste.length}</span>` : ""}${liste.join("")}</div>`;
+    };
+    let h = `<div class="zkt" style="grid-template-columns:${spalten}"><div class="zkt-kopf zkt-ecke"></div>${kopf(0, true)}` +
+      [1, 2, 3, 4].map((z) => kopf(z, false)).join("") +
+      `<div class="zkt-seite npc">Gegner</div><div class="zkt-seite player">Helden</div>` +
+      zelle(zellen.npc[0], "npc", 0, 2, 2, " mitte") + zelle(zellen.player[0], "player", 0, 3, 2, " mitte");
+    [1, 2, 3, 4].forEach((z) => {
+      const aussen = z === 4 ? " aussen" : "";
+      h += zelle(zellen.npc[z], "npc", z, 2, z + 2, aussen) + zelle(zellen.player[z], "player", z, 3, z + 2, aussen);
+    });
+    return h + `<div class="zkt-linie"></div><div class="zkt-siegel" aria-hidden="true"><span class="zb-emoji">${zl(0).emoji}</span></div></div>`;
   }
 
   // Kampfzonen dicht (Kalle 15.12.2026, Vorschlag A): am Handy waren meist
@@ -113,7 +149,7 @@
     return out;
   }
 
-  // combatants: Array; opts: { zones, activeId, interactive, mover:{id,zone,canMove}, dicht }
+  // combatants: Array; opts: { zones, activeId, interactive, mover:{id,zone,canMove}, dicht, karte }
   function renderTarget(combatants, opts) {
     opts = opts || {};
     const zones = (opts.zones && opts.zones.length === 5) ? opts.zones : FALLBACK;
@@ -123,6 +159,7 @@
     // Pausierte (benched) Figuren nehmen nicht am Kampf teil -> nicht auf der Karte.
     const list = (combatants || []).filter((c) => !c.benched);
 
+    const zellen = { npc: [[], [], [], [], []], player: [[], [], [], [], []] };
     const baender = BANDS.map((b) => {
       let members;
       if (b.side === "melee") members = list.filter((c) => zoneOf(c) === 0);
@@ -137,6 +174,15 @@
       // Paare, also zählt die ganze Seite im Nahkampf – sonst müsste der SL
       // jedes Paar von Hand verbinden. K.O. zählt nicht mit.
       if (b.side === "melee") chips = nahkampfHtml(members, activeId, opts) || chips;
+      if (opts.karte) {
+        if (b.side === "melee") {
+          const n = nahkampfSeiten(members, activeId, opts);
+          zellen.npc[0] = n ? n.feinde : members.filter(isEnemy).map((c) => tokenChip(c, activeId, opts));
+          zellen.player[0] = n ? n.freunde : members.filter((c) => !isEnemy(c)).map((c) => tokenChip(c, activeId, opts));
+        } else {
+          zellen[b.side][b.z] = members.map((c) => tokenChip(c, activeId, opts));
+        }
+      }
 
       // Erreichbar per Tipp? Spieler bewegt sich auf seiner Seite / in die Mitte,
       // 1 Schritt gratis, 2 Schritte = Rennen. Nur wenn Budget frei.
@@ -164,13 +210,13 @@
           `<div class="zb-tokens">${chips}</div></div>`,
       };
     });
-    const rows = opts.dicht ? dichtHtml(baender) : baender.map((r) => r.html).join("");
+    const rows = opts.karte ? karteHtml(zellen, zones) : opts.dicht ? dichtHtml(baender) : baender.map((r) => r.html).join("");
 
     // „waehlt": es ist schon etwas ausgewaehlt - dann zeigen alle Figuren ihren
     // Kreis, und jeder Klick waehlt weiter aus (wie im Fotoalbum am Handy).
     const waehlt = opts.auswahl && opts.auswahl.size ? " waehlt" : "";
     const waehlbar = opts.draggable ? " waehlbar" : "";
-    const dicht = opts.dicht ? " zd-an" : "";
+    const dicht = opts.karte ? " zkt-an" : opts.dicht ? " zd-an" : "";
     return `<div class="zones-target zones-conv${waehlt}${waehlbar}${dicht}"${opts.interactive ? "" : ' data-readonly="1"'}>${rows}</div>`;
   }
 

@@ -42,9 +42,9 @@ def test_kampfzonen_dicht(tisch, server):
     assert not h.js("() => document.querySelector('.zd-kerbe [data-act=zone-goto]')")
     _zu_zonen(h)
     _bild(h, "A_zonen_dicht_dran.png")
-    # SL behält alle Bänder (Ablageziele zum Ziehen) – keine Kerbe.
+    # SL hat die Zonen-Karte (seit 2.0.78): keine Kerbe, 10 Zellen als Ablageziele.
     assert not sl.js("() => document.querySelector('.zd-kerbe')")
-    assert sl.js("() => document.querySelectorAll('.zones-target .zone-band').length") == 9
+    assert sl.js("() => document.querySelectorAll('.zones-target .zkt-zelle[data-zone]').length") == 10
     # Schon bewegt: nur noch besetzte Zonen groß, der Rest Kerbe.
     h.locator("[data-act=zone-goto][data-tz='2']").click()
     h.warte_bis("() => !!document.querySelector('.zone-band.confirming')")

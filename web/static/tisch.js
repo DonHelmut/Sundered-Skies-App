@@ -615,6 +615,7 @@ function renderZonesPanel() {
     draggable: isGM, groupIndex: gruppenFarben(), groupNames: gruppenNamen(),
     blurAnon: !isGM,        // der SL soll seine verdeckten Gegner lesen können
     dicht: !isGM,           // Handy: leere Zonen als Kerbe (zones.js dichtHtml)
+    karte: isGM,            // SL-Laptop: Zonen-Karte (zones.js karteHtml)
     auswahl: isGM ? App.auswahl : null,
   });
   // Auswahl-Leiste (Kalle 29.11.2026): alles, was man mit den Gewählten tun
