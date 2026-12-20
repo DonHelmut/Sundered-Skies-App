@@ -49,6 +49,21 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## Nachtlauf 3 (20.12.2026): Fater ohne Obergrenze legten den Server lahm
+
+Zufalls-Abläufe Geld/Gruppenkasse/Fater-Steine mit 3 Handys (bezahlen,
+einlegen, herausnehmen, wechseln, fremde/doppelte/weggegebene Steine
+antippen, SL gibt/nimmt, Server-Neustart dazwischen): Buchungen sauber,
+Steine = Stand, kein Stein doppelt, Spieler erzeugen kein Geld.
+- **Bug:** Fater durften wie Geld bis 1 Milliarde gehen – aber jeder Fater
+  ist ein Stein in einer Liste (Vitrine), die mit jedem Stand ans Handy
+  geht. Ein vertipptes „1000000" vom SL oder eine handbearbeitete Datei
+  legte eine Million Steine an (200.000 = 0,6 s + 16 MB je Stand, eine
+  Milliarde = Server hängt beim Start). **Fix:** `geld.py` `MAX_FATER = 999`
+  (Stand gedeckelt, Buchungen darüber abgelehnt). Mit 999 Steinen geprüft:
+  Geld-/Gruppe-Reiter am 320er Handy < 1 s, keine JS-Fehler.
+- Neu: `tests/test_geld_zufall.py`, `test_geld::test_fater_haben_eine_obergrenze`.
+
 ## Nachtlauf 2 (20.12.2026): Schild der Aufdeck-Animation nach Talenten beim Ziehen
 
 Rundgang Talente beim Austeilen mit 3 Handys (Schnell, Kühler Kopf + Schnell,

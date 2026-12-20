@@ -32,6 +32,12 @@ from typing import Any, Optional
 STUFEN = ("funken", "splitter", "dreher", "schicksal")   # klein -> groß, je 100
 ARTEN = ("fater",) + STUFEN
 MAX_BESTAND = 1_000_000_000       # je Sorte; schützt vor Tippfehlern ohne Ende
+# Fater sind einzelne Steine mit Herkunft (Vitrine) - jeder ist ein Eintrag in
+# einer Liste, die mit jedem Stand ans Handy geht. Ohne eigene Grenze legte ein
+# vertipptes „1000000" (oder eine handbearbeitete Datei) eine Million Steine
+# an: der Server hing beim Bauen jedes Standes, ein Handy bekam zig MB
+# (Nachtlauf 3, 20.12.2026). Ein Fater ist „eine Milliarde" wert - 999 reichen.
+MAX_FATER = 999
 MAX_FUNKEN = 10 ** 13             # 1.000 Schicksal; bleibt in JS eine genaue Zahl
 MAX_VERLAUF = 200                 # Buchungen je Börse bzw. Kasse (älteste fallen raus)
 MAX_WOFUER = 80
@@ -71,7 +77,7 @@ def stand(roh: Any) -> dict:
     s = leerer_stand()
     if not isinstance(roh, dict):
         return s
-    s["fater"] = _ganz(roh.get("fater")) or 0
+    s["fater"] = min(_ganz(roh.get("fater")) or 0, MAX_FATER)
     for st in STUFEN:
         s[st] = _ganz(roh.get(st)) or 0
     # Alter Stand (bis 2.0.29): ein Betrag in Funken. Einmal zerlegen.
@@ -115,7 +121,7 @@ def posten(a: dict) -> Optional[tuple[str, int]]:
         art = "funken"
     if art not in ARTEN:
         return None
-    anzahl = _ganz(a.get("anzahl"), 1, MAX_BESTAND)
+    anzahl = _ganz(a.get("anzahl"), 1, MAX_FATER if art == "fater" else MAX_BESTAND)
     if not anzahl:
         return None
     return art, anzahl
@@ -129,7 +135,7 @@ def geht(s: dict, art: str, n: int) -> bool:
     """Bleibt der Bestand nach ±n zwischen 0 und MAX_BESTAND? Ins Minus geht
     nichts: wer 2 Fater hat, kann nicht 3 bezahlen (sonst stimmt der Stand
     nicht mehr mit dem überein, was am Tisch liegt)."""
-    return 0 <= bestand(s, art) + n <= MAX_BESTAND
+    return 0 <= bestand(s, art) + n <= (MAX_FATER if art == "fater" else MAX_BESTAND)
 
 
 def buchen(s: dict, liste: list, art: str, n: int,
