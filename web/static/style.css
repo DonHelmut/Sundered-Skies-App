@@ -6240,3 +6240,10 @@ button.lo-k:not(.lo-belegt):not(.lo-neu):active { transform: scale(.97); }
   background: radial-gradient(circle at 35% 30%, var(--lapis-hell), var(--auswahl) 55%, var(--lapis-tief));
   box-shadow: 0 0 0 2px var(--messing, #c8994a), 0 3px 6px rgba(0, 0, 0, 0.4); }
 .zones-target[data-readonly] .zkt-zelle { cursor: default; }
+
+/* Eigene Zone im „Du bist dran!"-Balken (Handy): Pille rechts, Text bleibt
+   links - sonst stünde sie mittig mitten im Satz. */
+.zl-text:has(.dran-zone), .dran-leiste.ich .dl-zeile:has(.dran-zone) { display: flex; align-items: center; justify-content: space-between; }
+.dran-zone { flex: none; margin-left: 10px; padding: 5px 12px; border-radius: 999px; font-size: 0.82rem;
+  font-weight: 700; background: rgba(0, 0, 0, 0.28); border: 1px solid #c8994a; color: #f3d79a; white-space: nowrap; }
+.dran-leiste.ich .dran-zone { color: #04121f; border-color: rgba(4, 18, 31, 0.5); background: rgba(255, 255, 255, 0.25); }
