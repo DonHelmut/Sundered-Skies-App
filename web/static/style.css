@@ -6213,6 +6213,10 @@ button.lo-k:not(.lo-belegt):not(.lo-neu):active { transform: scale(.97); }
 .zkt-zelle.mitte.player{border-right:2px solid color-mix(in srgb,var(--bad) 70%,transparent)}
 .zkt-zelle.aussen{opacity:.7;background-blend-mode:multiply}
 .zkt-zelle .zone-token{position:relative}
+/* Lange Namen kürzen statt die Zelle zu sprengen (Rundgang 21.12.: bei schmalem Fenster ragte die Karte 18 px über den Rand). */
+.zkt-zelle{min-width:0}
+.zkt-zelle .zone-token{max-width:100%;min-width:0;box-sizing:border-box}
+.zkt-zelle .zone-token .tname{max-width:none;min-width:0}
 .zkt-linie{grid-column:2 / -1;grid-row:2 / span 2;align-self:center;height:0;border-top:1px solid color-mix(in srgb,var(--gold) 55%,transparent);pointer-events:none;box-shadow:0 0 8px rgba(255,214,110,.25);z-index:1}
 .zkt-siegel{grid-column:2;grid-row:2 / span 2;justify-self:end;align-self:center;transform:translateX(50%);z-index:3;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   background:radial-gradient(circle at 35% 30%,#8a2a1a,#3a0f08);border:2px solid var(--gold);box-shadow:0 2px 8px rgba(0,0,0,.6),0 0 0 3px rgba(0,0,0,.35);color:#ffe4b0;font-weight:800;font-size:.78rem;pointer-events:none}
