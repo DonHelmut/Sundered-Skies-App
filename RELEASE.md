@@ -1,9 +1,4 @@
-# 2.0.80 – Eigene Zone im „Du bist dran!“-Balken
-<!--
-  Steht hier eine NEUE Version (gleich APP_VERSION in server/paths.py), baut
-  GitHub nach dem Merge auf main automatisch das Release
-  (.github/workflows/release.yml). Erste Zeile = Titel, Rest = Release-Notizen
-  für die Spieler. Bei jedem Release-PR neu schreiben.
--->
+# 2.0.81 – Zonen-Namen ganz lesbar, Notizen ohne doppelte Themen-Leiste
 
-- 📍 **Handy:** Wer dran ist, sieht seine Zone (z. B. „Nahbereich“) gleich im „Du bist dran!“-Balken – ohne zu den Kampfzonen zu scrollen.
+Beim SL: „Außer Reichweite“ in der Kampfzonen-Karte zeigt ganze Namen statt „P…“.
+Am Handy: leere Notizen zeigen die Themen nur noch einmal (Kacheln).
