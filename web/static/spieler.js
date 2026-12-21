@@ -170,7 +170,7 @@ function renderPlayer() {
   // fester Höhe für alle Zustände - sonst schob jeder Wechsel „X ist dran" →
   // „Gleich bist du dran" → „Du bist dran!" die Karte um 20 px (Messung 15.11.).
   const dranLeiste = s.round && (leisteText || !ruhe)
-    ? `<div class="dran-leiste${isMyTurn ? " ich" : binNaechster ? " gleich" : ""}${s.countdown ? " mit-cd" : ""}"><span class="dl-zeile">${isMyTurn ? "▶ Du bist dran!"
+    ? `<div class="dran-leiste${isMyTurn ? " ich" : binNaechster ? " gleich" : ""}${s.countdown ? " mit-cd" : ""}"><span class="dl-zeile">${isMyTurn ? "▶ Du bist dran!" + meineZoneChip(mine)
         : binNaechster ? `⏳ Gleich bist du dran <span class="dl-wer">· ${esc(werDran)}</span>` : esc(leisteText) || "&nbsp;"}</span>${countdownPille(s.countdown, true)}</div>`
     : "";
 
@@ -185,7 +185,7 @@ function renderPlayer() {
     // Selbst dran und schon freigegeben: „▶ Du bist dran!" wie in den anderen
     // Reitern. Sonst stand hier bis zum Aufdecken weiter „gleich geht's los",
     // obwohl die Uhr schon lief (Werktags-Rundgang 09.12.2026).
-    ? zugleisteHandyHtml(s, mine, isMyTurn ? "▶ Du bist dran!"
+    ? zugleisteHandyHtml(s, mine, isMyTurn ? "▶ Du bist dran!" + meineZoneChip(mine)
       : binNaechster ? `⏳ Gleich bist du dran <span class="dl-wer">· ${esc(werDran)}</span>` : esc(leisteText), binNaechster,
       s.countdown ? countdownPille(s.countdown, true) : "")
     : dranLeiste;
@@ -1712,4 +1712,14 @@ function handyTipp() {
   return `<div class="verbindungs-tipp" title="Sonst springt das Handy bei Internet-Aussetzern im WLAN still auf Mobilfunk und verliert den Spieltisch.">
       <span>📶</span><span><b>Flugmodus an, dann nur WLAN</b></span>
     </div>`;
+}
+
+// Eigene Zone neben „Du bist dran!" (Kalle 21.12.2026): wo man steht, sah man
+// sonst erst nach Scrollen bei den Kampfzonen - dabei hängt Reichweite und
+// Angriff davon ab. Ohne Zonen-Funktion oder ohne Zone kein Chip.
+function meineZoneChip(mine) {
+  if (!funktionAn("zonen") || !window.Zones || !App.state || !App.state.zones) return "";
+  const z = Zones.zoneOf(mine);
+  const zz = App.state.zones[z];
+  return zz ? `<span class="dran-zone">${zz.emoji} ${esc(zz.label)}</span>` : "";
 }

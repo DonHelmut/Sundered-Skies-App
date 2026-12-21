@@ -49,6 +49,14 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.80 (21.12.2026): Eigene Zone im „Du bist dran!“-Balken
+
+Nachtlauf mit Design-Vorschlag, Kalle wählte „Bauen“. `meineZoneChip()` in
+spieler.js hängt eine Pille (Emoji + Zonenname) an „▶ Du bist dran!“ (Zugleiste
+vor dem Aufdecken und `.dran-leiste.ich`); nur mit Zonen-Funktion. Nach dem
+Aufdecken zeigt die Leiste die Kartenreihe, dort kein Chip (Platz).
+Test: tests/browser/test_zone_im_balken.py. Bilder: screenshots/zone-im-balken-2026-12-21/.
+
 ## 2.0.79 (21.12.2026): Zonen-Karte – lange Namen (Nachtlauf 1)
 
 Zufalls-Rundgang `tests/browser/test_rundgang_2112.py` (14 Figuren, lange/
