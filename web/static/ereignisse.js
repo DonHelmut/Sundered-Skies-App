@@ -185,6 +185,7 @@ document.addEventListener("click", (e) => {
       const n = (m && m.bennies) || 0;
       if (await frage(`Einen Benny ausgeben?\n\nDu hast ${n}.`, "🪙 Ausgeben")) {
         gmActionOrPlayer({ type: "request", kind: "benny", detail: { delta: -1 }, label: "🪙 Benny ausgeben" });
+        if (App.reqMode) { App.reqMode = false; render(); }   // Anfragen-Blatt mit zu
       }
     },
     "player-request": () => {

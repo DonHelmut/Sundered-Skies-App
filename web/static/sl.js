@@ -39,8 +39,12 @@ function renderGM() {
   // Offene Schublade nimmt den Platz der linken Spalte ein – Kampf & Initiative
   // bleiben, wo und wie sie sind (Kalle 04.12.2026: „nichts darf den Kampf
   // verdecken"). Liegt das Kampf-Panel selbst links, bleibt es unter der Schublade.
-  const links = offen
-    ? schubladeHtml(offen) + spalte.links.filter((k) => k === "combat").map((k) => PANEL_BAU[k]()).join("")
+  // Im Kampf stand ohne offene Schublade die halbe Seite leer (Kalle 22.12.2026,
+  // Vorschlag 1): dann füllen die Kampfzonen den Platz. Jeder Leistenknopf
+  // ersetzt sie wie gewohnt, Schließen bringt sie zurück – rechts rückt nichts.
+  const fueller = !offen && zonenFuellen(s, spalte) ? "zones" : null;
+  const links = offen || fueller
+    ? schubladeHtml(offen || fueller, !!fueller) + spalte.links.filter((k) => k === "combat").map((k) => PANEL_BAU[k]()).join("")
     : spalte.links.map((k) => PANEL_BAU[k]()).join("");
 
   return `
@@ -222,6 +226,13 @@ function schubladeOffen(a) {
   const k = App.schublade;
   return k && a.leiste.includes(k) && panelDa(k) ? k : null;
 }
+// Nur wenn links wirklich nichts liegt: wer sich dort Panels angeheftet hat,
+// behält seine Anordnung.
+function zonenFuellen(s, a) {
+  return s.round > 0 && !s.heilrunde && a.leiste.includes("zones") && panelDa("zones")
+    && a.links.every((k) => k === "combat" || k === "requests" || !panelDa(k))
+    && s.combatants.some((c) => c.kind === "npc" && !c.benched);
+}
 function seitenleisteHtml(a, offen) {
   const knoepfe = a.leiste.filter(panelDa);
   // Auch leer bleibt die Leiste stehen: sie ist das Ziel, auf das man Panels zieht.
@@ -235,7 +246,7 @@ function seitenleisteHtml(a, offen) {
   };
   return `<nav class="seitenleiste" data-spalte="leiste" aria-label="Seitenleiste">${knoepfe.map(knopf).join("")}</nav>`;
 }
-function schubladeHtml(k) {
+function schubladeHtml(k, fueller) {
   const [sym, , titel] = LEISTE_INFO[k] || ["layers", k, k];
   // Das Panel selbst, immer offen; seine eigene Überschrift blendet CSS aus –
   // die Schublade hat eine eigene mit Anheften und Schließen.
@@ -244,7 +255,7 @@ function schubladeHtml(k) {
     <div class="schublade-kopf" draggable="true" data-panel-zieh="${k}">
       ${symbolSvg(sym)}<span class="schublade-titel">${esc(titel)}</span>
       <button type="button" class="schublade-knopf" data-act="schublade-anheften" data-sec="${k}" title="In die Spalte holen">${symbolSvg("pin")}</button>
-      <button type="button" class="schublade-knopf" data-act="schublade-zu" title="Schließen">×</button>
+      ${fueller ? "" : `<button type="button" class="schublade-knopf" data-act="schublade-zu" title="Schließen">×</button>`}
     </div>${panel}</section>`;
 }
 
@@ -1126,6 +1137,12 @@ function renderRundenHinweis() {
 // Ohne diese Leiste müsste der SL für JEDE Figur runterscrollen (Treffer setzen)
 // und wieder hoch (freigeben). Deshalb klebt hier alles, was pro Zug gebraucht
 // wird, am unteren Rand - der aktuelle Akteur und seine Knöpfe.
+// Mini-Karte in der Leiste unten (Kalle 22.12.2026, Vorschlag 2): wer dran ist
+// und wer kommt, auch wenn man zur Zug-Leiste oben gerade nicht hinsieht.
+function leistenKarte(c, art) {
+  if (!c.card) return "";
+  return `<span class="al-karte ${art}" aria-hidden="true">${Cards.renderCardSVG(c.card, c.image || null)}</span>`;
+}
 function renderAktionsleiste() {
   const s = App.state;
   if (App.role !== "gm" || !s || !s.combatants.length) return "";
@@ -1193,12 +1210,13 @@ function renderAktionsleiste() {
     ${!mitAngriff ? "" : App.trefferWahl ? trefferWahlHtml(active) : ""}
     <div class="al-wer">
       ${rundenZaehler(s)}
+      ${leistenKarte(active, "jetzt")}
       <button class="al-name${istNsc && !active.ally ? " feind" : ""}" data-act="zur-aktiven-zeile" title="Zur Zeile springen">${esc(anzeigeName)}</button><span class="al-ist-dran">ist dran</span>
       <span class="al-zustand">${!mitWunden ? "" : st.shaken ? `<span class="tag" style="color:var(--warn);border-color:var(--warn)">😵</span>` : ""}${st.wounds ? `<span class="tag" style="color:var(--bad);border-color:var(--bad)">${st.wounds} 🩸</span>` : ""}</span>
       ${uhr}
       ${naechster
-        ? `<span class="al-naechster" title="Kommt als Nächstes dran">danach: <b>${esc(naechster.name)}</b></span>`
-        : `<span class="al-naechster">danach: <b>Rundenende</b></span>`}
+        ? `<span class="al-naechster" title="Kommt als Nächstes dran">${leistenKarte(naechster, "danach")}<span class="al-dn">danach</span> <b>${esc(naechster.name)}</b></span>`
+        : `<span class="al-naechster"><span class="al-dn">danach</span> <b>Rundenende</b></span>`}
     </div>
     <div class="al-knoepfe">
       ${mitAngriff && !App.trefferWahl && gegnerzugJetzt(s, active) ? gegnerzugLeisteHtml(active) : ""}
@@ -1681,9 +1699,8 @@ function gruppenZeile(gruppe, nr, auf) {
     <div class="who">
       <div class="name">${gruppe.some((x) => x.anon) ? anonName(name) : esc(name)} <span class="gk-anzahl">×${gruppe.length}</span></div>
       <div class="badges">
-        ${zonen.length === 1 ? `<span class="tag zone-chip z${zonen[0]}">${esc(zoneLabel(zonen[0]))}</span>`
-          : `<span class="tag" title="Die Figuren stehen in verschiedenen Zonen">${zonen.length} Zonen</span>`}
-        ${naechster ? `<span class="tag naechster-tag">↓ danach</span>` : ""}
+        ${zonen.length === 1 ? `<span class="tag tag-ruhig zone-chip z${zonen[0]}">${esc(zoneLabel(zonen[0]))}</span>`
+          : `<span class="tag tag-ruhig" title="Die Figuren stehen in verschiedenen Zonen">${zonen.length} Zonen</span>`}
         ${joker ? `<span class="tag joker-badge">★ JOKER</span>` : ""}
         <span class="tag" title="Handeln gemeinsam auf einer Karte (Kampf-Einstellungen)">🃏 Gruppenkarte</span>
       </div>
@@ -1952,8 +1969,6 @@ function combatantRow(c, num, isGM, isOpen) {
   // Zeilen hoch. Die Zone steht im Zonen-Kasten darunter, Verbündete sind grün,
   // fremde Bennies braucht am Handy niemand. Wunden und Zustände bleiben.
   const handy = !isGM;
-  const naechsterTag = (isGM && !isActive && App._naechsterId === c.id)
-    ? `<span class="tag naechster-tag" title="Kommt als Nächstes dran">↓ danach</span>` : "";
   const idxLabel = num != null ? num : `<span class="idx-hidden">?</span>`;
   const kuerzel = zoneInitials(c.name);
   const avImg = c.image ? `<img src="${esc(c.image)}" alt="">`
@@ -1967,16 +1982,16 @@ function combatantRow(c, num, isGM, isOpen) {
     ${avatarEl}
     <div class="who">
       <div class="name">${c.anon && !isGM ? `<span class="verdeckt" title="Der Spielleiter hält verborgen, wer das ist">${esc(c.name)}</span>`
-        : c.anon ? anonName(c.name) : esc(c.name)}${isGM && c.playerName && c.playerName !== c.name ? ` <span class="spieler-name" title="Gespielt von">🎲 ${esc(c.playerName)}</span>` : ""} ${heldPill}</div>
+        : c.anon ? anonName(c.name) : esc(c.name)}${/* Ruhige Zeilen (Kalle 22.12.2026, Vorschlag 3): Wild Card als Stern
+          am Namen statt als Kasten, „danach" steht oben und unten schon. */ ""}${isGM && c.isWildCard ? ` <span class="wc-stern" role="img" aria-label="Wildcard" title="Wildcard: hält 3 Wunden aus, hat Bennies">★</span>` : ""}${isGM && c.playerName && c.playerName !== c.name ? ` <span class="spieler-name" title="Gespielt von">🎲 ${esc(c.playerName)}</span>` : ""} ${heldPill}</div>
       ${c.playerName && c.playerName !== c.name && !isGM ? `<div class="muted" style="font-size:0.72rem">🎲 ${esc(c.playerName)}</div>` : ""}
       ${isGM && c.note ? `<div class="combatant-note" title="SL-Notiz">📝 ${esc(c.note)}</div>` : ""}
       <div class="badges">
         ${c.benched
           ? `<span class="tag" style="color:var(--muted);border-color:var(--muted)">⏸ Nicht im Kampf</span>`
-          : funktionAn("zonen") && !handy ? `<span class="tag zone-chip z${Zones.zoneOf(c)}">${esc(zoneLabel(Zones.zoneOf(c)))}</span>` : ""}
-        ${c.ally && !handy ? `<span class="tag" style="color:var(--good);border-color:var(--good)">🤝 Verbündet</span>` : ""}
-        ${duTag}${naechsterTag}${jokerBadge}
-        ${c.isWildCard && !handy ? '<span class="tag" style="color:var(--gold);border-color:var(--gold)" title="Wild Card: hält 3 Wunden aus, hat Bennies">★ Wildcard</span>' : ""}
+          : funktionAn("zonen") && !handy ? `<span class="tag tag-ruhig zone-chip z${Zones.zoneOf(c)}">${esc(zoneLabel(Zones.zoneOf(c)))}</span>` : ""}
+        ${c.ally && !handy ? `<span class="tag tag-ruhig">🤝 Verbündet</span>` : ""}
+        ${duTag}${jokerBadge}
         ${showCard ? (isGM ? talentKurz(c.talents) : talentBadges(c.talents)) : ""}${showCard ? talentTrail(c) : ""} ${hints}
         ${handy ? "" : bennyBadge(c)}${isGM ? verletzungTags(c) : ""}
       </div>

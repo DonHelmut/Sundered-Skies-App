@@ -4954,3 +4954,18 @@ Dazu Bugfix: „▶ Starten" (Schnellkampf) brach im 1400er-Fenster um und ragte
 dem Knopf. Browser-Tests: `tests/browser/test_fortsetzen_karte_browser.py`
 (eigener Dateiname – gleiche Namen in `tests/` und `tests/browser/` lassen
 pytest beim Einsammeln abbrechen).
+
+## 22.12.2026 – Vier Vorschläge (Kalle: „alle bis auf 4"), 2.0.84
+Bilder: Vorschlagsrunde vom Abend. Nicht gewählt: die Uhr im „Du bist
+dran!"-Balken am Handy – sie bleibt auf der Karte.
+- **Kampfzonen im leeren Platz:** `zonenFuellen` in `sl.js` – im Kampf ohne
+  offene Schublade und ohne angeheftete Panels links zeigt `schubladeHtml("zones",
+  true)` die Zonen (kein ×). Namen stehen unter dem Medaillon (`zones.js`, CSS).
+- **Leiste unten** im Pergament-Skin dunkel, mit Mini-Karten (`leistenKarte`).
+  Im Gegnerzug unter 1500 px fallen „ist dran"/„danach" weg, damit die Namen
+  ganz bleiben. Treffer-Wahl und Menüs in der Leiste behalten ihre hellen Farben.
+- **Ruhige Zeilen:** Wildcard = `.wc-stern`, Zone/Verbündet = `.tag-ruhig`,
+  „↓ danach" in der Liste entfällt (steht oben und unten).
+- **Anfragen am Handy** als Blatt (`anfragenBlattHtml` in `tisch.js`), Zurück-Geste
+  schließt es. Vorher klappte es in der Seite auf und schob alles darunter weg.
+Test: `tests/browser/test_vorschlaege_2212.py`.
