@@ -172,7 +172,7 @@ function geldVlKnopf(liste, key) {
 }
 function geldVerlaufHtml(liste, mitWem, key) {
   const alle = [...(liste || [])].reverse();
-  if (!alle.length) return `<div class="g-leer">Noch keine Buchung.</div>`;
+  if (!alle.length) return "";
   const zeilen = App.geld.vlOffen.has(key) ? alle : alle.slice(0, GELD_VL_KURZ);
   return `<ul class="g-verlauf">${zeilen.map((e) => {
     const text = e.wofuer || (e.n > 0 ? "Eingesteckt" : "Bezahlt");
@@ -270,7 +270,7 @@ function geldSeiteHtml() {
       <button type="button" class="${konto === "gruppe" ? "on" : ""}" data-act="geld-konto" data-k="gruppe" role="tab" aria-selected="${konto === "gruppe"}">👥 Gruppenkasse</button>
     </div>
     ${geldTruheHtml(k.stand, "geld-auf", undefined, konto === "gruppe", k.steine)}
-    <div class="g-ueber">Verlauf${geldVlKnopf(k.verlauf, konto)}</div>
+    ${(k.verlauf || []).length ? `<div class="g-ueber">Verlauf${geldVlKnopf(k.verlauf, konto)}</div>` : ""}
     ${geldVerlaufHtml(k.verlauf, konto === "gruppe", konto)}
   </div>`;
 }

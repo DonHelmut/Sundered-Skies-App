@@ -1,4 +1,3 @@
-# 2.0.81 – Zonen-Namen ganz lesbar, Notizen ohne doppelte Themen-Leiste
+# 2.0.82 – Leere Reiter ohne Füllsatz
 
-Beim SL: „Außer Reichweite“ in der Kampfzonen-Karte zeigt ganze Namen statt „P…“.
-Am Handy: leere Notizen zeigen die Themen nur noch einmal (Kacheln).
+Am Handy fallen die Füllsätze weg: „Noch keine Buchung“ samt Überschrift Verlauf (Geld), „Noch leer.“ (Bogen) und „Noch nichts notiert.“ (Notizen). Knöpfe und Kacheln zeigen den nächsten Schritt schon.

@@ -883,7 +883,7 @@ function notizenPanelHtml() {
           <button type="button" class="notiz-knopf" data-act="notiz-suche-zu" aria-label="Suche schließen">✕</button></div>`
       : (alle.length || neuKarte || filter !== null ? `<div class="notiz-reiter-leiste">${reiterHtml}</div>` : "")}
     ${weg ? `<div class="notiz-undo"><span>${weg.teile.length > 1 ? `${weg.teile.length} Notizen gelöscht` : "Notiz gelöscht"}</span><button type="button" class="ghost small" data-act="notiz-zurueck">↶ Rückgängig</button></div>` : ""}
-    ${alle.length || neuKarte || filter !== null ? inhalt : `${notizKachelnHtml(alle)}<div class="notizen-leer klein">Noch nichts notiert.</div>`}
+    ${alle.length || neuKarte || filter !== null ? inhalt : `${notizKachelnHtml(alle)}`}
   </div>`;
 }
 // Feld wächst mit dem Text (rows="1" sah sonst nach einer Zeile aus, auch wenn

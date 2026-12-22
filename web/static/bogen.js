@@ -63,7 +63,6 @@ function renderBogen(mine) {
     return `<div class="panel bogen-leer">
       <div class="leer-sym">${symbolSvg("scroll-text")}</div>
       <div class="leer-titel">Dein Charakterbogen</div>
-      <div class="leer-text">Noch leer.</div>
       <div class="leer-knoepfe">
         <button class="primary" data-act="bogen-bearbeiten">✏ Werte eintragen</button>
         <button class="ghost" data-act="bogen-bearbeiten" data-reiter="foto">📷 Foto vom Papierbogen</button>

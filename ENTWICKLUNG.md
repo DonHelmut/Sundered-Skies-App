@@ -4937,3 +4937,9 @@ Halten nicht scrollen.
       `offen(c)` in `tv.js`.
 - [ ] Geparkte Joker-Stile ggf. später weiterentwickeln (Ideen: Zerrissen noch
       feiner, Entladung als Alternative zu Blitz).
+
+## 22.12.2026 – Leere Reiter ohne Füllsatz (Kalle: „Bauen")
+Am Handy fielen weg: „Noch keine Buchung." samt Überschrift „Verlauf" (Geld,
+solange nichts gebucht ist), „Noch leer." (Bogen-Leerzustand) und „Noch nichts
+notiert." (Notizen). Knöpfe/Kacheln zeigen den nächsten Schritt schon. Ohne
+Versionssprung hier: 2.0.82.
