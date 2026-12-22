@@ -6320,3 +6320,19 @@ body.theme-pergament.sl-ansicht .grid2 .combatant .zustand-zelle:not(:hover):not
 .req-kopf b { font-size: 1.15rem; color: var(--accent); }
 .req-kopf .g-x { width: 44px; height: 44px; }
 .req-blatt .req-box { border: 0; padding: 0; margin: 0; background: none; box-shadow: none; }
+
+/* Zugband (22.12.2026): „wer ist dran" in Bogen, Geld, Notizen … dunkel mit
+   Karten wie die Zug-Leiste. Höhe bleibt die der .dran-leiste (nichts rückt). */
+.handy-oben .dran-leiste.zugband { padding: 0 12px 0 8px; color: #f6e7c4; border: 1px solid #c8994a; border-top: 0;
+  background: linear-gradient(180deg, #3a1d0e, #1b0b06); }
+.dran-leiste.zugband .dl-zeile { flex: 1 1 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; overflow: visible; }
+.zb-wer { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.zb-name { font-size: 1rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zb-ich { flex: none; display: flex; align-items: center; gap: 5px; font-size: 0.95rem; font-weight: 600; color: #e8c674; }
+.zb-ich b { font-size: 1.12rem; color: #fff3d2; }
+.dran-leiste.gleich .zb-ich { color: #ffd36a; font-weight: 800; }
+.zb-karte { flex: none; width: 23px; height: 32px; line-height: 0; border-radius: 3px; }
+.zb-ich .zb-karte { margin-left: 4px; }
+.zb-karte svg { display: block; width: 100%; height: 100%; border-radius: 3px; }
+.zb-karte.jetzt { box-shadow: 0 0 0 1.5px #eec24a, 0 0 9px rgba(238, 194, 74, 0.45); }
+.dran-leiste.zugband.mit-cd .zb-karte { width: 19px; height: 26px; }

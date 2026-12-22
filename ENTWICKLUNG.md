@@ -4970,3 +4970,11 @@ dran!"-Balken am Handy – sie bleibt auf der Karte.
 - **Anfragen am Handy** als Blatt (`anfragenBlattHtml` in `tisch.js`), Zurück-Geste
   schließt es. Vorher klappte es in der Seite auf und schob alles darunter weg.
 Test: `tests/browser/test_vorschlaege_2212.py`.
+
+## 22.12.2026 – Zugband in allen Handy-Reitern (Kalle: „Bauen"), 2.0.85
+In Bogen, Geld, Notizen, Post und Gruppe stand nur „X ist dran". Jetzt dunkles
+Band: Karte + Name des Aktiven, rechts „noch 4 vor dir" / „gleich du" + eigene
+Karte (`zugbandHtml` in `spieler.js`, CSS `zb-`). Zählt mit `platzUndVorMir`
+(`sl.js`) wie die Liste. Solange die eigene Karte zu ist oder man selbst dran
+ist, bleibt die bisherige Zeile. Höhe unverändert (40 px, mit Countdown 64 px).
+Test: `tests/browser/test_zugband.py`.
