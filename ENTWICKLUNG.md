@@ -49,6 +49,14 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.81 (21.12.2026): Zonen-Namen ganz, Notizen ohne doppelte Leiste
+
+Tages-Vorschläge, Kalle wählte „Beide“. (1) zones.js `karteHtml`: Spalte
+„Außer Reichweite“ 1,5fr statt 0,72fr – Namen standen als „P…“. (2) spieler.js:
+`.notiz-reiter-leiste` nur, wenn Notizen da sind, eine neue Notiz entsteht oder
+ein Filter aktiv ist; leer zeigen die Themen-Kacheln allein den Weg.
+Test: tests/browser/test_tages_2112.py. Bilder: screenshots/vorschlaege-2026-12-21/.
+
 ## 2.0.80 (21.12.2026): Eigene Zone im „Du bist dran!“-Balken
 
 Nachtlauf mit Design-Vorschlag, Kalle wählte „Bauen“. `meineZoneChip()` in

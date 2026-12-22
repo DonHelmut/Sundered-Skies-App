@@ -113,7 +113,7 @@
     const zl = (i) => zones[i];
     const kopf = (i, mitte) => `<div class="zkt-kopf${mitte ? " mitte" : ""}"><span class="zb-emoji">${zl(i).emoji}</span><span>${esc(zl(i).label)}</span></div>`;
     const breite = [1, 2, 3, 4].map((z) => Math.max(zellen.npc[z].length, zellen.player[z].length) >= KOMPAKT_AB ? 1.9 : 1);
-    const spalten = `26px 1.2fr ${breite[0]}fr ${breite[1]}fr ${breite[2]}fr ${(breite[3] * 0.72).toFixed(2)}fr`;
+    const spalten = `26px 1.2fr ${breite[0]}fr ${breite[1]}fr ${breite[2]}fr minmax(170px, ${(breite[3] * 1.5).toFixed(2)}fr)`;
     const zelle = (liste, seite, zone, reihe, spalte, extra) => {
       const k = liste.length >= KOMPAKT_AB;
       return `<div class="zkt-zelle ${seite}${extra || ""}${liste.length ? "" : " leer"}${k ? " kompakt" : ""}" data-zone="${zone}" style="grid-row:${reihe};grid-column:${spalte}">` +
