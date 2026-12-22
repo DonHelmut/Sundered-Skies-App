@@ -56,7 +56,7 @@ document.addEventListener("click", (e) => {
       if (await frage(msg, "Entfernen", true)) gmAction({ type: "remove_combatant", id });
     },
     "resume": () => gmAction({ type: "resume_session" }),
-    "discard-session": () => gmAction({ type: "discard_session" }),
+    "discard-session": async () => { if (await frage("Gespeicherten Kampf verwerfen?", "Verwerfen", true)) gmAction({ type: "discard_session" }); },
     // SL – Charakterliste
     "new-char": () => { renderCharForm(null); bibFormZeigen("charform"); },
     // Ohne offenes ▾-Fenster gilt die gemerkte Startzone (Bibliothek 17.11.2026).
@@ -185,6 +185,7 @@ document.addEventListener("click", (e) => {
       const n = (m && m.bennies) || 0;
       if (await frage(`Einen Benny ausgeben?\n\nDu hast ${n}.`, "🪙 Ausgeben")) {
         gmActionOrPlayer({ type: "request", kind: "benny", detail: { delta: -1 }, label: "🪙 Benny ausgeben" });
+        if (App.reqMode) { App.reqMode = false; render(); }   // Anfragen-Blatt mit zu
       }
     },
     "player-request": () => {

@@ -256,6 +256,7 @@ function renderPlayer() {
     ${reiter === "kampf" ? cardPanel : ""}
     ${inhalt}
     ${daumen}
+    ${anfragenBlattHtml(mine)}
   `;
 }
 

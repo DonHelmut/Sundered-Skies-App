@@ -4,6 +4,11 @@ Stelle der linken Spalte – der Kampf bleibt, wo und wie er ist."""
 from hilfe import voller_tisch
 
 
+# Im Kampf füllen die Kampfzonen den leeren Platz (seit 2.0.84), ohne ×.
+NUR_ZONEN = """() => [...document.querySelectorAll('.schublade')].map(e => e.dataset.schublade).join() === 'zones'
+  && !document.querySelector('[data-act=schublade-zu]')"""
+
+
 def _kampf_box(sl):
     return sl.js("() => { const r = document.querySelector('.grid2 details.section[data-sec=combat]').getBoundingClientRect();"
                  " return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; }")
@@ -30,11 +35,11 @@ def test_schublade_auf_zu_und_anheften(tisch):
     assert _kampf_box(sl) == vorher
     # Zweiter Klick auf denselben Knopf schließt, × auch.
     sl.klick(".sl-knopf[data-sec=geld]")
-    sl.warte_bis("() => !document.querySelector('.schublade')")
+    sl.warte_bis(NUR_ZONEN)
     sl.klick(".sl-knopf[data-sec=schiff]")
     sl.warte_bis("() => !!document.querySelector('.schublade[data-schublade=schiff] .ls-sl')")
     sl.klick("[data-act=schublade-zu]")
-    sl.warte_bis("() => !document.querySelector('.schublade')")
+    sl.warte_bis(NUR_ZONEN)
     # Nachricht öffnet wie die anderen als Schublade.
     sl.klick(".sl-knopf[data-sec=message]")
     sl.warte_bis("() => !!document.querySelector('.sp1 .schublade[data-schublade=message] .panel-body')")

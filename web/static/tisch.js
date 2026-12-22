@@ -226,12 +226,16 @@ function pendingRequestLine(c) {
 function playerQuickControls(c) {
   // Der SL kann Anfragen ganz abschalten -> dann gibt es hier gar nichts.
   if (App.state && App.state.requestsEnabled === false) return "";
-  const on = App.reqMode;
-  const toggle = `<button class="${on ? "primary" : "ghost"} big" data-act="toggle-req-mode" style="width:100%">
-      ${on ? "✕ Anfragen schließen" : "✋ Etwas beim Spielleiter anfragen"}
-    </button>`;
-  if (!on) return `<div class="req-knopf-huelle">${toggle}${pendingRequestLine(c)}</div>`;
+  return `<div class="req-knopf-huelle"><button class="ghost big" data-act="toggle-req-mode" style="width:100%">
+      ✋ Etwas beim Spielleiter anfragen
+    </button>${pendingRequestLine(c)}</div>`;
+}
 
+// Die Knöpfe selbst als Blatt von unten (Kalle 22.12.2026). Vorher
+// klappten sie in der Seite auf: Kampfzonen und Reihenfolge rutschten 300 px
+// runter, und die untere Hälfte der Knöpfe lag außerhalb des Bildschirms.
+function anfragenBlattHtml(c) {
+  if (!App.reqMode || !c || c.benched || (App.state && App.state.requestsEnabled === false)) return "";
   const st = c.status || {};
   const conds = (App.state && App.state.conditions) || {};
   const rows = [];
@@ -263,13 +267,13 @@ function playerQuickControls(c) {
     ? reqBtn(conds[k] + " aufheben", "status", { [k]: false })
     : reqBtn(conds[k], "status", { [k]: true })));
 
-  return `<div class="req-knopf-huelle">
-    ${toggle}
-    <div class="req-box">
-      <div class="status-ctrl req-raster">${rows.join("")}</div>
-    </div>
-    ${pendingRequestLine(c)}
-  </div>`;
+  return `<div class="g-blatt-hg" data-act="toggle-req-mode"></div>
+    <div class="g-blatt req-blatt" role="dialog" aria-label="Beim Spielleiter anfragen">
+      <div class="g-griff"></div>
+      <div class="req-kopf"><b>Beim Spielleiter anfragen</b>
+        <button type="button" class="g-x" data-act="toggle-req-mode" data-zurueck aria-label="Schließen">✕</button></div>
+      <div class="req-box"><div class="status-ctrl req-raster">${rows.join("")}</div></div>
+    </div>`;
 }
 
 // Zustand der eigenen Figur als schmale Zeile unter dem Namen (Kalle,

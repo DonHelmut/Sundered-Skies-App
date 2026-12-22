@@ -1242,6 +1242,30 @@ class Game:
             return any(isinstance(p, dict) and p.get("id") == player_id for p in spieler or [])
         return False
 
+    def saved_session_info(self) -> Optional[dict]:
+        """Kurzinhalt der wartenden Sitzung fürs „Fortsetzen?"-Kärtchen (Runde,
+        Helden, Gegner, Speicherzeit) - sonst wusste der SL nicht, was er
+        verwirft. Unlesbar/leer: None, dann zeigt die Karte nur die Knöpfe."""
+        if not self.resume_available:
+            return None
+        key = (SESSION_FILE.stat().st_mtime_ns if SESSION_FILE.exists() else 0)
+        if getattr(self, "_info_cache", (None,))[0] == key:
+            return self._info_cache[1]
+        info = None
+        data = _read_json(SESSION_FILE)
+        if isinstance(data, dict) and data:
+            fig = [c for c in data.get("combatants") or [] if isinstance(c, dict)]
+            helden = [str(c.get("name", "?")) for c in fig
+                      if c.get("kind") == "player" or c.get("ally")]
+            gegner = [c for c in fig if c.get("kind") == "npc" and not c.get("ally")]
+            runde = data.get("round")
+            info = {"runde": runde if isinstance(runde, int) else 0,
+                    "helden": helden[:6], "heldenMehr": max(0, len(helden) - 6),
+                    "gegner": len(gegner),
+                    "zeit": int(key / 1e6)}
+        self._info_cache = (key, info)
+        return info
+
     def discard_saved_session(self) -> None:
         """Fängt eine frische Sitzung an, ohne die alte zu laden."""
         try:
@@ -1477,6 +1501,7 @@ class Game:
             "rueckseiteBild": self.rueckseite_bild,
             "deckCount": len(self.deck),
             "hasSavedSession": self.resume_available,
+            "savedInfo": self.saved_session_info(),
             "canUndo": len(self._history) > 0,
             # Eigene Notizen der Spieler (am Charakter) gehen nur an den
             # Besitzer - kommen einzeln als „meineNotizen" (notizen_fuer).

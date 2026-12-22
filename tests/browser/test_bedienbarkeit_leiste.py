@@ -39,7 +39,7 @@ def test_leiste_feste_plaetze_und_woerter(tisch):
     # 2 Wörter statt Zeichen, ⋯ schiebt nichts
     assert "Zurück" in sl.page.locator("[data-act=undo]").inner_text()
     assert "Countdown" in sl.page.locator("[data-act=countdown]").inner_text()
-    assert "Wildcard" in sl.page.locator(".combatant").filter(has_text="Tessa").inner_text()
+    assert sl.page.locator(".combatant").filter(has_text="Tessa").locator(".wc-stern[title*=Wildcard]").count() == 1
     tisch.gm({"type": "set_active", "id": spieler["id"]})
     sl.warte_bis("(i) => App.state.activeId === i", spieler["id"])
     x = "() => Math.round(document.querySelector('[data-act=treffer-wahl]').getBoundingClientRect().x)"

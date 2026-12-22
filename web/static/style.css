@@ -2659,6 +2659,10 @@ body.tv-modus .tv-tile.enemy .tv-tilename { color: var(--foe-name); }
 .kb-dazu { margin-top: 6px; width: 100%; }
 .schnellkampf { display: flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; }
 .schnellkampf select { width: auto; max-width: 180px; min-width: 0; flex: 0 1 auto; padding-top: 5px; padding-bottom: 5px; }
+/* Ohne feste Breite quetschte die Zeile „▶ Starten" auf zwei Zeilen, das Wort
+   ragte unten aus dem Knopf (1400er-Fenster, 22.12.2026). Nachgeben soll nur
+   die Auswahl daneben. */
+.schnellkampf button { flex: none; white-space: nowrap; }
 /* Globale Formular-Stile (input 100 % breit, große Selects) hier zurücknehmen -
    sonst verschluckte das Häkchen den Charakternamen. */
 .kampf-bau .kb-name, .kampf-bau .kb-anon { display: inline-flex; align-items: center; gap: 6px; min-width: 0; cursor: pointer; }
@@ -6247,3 +6251,72 @@ button.lo-k:not(.lo-belegt):not(.lo-neu):active { transform: scale(.97); }
 .dran-zone { flex: none; margin-left: 10px; padding: 5px 12px; border-radius: 999px; font-size: 0.82rem;
   font-weight: 700; background: rgba(0, 0, 0, 0.28); border: 1px solid #c8994a; color: #f3d79a; white-space: nowrap; }
 .dran-leiste.ich .dran-zone { color: #04121f; border-color: rgba(4, 18, 31, 0.5); background: rgba(255, 255, 255, 0.25); }
+
+/* ---- „Fortsetzen?"-Karte (Kalle 22.12.2026): dunkel wie die Panels, mit Inhalt ---- */
+.fk-karte { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin: 4px 4px 10px; padding: 14px 18px; border-radius: 14px; color: #f1e2bd;
+  background: radial-gradient(120% 120% at 50% 0%, rgba(200, 150, 80, 0.14), transparent 60%), linear-gradient(180deg, #3a1d0e, #24100a 60%, #170905);
+  box-shadow: 0 0 0 1px #2a1206, 0 0 0 3.5px #c8994a, 0 0 0 4.5px #4a2610, 0 18px 28px -14px rgba(30, 10, 0, 0.85); }
+.fk-text { flex: 1; min-width: 260px; }
+.fk-titel { font-family: Cinzel, serif; letter-spacing: 0.12em; text-transform: uppercase; color: #f3d58c; font-size: 15px; }
+.fk-chips { display: flex; gap: 8px; margin-top: 9px; flex-wrap: wrap; }
+.fk-chip { padding: 3px 11px; border-radius: 999px; border: 1px solid rgba(232, 198, 116, 0.38); background: rgba(0, 0, 0, 0.22); color: #ecd5a2; font-size: 13px; }
+.fk-chip.fk-gegner { color: #f39a83; }
+.fk-chip.fk-zeit { opacity: 0.8; }
+.fk-karte .primary { min-width: 150px; }
+.fk-verwerfen { background: none; border: none; box-shadow: none; color: #c6ac82; text-decoration: underline; text-underline-offset: 3px; padding: 6px 8px; cursor: pointer; }
+
+/* =============================================================================
+   Vier Vorschläge (Kalle 22.12.2026, „alle bis auf 4"), 2.0.84
+   Die Uhr im „Du bist dran"-Balken (Vorschlag 4) wollte er nicht.
+   ============================================================================= */
+/* 1 Kampfzonen-Karte: Name unter dem Medaillon, ganz lesbar */
+.zkt-zelle:not(.kompakt) { flex-direction: row; flex-wrap: wrap; align-content: center; justify-content: center; gap: 4px 2px; }
+.zkt-zelle:not(.kompakt) .zone-token { flex-direction: column; align-items: center; gap: 2px; padding: 4px 5px 3px; z-index: 2; }
+body.theme-pergament.sl-ansicht .grid2 .zkt-zelle:not(.kompakt) .zone-token:not(.active):not(.ausgewaehlt) { background: none; border-color: transparent; }
+/* Der goldene Ring kreist ums Medaillon – das sitzt hier oben statt links. */
+.zkt-zelle:not(.kompakt) .zone-token.active::before { left: 50%; top: 4px; width: 32px; height: 32px; margin: 0 0 0 -16px; }
+.zkt-zelle:not(.kompakt) .zone-token .tname { max-width: none; overflow: visible; font-size: 0.78rem; text-align: center; }
+
+/* 2 Leiste unten im Look der Panels (nur Pergament, die anderen Skins sind
+   ohnehin dunkel). Farben nur an die Leiste selbst: Treffer-Wahl, ⋯-Menü und
+   Kampf-Einstellungen schweben in ihr und behalten ihre eigenen. */
+.al-karte { flex: none; display: block; line-height: 0; }
+.al-karte svg { display: block; width: 100%; height: 100%; border-radius: 4px; }
+.al-karte.jetzt { width: 33px; height: 46px; margin-left: 4px; border-radius: 4px; box-shadow: 0 0 0 1.5px #eec24a, 0 0 10px rgba(238, 194, 74, 0.45); }
+.al-karte.danach { width: 24px; height: 34px; opacity: 0.88; }
+.al-naechster { display: inline-flex; align-items: center; gap: 7px; }
+.al-naechster b { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.al-dn { color: var(--muted); }
+/* Gegnerzug auf schmalen Laptops (Waffe + „Daneben" stehen mit drin): dort
+   sagen es die Karten, sonst bliebe vom Namen nur „danach L.". */
+@media (max-width: 1500px) { .aktionsleiste:has(.gz-leiste) :is(.al-dn, .al-ist-dran) { display: none; } }
+body.theme-pergament.sl-ansicht .aktionsleiste { background: linear-gradient(180deg, #3a1d0e, #1b0b06); border-top: 2px solid #c8994a;
+  box-shadow: 0 -10px 24px -12px rgba(30, 10, 0, 0.7); }
+body.theme-pergament.sl-ansicht .aktionsleiste > .al-wer { --muted: #c6ac82; --gold: #f3d58c; --line: #c8994a; --bad: #f39a83; --warn: #f3b27a; --good: #8fdcae; --text: #f1e2bd; color: #f1e2bd; }
+body.theme-pergament.sl-ansicht .aktionsleiste > .al-wer .al-name { color: #f6e7c4; }
+body.theme-pergament.sl-ansicht .aktionsleiste > .al-wer .al-name.feind { color: #f39a83; }
+body.theme-pergament.sl-ansicht .aktionsleiste > .al-wer .al-uhr { color: #f3d58c; }
+body.theme-pergament.sl-ansicht .aktionsleiste > .al-wer .al-uhr.low { color: #ff9d8a; }
+body.theme-pergament.sl-ansicht .aktionsleiste .gz-leiste { color: #f39a83; }
+body.theme-pergament.sl-ansicht .aktionsleiste .gz-leiste-werte { color: #c6ac82; }
+body.theme-pergament.sl-ansicht .aktionsleiste > .al-knoepfe > button,
+body.theme-pergament.sl-ansicht .aktionsleiste > .al-knoepfe > .al-mehr-huelle > button,
+body.theme-pergament.sl-ansicht .aktionsleiste > .al-haupt > button.ghost {
+  color: #f1e2bd; border-color: rgba(232, 198, 116, 0.4); background: rgba(255, 230, 180, 0.06); }
+body.theme-pergament.sl-ansicht .aktionsleiste > .al-knoepfe > button:hover:not(:disabled),
+body.theme-pergament.sl-ansicht .aktionsleiste > .al-knoepfe > .al-mehr-huelle > button:hover,
+body.theme-pergament.sl-ansicht .aktionsleiste > .al-haupt > button.ghost:hover { background: rgba(255, 230, 180, 0.14); }
+body.theme-pergament.sl-ansicht .aktionsleiste .al-knoepfe button.on { background: rgba(238, 194, 74, 0.28); border-color: #eec24a; }
+
+/* 3 Ruhige Zeilen: Zone und „Verbündet" als Text, Rahmen am Zustand erst beim Zeigen */
+.wc-stern { color: var(--gold); font-size: 0.8em; }
+body.sl-ansicht .combatant .badges { column-gap: 12px; align-items: center; }
+body.sl-ansicht .grid2 .combatant .badges .tag.tag-ruhig { border: 0; background: none; box-shadow: none; padding: 0; font-variant: normal;
+  text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 0.86rem; color: var(--muted); }
+body.theme-pergament.sl-ansicht .grid2 .combatant .zustand-zelle:not(:hover):not(:focus-visible) { border-color: transparent; background: none; }
+
+/* 4 Anfragen als Blatt von unten */
+.req-kopf { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.req-kopf b { font-size: 1.15rem; color: var(--accent); }
+.req-kopf .g-x { width: 44px; height: 44px; }
+.req-blatt .req-box { border: 0; padding: 0; margin: 0; background: none; box-shadow: none; }
