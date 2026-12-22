@@ -2659,6 +2659,10 @@ body.tv-modus .tv-tile.enemy .tv-tilename { color: var(--foe-name); }
 .kb-dazu { margin-top: 6px; width: 100%; }
 .schnellkampf { display: flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; }
 .schnellkampf select { width: auto; max-width: 180px; min-width: 0; flex: 0 1 auto; padding-top: 5px; padding-bottom: 5px; }
+/* Ohne feste Breite quetschte die Zeile „▶ Starten" auf zwei Zeilen, das Wort
+   ragte unten aus dem Knopf (1400er-Fenster, 22.12.2026). Nachgeben soll nur
+   die Auswahl daneben. */
+.schnellkampf button { flex: none; white-space: nowrap; }
 /* Globale Formular-Stile (input 100 % breit, große Selects) hier zurücknehmen -
    sonst verschluckte das Häkchen den Charakternamen. */
 .kampf-bau .kb-name, .kampf-bau .kb-anon { display: inline-flex; align-items: center; gap: 6px; min-width: 0; cursor: pointer; }

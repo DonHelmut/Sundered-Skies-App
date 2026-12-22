@@ -4950,3 +4950,7 @@ sagte nicht, was drin ist; „Verwerfen" löschte ohne Rückfrage. Jetzt:
 `Game.saved_session_info` (Runde, Helden, Gegner, Speicherzeit; im Snapshot als
 `savedInfo`, nur solange `hasSavedSession`), `fortsetzenKarteHtml` in `sl.js`
 (CSS `fk-`), Verwerfen fragt per `frage`. Test: `tests/test_fortsetzen_karte.py`.
+Dazu Bugfix: „▶ Starten" (Schnellkampf) brach im 1400er-Fenster um und ragte aus
+dem Knopf. Browser-Tests: `tests/browser/test_fortsetzen_karte_browser.py`
+(eigener Dateiname – gleiche Namen in `tests/` und `tests/browser/` lassen
+pytest beim Einsammeln abbrechen).

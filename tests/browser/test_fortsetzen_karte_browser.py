@@ -21,3 +21,18 @@ def test_karte_mit_inhalt_und_rueckfrage(tisch, server):
     p.wait_for_selector(".app-dialog")
     p.locator(".app-dialog button:not([data-zurueck])").first.click()  # Verwerfen
     sl.warte_bis("() => App.state && !App.state.hasSavedSession", frist=10000)
+
+
+def test_starten_knopf_einzeilig(tisch):
+    """„▶ Starten" brach im 1400er-Fenster um und ragte aus dem Knopf."""
+    sl, _ = voller_tisch(tisch, handys=(("Tessa", "iphone"),))
+    tisch.gm({"type": "end_combat"})
+    p = sl.page
+    p.wait_for_selector("[data-act=schnellkampf-start]")
+    for breite in (1400, 1366, 1100):
+        p.set_viewport_size({"width": breite, "height": 900})
+        p.wait_for_timeout(300)
+        m = p.evaluate("""() => { const b = document.querySelector('[data-act=schnellkampf-start]');
+          const z = b.closest('.kampf-knoepfe');
+          return { hoch: b.scrollHeight - b.clientHeight, zeile: z.scrollWidth - z.clientWidth, h: b.offsetHeight }; }""")
+        assert m["hoch"] <= 1 and m["zeile"] <= 1, (breite, m)
