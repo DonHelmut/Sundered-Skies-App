@@ -4942,4 +4942,4 @@ Halten nicht scrollen.
 Am Handy fielen weg: „Noch keine Buchung." samt Überschrift „Verlauf" (Geld,
 solange nichts gebucht ist), „Noch leer." (Bogen-Leerzustand) und „Noch nichts
 notiert." (Notizen). Knöpfe/Kacheln zeigen den nächsten Schritt schon. Ohne
-Versionssprung (zählt #182 / 2.0.81).
+Versionssprung hier: 2.0.82.
