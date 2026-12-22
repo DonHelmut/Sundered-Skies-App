@@ -28,10 +28,14 @@ def test_leiste_feste_plaetze_und_woerter(tisch):
     for wer in (spieler, gegner):
         tisch.gm({"type": "set_active", "id": wer["id"]})
         sl.warte_bis("(i) => App.state.activeId === i", wer["id"])
-        sl.page.wait_for_timeout(300)
+        # Die Leiste wartet auf laufende Karten-Animationen (pendingRender). Nur
+        # 300 ms zu warten las je nach Karten noch die Leiste der vorigen Figur.
+        sl.warte_bis("(n) => (document.querySelector('.al-name') || {}).textContent === n", wer["name"], frist=10000)
         orte[wer["name"]] = sl.js("""() => ['release', 'skip-turn'].map(a =>
             Math.round(document.querySelector(`.al-haupt [data-act=${a}]`).getBoundingClientRect().x))""")
-        assert "ist dran" in sl.page.locator(".al-wer").inner_text()
+        # Im Gegnerzug fällt „ist dran" unter 1500 px weg, damit die Namen ganz
+        # bleiben (2.0.84) - dort sagt es die Karte.
+        assert sl.page.locator(".al-ist-dran").is_visible() == (wer is spieler)
         _bild(sl, f"1_leiste_{wer['name'].replace(' ', '')}.png", clip={"x": 0, "y": 700, "width": 1366, "height": 68})
     assert orte["Tessa"] == orte["Pirat 1"], orte
     assert sl.page.locator(".al-platz").count() == 0
