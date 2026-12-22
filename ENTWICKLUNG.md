@@ -4943,3 +4943,10 @@ Am Handy fielen weg: „Noch keine Buchung." samt Überschrift „Verlauf" (Geld
 solange nichts gebucht ist), „Noch leer." (Bogen-Leerzustand) und „Noch nichts
 notiert." (Notizen). Knöpfe/Kacheln zeigen den nächsten Schritt schon. Ohne
 Versionssprung hier: 2.0.82.
+
+## 22.12.2026 – Fortsetzen-Karte mit Inhalt (Kalle: „Bauen"), 2.0.83
+Die helle „Gespeicherte Sitzung gefunden"-Karte fiel aus dem dunklen Look und
+sagte nicht, was drin ist; „Verwerfen" löschte ohne Rückfrage. Jetzt:
+`Game.saved_session_info` (Runde, Helden, Gegner, Speicherzeit; im Snapshot als
+`savedInfo`, nur solange `hasSavedSession`), `fortsetzenKarteHtml` in `sl.js`
+(CSS `fk-`), Verwerfen fragt per `frage`. Test: `tests/test_fortsetzen_karte.py`.

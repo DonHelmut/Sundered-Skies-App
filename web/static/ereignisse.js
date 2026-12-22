@@ -56,7 +56,7 @@ document.addEventListener("click", (e) => {
       if (await frage(msg, "Entfernen", true)) gmAction({ type: "remove_combatant", id });
     },
     "resume": () => gmAction({ type: "resume_session" }),
-    "discard-session": () => gmAction({ type: "discard_session" }),
+    "discard-session": async () => { if (await frage("Gespeicherten Kampf verwerfen?", "Verwerfen", true)) gmAction({ type: "discard_session" }); },
     // SL – Charakterliste
     "new-char": () => { renderCharForm(null); bibFormZeigen("charform"); },
     // Ohne offenes ▾-Fenster gilt die gemerkte Startzone (Bibliothek 17.11.2026).

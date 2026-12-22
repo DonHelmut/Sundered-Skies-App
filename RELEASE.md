@@ -1,3 +1,3 @@
-# 2.0.82 – Leere Reiter ohne Füllsatz
+# 2.0.83 – Fortsetzen-Karte mit Inhalt
 
-Am Handy fallen die Füllsätze weg: „Noch keine Buchung“ samt Überschrift Verlauf (Geld), „Noch leer.“ (Bogen) und „Noch nichts notiert.“ (Notizen). Knöpfe und Kacheln zeigen den nächsten Schritt schon.
+Nach dem Start zeigt der Spielleiter-Laptop den gespeicherten Kampf als dunkle Karte mit Runde, Helden, Gegnern und Speicherzeit. „Verwerfen“ ist kleiner und fragt vorher nach.

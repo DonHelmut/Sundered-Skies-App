@@ -7,19 +7,33 @@
 
 // ---------- SL-Ansicht ----------
 
+// „Fortsetzen?" nach dem Start: dunkle Messing-Karte wie die Panels (die helle
+// Pergament-Karte fiel aus dem Look) mit Inhalt der gespeicherten Sitzung -
+// vorher wusste man nicht, was „Verwerfen" löscht. Verwerfen fragt nach.
+function fortsetzenKarteHtml(info) {
+  let chips = "";
+  if (info) {
+    const d = new Date(info.zeit);
+    const heute = d.toDateString() === new Date().toDateString();
+    const uhr = d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    const wann = heute ? uhr : `${d.toLocaleDateString("de-DE", { weekday: "short" })} ${uhr}`;
+    const helden = info.helden.map((n) => `<span class="fk-chip">${esc(n)}</span>`).join("")
+      + (info.heldenMehr ? `<span class="fk-chip">+${info.heldenMehr}</span>` : "");
+    chips = `<div class="fk-chips">${info.runde ? `<span class="fk-chip">Runde ${info.runde}</span>` : ""}${helden}`
+      + `${info.gegner ? `<span class="fk-chip fk-gegner">${info.gegner} Gegner</span>` : ""}`
+      + `<span class="fk-chip fk-zeit">gesichert ${wann}</span></div>`;
+  }
+  return `<div class="fk-karte"><div class="fk-text"><div class="fk-titel">Letzter Kampf gefunden</div>${chips}</div>
+    <button class="primary" data-act="resume">Fortsetzen</button>
+    <button type="button" class="fk-verwerfen" data-act="discard-session">Verwerfen</button></div>`;
+}
+
 function renderGM() {
   const s = App.state;
   // Auch zeigen, wenn schon Figuren da sind: nach einem Neustart melden sich die
   // Handys sofort wieder an - frueher verschwand der Hinweis dadurch, bevor der
   // SL ihn sehen konnte, und der gespeicherte Kampf war nicht mehr erreichbar.
-  const resume = s.hasSavedSession
-    ? `<div class="panel"><div class="row spread">
-         <div><strong>Gespeicherte Sitzung gefunden.</strong> <span class="muted">Letzten Kampf fortsetzen?</span></div>
-         <div class="row tight">
-           <button class="primary" data-act="resume">Fortsetzen</button>
-           <button class="ghost" data-act="discard-session">Verwerfen</button>
-         </div></div></div>`
-    : "";
+  const resume = s.hasSavedSession ? fortsetzenKarteHtml(s.savedInfo) : "";
   const spalte = panelAnordnung();
   const offen = schubladeOffen(spalte);
   // Offene Schublade nimmt den Platz der linken Spalte ein – Kampf & Initiative
