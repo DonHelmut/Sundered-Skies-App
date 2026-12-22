@@ -1790,6 +1790,14 @@ function startflaecheHtml() {
     ${zeilen}</div>`;
 }
 
+// Platz in der Reihenfolge und wie viele davor noch handeln - für die Zeile über
+// der Liste UND das Zugband in den anderen Reitern (sonst zählten sie auseinander).
+function platzUndVorMir(offene, mineId) {
+  const meinPlatz = offene.findIndex((c) => c.id === mineId);
+  const vorMir = meinPlatz >= 0 ? offene.slice(0, meinPlatz).filter((c) => !c.done && !(c.status || {}).out).length : 0;
+  return { meinPlatz, vorMir };
+}
+
 function renderOrderPanel(isGM, gesperrt = false) {
   const s = App.state;
   // 🩹 Heilen-Runde ersetzt Steuerung + Reihenfolge, bis der SL „Fertig" tippt.
@@ -1871,8 +1879,7 @@ function renderOrderPanel(isGM, gesperrt = false) {
   const zeigen = (c, i) => !kurz || (i >= von && i < bis) || c.id === mineId;
   // „Du bist 6. von 25 - noch 3 vor dir": die Frage, die am Tisch am haeufigsten
   // kommt, ohne die ganze Liste durchzuzaehlen.
-  const meinPlatz = openC.findIndex((c) => c.id === mineId);
-  const vorMir = meinPlatz >= 0 ? openC.slice(0, meinPlatz).filter((c) => !c.done && !(c.status || {}).out).length : 0;
+  const { meinPlatz, vorMir } = platzUndVorMir(openC, mineId);
   // Schon gezogen oder abwartend: „du kommst als Nächstes" stimmte dann nicht
   // (Rundgang 01.12.2026 - stand bei jedem, der seinen Zug schon hatte).
   const ich = meinPlatz >= 0 ? openC[meinPlatz] : null;
