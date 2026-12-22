@@ -4944,7 +4944,8 @@ solange nichts gebucht ist), „Noch leer." (Bogen-Leerzustand) und „Noch nich
 notiert." (Notizen). Knöpfe/Kacheln zeigen den nächsten Schritt schon. Ohne
 Versionssprung hier: 2.0.82.
 
-## 22.12.2026 – Fortsetzen-Karte mit Inhalt (Kalle: „Bauen"), 2.0.83
+## 22.12.2026 – Fortsetzen-Karte mit Inhalt (Kalle: „Bauen"), 2.0.84
+(2.0.83 gab es nie als Release, kam zusammen mit den vier Vorschlägen unten.)
 Die helle „Gespeicherte Sitzung gefunden"-Karte fiel aus dem dunklen Look und
 sagte nicht, was drin ist; „Verwerfen" löschte ohne Rückfrage. Jetzt:
 `Game.saved_session_info` (Runde, Helden, Gegner, Speicherzeit; im Snapshot als
