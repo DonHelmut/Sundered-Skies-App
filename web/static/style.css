@@ -4906,6 +4906,15 @@ body.player .notiz-suche [data-act=notiz-suche-zu] { min-width: 44px; min-height
 body.theme-pergament .gr-titel { color: #5a1c0a; }
 body.theme-pergament .gr-zier { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='9'%3E%3Cpath d='M0 4.5 H52 M68 4.5 H120' stroke='%237a2a14' stroke-width='.8'/%3E%3Cpath d='M60 0.5 L64 4.5 L60 8.5 L56 4.5Z' fill='%237a2a14'/%3E%3C/svg%3E"); }
 .gr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 0 4px; }
+/* Ab 5 Figuren drei Spalten: bei 2 Spalten füllten 6 Mitspieler den ganzen Bildschirm
+   und das Eigentum darunter rutschte aus dem Blick. */
+.gr-grid.drei { grid-template-columns: 1fr 1fr 1fr; gap: 9px; }
+.gr-grid.drei .gr-wappen { padding-bottom: 26px; }
+.gr-grid.drei .gr-wappen i { width: 58px; height: 58px; font-size: 2rem; }
+.gr-grid.drei .gr-schild { padding: 0 6px 7px; }
+.gr-grid.drei .gr-schild b { font-size: 1rem; }
+.gr-grid.drei .gr-schild span { font-size: 0.7rem; }
+.gr-grid.drei .gr-siegel { width: 26px; height: 26px; top: 5px; right: 5px; font-size: 0.62rem; }
 .gr-karte { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; padding: 0; border: 0; border-radius: 6px;
   overflow: hidden; background: #3a1a0c; cursor: pointer; text-align: center;
   box-shadow: 0 0 0 1px #4f2411, 0 0 0 3px #b8893c, 0 0 0 4px #4f2411, 0 14px 24px -10px rgba(40, 15, 0, 0.75); }

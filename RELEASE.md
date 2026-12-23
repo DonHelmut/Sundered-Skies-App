@@ -1,4 +1,4 @@
-# 2.0.85 – Zugband in allen Handy-Reitern
+# 2.0.86 – Gruppe-Reiter in 3 Spalten
 
 Handy:
-- In Bogen, Geld, Notizen, Post und Gruppe zeigt das Band oben die Karte von dem, der dran ist, und wie viele noch vor dir sind.
+- Ab 5 Figuren zeigt der Gruppe-Reiter die Mitspieler in 3 Spalten: alle sichtbar, das Eigentum darunter bleibt im Blick.
