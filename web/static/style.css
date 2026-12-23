@@ -2469,6 +2469,10 @@ body.hat-leiste:has(.mit-frage) .wrap { padding-bottom: 124px; }
 .daumen-leiste.gleich .dl-neben button, .daumen-leiste.gleich .dl-haupt button.big {
   flex: 1; padding: 12px 8px; font-size: 1rem; white-space: normal; line-height: 1.2; }
 
+.daumen-leiste.schlank { padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px)); }
+.daumen-leiste.schlank .dl-haupt button.big { padding: 10px 14px; min-height: 46px; font-size: 1.02rem; }
+body.hat-leiste:has(.daumen-leiste.schlank) .wrap { padding-bottom: 70px; }
+
 /* --- Beitritt in einem Tippen -------------------------------------------- */
 .join-weiter { width: 100%; display: flex; align-items: center; justify-content: center; gap: 12px; }
 .join-weiter b { font-size: 1.2rem; }
@@ -4335,6 +4339,9 @@ body.sl-ansicht .grid2 details[data-sec="protokolle"]:not([open]) > .sec-head { 
 .g-txt b { display: block; font: 700 1.75rem/1.05 Georgia, serif; font-variant-numeric: lining-nums tabular-nums; color: #f8e9c6; }
 .g-txt b em { font-style: normal; font-size: .95rem; color: #e2c27d; letter-spacing: .06em; margin-left: 6px; font-weight: 600; }
 .g-txt small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .76rem; color: #bfa271; margin-top: 3px; }
+.g-zeile.g-null[data-art="fater"] { min-height: 0; padding: 6px 0; }
+.g-zeile.g-null[data-art="fater"] .g-bild { transform: scale(.62); transform-origin: left center; margin-right: -34px; }
+.g-zeile.g-null[data-art="fater"] .g-txt b { font-size: 1.1rem; opacity: .7; }
 .g-pf { color: #c9a866; font-size: 1.4rem; opacity: .8; }
 .g-ueber { display: flex; justify-content: space-between; gap: 8px; font-size: .7rem; font-weight: 800; letter-spacing: .12em;
   text-transform: uppercase; color: var(--muted); margin: 14px 2px 6px; }
@@ -4841,14 +4848,14 @@ button.nd-zeile .nd-chev .ic { width: 14px; height: 14px; }
 /* … leere Themen nur als Messing-Leiste mit „+" (antippen = Thema öffnen,
    dort ＋ Ort/Person). Raster statt Reihe, sonst quetschten sich bei ganz
    leerem Notizbuch 8 Namen in eine Zeile. */
-.nd-leiste { display: grid; grid-template-columns: repeat(auto-fit, minmax(54px, 1fr)); gap: 4px; margin-top: 10px; padding: 8px 6px 6px;
+.nd-leiste { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; margin-top: 10px; padding: 8px 3px 6px;
   border-radius: 14px; border: 1px solid color-mix(in srgb, #b8901a 45%, var(--line));
   background: linear-gradient(180deg, color-mix(in srgb, #b8901a 14%, var(--input-bg)), var(--input-bg));
   box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 1px 2px rgba(60,40,10,.08); }
 button.nd-leer { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0 2px; min-height: 56px;
-  border: 0; border-radius: 10px; background: transparent; color: var(--muted); font-weight: 600; font-size: 0.7rem; }
+  border: 0; border-radius: 10px; background: transparent; color: var(--muted); font-weight: 600; font-size: 0.66rem; }
 .nd-leer-name { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-button.nd-leer .nk-ic { width: 34px; height: 34px; border-radius: 50%; opacity: .8;
+button.nd-leer .nk-ic { width: 30px; height: 30px; border-radius: 50%; opacity: .8;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tc, #8a7a60) 45%, transparent); }
 button.nd-leer .nk-ic .ic { width: 17px; height: 17px; }
 button.nd-leer .nd-plus { position: relative; display: flex; }

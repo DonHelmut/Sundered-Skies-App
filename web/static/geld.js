@@ -24,7 +24,6 @@
 // keinen Sinn." Spieler bewegen nur, was schon da ist (der Server prüft das
 // auch, Game.geld_spieler).
 
-const GELD_STEINTEXT = "Seelenstein – ändert ein Schicksal";
 // [Schlüssel, Name, Wert in Funken] - klein nach groß.
 const GELD_STUFEN = [["funken", "Funken", 1], ["splitter", "Splitter", 100], ["dreher", "Dreher", 1e4], ["schicksal", "Schicksal", 1e6]];
 
@@ -185,14 +184,14 @@ function geldVerlaufHtml(liste, mitWem, key) {
 function geldReiterLabel() { return `${faterSvg(18)} Geld`; }
 
 function geldTruheHtml(stand, act, ziel, kasse = false, steine = null) {
-  const zeile = (art, bild, zahl, name, unter) => `<button type="button" class="g-zeile" data-act="${act}" data-art="${art}"${ziel ? ` data-ziel="${esc(ziel)}"` : ""}>
+  const zeile = (art, bild, zahl, name, unter) => `<button type="button" class="g-zeile${Number(String(zahl).replace(/\D/g, "")) ? "" : " g-null"}" data-art="${art}" data-act="${act}"${ziel ? ` data-ziel="${esc(ziel)}"` : ""}>
       <span class="g-bild${Number(String(zahl).replace(/\D/g, "")) ? "" : " null"}">${bild}</span><span class="g-txt"><b>${rollZahl(`g-${act}-${ziel || App.geld.konto || "ich"}-${art}`, zahl)}<em>${esc(name)}</em></b><small>${esc(unter)}</small></span><span class="g-pf" aria-hidden="true">›</span></button>`;
   // Gruppenkasse sichtbar anders (Bedienbarkeit 25.11.2026): Börse und Kasse
   // sahen gleich aus - man verwechselte leicht, wessen Geld man ausgibt.
   return `<div class="g-truhe${kasse ? " g-kasse" : ""}">
     ${kasse ? `<div class="g-kasse-kopf">👥 Gruppenkasse · gehört allen</div>` : ""}
     ${steine && steine.length ? faterVitrineHtml(steine, kasse ? "gruppe" : "ich")
-      : zeile("fater", faterSvg(62), stand.fater || 0, "Fater", GELD_STEINTEXT)}
+      : zeile("fater", faterSvg(62), stand.fater || 0, "Fater", "")}
     <button type="button" class="g-zeile g-geld" data-act="${act}" data-art="muenzen"${ziel ? ` data-ziel="${esc(ziel)}"` : ""}>
       <span class="g-bild${geldWert(stand) ? "" : " null"}">${muenzStapel(34, stand)}</span><span class="g-txt"><span class="g-geld-chips">${geldChips(stand)}</span></span><span class="g-pf" aria-hidden="true">›</span></button>
     ${act === "geld-auf" && geldStufen(stand).length ? `<button type="button" class="g-wechsel-link" data-act="geld-wechsel-auf">⇄ Wechseln</button>` : ""}

@@ -1602,7 +1602,10 @@ function daumenKnopf(o) {
     haupt = `<button class="primary big" data-act="daumen-aufdecken">🂠 Karte aufdecken</button>`;
   }
   if (!haupt) return "";
-  return `${blatt}<div class="aktionsleiste daumen-leiste${gleich ? " gleich" : ""}${frage ? " mit-frage" : ""}">
+  // Nur „Karte aufdecken" in den anderen Reitern schlank (Kalle 23.12.2026):
+  // Bogen/Notizen/Geld bekommen mehr Platz, der Knopf bleibt gut treffbar.
+  const schlank = !neben && !frage && !gleich && !blatt && haupt.includes("daumen-aufdecken") && App.handyReiter && App.handyReiter !== "kampf";
+  return `${blatt}<div class="aktionsleiste daumen-leiste${gleich ? " gleich" : ""}${frage ? " mit-frage" : ""}${schlank ? " schlank" : ""}">
     ${frage ? `<div class="dl-frage">${frage}</div>` : ""}<div class="dl-haupt">${haupt}</div>${neben ? `<div class="dl-neben">${neben}</div>` : ""}
   </div>`;
 }

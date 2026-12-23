@@ -4978,3 +4978,6 @@ Karte (`zugbandHtml` in `spieler.js`, CSS `zb-`). Zählt mit `platzUndVorMir`
 (`sl.js`) wie die Liste. Solange die eigene Karte zu ist oder man selbst dran
 ist, bleibt die bisherige Zeile. Höhe unverändert (40 px, mit Countdown 64 px).
 Test: `tests/browser/test_zugband.py`.
+
+## 23.12.2026 – Fünf Verbesserungen (Kalle: „Alle bis auf 4"), 2.0.86
+Gebaut: (1) Notizen-Leiste leerer Themen in einer Reihe (minmax 46 px); (2) Geld: `.g-null` für leere Posten, Fater-Erklärtext raus (`GELD_STEINTEXT` entfernt); (3) `.daumen-leiste.schlank` nur für „Karte aufdecken“ außerhalb des Kampf-Reiters; (5) „Anordnung zurücksetzen“ als Zeile in `kopfMenueHtml(anordnungAbweichend)`. Nicht gewählt: größere Reiter-Beschriftung (nicht wieder anbieten). Tests: `tests/browser/test_tages_2312.py`.

@@ -55,9 +55,8 @@ function renderGM() {
         ${handysKopfHtml()}
         ${aufnahmeKopfHtml()}
         ${modusKopfHtml()}
-        ${anordnungIstStandard(spalte) ? "" : `<button class="ghost" data-act="anordnung-zuruecksetzen" title="Panels wieder in die ursprüngliche Reihenfolge bringen">↺ Anordnung zurücksetzen</button>`}
         <span class="kopf-gruppe">
-        ${kopfMenueHtml()}
+        ${kopfMenueHtml(!anordnungIstStandard(spalte))}
         <button class="ghost" data-act="fokus" title="Alles ausser Kampf, Zonen und Reihenfolge zuklappen">
           ${App.fokus ? "▤ Alles zeigen" : "▣ Fokus auf den Kampf"}</button>
         </span>
@@ -932,7 +931,10 @@ function verbindungsHilfeHtml() {
 
 // Selten gebrauchte Werkzeuge (TV, Sicherung, Bilder aufräumen) im Menü der
 // Kopfleiste statt im Beitritts-Panel - dort standen sie jeden Abend im Weg.
-function kopfMenueHtml() {
+// „Anordnung zurücksetzen" stand als eigener Knopf in der Leiste, obwohl man
+// ihn fast nie braucht (Kalle 23.12.2026): jetzt Zeile im Menü, nur wenn die
+// Anordnung vom Standard abweicht.
+function kopfMenueHtml(anordnungAbweichend = false) {
   // Gegliedert wie ein Programm-Menü (Kalle, 14.11.2026, Studio-Runde 5):
   // vorher zehn gleich aussehende Kasten-Knöpfe untereinander, man musste
   // jeden lesen. Jetzt drei Gruppen, Zeilen ohne Rahmen, Kürzel rechts.
@@ -943,6 +945,7 @@ function kopfMenueHtml() {
       <button class="km-zeile" data-act="modus-oeffnen" title="Teile der App an- und ausschalten (z. B. nur Reihenfolge, ohne Treffer)">🎛 Was nutzen wir heute?</button>
       <a href="/tv" target="_blank" rel="noopener"><button class="km-zeile">📺 TV-/Beamer-Modus öffnen</button></a>
       <button class="km-zeile" data-act="reset" title="Alle Karten einsammeln und neu mischen, Runde 0 – Gegner bleiben stehen">⟲ Karten einsammeln (Runde 0)</button>
+      ${anordnungAbweichend ? `<button class="km-zeile" data-act="anordnung-zuruecksetzen" title="Panels wieder in die ursprüngliche Reihenfolge bringen">↺ Anordnung zurücksetzen</button>` : ""}
       <div class="km-trenner"></div>
       <div class="km-gruppe">Daten</div>
       <a href="/api/export"><button class="km-zeile" title="Charaktere + Bibliotheken + Begegnungen, mit allen Bildern (Zip)">💾 Sicherung exportieren</button></a>
