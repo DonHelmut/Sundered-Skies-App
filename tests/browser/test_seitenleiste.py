@@ -54,6 +54,7 @@ def test_schublade_auf_zu_und_anheften(tisch):
     gespeichert = sl.js("() => JSON.parse(localStorage.getItem('panelAnordnung'))")
     assert "bibliothek" in gespeichert["links"] and "bibliothek" not in gespeichert["leiste"]
     # Zurücksetzen bringt den Standard.
+    sl.klick(".kopf-menue summary")
     sl.klick("[data-act=anordnung-zuruecksetzen]")
     sl.warte_bis("() => !!document.querySelector('.sl-knopf[data-sec=bibliothek]')")
     assert not sl.fehler, sl.fehler
