@@ -40,7 +40,8 @@ function gruppeWappen(c) {
 }
 
 function gruppeSeiteHtml(mine) {
-  const karten = gruppeFiguren().map((c) => {
+  const figuren = gruppeFiguren();
+  const karten = figuren.map((c) => {
     const bild = gruppeBild(c);
     const ich = mine && c.id === mine.id;
     return `<button type="button" class="gr-karte" data-act="gruppe-auf" data-id="${c.id}">
@@ -49,7 +50,7 @@ function gruppeSeiteHtml(mine) {
       <span class="gr-schild"><b>${esc(c.name)}</b>${gruppeUnterzeile(c) ? `<span>${gruppeUnterzeile(c)}</span>` : ""}</span></button>`;
   }).join("");
   return `<div class="gruppe"><h2 class="gr-titel">Die Gruppe</h2><div class="gr-zier"></div>
-    <div class="gr-grid">${karten}</div>${schiffKarteHtml()}${eigTruheHtml()}${karteGruppeHtml()}</div>`;
+    <div class="gr-grid${figuren.length >= 5 ? " drei" : ""}">${karten}</div>${schiffKarteHtml()}${eigTruheHtml()}${karteGruppeHtml()}</div>`;
 }
 
 // Ganze Seite über allem (außer Nachrichten und Rückfragen).

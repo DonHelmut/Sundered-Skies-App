@@ -4978,3 +4978,6 @@ Karte (`zugbandHtml` in `spieler.js`, CSS `zb-`). Zählt mit `platzUndVorMir`
 (`sl.js`) wie die Liste. Solange die eigene Karte zu ist oder man selbst dran
 ist, bleibt die bisherige Zeile. Höhe unverändert (40 px, mit Countdown 64 px).
 Test: `tests/browser/test_zugband.py`.
+
+## 23.12.2026 – Gruppe-Reiter ab 5 Figuren in 3 Spalten (Kalle: „Bauen"), ohne Versionssprung (kommt mit #187)
+`gruppeSeiteHtml` (gruppe.js) setzt Klasse `drei` am `.gr-grid`, CSS in style.css. Test: tests/browser/test_gruppe_spalten.py.
