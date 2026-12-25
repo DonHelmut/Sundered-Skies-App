@@ -122,3 +122,19 @@ def test_nummer_als_marke_und_name_passt(tisch):
     assert h.js("() => !document.querySelector('.zl-handy .zl-z.du .zl-nr')")
     h.kein_waagrechtes_scrollen("Zug-Leiste mit Marken")
     assert not tisch.alle_fehler()
+
+
+def test_handy_leiste_bleibt_nach_erster_karte_hoch(tisch):
+    """Schlank nur vor der ersten offenen Karte des Kampfes: in der nächsten
+    Runde (Text beim Austeilen) springt die Leiste nicht wieder auf 46 px."""
+    sl, h = _kampf_am_handy(tisch)
+    tisch.gm({"type": "new_round", "runde": 0})
+    h.locator("#bigcard").wait_for()
+    _warte_bis_ruhig(h)
+    _aufdecken(h)
+    h.warte_bis("() => !!document.querySelector('.zl-handy .zl-fenster:not(.zl-warten) .zl-z')", frist=10000)
+    tisch.gm({"type": "new_round", "runde": 0})
+    h.warte_bis("() => !!document.querySelector('#bigcard')")
+    h.wait_for_timeout(800)
+    assert not h.js("() => document.querySelector('.zl-handy').classList.contains('schlank')")
+    assert h.js("() => document.querySelector('.zl-handy').getBoundingClientRect().height") == 82
