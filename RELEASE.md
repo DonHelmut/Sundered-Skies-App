@@ -1,10 +1,10 @@
-# 2.0.86 – Notizen in einer Reihe, schlanke Leiste, ruhigerer Geld-Reiter
+# 2.0.87 – Schlankere Leisten, Gegnerzeilen und Börse
 
 Handy:
-- Notizen: alle leeren Themen-Kacheln stehen in einer Reihe.
-- Geld: leerer Fater wird klein, der Erklärtext ist weg.
-- Bogen, Geld, Notizen: „Karte aufdecken“ als schlankere Leiste, mehr Platz für den Inhalt.
-- Gruppe-Reiter: ab 5 Figuren 3 Spalten, alle Mitspieler sichtbar, Eigentum darunter bleibt im Blick.
+- Zugleiste vor der ersten Karte des Kampfes schlank (46 statt 82 px), Karte und Zonen rücken hoch.
+- Geld: leere Börse zeigt Fater- und Funken-Zahl in einer Spalte, ohne zweites Münzbild.
 
 Spielleiter:
-- „Anordnung zurücksetzen“ steht unter „Mehr“ statt als Knopf in der Kopfleiste.
+- Reihenfolge: Figuren außer Reichweite einzeilig, mehr Zeilen auf einmal sichtbar.
+- Zugleiste beim Austeilen schlank, danach wieder voll hoch.
+- Kampfzonen-Karte: Überlauf behoben.

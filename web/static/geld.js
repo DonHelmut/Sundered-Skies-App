@@ -253,8 +253,10 @@ function faterSteinHtml() {
 // „2 ◎ Schicksal  14 ◆ Dreher …" - nur die Stufen, die man hat.
 function geldChips(stand) {
   const z = geldStufen(stand);
+  // Leere Börse: kein Münzbild (der Stapel links zeigt es schon) und Zahl in
+  // derselben Spalte wie beim Fater - sonst stand sie versetzt daneben.
   return (z.length ? z : [["funken", 0]]).map(([st, n]) =>
-    `<span>${stufeSvg(st, 22)}<b>${rollZahl(`gc-${App.geld.konto}-${st}`, n.toLocaleString("de-DE"))}</b> ${stufeName(st)}</span>`).join("");
+    `<span${z.length ? "" : ` class="g-leer"`}>${z.length ? stufeSvg(st, 22) : ""}<b>${rollZahl(`gc-${App.geld.konto}-${st}`, n.toLocaleString("de-DE"))}</b> ${stufeName(st)}</span>`).join("");
 }
 
 function geldSeiteHtml() {
