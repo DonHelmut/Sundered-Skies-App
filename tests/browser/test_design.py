@@ -276,6 +276,8 @@ def test_sl_anfrage_und_kampfknoepfe_schieben_nichts(tisch):
     sl.warte_bis("() => !!document.querySelector('.anfragen-schweb')")
     # Die „Verbunden"-Pille stand mitten auf der schwebenden Anfrage (14.11.2026).
     assert sl.js("() => getComputedStyle(document.querySelector('.statusbar')).visibility") == "hidden"
+    sl.warte_bis("() => !document.querySelector('.zl-fenster.zl-warten')")   # Leiste klappt nach dem Austeilen auf (24.12.), erst dann messen
+    sl.page.wait_for_timeout(700)
     zonen, liste = _oben(sl, "[data-sec=zones]"), _oben(sl, ".order-heading, .combatant")
     assert sl.js("() => getComputedStyle(document.querySelector('.anfragen-schweb')).position") == "fixed"
     sl.klick(".anfragen-schweb [data-act=req-dismiss]")
@@ -367,11 +369,12 @@ def test_handy_springt_nicht_bei_aufdecken_dran_und_zustand(tisch):
     # Im Kampf-Reiter steht seit 03.12.2026 die Zug-Leiste (Kartenreihe) an
     # Stelle der Textzeile - auch sie hat EINE Höhe vor und nach dem Aufdecken.
     leiste = lambda: round(h.js("document.querySelector('.zugleiste, .dran-leiste').getBoundingClientRect().height"))  # noqa: E731
-    vorher, hoehe = oben(".req-knopf-huelle"), leiste()
+    # Vor dem Aufdecken ist die Leiste schlank (25.12.2026, 46 statt 82 px):
+    # Aufdecken streckt sie einmal, danach steht alles fest.
     _aufdecken(h)
     h.wait_for_timeout(3500)
-    assert oben(".req-knopf-huelle") == vorher, "Aufdecken schiebt die Seite"
-    assert leiste() == hoehe, "Zug-Leiste ändert beim Aufdecken ihre Höhe"
+    vorher, hoehe = oben(".req-knopf-huelle"), leiste()
+    assert hoehe == 82
     tisch.gm({"type": "apply_hit", "id": me})
     h.warte_bis("() => !!document.querySelector('.zustand-schweb .kz-shaken')")
     assert oben(".req-knopf-huelle") == vorher, "Angeschlagen schiebt die Seite"

@@ -158,7 +158,10 @@ function zugleisteSlHtml() {
   // als „gerade geladen" und die Reihe stand schon während des Austeilens da.
   const bereit = zugleisteBereit(s);
   if (!s.round || s.heilrunde || !s.combatants.some((c) => !c.benched && c.card)) return "";
-  return `<div class="zugleiste zl-sl" id="zugleiste">
+  // Schlank nur beim ersten Austeilen des Kampfes (Runde 1); ab Runde 2 bleibt
+  // die Leiste voll hoch, sonst sprängen Panels jede Runde zweimal (Kalles
+  // Regel: nichts darf geschoben werden).
+  return `<div class="zugleiste zl-sl${!bereit && s.round <= 1 ? " zl-schlank" : ""}" id="zugleiste">
     <div class="zl-runde"><small>Runde</small><b>${s.round}</b></div>
     <div class="zl-fenster${bereit ? "" : " zl-warten"}">${zugleisteReihe(s, false)}</div>
   </div>`;
@@ -168,9 +171,15 @@ function zugleisteSlHtml() {
 // Karte offen ist (sonst verriete die Reihe die Plätze, siehe Reihenfolge-
 // Sperre in spieler.js) und während des Austeilens steht dort der Text wie
 // bisher - in derselben Höhe, damit beim Aufdecken nichts rückt.
+// Schlank ist die Leiste nur vor der ERSTEN offenen Karte des Kampfes; danach
+// bleibt sie bis Kampfende voll hoch, sonst sprang sie je Runde (Text beim
+// Austeilen schlank, nach dem Aufdecken wieder voll; Kalle: nichts schieben).
+let zlHandyHatteReihe = false;
 function zugleisteHandyHtml(s, mine, text, gleich, countdown) {
   const bereit = zugleisteBereit(s) && !!mine.revealed;   // mitgezählt wird in spieler.js (immer)
-  return `<div class="zugleiste zl-handy${gleich && !bereit ? " gleich" : ""}${countdown ? " mit-cd" : ""}" id="zugleiste">
+  if (!s.round) zlHandyHatteReihe = false;
+  else if (bereit) zlHandyHatteReihe = true;
+  return `<div class="zugleiste zl-handy${gleich && !bereit ? " gleich" : ""}${countdown ? " mit-cd" : ""}${!bereit && !countdown && !zlHandyHatteReihe ? " schlank" : ""}" id="zugleiste">
     <div class="zl-text${bereit ? " weg" : ""}">${text || "&nbsp;"}</div>
     <div class="zl-fenster${bereit ? "" : " zl-warten"}">${bereit ? zugleisteReihe(s, true) : ""}</div>
     ${countdown ? `<div class="zl-cd">${countdown}</div>` : ""}

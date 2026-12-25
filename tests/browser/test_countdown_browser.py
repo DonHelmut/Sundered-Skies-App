@@ -65,4 +65,5 @@ def test_countdown_sl_und_handy(tisch):
     sl.klick("[data-act=countdown]")
     sl.dialog_knopf("Wegnehmen")
     h.warte_bis("() => !document.querySelector('.cd-pille')")
+    h.page.wait_for_timeout(500)   # schlanke Leiste gleitet in 0,3 s zurück
     assert leiste.bounding_box()["height"] == hoehe_vorher
