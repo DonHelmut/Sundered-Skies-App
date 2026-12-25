@@ -49,6 +49,10 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## Ohne Versionssprung (25.12.2026): SL-Zugleiste schlank beim Austeilen
+
+Solange die Reihe unsichtbar ist (Austeil-Pause), ist die SL-Zugleiste nur 41 px hoch mit kleiner Runden-Marke statt 132 px leer; mit der Reihe läuft die Höhe weich zurück (`.zl-sl:has(.zl-warten)` in style.css). Test: `tests/browser/test_zugleiste_sl_schlank.py`. Kommt mit dem Release des Versions-PRs.
+
 ## 2.0.81 (21.12.2026): Zonen-Namen ganz, Notizen ohne doppelte Leiste
 
 Tages-Vorschläge, Kalle wählte „Beide“. (1) zones.js `karteHtml`: Spalte

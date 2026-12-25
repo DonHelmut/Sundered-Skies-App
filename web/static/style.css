@@ -5104,6 +5104,17 @@ body.theme-pergament .st-name { color: #5a1c0a; }
   animation: zlKommt 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes zlKommt { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 .zl-sl { margin: 0 0 10px; padding: 8px 18px 8px 16px; }
+/* Vorschlag 24.12. (Kalle „Alles“): Solange ausgeteilt wird (Reihe unsichtbar),
+   stand oben ein leerer 132-px-Balken, der Panels und Reihenfolge nach unten
+   schob. Jetzt schlank mit kleiner Runden-Marke; fester Zielwert, damit die Höhe
+   beim Einblenden der Reihe weich läuft statt zu springen. */
+.zl-sl { height: 132px; transition: height 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), padding 0.5s ease; }
+.zl-sl:has(.zl-warten) { height: 41px; padding-top: 4px; padding-bottom: 4px; }
+.zl-sl:has(.zl-warten) .zl-fenster { display: none; }
+.zl-sl .zl-runde { transition: width 0.5s ease, height 0.5s ease; }
+.zl-sl:has(.zl-warten) .zl-runde { width: 30px; height: 30px; }
+.zl-sl:has(.zl-warten) .zl-runde small { display: none; }
+.zl-sl:has(.zl-warten) .zl-runde b { font-size: 15px; }
 .zl-fenster { position: relative; flex: 1; min-width: 0; overflow: hidden; padding: 8px 4px 2px;
   -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent); mask-image: linear-gradient(90deg, #000 92%, transparent);
   transition: opacity 0.5s ease; }
