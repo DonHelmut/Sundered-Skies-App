@@ -6356,3 +6356,11 @@ body.theme-pergament.sl-ansicht .grid2 .combatant .zustand-zelle:not(:hover):not
 .zb-karte svg { display: block; width: 100%; height: 100%; border-radius: 3px; }
 .zb-karte.jetzt { box-shadow: 0 0 0 1.5px #eec24a, 0 0 9px rgba(238, 194, 74, 0.45); }
 .dran-leiste.zugband.mit-cd .zb-karte { width: 19px; height: 26px; }
+
+/* Gegner außer Reichweite einzeilig (Kalle 25.12.2026): Name und Zone
+   nebeneinander, kleinere Karte → mehr Figuren ohne Scrollen. */
+.order .combatant.fern { padding-top: 4px; padding-bottom: 4px; gap: 10px; }
+.order .combatant.fern .mini { zoom: 0.72; }
+.order .combatant.fern .who { display: flex; align-items: center; flex-wrap: nowrap; gap: 12px; }
+.order .combatant.fern .who > * { width: auto; flex: 0 0 auto; margin: 0; }
+body.sl-ansicht .order .combatant.fern { min-height: 40px; }
