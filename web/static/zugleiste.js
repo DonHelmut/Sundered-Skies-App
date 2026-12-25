@@ -171,9 +171,15 @@ function zugleisteSlHtml() {
 // Karte offen ist (sonst verriete die Reihe die Plätze, siehe Reihenfolge-
 // Sperre in spieler.js) und während des Austeilens steht dort der Text wie
 // bisher - in derselben Höhe, damit beim Aufdecken nichts rückt.
+// Schlank ist die Leiste nur vor der ERSTEN offenen Karte des Kampfes; danach
+// bleibt sie bis Kampfende voll hoch, sonst sprang sie je Runde (Text beim
+// Austeilen schlank, nach dem Aufdecken wieder voll; Kalle: nichts schieben).
+let zlHandyHatteReihe = false;
 function zugleisteHandyHtml(s, mine, text, gleich, countdown) {
   const bereit = zugleisteBereit(s) && !!mine.revealed;   // mitgezählt wird in spieler.js (immer)
-  return `<div class="zugleiste zl-handy${gleich && !bereit ? " gleich" : ""}${countdown ? " mit-cd" : ""}" id="zugleiste">
+  if (!s.round) zlHandyHatteReihe = false;
+  else if (bereit) zlHandyHatteReihe = true;
+  return `<div class="zugleiste zl-handy${gleich && !bereit ? " gleich" : ""}${countdown ? " mit-cd" : ""}${!bereit && !countdown && !zlHandyHatteReihe ? " schlank" : ""}" id="zugleiste">
     <div class="zl-text${bereit ? " weg" : ""}">${text || "&nbsp;"}</div>
     <div class="zl-fenster${bereit ? "" : " zl-warten"}">${bereit ? zugleisteReihe(s, true) : ""}</div>
     ${countdown ? `<div class="zl-cd">${countdown}</div>` : ""}

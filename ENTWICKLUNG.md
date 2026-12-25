@@ -4990,6 +4990,9 @@ Gebaut: (1) Notizen-Leiste leerer Themen in einer Reihe (minmax 46 px); (2) Geld
 ## 23.12.2026 – Gruppe-Reiter ab 5 Figuren in 3 Spalten (Kalle: „Bauen"), ohne Versionssprung (kommt mit #187)
 `gruppeSeiteHtml` (gruppe.js) setzt Klasse `drei` am `.gr-grid`, CSS in style.css. Test: tests/browser/test_gruppe_spalten.py.
 
+## 25.12.2026 – Handy-Zugleiste schlank (Kalle: „Alles"), ohne Versionssprung
+
+Vor der ersten offenen Karte des Kampfes steht in der Handy-Zugleiste nur ein Satz („Korgo ist dran"): Leiste jetzt 46 statt 82 px (`.zl-handy.schlank`, Klasse in `zugleisteHandyHtml`), Karte und Kampfzonen rücken hoch. Mit Reihe (nach dem Aufdecken) und mit Countdown bleibt die volle Höhe. Aufdecken streckt die Leiste einmal (46 → 82), danach steht alles fest; `test_zugleiste` und `test_design` angepasst. Version zählt der Börse-PR hoch.
 ## 25.12.2026 – Schlanke Gegnerzeilen in der SL-Reihenfolge (Kalle: „Alles"), ohne Versionssprung
 Figuren „Außer Reichweite" (Zone 4, nicht pausiert) bekommen in `combatantRow` (sl.js) die
 Klasse `fern`: Name und Zone nebeneinander, Karte kleiner, Mindesthöhe 40 statt 54 px
