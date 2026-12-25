@@ -39,12 +39,16 @@ function renderGM() {
   // Offene Schublade nimmt den Platz der linken Spalte ein – Kampf & Initiative
   // bleiben, wo und wie sie sind (Kalle 04.12.2026: „nichts darf den Kampf
   // verdecken"). Liegt das Kampf-Panel selbst links, bleibt es unter der Schublade.
+  // Was der SL selbst in die linke Spalte gelegt hat (z. B. Kampfzonen), bleibt
+  // unter der Schublade stehen (Kalle 25.12.2026: Zonen aus der Leiste in die
+  // Spalte gezogen, Bibliothek offen -> Panel und Leistenknopf waren beide weg,
+  // „ganz verschwunden").
   // Im Kampf stand ohne offene Schublade die halbe Seite leer (Kalle 22.12.2026,
   // Vorschlag 1): dann füllen die Kampfzonen den Platz. Jeder Leistenknopf
   // ersetzt sie wie gewohnt, Schließen bringt sie zurück – rechts rückt nichts.
   const fueller = !offen && zonenFuellen(s, spalte) ? "zones" : null;
   const links = offen || fueller
-    ? schubladeHtml(offen || fueller, !!fueller) + spalte.links.filter((k) => k === "combat").map((k) => PANEL_BAU[k]()).join("")
+    ? schubladeHtml(offen || fueller, !!fueller) + spalte.links.filter((k) => k !== fueller).map((k) => PANEL_BAU[k]()).join("")
     : spalte.links.map((k) => PANEL_BAU[k]()).join("");
 
   return `
