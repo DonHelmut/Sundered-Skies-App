@@ -49,6 +49,12 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## Ohne Versionssprung (25.12.2026): SL-Zugleiste schlank beim Austeilen
+
+Beim ersten Austeilen eines Kampfes (Runde 1, Reihe noch unsichtbar) ist die SL-Zugleiste nur 41 px hoch mit kleiner Runden-Marke statt 132 px leer; mit der Reihe läuft die Höhe weich zurück (`.zl-schlank` in style.css; ab Runde 2 bleibt sie voll, damit nichts springt). Test: `tests/browser/test_zugleiste_sl_schlank.py`. Kommt mit dem Release des Versions-PRs.
+
+Mitgefixt (wackliger test_zonen_karte_zufall, ~50 %): lange Namen in der Zonenkarte (`.tname` max-width none, nowrap) ragten bei 1100 px 93 px über die Karte → jetzt umbrechen; einzeilige Gegnerzeile (#188) kürzt lange Namen; Zonen-Spalten `minmax(0, …)`.
+
 ## 2.0.81 (21.12.2026): Zonen-Namen ganz, Notizen ohne doppelte Leiste
 
 Tages-Vorschläge, Kalle wählte „Beide“. (1) zones.js `karteHtml`: Spalte
