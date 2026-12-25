@@ -4983,3 +4983,7 @@ Test: `tests/browser/test_zugband.py`.
 Gebaut: (1) Notizen-Leiste leerer Themen in einer Reihe (minmax 46 px); (2) Geld: `.g-null` für leere Posten, Fater-Erklärtext raus (`GELD_STEINTEXT` entfernt); (3) `.daumen-leiste.schlank` nur für „Karte aufdecken“ außerhalb des Kampf-Reiters; (5) „Anordnung zurücksetzen“ als Zeile in `kopfMenueHtml(anordnungAbweichend)`. Nicht gewählt: größere Reiter-Beschriftung (nicht wieder anbieten). Tests: `tests/browser/test_tages_2312.py`.
 ## 23.12.2026 – Gruppe-Reiter ab 5 Figuren in 3 Spalten (Kalle: „Bauen"), ohne Versionssprung (kommt mit #187)
 `gruppeSeiteHtml` (gruppe.js) setzt Klasse `drei` am `.gr-grid`, CSS in style.css. Test: tests/browser/test_gruppe_spalten.py.
+
+## 25.12.2026 – Handy-Zugleiste schlank (Kalle: „Alles"), ohne Versionssprung
+
+Ohne offene eigene Karte steht in der Handy-Zugleiste nur ein Satz („Korgo ist dran"): Leiste jetzt 46 statt 82 px (`.zl-handy.schlank`, Klasse in `zugleisteHandyHtml`), Karte und Kampfzonen rücken hoch. Mit Reihe (nach dem Aufdecken) und mit Countdown bleibt die volle Höhe. Aufdecken streckt die Leiste einmal (46 → 82), danach steht alles fest; `test_zugleiste` und `test_design` angepasst. Version zählt der Börse-PR hoch.

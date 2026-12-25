@@ -170,7 +170,7 @@ function zugleisteSlHtml() {
 // bisher - in derselben Höhe, damit beim Aufdecken nichts rückt.
 function zugleisteHandyHtml(s, mine, text, gleich, countdown) {
   const bereit = zugleisteBereit(s) && !!mine.revealed;   // mitgezählt wird in spieler.js (immer)
-  return `<div class="zugleiste zl-handy${gleich && !bereit ? " gleich" : ""}${countdown ? " mit-cd" : ""}" id="zugleiste">
+  return `<div class="zugleiste zl-handy${gleich && !bereit ? " gleich" : ""}${countdown ? " mit-cd" : ""}${!bereit && !countdown ? " schlank" : ""}" id="zugleiste">
     <div class="zl-text${bereit ? " weg" : ""}">${text || "&nbsp;"}</div>
     <div class="zl-fenster${bereit ? "" : " zl-warten"}">${bereit ? zugleisteReihe(s, true) : ""}</div>
     ${countdown ? `<div class="zl-cd">${countdown}</div>` : ""}

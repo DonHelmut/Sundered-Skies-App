@@ -5190,6 +5190,10 @@ body.theme-pergament .st-name { color: #5a1c0a; }
 .zl-text .dl-wer { font-weight: 600; font-size: 0.85rem; color: #cdb48a; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .zl-handy.gleich .zl-text { color: #ffd36a; }
 .zl-text.weg { opacity: 0; }
+/* Ohne offene Karte steht in der Leiste nur ein Satz: 46 statt 82 px (Kalle,
+   25.12.2026), Karte und Kampfzonen rücken hoch. Mit der Reihe (bereit) und
+   mit Countdown bleibt die volle Höhe, sonst sprang sie bei jedem Zug. */
+.zl-handy.schlank { height: 46px; transition: height 0.3s ease; }
 /* ⏳ Countdown: eigene Zeile unter den Karten - die Leiste wächst nur, wenn
    er kommt oder geht, nicht bei jedem Zug (wie Variante C der Textleiste). */
 .zl-handy.mit-cd { height: 112px; flex-direction: column; align-items: stretch; gap: 0; padding-bottom: 6px; }
