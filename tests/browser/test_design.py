@@ -276,6 +276,8 @@ def test_sl_anfrage_und_kampfknoepfe_schieben_nichts(tisch):
     sl.warte_bis("() => !!document.querySelector('.anfragen-schweb')")
     # Die „Verbunden"-Pille stand mitten auf der schwebenden Anfrage (14.11.2026).
     assert sl.js("() => getComputedStyle(document.querySelector('.statusbar')).visibility") == "hidden"
+    sl.warte_bis("() => !document.querySelector('.zl-fenster.zl-warten')")   # Leiste klappt nach dem Austeilen auf (24.12.), erst dann messen
+    sl.page.wait_for_timeout(700)
     zonen, liste = _oben(sl, "[data-sec=zones]"), _oben(sl, ".order-heading, .combatant")
     assert sl.js("() => getComputedStyle(document.querySelector('.anfragen-schweb')).position") == "fixed"
     sl.klick(".anfragen-schweb [data-act=req-dismiss]")
