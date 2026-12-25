@@ -95,3 +95,18 @@ def test_anordnung_aus_2041_bekommt_zonen_und_nachricht(tisch):
     sl.warte_bis("() => !!document.querySelector('.sp1 > details.section[data-sec=zones]')", frist=10000)
     assert not sl.js("() => !!document.querySelector('.sl-knopf[data-sec=zones]')")
     assert not sl.fehler, sl.fehler
+
+
+def test_zonen_in_spalte_bleiben_bei_offener_schublade_sichtbar(tisch):
+    """Kalle 25.12.2026: Zonen in die linke Spalte gezogen, Bibliothek offen ->
+    Panel und Leistenknopf waren beide weg (Spalte zeigte nur die Schublade)."""
+    sl, hs = voller_tisch(tisch)
+    sl.page.set_viewport_size({"width": 1400, "height": 900})
+    sl.js("() => { localStorage.setItem('panelAnordnung', JSON.stringify(STANDARD_ANORDNUNG)); render(); }")
+    sl.warte_bis("() => !!document.querySelector('.seitenleiste .sl-knopf[data-sec=bibliothek]')")
+    sl.klick(".sl-knopf[data-sec=bibliothek]")
+    sl.warte_bis("() => !!document.querySelector('.sp1 .schublade[data-schublade=bibliothek]')")
+    sl.js("() => panelVerschieben('zones', 'links', null)")
+    sl.warte_bis("() => !!document.querySelector('.sp1 details.section[data-sec=zones]')")
+    assert sl.js("() => !!document.querySelector('.sp1 .schublade[data-schublade=bibliothek]')")
+    assert not sl.fehler, sl.fehler
