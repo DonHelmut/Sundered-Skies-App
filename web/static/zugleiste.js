@@ -158,7 +158,10 @@ function zugleisteSlHtml() {
   // als „gerade geladen" und die Reihe stand schon während des Austeilens da.
   const bereit = zugleisteBereit(s);
   if (!s.round || s.heilrunde || !s.combatants.some((c) => !c.benched && c.card)) return "";
-  return `<div class="zugleiste zl-sl" id="zugleiste">
+  // Schlank nur beim ersten Austeilen des Kampfes (Runde 1); ab Runde 2 bleibt
+  // die Leiste voll hoch, sonst sprängen Panels jede Runde zweimal (Kalles
+  // Regel: nichts darf geschoben werden).
+  return `<div class="zugleiste zl-sl${!bereit && s.round <= 1 ? " zl-schlank" : ""}" id="zugleiste">
     <div class="zl-runde"><small>Runde</small><b>${s.round}</b></div>
     <div class="zl-fenster${bereit ? "" : " zl-warten"}">${zugleisteReihe(s, false)}</div>
   </div>`;

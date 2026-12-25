@@ -5104,17 +5104,17 @@ body.theme-pergament .st-name { color: #5a1c0a; }
   animation: zlKommt 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes zlKommt { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 .zl-sl { margin: 0 0 10px; padding: 8px 18px 8px 16px; }
-/* Vorschlag 24.12. (Kalle „Alles“): Solange ausgeteilt wird (Reihe unsichtbar),
+/* Vorschlag 24.12. (Kalle „Alles“): Beim ersten Austeilen des Kampfes (Reihe unsichtbar, Runde 1),
    stand oben ein leerer 132-px-Balken, der Panels und Reihenfolge nach unten
    schob. Jetzt schlank mit kleiner Runden-Marke; fester Zielwert, damit die Höhe
    beim Einblenden der Reihe weich läuft statt zu springen. */
 .zl-sl { height: 132px; transition: height 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), padding 0.5s ease; }
-.zl-sl:has(.zl-warten) { height: 41px; padding-top: 4px; padding-bottom: 4px; }
-.zl-sl:has(.zl-warten) .zl-fenster { display: none; }
+.zl-sl.zl-schlank { height: 41px; padding-top: 4px; padding-bottom: 4px; }
+.zl-sl.zl-schlank .zl-fenster { display: none; }
 .zl-sl .zl-runde { transition: width 0.5s ease, height 0.5s ease; }
-.zl-sl:has(.zl-warten) .zl-runde { width: 30px; height: 30px; }
-.zl-sl:has(.zl-warten) .zl-runde small { display: none; }
-.zl-sl:has(.zl-warten) .zl-runde b { font-size: 15px; }
+.zl-sl.zl-schlank .zl-runde { width: 30px; height: 30px; }
+.zl-sl.zl-schlank .zl-runde small { display: none; }
+.zl-sl.zl-schlank .zl-runde b { font-size: 15px; }
 .zl-fenster { position: relative; flex: 1; min-width: 0; overflow: hidden; padding: 8px 4px 2px;
   -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent); mask-image: linear-gradient(90deg, #000 92%, transparent);
   transition: opacity 0.5s ease; }
@@ -6222,7 +6222,7 @@ button.lo-k:not(.lo-belegt):not(.lo-neu):active { transform: scale(.97); }
    Figuren in einer Zelle werden daraus Marken mit Zahl (Name im Tooltip). */
 .zones-target.zkt-an { display: block; padding: 0; max-width: none; }
 
-.zkt{position:relative;display:grid;grid-template-columns:26px 1.35fr 1fr 1fr 1fr .72fr;grid-template-rows:auto minmax(92px,auto) minmax(92px,auto);border-radius:12px;overflow:hidden;
+.zkt{position:relative;display:grid;grid-template-columns:26px minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.72fr);grid-template-rows:auto minmax(92px,auto) minmax(92px,auto);border-radius:12px;overflow:hidden;
   border:1px solid color-mix(in srgb,var(--gold) 50%,transparent);box-shadow:inset 0 0 24px rgba(0,0,0,.45);
   background:linear-gradient(90deg,rgba(255,214,110,.07),transparent 18%,transparent 82%,rgba(0,0,0,.25))}
 .zkt-kopf{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 6px;font-size:.7rem;font-weight:700;color:var(--text);
@@ -6303,6 +6303,7 @@ body.theme-pergament.sl-ansicht .grid2 .zkt-zelle:not(.kompakt) .zone-token:not(
 /* Der goldene Ring kreist ums Medaillon – das sitzt hier oben statt links. */
 .zkt-zelle:not(.kompakt) .zone-token.active::before { left: 50%; top: 4px; width: 32px; height: 32px; margin: 0 0 0 -16px; }
 .zkt-zelle:not(.kompakt) .zone-token .tname { max-width: none; overflow: visible; font-size: 0.78rem; text-align: center; }
+.zkt-zelle:not(.kompakt) .zone-token .tname { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }  /* ganzer Name, aber umbrechen statt die Karte zu sprengen (93 px Überlauf bei 1100 px) */
 
 /* 2 Leiste unten im Look der Panels (nur Pergament, die anderen Skins sind
    ohnehin dunkel). Farben nur an die Leiste selbst: Treffer-Wahl, ⋯-Menü und
@@ -6371,3 +6372,6 @@ body.theme-pergament.sl-ansicht .grid2 .combatant .zustand-zelle:not(:hover):not
 .order .combatant.fern .who { display: flex; align-items: center; flex-wrap: nowrap; gap: 12px; }
 .order .combatant.fern .who > * { width: auto; flex: 0 0 auto; margin: 0; }
 body.sl-ansicht .order .combatant.fern { min-height: 40px; }
+/* Langer Name darf in der einzeiligen Gegnerzeile kürzen (sonst weitete er die
+   Reihenfolge-Spalte, die Zonenkarte wurde 93 px zu breit; test_zonen_karte_zufall). */
+.order .combatant.fern .who > .name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
