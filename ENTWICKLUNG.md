@@ -4999,3 +4999,6 @@ Klasse `fern`: Name und Zone nebeneinander, Karte kleiner, Mindesthöhe 40 statt
 (CSS am Ende von style.css). Aktive Figur bleibt gleich hoch, damit beim Weiterschalten
 nichts rückt. Test: `tests/browser/test_gegnerzeilen_fern.py`. Versionssprung macht der
 Release-PR „Börse in einer Linie".
+
+## 25.12.2026 – Börse in einer Linie (Kalle: „Alles"), Release 2.0.87
+Leere Börse am Handy: `geldChips` (geld.js) lässt bei leerem Stand das Münzbild weg (Klasse `g-leer`), Fater-Symbol ohne Negativrand, Zahlen in einer Spalte. Test: `tests/browser/test_boerse_linie.py`. Dieser PR zählt hoch und bündelt #188–#190 (Gegnerzeilen, SL-Zugleiste, Handy-Zugleiste).
