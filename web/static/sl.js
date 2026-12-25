@@ -1945,7 +1945,11 @@ function combatantRow(c, num, isGM, isOpen) {
     (isGM && !isActive && App._naechsterId === c.id) ? "naechster" : "",
     (!isGM && isOwn) ? "eigene" : "",
     (isGM && App.auswahl.has(c.id)) ? "ausgewaehlt" : "",
-    c.benched ? "benched" : "", showCard ? "" : "facedown"].filter(Boolean).join(" ");
+    c.benched ? "benched" : "", showCard ? "" : "facedown",
+    // Gegner außer Reichweite einzeilig (Kalle 25.12.2026): sie machten die halbe
+    // Reihenfolge doppelt hoch und schoben Zeilen aus dem Bild. Aktive Figur
+    // bleibt gleich hoch, sonst rückte beim Weiterschalten alles.
+    (isGM && !c.benched && funktionAn("zonen") && Zones.zoneOf(c) === 4) ? "fern" : ""].filter(Boolean).join(" ");
   // In der Zeile knapp: "★ JOKER" steht schon daneben, der ausgeschriebene Satz
   // brach um und machte die Zeile doppelt so hoch. Voller Text im Tooltip.
   // Talent-Posten nur mit ihrem Wert („Nahkampf ×2"): der Name steht schon als
