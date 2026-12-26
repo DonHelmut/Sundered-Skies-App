@@ -4516,7 +4516,7 @@ body.sl-ansicht:not(:has(.aktionsleiste)) .anfragen-schweb { bottom: 16px; }
    und weiter scrollen ging nicht (Seite endete dort). Solange eine Anfrage
    offen ist, bekommt die Seite unten so viel Luft, dass man darüber hinaus
    scrollen kann. */
-body.sl-ansicht:has(.anfragen-schweb) #app { padding-bottom: 170px; }
+body.sl-ansicht:has(.anfragen-schweb) #app { padding-bottom: 230px; }
 
 /* 4 Bogen am Handy: Name über dem Feld, Felder groß (46 px) und zweispaltig.
    Vorher ~30 px kleine Felder neben dem Wort - „davon Panzer" brach um, der
