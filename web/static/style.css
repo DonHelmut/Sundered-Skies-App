@@ -2881,7 +2881,11 @@ body.tv-modus .tv-tile.enemy .tv-tilename { color: var(--foe-name); }
 
 /* --- Handy aufgeräumt (25.10.2026) -------------------------------------- */
 /* Leiste oben: „Gleich bist du dran" hebt sich ab (ersetzt den Kasten unter der Karte). */
-.dran-leiste.gleich { border-color: var(--warn); color: var(--warn); font-size: 1rem;
+.dran-leiste.gleich { border-color: var(--warn); font-size: 1rem;
+  /* Warn-Gold allein war auf dem hellen Pergament-Streifen der anderen Reiter
+     (Bogen, Notizen, Post …) nur ~3:1 – ein Stück zur Textfarbe gemischt, sonst
+     liest man „Gleich bist du dran" am Handy kaum. */
+  color: color-mix(in srgb, var(--warn) 62%, var(--text));
   background: color-mix(in srgb, var(--warn) 16%, var(--panel)); }
 .dran-leiste .dl-wer { font-weight: 600; font-size: 0.85rem; color: var(--muted); }
 
