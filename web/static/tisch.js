@@ -226,9 +226,7 @@ function pendingRequestLine(c) {
 function playerQuickControls(c) {
   // Der SL kann Anfragen ganz abschalten -> dann gibt es hier gar nichts.
   if (App.state && App.state.requestsEnabled === false) return "";
-  return `<div class="req-knopf-huelle"><button class="ghost big" data-act="toggle-req-mode" style="width:100%">
-      ✋ Etwas beim Spielleiter anfragen
-    </button>${pendingRequestLine(c)}</div>`;
+  return `<div class="req-knopf-huelle"><button class="ghost req-pille" data-act="toggle-req-mode">✋ Anfragen</button>${pendingRequestLine(c)}</div>`;
 }
 
 // Die Knöpfe selbst als Blatt von unten (Kalle 22.12.2026). Vorher
