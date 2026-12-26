@@ -34,18 +34,24 @@ def test_zugband_in_den_reitern(tisch):
     g = tisch.gm
     _weg(h)
     h.reiter("bogen")
-    # Eigene Karte noch zu: kein Band, sonst verriete die Zahl den Platz.
-    h.warte_bis("() => !!document.querySelector('.dran-leiste')")
-    assert h.page.locator(".zugband").count() == 0
-    hoehe = h.js(HOEHE)
+    # Aktiv ist Zufall: ein anderer als Tessa muss dran sein, sonst gibt es kein Band.
     ich = h.js("() => myCombatant().id")
+    andere = [c["id"] for c in sl.state()["combatants"] if not c.get("benched") and c["id"] != ich]
+    g({"type": "set_active", "id": andere[0]})
+    # Eigene Karte noch zu: Band schon da (26.12.2026), aber ohne Zahl - sonst
+    # verriete sie den Platz.
+    h.warte_bis("() => !!document.querySelector('.zugband')")
+    assert h.page.locator(".zb-leer").count() == 1
+    assert "noch verdeckt" in h.js(BAND) and " vor dir" not in h.js(BAND)
+    assert h.js(KONTRAST_JS, ".zugband") == []
+    hoehe = h.js(HOEHE)
     h.js("() => gmActionOrPlayer({type: 'reveal', id: myCombatant().id})")
     reihe = [c["id"] for c in sl.state()["combatants"] if not c.get("benched")]
     platz = reihe.index(ich)
     # Karten sind Zufall: Hat Tessa die beste, steht niemand vor ihr - dann
     # prüft der Test nur Höhe und Aussehen, sonst auch die Zahl.
     g({"type": "set_active", "id": reihe[1] if platz == 0 else reihe[0]})
-    h.warte_bis("() => !!document.querySelector('.zugband')", frist=10000)
+    h.warte_bis("() => !!document.querySelector('.zugband') && !document.querySelector('.zb-leer')", frist=10000)
     for r in ("bogen", "geld", "notizen", "msgs", "gruppe"):
         h.reiter(r)
         h.warte_bis("() => !!document.querySelector('.zugband')")

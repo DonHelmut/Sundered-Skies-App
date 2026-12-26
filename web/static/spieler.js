@@ -172,7 +172,7 @@ function renderPlayer() {
   // Zugband (Kalle 22.12.2026): in Bogen, Geld, Notizen … sah man nur, WER dran
   // ist, nicht wann man selbst kommt. Erst mit offener eigener Karte (sonst
   // verriete die Zahl den Platz) und nur, solange ein anderer dran ist.
-  const band = !isMyTurn && !mine.benched && mine.card && mine.revealed && aktiv && aktiv.id !== mine.id && s.round
+  const band = !isMyTurn && !mine.benched && mine.card && aktiv && aktiv.id !== mine.id && s.round
     ? zugbandHtml(s, mine, aktiv, binNaechster) : "";
   const dranLeiste = band
     ? `<div class="dran-leiste zugband${binNaechster ? " gleich" : ""}${s.countdown ? " mit-cd" : ""}"><span class="dl-zeile">${band}</span>${countdownPille(s.countdown, true)}</div>`
@@ -1741,13 +1741,18 @@ function meineZoneChip(mine) {
 function zugbandHtml(s, mine, aktiv, gleich) {
   const karte = (c, art) => c.card && c.revealed
     ? `<span class="zb-karte ${art}" aria-hidden="true">${Cards.renderCardSVG(c.card, c.image || null)}</span>` : "";
-  const { vorMir } = platzUndVorMir(s.combatants.filter((c) => !c.benched && c.revealed), mine.id);
+  // Eigene Karte noch zu (Kalle 26.12.2026): Band steht schon, rechts ein
+  // gestrichelter Kartenplatz statt der Karte – sonst blieb bis zum Aufdecken
+  // der helle Textstreifen, der nach dem Aufdecken zum dunklen Band wechselte.
+  const zu = !mine.revealed;
+  const { vorMir } = zu ? { vorMir: 0 } : platzUndVorMir(s.combatants.filter((c) => !c.benched && c.revealed), mine.id);
   // Verdeckte Gegner bleiben namenlos, wie in der Textzeile vorher.
   const name = aktiv.kind === "npc" && !aktiv.ally && (aktiv.anon || !aktiv.revealed) ? "Ein Gegner" : esc(aktiv.name);
-  const ich = (mine.status || {}).out ? ""
+  const ich = zu ? "noch verdeckt"
+    : (mine.status || {}).out ? ""
     : mine.held ? "du wartest ab"
     : mine.done ? "du warst dran"
     : gleich ? "gleich du" : vorMir ? `noch <b>${vorMir}</b> vor dir` : "";
   return `<span class="zb-wer">${karte(aktiv, "jetzt")}<span class="zb-name">${name}</span></span>`
-    + `<span class="zb-ich">${ich}${karte(mine, "")}</span>`;
+    + `<span class="zb-ich">${ich}${zu ? `<span class="zb-leer"></span>` : karte(mine, "")}</span>`;
 }

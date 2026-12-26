@@ -1,3 +1,3 @@
-# 2.0.88 – Verschobene Kampfzonen bleiben sichtbar
+# 2.0.89 – Zugband schon vor dem Aufdecken
 
-Spielleiter: Wer die Kampfzonen (oder ein anderes Panel) aus der Seitenleiste in die linke Spalte zog, während eine Schublade offen war, sah das Panel nicht mehr – auch der Knopf in der Leiste fehlte. Die Spalte zeigt es jetzt unter der Schublade.
+Spieler am Handy: Auch bevor die eigene Karte aufgedeckt ist, steht in Bogen, Geld, Notizen, Post und Gruppe das dunkle Zugband mit der Karte des Aktiven. Rechts zeigt ein gestrichelter Kartenplatz „noch verdeckt“, statt wie vorher einen hellen Textstreifen.
