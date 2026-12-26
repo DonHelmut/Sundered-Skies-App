@@ -6395,3 +6395,22 @@ body.sl-ansicht .order .combatant.fern { min-height: 40px; }
 /* Langer Name darf in der einzeiligen Gegnerzeile kürzen (sonst weitete er die
    Reihenfolge-Spalte, die Zonenkarte wurde 93 px zu breit; test_zonen_karte_zufall). */
 .order .combatant.fern .who > .name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Design-Durchsicht 26.12.2026: kleine Bildschirme */
+/* SL-Leiste bei 768 px Höhe: neun Knöpfe passten nicht, der letzte lag halb
+   unter der Aktionsleiste und die Leiste scrollt ohne sichtbare Leiste. */
+@media (max-height: 820px) {
+  .seitenleiste { padding: 60px 0 70px; gap: 2px; }
+  .sl-knopf { padding: 4px 0 3px; gap: 3px; }
+  .sl-knauf { width: 32px; height: 32px; }
+  .sl-knauf .ic { width: 17px; height: 17px; }
+}
+/* 320×568: die Karte ragt unter den Daumenbalken, „Antippen zum Aufdecken“ lag
+   am Kartenfuß halb dahinter. Auf kurzen Handys in die Kartenmitte. */
+@media (max-height: 640px) {
+  #bigcard .card-holder .tap-hint { bottom: auto; top: 42%; }
+}
+/* Schmales Handy: Titel der Chronik wurde zu „Was bisher g…“ gekürzt. */
+@media (max-width: 360px) {
+  body.player .pt-titelzeile strong { white-space: normal; font-size: 0.95rem; line-height: 1.1; }
+}
