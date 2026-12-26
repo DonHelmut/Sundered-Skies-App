@@ -1,3 +1,3 @@
-# 2.0.89 – Anfragen als schlanke Pille
+# 2.0.88 – Verschobene Kampfzonen bleiben sichtbar
 
-Handy, Kampf-Reiter: Der breite Kasten „Etwas beim Spielleiter anfragen“ ist jetzt eine schlanke Messing-Pille „✋ Anfragen“. Die Kampfzonen rücken dadurch höher.
+Spielleiter: Wer die Kampfzonen (oder ein anderes Panel) aus der Seitenleiste in die linke Spalte zog, während eine Schublade offen war, sah das Panel nicht mehr – auch der Knopf in der Leiste fehlte. Die Spalte zeigt es jetzt unter der Schublade.
