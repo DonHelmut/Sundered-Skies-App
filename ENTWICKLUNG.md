@@ -5006,5 +5006,7 @@ Leere Börse am Handy: `geldChips` (geld.js) lässt bei leerem Stand das Münzbi
 ## 25.12.2026 – 2.0.88: Panel in Spalte bei offener Schublade (Bug)
 Kalle zog Kampfzonen aus der Leiste in die linke Spalte, Bibliothek-Schublade war offen: `renderGM` zeigte links nur Schublade + Kampf, das verschobene Panel (und sein Leistenknopf) war weg. Jetzt bleiben alle Spalten-Panels unter der Schublade. Test: `test_zonen_in_spalte_bleiben_bei_offener_schublade_sichtbar`.
 
+## 26.12.2026 – 2.0.89: Zugband vor dem Aufdecken (Nachtlauf-Vorschlag, Kalle „Bauen“)
+`spieler.js` zeigt das Zugband (`zugbandHtml`) auch ohne aufgedeckte eigene Karte: rechts „noch verdeckt“ + gestrichelter Platz (`.zb-leer`), keine Platz-Zahl (sonst verriete sie die Reihenfolge). Test: `tests/browser/test_zugband.py`.
 ## 26.12.2026 – Anfragen als Pille (ohne Versionssprung, kommt mit 2.0.89) (Kalle: „Bauen")
 Handy-Kampf: `playerQuickControls` (tisch.js) zeigt „✋ Anfragen“ als Pille (`.req-pille`, style.css, 40 px Trefferfläche) statt breitem Kasten. Test: `tests/browser/test_anfragen_pille.py`.
