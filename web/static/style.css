@@ -6397,6 +6397,11 @@ body.sl-ansicht .order .combatant.fern { min-height: 40px; }
 /* Langer Name darf in der einzeiligen Gegnerzeile kürzen (sonst weitete er die
    Reihenfolge-Spalte, die Zonenkarte wurde 93 px zu breit; test_zonen_karte_zufall). */
 .order .combatant.fern .who > .name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Name zuerst: gekürzt wurde früher der Name („Pi…") obwohl rechts Platz war -
+   jetzt gibt zuerst die Zone nach, der Name bleibt ganz (bis 11 em; länger
+   kürzt wie bisher, sonst weitet er die Spalte). */
+.order .combatant.fern .who > .name { flex: 0 0 auto; max-width: 11em; }
+.order .combatant.fern .who > .zone-chip { flex: 0 1 auto; min-width: 27px; overflow: hidden; text-overflow: ellipsis; }
 
 /* Design-Durchsicht 26.12.2026: kleine Bildschirme */
 /* SL-Leiste bei 768 px Höhe: neun Knöpfe passten nicht, der letzte lag halb

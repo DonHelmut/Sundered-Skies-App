@@ -1,5 +1,3 @@
-# 2.0.89 – Zugband schon vor dem Aufdecken
+# 2.0.90 – Gegnernamen in der Reihenfolge ganz
 
-Spieler am Handy: Auch bevor die eigene Karte aufgedeckt ist, steht in Bogen, Geld, Notizen, Post und Gruppe das dunkle Zugband mit der Karte des Aktiven. Rechts zeigt ein gestrichelter Kartenplatz „noch verdeckt“, statt wie vorher einen hellen Textstreifen.
-
-Handy, Kampf-Reiter: Der breite Kasten „Etwas beim Spielleiter anfragen“ ist jetzt eine schlanke Messing-Pille „✋ Anfragen“, die Kampfzonen rücken höher.
+SL, Initiative-Reihenfolge: Namen wie „Piratenkapitän“ werden nicht mehr zu „Pi…“ abgeschnitten, solange Platz da ist. Zuerst kürzt die Zonen-Angabe, der Name bleibt ganz.
