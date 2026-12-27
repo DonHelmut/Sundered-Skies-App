@@ -49,6 +49,10 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.90 (27.12.2026): Gegnernamen in der Reihenfolge ganz
+
+Nachtlauf-1-Vorschlag, Kalle „Bauen“. Einzeilige Gegnerzeile (`.combatant.fern`) kürzte den Namen („Pi…“), obwohl rechts Platz war. Jetzt `flex: 0 0 auto; max-width: 11em` am Namen, die Zone (`.zone-chip`) gibt zuerst nach. Längere Namen kürzen weiter (sonst wird die Spalte breiter, siehe test_rundgang_2112). Test: tests/browser/test_namen_ganz.py.
+
 ## Ohne Versionssprung (25.12.2026): SL-Zugleiste schlank beim Austeilen
 
 Beim ersten Austeilen eines Kampfes (Runde 1, Reihe noch unsichtbar) ist die SL-Zugleiste nur 41 px hoch mit kleiner Runden-Marke statt 132 px leer; mit der Reihe läuft die Höhe weich zurück (`.zl-schlank` in style.css; ab Runde 2 bleibt sie voll, damit nichts springt). Test: `tests/browser/test_zugleiste_sl_schlank.py`. Kommt mit dem Release des Versions-PRs.
@@ -5011,5 +5015,5 @@ Kalle zog Kampfzonen aus der Leiste in die linke Spalte, Bibliothek-Schublade wa
 ## 26.12.2026 – Anfragen als Pille (ohne Versionssprung, kommt mit 2.0.89) (Kalle: „Bauen")
 Handy-Kampf: `playerQuickControls` (tisch.js) zeigt „✋ Anfragen“ als Pille (`.req-pille`, style.css, 40 px Trefferfläche) statt breitem Kasten. Test: `tests/browser/test_anfragen_pille.py`.
 
-## 27.12.2026 – 2.0.90: Gegnerzug-Leiste ohne Erklärtext (Nachtlauf-Vorschlag, Kalle „Bauen“)
+## 27.12.2026 – 2.0.91: Gegnerzug-Leiste ohne Erklärtext (Nachtlauf-Vorschlag, Kalle „Bauen“)
 `gegnerzugLeisteHtml` (sl.js) zeigt nur noch die Angriffswerte (`.gz-leiste`, nur wenn vorhanden), den Satz „Treffer in der Zeile“ nicht mehr. Test: `tests/browser/test_gegnerzug_leiste.py`.
