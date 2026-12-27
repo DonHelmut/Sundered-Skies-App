@@ -1366,8 +1366,9 @@ function gegnerzugLeisteHtml(angreifer) {
   const zeilen = angriffsZeilen(angreifer.spielwerte);
   // Der Satz „Treffer in der Zeile“ erklärte nur die Knöpfe, stand schief über der
   // Leiste und nahm den Angriffswerten den Platz („Säbel: K…“) – jetzt nur noch
-  // die Werte (Tooltip nennt den Weg).
-  return `${zeilen.length ? `<span class="gz-leiste" title="${esc(zeilen.join("\n"))}">⚔ <span class="gz-leiste-werte">${esc(zeilen[0])}</span></span>` : ""}
+  // die Werte (Tooltip nennt den Weg). Die leere Hülle bleibt: das CSS blendet
+  // darüber „ist dran“ im Gegnerzug aus (:has(.gz-leiste)).
+  return `<span class="gz-leiste"${zeilen.length ? ` title="${esc(zeilen.join("\n"))}">⚔ <span class="gz-leiste-werte">${esc(zeilen[0])}</span>` : ">"}</span>
     <button class="ghost small" data-act="gegnerzug-zu" title="Kein Treffer – Treffer-Knöpfe für diesen Zug ausblenden">✗ Daneben</button>`;
 }
 
