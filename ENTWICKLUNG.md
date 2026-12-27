@@ -5010,3 +5010,6 @@ Kalle zog Kampfzonen aus der Leiste in die linke Spalte, Bibliothek-Schublade wa
 `spieler.js` zeigt das Zugband (`zugbandHtml`) auch ohne aufgedeckte eigene Karte: rechts „noch verdeckt“ + gestrichelter Platz (`.zb-leer`), keine Platz-Zahl (sonst verriete sie die Reihenfolge). Test: `tests/browser/test_zugband.py`.
 ## 26.12.2026 – Anfragen als Pille (ohne Versionssprung, kommt mit 2.0.89) (Kalle: „Bauen")
 Handy-Kampf: `playerQuickControls` (tisch.js) zeigt „✋ Anfragen“ als Pille (`.req-pille`, style.css, 40 px Trefferfläche) statt breitem Kasten. Test: `tests/browser/test_anfragen_pille.py`.
+
+## 27.12.2026 – 2.0.90: Gegnerzug-Leiste ohne Erklärtext (Nachtlauf-Vorschlag, Kalle „Bauen“)
+`gegnerzugLeisteHtml` (sl.js) zeigt nur noch die Angriffswerte (`.gz-leiste`, nur wenn vorhanden), den Satz „Treffer in der Zeile“ nicht mehr. Test: `tests/browser/test_gegnerzug_leiste.py`.

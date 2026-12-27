@@ -1,5 +1,3 @@
-# 2.0.89 – Zugband schon vor dem Aufdecken
+# 2.0.90 – Gegnerzug-Leiste ohne Erklärtext
 
-Spieler am Handy: Auch bevor die eigene Karte aufgedeckt ist, steht in Bogen, Geld, Notizen, Post und Gruppe das dunkle Zugband mit der Karte des Aktiven. Rechts zeigt ein gestrichelter Kartenplatz „noch verdeckt“, statt wie vorher einen hellen Textstreifen.
-
-Handy, Kampf-Reiter: Der breite Kasten „Etwas beim Spielleiter anfragen“ ist jetzt eine schlanke Messing-Pille „✋ Anfragen“, die Kampfzonen rücken höher.
+SL-Ansicht, Gegnerzug: Der schief stehende Satz „Treffer in der Zeile“ unten in der Leiste ist weg. Die Angriffswerte des Gegners (z. B. „Säbel: …“) bekommen den Platz; „Daneben“, „Treffer“ und „Heilung“ bleiben.
