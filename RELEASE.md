@@ -1,3 +1,3 @@
-# 2.0.90 – Gegnernamen in der Reihenfolge ganz
+# 2.0.91 – Gegnerzug-Leiste ohne Erklärtext
 
-SL, Initiative-Reihenfolge: Namen wie „Piratenkapitän“ werden nicht mehr zu „Pi…“ abgeschnitten, solange Platz da ist. Zuerst kürzt die Zonen-Angabe, der Name bleibt ganz.
+SL-Ansicht, Gegnerzug: Der schief stehende Satz „Treffer in der Zeile“ unten in der Leiste ist weg. Die Angriffswerte des Gegners (z. B. „Säbel: …“) bekommen den Platz; „Daneben“, „Treffer“ und „Heilung“ bleiben.
