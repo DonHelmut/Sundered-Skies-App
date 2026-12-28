@@ -30,7 +30,7 @@ def test_auftragsbrett_beute_ins_eigentum_und_truhe(tisch):
     h.warte_bis("() => (App.state.gruppenNotizen || []).length === 3 && (App.state.meineNotizen || []).length === 1")
     h.reiter("notizen")
     # Feste Reiter für die neuen Themen.
-    reiter = h.js("[...document.querySelectorAll('.notiz-reiter')].map(r => r.textContent.replace(/\\s*\\d+$/, '').trim())")
+    reiter = h.js("[...document.querySelectorAll('.notiz-kachel')].map(r => r.dataset.thema)")
     for t in ("Aufträge", "Beute", "Eigentum", "Schiff"):
         assert t in reiter, reiter
     _bild(h, "1_alle.png", ".panel.notizen")

@@ -49,6 +49,9 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## Ohne Versionssprung (28.12.2026): Notizen ohne Reiterzeile in „Alle“
+Kalle wählte den Nachtvorschlag: In der Ansicht „Alle“ fehlt die Reiterzeile (Alle/Gruppe/Leute …), die Themen-Zeilen und Kacheln darunter sind schon der Weg. Mit gewähltem Thema bleibt die Zeile (Weg zurück). Tests: Kacheln statt Reiter in Alle. Version zählt der parallele PR „Runden-Pille“ hoch.
+
 ## 2.0.90 (27.12.2026): Gegnernamen in der Reihenfolge ganz
 
 Nachtlauf-1-Vorschlag, Kalle „Bauen“. Einzeilige Gegnerzeile (`.combatant.fern`) kürzte den Namen („Pi…“), obwohl rechts Platz war. Jetzt `flex: 0 0 auto; max-width: 11em` am Namen, die Zone (`.zone-chip`) gibt zuerst nach. Längere Namen kürzen weiter (sonst wird die Spalte breiter, siehe test_rundgang_2112). Test: tests/browser/test_namen_ganz.py.
