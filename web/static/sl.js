@@ -1216,7 +1216,6 @@ function renderAktionsleiste() {
     ${App.leisteEinstellungen ? leisteEinstellungenHtml() : ""}
     ${!mitAngriff ? "" : App.trefferWahl ? trefferWahlHtml(active) : ""}
     <div class="al-wer">
-      ${rundenZaehler(s)}
       ${leistenKarte(active, "jetzt")}
       <button class="al-name${istNsc && !active.ally ? " feind" : ""}" data-act="zur-aktiven-zeile" title="Zur Zeile springen">${esc(anzeigeName)}</button><span class="al-ist-dran">ist dran</span>
       <span class="al-zustand">${!mitWunden ? "" : st.shaken ? `<span class="tag" style="color:var(--warn);border-color:var(--warn)">😵</span>` : ""}${st.wounds ? `<span class="tag" style="color:var(--bad);border-color:var(--bad)">${st.wounds} 🩸</span>` : ""}</span>

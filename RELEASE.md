@@ -1,3 +1,4 @@
-# 2.0.91 – Gegnerzug-Leiste ohne Erklärtext
+# 2.0.92 – Runden-Pille unten weg, Notizen ohne Reiterzeile
 
-SL-Ansicht, Gegnerzug: Der schief stehende Satz „Treffer in der Zeile“ unten in der Leiste ist weg. Die Angriffswerte des Gegners (z. B. „Säbel: …“) bekommen den Platz; „Daneben“, „Treffer“ und „Heilung“ bleiben.
+- SL-Ansicht, Kampf: Die Pille „Runde 1“ unten links in der Leiste ist weg – die Runde steht schon im Medaillon der Zugleiste und im Panel-Titel. Karte und Name des Aktiven rücken nach links.
+- Handy, Notizen: In der Ansicht „Alle“ fehlt die doppelte Reiterzeile (Alle/Gruppe/Leute …); die Themen-Zeilen und Kacheln darunter sind der Weg. Mit gewähltem Thema bleibt die Zeile.
