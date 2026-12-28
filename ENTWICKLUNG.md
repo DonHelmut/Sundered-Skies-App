@@ -49,6 +49,10 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.92 (28.12.2026): Runden-Pille in der SL-Leiste unten weg
+
+Nachtlauf-2-Vorschlag, Kalle „Bauen“. `rundenZaehler(s)` in der Aktionsleiste (sl.js, `.al-wer`) entfernt: Runde steht schon im Medaillon der Zugleiste und im Panel-Titel. Test: tests/browser/test_runde_pille_weg.py. Zählt die Version hoch; RELEASE.md nennt auch „Notizen-Reiter weg“ (anderer Thread), dieser PR zuletzt mergen.
+
 ## 2.0.90 (27.12.2026): Gegnernamen in der Reihenfolge ganz
 
 Nachtlauf-1-Vorschlag, Kalle „Bauen“. Einzeilige Gegnerzeile (`.combatant.fern`) kürzte den Namen („Pi…“), obwohl rechts Platz war. Jetzt `flex: 0 0 auto; max-width: 11em` am Namen, die Zone (`.zone-chip`) gibt zuerst nach. Längere Namen kürzen weiter (sonst wird die Spalte breiter, siehe test_rundgang_2112). Test: tests/browser/test_namen_ganz.py.
