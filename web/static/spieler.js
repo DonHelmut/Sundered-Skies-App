@@ -811,6 +811,8 @@ function notizenPanelHtml() {
     ...themen.map((t) => reiter(t, `${notizThemaHtml(t)}${zahl(offenZahl((e) => e.thema === t))}`, filter === t)),
     ...(alle.some((e) => !e.thema) ? [reiter("", `${notizThemaHtml("")}${zahl(offenZahl((e) => !e.thema))}`, filter === "")] : []),
     `<button type="button" class="notiz-reiter neu" data-act="notiz-thema-neu" aria-label="Neues Thema" title="Neues Thema">＋</button>`].join("");
+  // Ohne Filter (Alle) gar keine Reiterzeile: die Themen-Zeilen/Kacheln darunter
+  // sind schon der Weg, sie zeigte dieselben Themen doppelt (Kalle, 28.12.2026).
   // Leer (nichts notiert, kein Filter): die Themen-Kacheln darunter sind schon
   // der Weg – die Leiste zeigte dieselben Themen ein zweites Mal (Kalle, 21.12.2026).
   // 🔎 oben rechts im Kopf (nicht mehr als Chip in der Reiterzeile).
@@ -889,7 +891,7 @@ function notizenPanelHtml() {
     ${App.notizSuche != null
       ? `<div class="notiz-suche">🔍<input id="notiz-suche" type="text" enterkeyhint="search" value="${esc(App.notizSuche)}" placeholder="In allen Notizen suchen …" aria-label="Suchen" autocomplete="off">
           <button type="button" class="notiz-knopf" data-act="notiz-suche-zu" aria-label="Suche schließen">✕</button></div>`
-      : (alle.length || neuKarte || filter !== null ? `<div class="notiz-reiter-leiste">${reiterHtml}</div>` : "")}
+      : (filter !== null ? `<div class="notiz-reiter-leiste">${reiterHtml}</div>` : "")}
     ${weg ? `<div class="notiz-undo"><span>${weg.teile.length > 1 ? `${weg.teile.length} Notizen gelöscht` : "Notiz gelöscht"}</span><button type="button" class="ghost small" data-act="notiz-zurueck">↶ Rückgängig</button></div>` : ""}
     ${alle.length || neuKarte || filter !== null ? inhalt : `${notizKachelnHtml(alle)}`}
   </div>`;
