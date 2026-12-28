@@ -331,7 +331,7 @@ def test_studio_optik_schrift_symbole_startflaeche(tisch):
     # hier „📜 Aufträge" - das ist seit 2.0.47 ein festes Thema mit Linien-Symbol.)
     h.js("""() => gmAction({type: 'notizen_setzen', eintraege: [{id: 'n1', text: 'Schuld', thema: '💎 Seelensteine'}]})""")
     h.reiter("notizen")
-    h.warte_bis("() => [...document.querySelectorAll('.notiz-reiter')].some(b => b.textContent.includes('💎'))")
+    h.warte_bis("() => [...document.querySelectorAll('.notiz-reiter, .notiz-kachel')].some(b => b.textContent.includes('💎'))")
     h.kein_waagrechtes_scrollen("Notizen")
 
 
@@ -527,7 +527,7 @@ def test_notizen_studio_runde_2026_11_16(tisch):
         "👥 gilt nur für die eine Notiz"
     # Zeile ohne ✎/🗑; Themen-Reiter mit Linien-Symbol.
     assert not h.js("!!document.querySelector('li.zeile:not(.bearbeiten) [data-act=notiz-loeschen]')")
-    assert h.js("!!document.querySelector('.notiz-reiter[data-thema=Leute] svg.ic')")
+    assert h.js("!!document.querySelector('.notiz-kachel[data-thema=Leute] svg')")
     h.kein_waagrechtes_scrollen("Notizen")
     # Post: Lesezeichen merkt die Nachricht als Notiz, dann „In Notizen".
     h.reiter("msgs")

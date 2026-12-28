@@ -51,7 +51,10 @@ sich über **Export/Import** in der App umziehen.
 
 ## 2.0.92 (28.12.2026): Runden-Pille in der SL-Leiste unten weg
 
-Nachtlauf-2-Vorschlag, Kalle „Bauen“. `rundenZaehler(s)` in der Aktionsleiste (sl.js, `.al-wer`) entfernt: Runde steht schon im Medaillon der Zugleiste und im Panel-Titel. Test: tests/browser/test_runde_pille_weg.py. Zählt die Version hoch; RELEASE.md nennt auch „Notizen-Reiter weg“ (anderer Thread), dieser PR zuletzt mergen.
+Nachtlauf-2-Vorschlag, Kalle „Bauen“. `rundenZaehler(s)` in der Aktionsleiste (sl.js, `.al-wer`) entfernt: Runde steht schon im Medaillon der Zugleiste und im Panel-Titel. Test: tests/browser/test_runde_pille_weg.py. Zählt die Version hoch; Enthält im Release auch #199 (Notizen ohne Reiterzeile in „Alle“).
+
+## Ohne Versionssprung (28.12.2026): Notizen ohne Reiterzeile in „Alle“
+Kalle wählte den Nachtvorschlag: In der Ansicht „Alle“ fehlt die Reiterzeile (Alle/Gruppe/Leute …), die Themen-Zeilen und Kacheln darunter sind schon der Weg. Mit gewähltem Thema bleibt die Zeile (Weg zurück). Tests: Kacheln statt Reiter in Alle. Version zählt der parallele PR „Runden-Pille“ hoch.
 
 ## 2.0.90 (27.12.2026): Gegnernamen in der Reihenfolge ganz
 

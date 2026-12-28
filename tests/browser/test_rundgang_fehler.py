@@ -33,8 +33,9 @@ def test_handy_kleine_knoepfe_haben_grosse_tippflaeche(tisch):
     h.reiter("notizen")
     # Seit „Alle" Kacheln zeigt (28.11.2026), steht der erste Haken tiefer -
     # erst hinscrollen, elementFromPoint sieht nur den sichtbaren Teil.
-    h.locator("button.haken").first.scroll_into_view_if_needed()
-    h.page.evaluate("window.scrollBy(0, 60)")
+    # Mitte statt Rand: ohne Reiterzeile (28.12.2026) lag der Haken sonst unter
+    # der Aufdeck-Leiste unten.
+    h.page.evaluate("() => document.querySelector('button.haken').scrollIntoView({block: 'center'})")
     haken = h.locator("button.haken").first.bounding_box()
     getroffen = h.js("([x, y]) => !!document.elementFromPoint(x, y).closest('button.haken')",
                      [haken["x"] + haken["width"] / 2, haken["y"] + haken["height"] + 7])
