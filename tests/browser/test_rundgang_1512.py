@@ -62,7 +62,7 @@ def test_joker_lohn_effekte_rundgang(tisch, server):
     hs[0].locator("#bigcard [data-act=reveal-card]").click()
     sl.warte_bis("(n) => (App.state.jokerLohn || {}).nr === n + 1", nr, frist=8000)
     assert _bennies(sl, spieler) == [b + 1 for b in vorher]
-    assert sl.state()["slBennies"] == sl_vorher + 1          # Piratenkapitän = Wild Card
+    assert sl.state()["slBennies"] == sl_vorher              # Spieler-Joker: SL nichts (Regel)
     for h in hs[1:]:
         h.warte_bis("() => !!document.querySelector('.jl-hg')", frist=8000)
     hs[1].kein_waagrechtes_scrollen("Joker-Lohn-Münze")
@@ -76,6 +76,8 @@ def test_joker_lohn_effekte_rundgang(tisch, server):
     jl = sl.state()["jokerLohn"]
     extra = jl["nr"] - (nr + 1)
     assert extra == 0 or jl["von"] != "Tessa", jl
+    if not jl["spieler"]:
+        extra = 0                      # Gegner-Joker zahlt nur dem SL
     assert _bennies(sl, spieler) == [b + extra for b in stand]
     g({"type": "intervene", "id": tessa})
     g({"type": "confirm_turn"})
