@@ -217,10 +217,14 @@ def _kampfwerte(quelle: dict) -> dict:
     return werte
 
 
-def max_wounds(c: dict, statisten_ko: int = 3) -> int:
+# Regelbuch: Statisten sind bei der ersten Wunde raus.
+STATISTEN_STANDARD = 1
+
+
+def max_wounds(c: dict, statisten_ko: int = STATISTEN_STANDARD) -> int:
     """Wie viele Wunden vertraegt die Figur? Wild Card 3 (bei der 4. raus).
-    Statisten: am Tisch verschieden (Regelbuch 1., Hausregeln 2. oder 3.) -
-    der SL stellt ein, bei welcher Wunde sie raus sind (statisten_ko)."""
+    Statisten: Regelbuch = bei der 1. Wunde raus (Standard seit Kalle,
+    29.12.2026 - vorher 3). Hausregeln 2. oder 3. stellt der SL ein (statisten_ko)."""
     return 3 if c.get("isWildCard") else max(0, statisten_ko - 1)
 
 
@@ -732,7 +736,7 @@ class Game:
         # die Verletzungstabelle. None = keine Heilen-Runde offen.
         self.heilrunde: Optional[dict] = None
         self.auto_incap: bool = True       # zu viele Wunden -> automatisch K.O.
-        self.statisten_ko: int = 3         # Statisten raus bei dieser Wunde (1-3)
+        self.statisten_ko: int = 1         # Statisten raus bei dieser Wunde (1-3); Standard = Regelbuch (1)
         self.conditions_enabled: bool = True   # Zusatz-Zustaende ueberhaupt verwenden?
         self.requests_enabled: bool = True     # duerfen Spieler ueberhaupt anfragen?
         # Optionale Kampfhilfen - der SL entscheidet (Stefan: „nur mit Option"):
@@ -771,9 +775,9 @@ class Game:
             self.benny_start = 3
         self.auto_incap = bool(settings.get("autoIncap", True))
         try:
-            self.statisten_ko = max(1, min(3, int(settings.get("statistenKo", 3))))
+            self.statisten_ko = self._statisten_ko_aus(settings, STATISTEN_STANDARD)
         except (TypeError, ValueError):
-            self.statisten_ko = 3
+            self.statisten_ko = STATISTEN_STANDARD
         self.conditions_enabled = bool(settings.get("conditionsEnabled", True))
         self.auto_release = bool(settings.get("autoRelease", False))
         self.requests_enabled = bool(settings.get("requestsEnabled", True))
@@ -940,6 +944,7 @@ class Game:
             "bennyStart": self.benny_start,
             "autoIncap": self.auto_incap,
             "statistenKo": self.statisten_ko,
+            "statistenStandard": STATISTEN_STANDARD,
             "bennyToGm": self.benny_to_gm,
             "conditionsEnabled": self.conditions_enabled,
             "requestsEnabled": self.requests_enabled,
@@ -982,6 +987,7 @@ class Game:
             "settings": {"bennyStart": self.benny_start,
                          "autoIncap": self.auto_incap,
                          "statistenKo": self.statisten_ko,
+                         "statistenStandard": STATISTEN_STANDARD,
                          "timerSeconds": self.timer_seconds,
                          "bennyToGm": self.benny_to_gm,
                          "conditionsEnabled": self.conditions_enabled,
@@ -1072,7 +1078,7 @@ class Game:
                 pass
             self.auto_incap = bool(s.get("autoIncap", self.auto_incap))
             try:
-                self.statisten_ko = max(1, min(3, int(s.get("statistenKo", self.statisten_ko))))
+                self.statisten_ko = self._statisten_ko_aus(s, self.statisten_ko)
             except (TypeError, ValueError):
                 pass
             # Nur was in der Sicherung steht - alte Sicherungen (bis 2.0.6)
@@ -1276,6 +1282,20 @@ class Game:
 
     # --- Helfer --------------------------------------------------------------
 
+    @staticmethod
+    def _statisten_ko_aus(quelle: dict, sonst: int) -> int:
+        """„Statisten raus bei" aus Einstellungen/Sicherung. Bis 2.0.94 war 3
+        der Standard und wurde immer mitgespeichert - ohne Merker bliebe jeder
+        alte Tisch bei der 3, auch wenn sie nie jemand gewählt hat. Fehlt
+        „statistenStandard", wird die alte 3 darum einmal zum Regelbuch-Wert;
+        eine danach gewählte 3 bleibt (wie beim Timer-Standard)."""
+        if "statistenKo" not in quelle:
+            return sonst
+        wert = max(1, min(3, int(quelle["statistenKo"])))
+        if wert == 3 and quelle.get("statistenStandard") != STATISTEN_STANDARD:
+            return STATISTEN_STANDARD
+        return wert
+
     def _combatant(self, cid: str) -> Optional[dict]:
         return next((c for c in self.combatants if c["id"] == cid), None)
 
@@ -1370,6 +1390,9 @@ class Game:
                 # aufdecken") zeigt nur der Laptop - sie ging aber bis 2.0.0 an
                 # jedes Handy und den Beamer mit (Komplett-Test 04.11.2026).
                 c = {k: v for k, v in c.items() if k != "note"}
+            if c.get("kind") == "npc" and c.get("wegstecken"):
+                # Ob ein Gegner gerade wegstecken könnte, geht nur den SL an.
+                c = {k: v for k, v in c.items() if k != "wegstecken"}
             if feind and (c.get("anon") or c.get("spielwerte")):
                 kopie = dict(c)
                 # Spielwerte der Gegner sind Spickzettel des SL - am Handy
@@ -2521,7 +2544,8 @@ class Game:
                 w = int(a["wounds"])
             except (TypeError, ValueError):
                 w = st.get("wounds", 0)
-            # Obergrenze je Typ: Wild Cards vertragen 3 Wunden, Statisten 2.
+            # Obergrenze je Typ: Wild Cards vertragen 3 Wunden, Statisten je
+            # nach Einstellung (Regelbuch: keine).
             # Eine Wunde darueber -> ausgeschaltet (sofern Auto-K.O. an ist).
             max_w = max_wounds(c, self.statisten_ko)
             if self.auto_incap and w > max_w:
@@ -2622,7 +2646,7 @@ class Game:
         Erfolg: nicht angeschlagen -> Angeschlagen; schon angeschlagen -> +1 Wunde.
         Mit Steigerungen (``steigerungen`` = 1..4): je Steigerung eine Wunde, und
         angeschlagen ist die Figur dann auch (SWADE: „Angeschlagen plus eine Wunde
-        pro Steigerung"). Hausregel: Statisten bei der 3., Wild Cards bei der
+        pro Steigerung"). Statisten bei der 1. (einstellbar), Wild Cards bei der
         4. Wunde automatisch K.O., falls Auto-K.O. an - siehe max_wounds."""
         c = self._combatant(a.get("id"))
         if not c:
@@ -2649,6 +2673,12 @@ class Game:
         wunden = steigerungen or (1 if vorher_s else 0)
         self._wegstecken_anbieten(c, wunden, vorher_w, vorher_s, vorher_out)
 
+    def _benny_vorrat(self, c: dict) -> int:
+        """Gegner-Wild-Cards zahlen aus dem Pool des SL, alle anderen selbst."""
+        if c.get("kind") == "npc" and not c.get("ally"):
+            return self.sl_bennies
+        return int(c.get("bennies", 0) or 0)
+
     def _wegstecken_anbieten(self, c: dict, wunden: int, vorher_w: int, vorher_s: bool, vorher_out: bool) -> None:
         """SWADE „Wunden wegstecken" (Werktags-Vorschlag A, Kalle 09.12.2026):
         gleich nach dem Treffer darf eine Wild Card einen Benny ausgeben und
@@ -2656,11 +2686,14 @@ class Game:
         dieses Treffers weg, alle weg = auch nicht angeschlagen. Bis dahin
         stand das nur im Regel-Spickzettel; am Tisch fragte jeder den SL, der
         dann von Hand Wunden zurückdrehte. Hier merkt sich die Figur nur den
-        Stand VOR dem Treffer - das Handy fragt, der Spieler tippt das Ergebnis."""
+        Stand VOR dem Treffer - das Handy fragt, der Spieler tippt das Ergebnis.
+        Gegner- und Verbündeten-Wild-Cards dürfen es genauso (Kalle, 29.12.2026:
+        „immer nach den Regeln"); dort fragt die Leiste des SL."""
         c.pop("wegstecken", None)
-        if (wunden <= 0 or c.get("kind") != "player" or not c.get("playerId") or not c.get("isWildCard")
+        if (wunden <= 0 or not c.get("isWildCard")
+                or (c.get("kind") == "player" and not c.get("playerId"))
                 or not self.funktion("bennies") or not self.funktion("wunden")
-                or int(c.get("bennies", 0) or 0) <= 0):
+                or self._benny_vorrat(c) <= 0):
             return
         st = c.get("status") or {}
         # Stand NACH dem Treffer dazu: _do_wegstecken rechnet vom Stand davor
@@ -2697,7 +2730,7 @@ class Game:
             return
         if "nach" in angebot and angebot["nach"] != _wunden_stand(c.get("status") or {}):
             return
-        if int(c.get("bennies", 0) or 0) <= 0:
+        if self._benny_vorrat(c) <= 0:
             return
         try:
             weg = int(a.get("weg") or 0)
@@ -2705,7 +2738,10 @@ class Game:
             return
         wunden = int(angebot.get("wunden") or 0)
         weg = max(0, min(wunden, weg))
-        self._do_benny_adjust({"id": c["id"], "delta": -1})
+        if c.get("kind") == "npc" and not c.get("ally"):
+            self.sl_bennies -= 1
+        else:
+            self._do_benny_adjust({"id": c["id"], "delta": -1})
         name = c.get("name", "?")
         if weg:
             st = c.setdefault("status", default_status())
@@ -4291,7 +4327,7 @@ class Game:
 
     def _do_set_benny_start(self, a: dict) -> None:
         try:
-            self.benny_start = max(0, min(20, int(a.get("value", 3))))
+            self.benny_start = max(0, min(20, int(a.get("value", 1))))
         except (TypeError, ValueError):
             pass
         self.save_settings()   # letzter Wert bleibt Default
@@ -4371,7 +4407,7 @@ class Game:
     def _do_set_statisten_ko(self, a: dict) -> None:
         """Bei welcher Wunde sind Statisten raus? (1 = Regelbuch, 2/3 = Hausregel)"""
         try:
-            self.statisten_ko = max(1, min(3, int(a.get("value", 3))))
+            self.statisten_ko = max(1, min(3, int(a.get("value", 1))))
         except (TypeError, ValueError):
             return
         for c in self.combatants:

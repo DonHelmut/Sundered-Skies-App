@@ -437,7 +437,7 @@ function regelTipp(b) {
         <li>Verglichen wird mit der <b>Robustheit</b> des Ziels:
           erreicht = <b>Angeschlagen</b>, je 4 darüber = <b>1 Wunde</b>.
           Ist das Ziel schon angeschlagen, wird aus „Angeschlagen" eine Wunde.</li>
-        <li>Normale Gegner (Statisten) sind bei der <b>${App.state.statistenKo || 3}. Wunde</b> draußen, Wild Cards (Spieler, Bosse) bei der <b>4.</b></li>
+        <li>Normale Gegner (Statisten) sind bei der <b>${App.state.statistenKo || 1}. Wunde</b> draußen, Wild Cards (Spieler, Bosse) bei der <b>4.</b></li>
       </ul></div>
     ${parade || robust ? `<div class="regel-block"><b>Deine Werte</b>
       <ul>${parade ? `<li><b>Parade ${esc(String(parade))}</b> – so schwer ist es, dich im Nahkampf zu treffen.</li>` : ""}
@@ -446,8 +446,8 @@ function regelTipp(b) {
       <ul>
         <li><b>Joker:</b> +2 auf alle Würfe <i>und</i> den Schaden.</li>
         <li>Jede eigene Wunde: <b>−1</b> auf alle Würfe.</li>
-        <li><b>Mehrere gegen einen:</b> +1 pro zusätzlichem Angreifer (höchstens +4).</li>
-        <li><b>Wilder Angriff:</b> +2 aufs Treffen und den Schaden, dafür −2 Parade bis zum nächsten Zug.</li>
+        <li><b>Mehrere gegen einen</b> (Nahkampf): +1 aufs Kämpfen je weiterem Angreifer am Ziel (höchstens +4), −1 je Mitstreiter des Ziels, der danebensteht.</li>
+        <li><b>Wilder Angriff</b> (Nahkampf): +2 aufs Kämpfen und den Schaden, dafür Verwundbar bis Ende deines nächsten Zugs.</li>
         <li><b>Benny für Wunden:</b> sofort nach dem Treffer Konstitution würfeln – Erfolg und jede Steigerung heben je eine Wunde auf.</li>
       </ul></div>
   </details>`;

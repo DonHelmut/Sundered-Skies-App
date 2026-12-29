@@ -137,7 +137,7 @@ function zustandZelle(c) {
   if (!funktionAn("wunden")) return "";        // 🎛 Wunden zählt man am Tisch
   const st = c.status || {};
   const s = App.state || {};
-  const max = c.isWildCard ? 3 : Math.max(0, (s.statistenKo || 3) - 1);
+  const max = c.isWildCard ? 3 : Math.max(0, (s.statistenKo || 1) - 1);
   const w = st.wounds || 0;
   let inhalt;
   if (st.out) {

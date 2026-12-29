@@ -124,7 +124,16 @@ def _zug(sl, handys, rnd):
         _tipp(h, "[data-act=angriff-waehlen]")
         h.page.wait_for_timeout(400)
         ziele = h.page.locator("[data-act=angriff-auf]").filter(visible=True)
-        assert ziele.count(), "Angreifen ohne Ziele"
+        # Statisten fallen seit 2.0.95 bei der 1. Wunde: gegen Ende liegen oft
+        # alle Gegner. Dann muss das Handy das sagen, statt leer zu bleiben.
+        lebt = any(x.get("kind") == "npc" and not x["status"].get("out") for x in sl.state()["combatants"])
+        assert ziele.count() or not lebt, "Angreifen ohne Ziele"
+        if not ziele.count():
+            assert "Kein Gegner in Sicht" in h.js("document.body.innerText")
+            _tipp_bis(h, "[data-act=angriff-waehlen][data-zurueck]", "() => !App.angriffWahl")
+            h.page.wait_for_timeout(400)
+            _tipp(h, "[data-act=confirm-turn]")
+            return
         ziele.nth(rnd.randrange(ziele.count())).click()
         sl.warte_bis("() => !!document.querySelector('[data-act=angriff-ergebnis]')")
         k = sl.page.locator("[data-act=angriff-ergebnis]").filter(visible=True)
