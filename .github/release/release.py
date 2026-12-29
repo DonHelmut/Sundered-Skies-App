@@ -162,6 +162,24 @@ def rauch():
         probleme.append("app.js in der exe hat nicht die neue ASSET_VERSION")
     if any((app / "_internal" / "web" / "static").glob("_lab*")):
         probleme.append("_lab*-Dateien sind im Paket gelandet")
+    # Großer Canary (server/canary_gross.py): In der exe zeigt sys.executable auf
+    # die App selbst - das Kind muss mit --canary-gross den Modell-Prozess
+    # starten statt eine zweite App. Ohne Modell-Ordner muss es eine JSON-Zeile
+    # mit „fehler“ liefern (= Fallback auf den kleinen Canary), und der Fehler
+    # darf nicht „fehlendes Paket" sein (onnx_asr/onnxruntime müssen im Paket stecken).
+    (tmp / "kein-modell" / "canary-1b-v2-onnx-int8").mkdir(parents=True)   # leer: „Datei fehlt“ statt Hub-Zugriff
+    try:
+        k = subprocess.run([str(app / "SunderedSkiesInitiative.exe"), "--canary-gross", str(tmp / "kein-modell"), "1"],
+                           cwd=app, env=env, input=b"", capture_output=True, timeout=120)
+        zeile = k.stdout.decode("utf-8", "replace").strip().splitlines()[:1]
+        antwort = json.loads(zeile[0]) if zeile else {}
+    except Exception as e:  # noqa: BLE001
+        antwort = {"fehler": f"Kindprozess: {e!r}"}
+    print("canary-gross ohne Modell:", antwort)
+    if "fehler" not in antwort:
+        probleme.append(f"Canary-groß-Prozess antwortet nicht wie erwartet: {antwort!r}")
+    elif "No module named" in antwort["fehler"] or "ModuleNotFound" in antwort["fehler"] or "Kindprozess" in antwort["fehler"]:
+        probleme.append(f"Canary groß im Paket nicht lauffähig: {antwort['fehler']}")
     if probleme:
         print("Rauchtest:\n  " + "\n  ".join(probleme))
         sys.exit(1)
