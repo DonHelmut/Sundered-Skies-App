@@ -428,15 +428,12 @@ function regelTipp(b) {
       <ul>
         <li><b>Nahkampf:</b> ${w(kaempfen && `Kämpfen ${kaempfen}`, "Kämpfen")} würfeln – erreichen oder übertreffen der <b>Parade</b> des Gegners = Treffer.</li>
         <li><b>Fernkampf:</b> ${w(schiessen && `Schießen ${schiessen}`, "Schießen")} gegen <b>4</b>. Mittlere Reichweite −2, weite −4, Deckung zieht ab.</li>
-        <li>Als Wild Card würfelst du den <b>Wild-Würfel (W6)</b> mit, der höhere zählt. Jede gewürfelte Höchstzahl darf nochmal (<b>Ass</b>).</li>
-        <li><b>4 oder mehr darüber</b> (Steigerung) = <b>+1W6 Schaden</b>.</li>
+        ${regelPunkte("erfolg", "wildwuerfel", "ass", "steigerungTreffer")}
       </ul></div>
     <div class="regel-block"><b>2 · Schaden</b>
       <ul>
         <li><b>Nahkampf:</b> ${w(st && `Stärke ${st}`, "Stärke")} + Waffenwürfel (z. B. St+W6). <b>Fernkampf:</b> fester Waffenschaden (z. B. 2W6). Kein Wild-Würfel beim Schaden.</li>
-        <li>Verglichen wird mit der <b>Robustheit</b> des Ziels:
-          erreicht = <b>Angeschlagen</b>, je 4 darüber = <b>1 Wunde</b>.
-          Ist das Ziel schon angeschlagen, wird aus „Angeschlagen" eine Wunde.</li>
+        ${regelPunkte("schaden")}
         <li>Normale Gegner (Statisten) sind bei der <b>${App.state.statistenKo || 1}. Wunde</b> draußen, Wild Cards (Spieler, Bosse) bei der <b>4.</b></li>
       </ul></div>
     ${parade || robust ? `<div class="regel-block"><b>Deine Werte</b>
@@ -444,11 +441,7 @@ function regelTipp(b) {
         ${robust ? `<li><b>Robustheit ${esc(String(robust))}</b> – so viel Schaden steckst du weg, bevor du angeschlagen bist.</li>` : ""}</ul></div>` : ""}
     <div class="regel-block"><b>Gut zu wissen</b>
       <ul>
-        <li><b>Joker:</b> +2 auf alle Würfe <i>und</i> den Schaden.</li>
-        <li>Jede eigene Wunde: <b>−1</b> auf alle Würfe.</li>
-        <li><b>Mehrere gegen einen</b> (Nahkampf): +1 aufs Kämpfen je weiterem Angreifer am Ziel (höchstens +4), −1 je Mitstreiter des Ziels, der danebensteht.</li>
-        <li><b>Wilder Angriff</b> (Nahkampf): +2 aufs Kämpfen und den Schaden, dafür Verwundbar bis Ende deines nächsten Zugs.</li>
-        <li><b>Benny für Wunden:</b> sofort nach dem Treffer Konstitution würfeln – Erfolg und jede Steigerung heben je eine Wunde auf.</li>
+        ${regelPunkte("jokerBonus", "wunde", "gegenEinen", "wilderAngriff", "wegstecken")}
       </ul></div>
   </details>`;
 }

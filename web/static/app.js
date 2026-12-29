@@ -7,6 +7,7 @@
 //   bogen.js → briefe.js → spieler.js → gruppe.js → ereignisse.js → aktionen.js → protokoll.js → regeln.js → start.js
 //   (dazu modi.js, jokerlohn.js = Joker-Lohn-Münze, als-app.js, update.js = Update-Hinweis, wach.js = Handy bleibt wach,
 //   symbole.js = Linien-Symbole statt Emoji, steht VOR app.js,
+//   regeltexte.js = alle Regelsätze mit Quelle, VOR bogen.js und regeln.js,
 //   sprueche.js = seltene Seitenhiebe, gleich nach dialoge.js,
 //   zugleiste.js = Kartenreihe oben „wer ist dran", gleich nach tisch.js)
 // Klassische <script>-Dateien mit gemeinsamem globalem Bereich (kein Build).
