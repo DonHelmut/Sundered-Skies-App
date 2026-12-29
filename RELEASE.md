@@ -1,4 +1,5 @@
-# 2.0.94 – Joker-Bennies nach Regel
+# 2.0.95 – Statisten, Wegstecken und Wilder Angriff nach Regel
 
-- Zieht ein Spieler einen Joker, bekommt jeder Spieler +1 Benny, der Spielleiter nichts.
-- Zieht ein Gegner einen Joker, bekommt der Spielleiter +1 Benny plus +1 je Wild-Card-Gegner, die Spieler nichts. Vorher zahlte jeder Joker beiden Seiten.
+- Statisten sind jetzt bei der 1. Wunde raus, wie im Regelbuch. Wer lieber bei der 2. oder 3. bleibt, stellt das in den Kampf-Einstellungen ein.
+- Wunden wegstecken kann jede Wild Card: Gegner zahlen mit einem Benny aus dem SL-Pool, Verbündete mit einem eigenen. Die Frage erscheint nach dem Treffer über der Leiste am SL-Laptop.
+- Regeltexte berichtigt: Wilder Angriff macht dich Verwundbar bis zum Ende deines nächsten Zugs. „Mehrere gegen einen“ gilt nur im Nahkampf, Mitstreiter des Ziels heben den Bonus wieder auf.
