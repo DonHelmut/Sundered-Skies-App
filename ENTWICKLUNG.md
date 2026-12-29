@@ -49,6 +49,15 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## 2.0.95 (29.12.2026): Regelprüfung – Statisten, Wegstecken, Regeltexte
+
+Kalle: „Merke immer nach den Regeln, ansonsten homebrew.“ Bericht: /mnt/project-files/regeln/regelpruefung-2026-12-29.md.
+
+- **Statisten** sind ab Werk bei der 1. Wunde raus (`STATISTEN_STANDARD`, vorher 3). Die alte 3 stand in jeder settings.json und Sicherung: ohne Merker `statistenStandard` wird sie einmal zur 1 (`_statisten_ko_aus`), eine danach in ⚙ gewählte 3 bleibt.
+- **Wegstecken** darf jede Wild Card: Gegner zahlen aus dem SL-Pool, Verbündete selbst (`_benny_vorrat`). Die Frage schwebt links über der SL-Leiste (`wegsteckenSlHtml`, `.al-ws`), nichts verschiebt sich; Handys bekommen das Angebot eines Gegners nicht mit.
+- **Texte** (regeln.js + bogen.js): Wilder Angriff macht Verwundbar (vorher zwei verschiedene Texte, einer mit der alten „−2 Parade“); Mehrere gegen einen nur Nahkampf, Mitstreiter des Ziels heben auf.
+- Tests: test_wegstecken.py, test_game.py, tests/browser/test_wegstecken_sl.py.
+
 ## 2.0.92 (28.12.2026): Runden-Pille in der SL-Leiste unten weg
 
 Nachtlauf-2-Vorschlag, Kalle „Bauen“. `rundenZaehler(s)` in der Aktionsleiste (sl.js, `.al-wer`) entfernt: Runde steht schon im Medaillon der Zugleiste und im Panel-Titel. Test: tests/browser/test_runde_pille_weg.py. Zählt die Version hoch; Enthält im Release auch #199 (Notizen ohne Reiterzeile in „Alle“).

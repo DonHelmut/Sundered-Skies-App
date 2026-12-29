@@ -2257,6 +2257,15 @@ body.sl-ansicht .aktionsleiste .al-zustand { flex-shrink: 0; }
 /* Zielwahl rechts, damit das Zonen-Board links frei bleibt (dort kann man
    ebenfalls ein Ziel antippen) */
 .al-treffer { left: auto; right: 12px; }
+/* Wegstecken-Frage für Wild Cards des SL: links, rechts sitzen Zielwahl und
+   schwebende Anfragen. Mehrere Treffer stapeln sich als Zeilen. */
+.al-ws { position: absolute; left: 12px; bottom: calc(100% + 10px); max-width: calc(100vw - 24px); max-height: 40vh; overflow: auto;
+  padding: 8px 12px; background: var(--panel); border: 1px solid var(--gold); border-radius: 12px;
+  color: var(--text); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32); }
+.al-ws-zeile { display: flex; align-items: center; gap: 6px; }
+.al-ws-zeile + .al-ws-zeile { margin-top: 6px; }
+.al-ws-name { flex: 1; margin-right: 8px; white-space: nowrap; }
+.al-ws button { min-height: 38px; }
 body.ziel-modus .zone-token { cursor: crosshair; }
 body.ziel-modus .zone-token:hover .tdisc { box-shadow: 0 0 0 3px var(--bad); }
 
