@@ -48,7 +48,7 @@ def test_spieler_joker_zahlt_erst_beim_aufdecken(fresh_game):
     assert (tessa["bennies"], korgo["bennies"]) == (2, 2)
     g.apply({"type": "reveal", "id": tessa["id"]})
     assert (tessa["bennies"], korgo["bennies"]) == (3, 3)
-    assert g.sl_bennies == 1                      # ein Wild-Card-Gegner
+    assert g.sl_bennies == 0                      # Spieler-Joker: SL nichts
     assert g.snapshot()["jokerLohn"]["nr"] == 1
     # Nochmal aufdecken / weitere Aktionen zahlen nicht doppelt.
     g.apply({"type": "reveal", "id": tessa["id"]})
@@ -62,7 +62,10 @@ def test_gegner_joker_zahlt_sofort(fresh_game):
     pirat = next(c for c in g.combatants if c["name"].startswith("Pirat"))
     _joker_fuer(g, pirat)
     assert pirat["revealed"]
-    assert (tessa["bennies"], korgo["bennies"]) == (3, 3)
+    # Nach Regel: Gegner-Joker zahlt dem SL (1 + 1 Wild-Card-Gegner), Spielern nichts.
+    assert (tessa["bennies"], korgo["bennies"]) == (2, 2)
+    assert g.sl_bennies == 2
+    assert g.joker_lohn["spieler"] == [] and g.joker_lohn["sl"] == 2
 
 
 def test_schalter_aus_wie_bisher(fresh_game):
@@ -102,10 +105,10 @@ def test_joker_wartet_ab_zahlt_nicht_nochmal(fresh_game):
     tessa, korgo = _tisch(g)
     pirat = next(c for c in g.combatants if c["name"].startswith("Pirat"))
     _joker_fuer(g, pirat)
-    assert tessa["bennies"] == 3
+    assert g.sl_bennies == 2
     # Behält er die Karte (Abwarten), zahlt derselbe Joker kein zweites Mal.
     g.apply({"type": "benny_adjust", "id": korgo["id"], "delta": 0})
-    assert tessa["bennies"] == 3 and g.joker_lohn["nr"] == 1
+    assert g.sl_bennies == 2 and g.joker_lohn["nr"] == 1
 
 
 def test_verdeckter_joker_zahlt_nach_dem_zug(fresh_game):
