@@ -13,6 +13,10 @@ zeroconf>=0.131
 # Spracherkennung (Spielabend-Mitschrift, server/sprache.py) - alles ONNX auf
 # der CPU, kein PyTorch. Modelle lädt die App bei Bedarf nach data/modelle.
 sherpa-onnx>=1.12,<3
+# Großer Canary (server/canary_gross.py) als zweiter Erkenner, mit Rückfall auf den
+# kleinen. Fehlt das Paket, läuft alles wie vorher.
+onnx-asr>=0.13,<0.15
+onnxruntime>=1.20
 av>=12          # Ton lesen (webm/Opus aus dem Browser), bringt ffmpeg mit
 numpy>=1.24
 # Vier Kapseln des Tischmikros mithören (server/richtung.py, Sprecher nach

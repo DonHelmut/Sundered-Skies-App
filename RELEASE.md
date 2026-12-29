@@ -1,4 +1,6 @@
-# 2.0.92 – Runden-Pille unten weg, Notizen ohne Reiterzeile
+# 2.0.93 – Mitschrift mit großem Canary
 
-- SL-Ansicht, Kampf: Die Pille „Runde 1“ unten links in der Leiste ist weg – die Runde steht schon im Medaillon der Zugleiste und im Panel-Titel. Karte und Name des Aktiven rücken nach links.
-- Handy, Notizen: In der Ansicht „Alle“ fehlt die doppelte Reiterzeile (Alle/Gruppe/Leute …); die Themen-Zeilen und Kacheln darunter sind der Weg. Mit gewähltem Thema bleibt die Zeile.
+- Genauer Text nach der Aufnahme: Als zweiter Erkenner arbeitet jetzt Canary groß (1B v2) statt Canary klein. Im Test am echten Abend vom 27.11. rechnete er fast doppelt so schnell und lieferte vollständigere Sätze.
+- Fallback immer: Fehlt das Modell, startet es nicht oder bricht ein Stück ab, nimmt die App automatisch den kleinen Canary wie bisher. Keine Aufnahme geht verloren. Im Aufnahme-Panel schaltet „Großes Modell“ auf den kleinen zurück.
+- Das Modell (ca. 1 GB, gratis, lokal) lädt die App einmalig von Hugging Face nach `data/modelle`. Schlägt der Download fehl, bleibt alles beim Alten.
+- Läuft in einem eigenen Prozess, damit sich die Spracherkennungs-Bibliotheken nicht in die Quere kommen.

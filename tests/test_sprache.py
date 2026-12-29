@@ -218,7 +218,8 @@ def test_ohne_canary_bleibt_alles_bereit(tmp_path):
     if not SP.pakete_da():
         pytest.skip("ohne sherpa-onnx")
     st = sp.status()
-    assert st["bereit"] and st["genauerFehlt"] and st["groesseMb"] == SP.MODELLE["genau"][2] + SP.MODELLE["stimme_genau"][2] + SP.MODELLE["stimme_genau2"][2]
+    gross = SP.canary_gross.GROESSE_MB if SP.canary_gross.fehlt(m) else 0     # onnx-asr da: der große kommt dazu
+    assert st["bereit"] and st["genauerFehlt"] and st["groesseMb"] == SP.MODELLE["genau"][2] + SP.MODELLE["stimme_genau"][2] + SP.MODELLE["stimme_genau2"][2] + gross
 
 
 def test_muell_aus_dem_ersten_echten_test_fliegt_raus():
@@ -344,6 +345,7 @@ def test_genauer_wird_beim_start_nachgeholt(tmp_path, monkeypatch):
     monkeypatch.setattr(sp, "bereit", lambda: True)
     monkeypatch.setattr(SP, "pakete_da", lambda: True)
     monkeypatch.setattr(SP, "canary_da", lambda o: False)
+    monkeypatch.setattr(SP.canary_gross, "fehlt", lambda o: False)
     geholt = []
     monkeypatch.setattr(sp, "modelle_holen", lambda: geholt.append(1))
     sp.genauer_nachholen()
@@ -360,6 +362,10 @@ def test_genauer_wird_beim_start_nachgeholt(tmp_path, monkeypatch):
     (tmp_path / "modelle" / SP.MODELLE["stimme_genau2"][1]).write_bytes(b"x")
     sp.genauer_nachholen()
     assert geholt == [1, 1, 1]
+    # Der große Canary (Zusatz) fehlt noch: auch der wird ohne Klick nachgeholt.
+    monkeypatch.setattr(SP.canary_gross, "fehlt", lambda o: True)
+    sp.genauer_nachholen()
+    assert geholt == [1, 1, 1, 1]
 
 
 def test_hoechstens_so_viele_sprecher_wie_leute():

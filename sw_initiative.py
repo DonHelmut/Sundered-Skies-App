@@ -6,6 +6,14 @@ sofort wieder und der Spielleiter sieht nie, woran es lag.
 import sys
 import traceback
 
+# Kindprozess für den großen Canary (server/canary_gross.py): eigener Prozess,
+# weil sich zwei onnxruntime.dll im selben Prozess nicht vertragen. Vor allem
+# anderen, ohne Fenster/Server.
+if len(sys.argv) > 3 and sys.argv[1] == "--canary-gross":
+    from server import canary_gross
+    canary_gross.worker(sys.argv[2], int(sys.argv[3]))
+    sys.exit(0)
+
 # ZUERST: ohne Konsole (console=False) sind stdout/stderr None - fenster merkt
 # sich das beim Import und leitet dann um, bevor uvicorn & Co. darauf zugreifen.
 from server import fenster

@@ -285,6 +285,7 @@ function aufnMitschriftHtml(sp) {
   return `<div class="aufn-mitschrift small">
     <label title="Grober Text schon während der Aufnahme. Nicht nötig: das genaue Transkript danach ist besser und kommt von selbst."><input type="checkbox" data-act="aufn-live-an"${sp.liveAn ? " checked" : ""}> Live mitschreiben</label>
     <select data-act="aufn-personen" title="Automatisch: Spieler aus der App, bis zu 2 Gäste mehr werden auch erkannt." style="width:auto">${personen}</select>
+    ${sp.grossDa ? `<label title="Zweiter Erkenner für den genauen Text: groß (genauer, ca. 1 GB) oder der kleine wie früher."><input type="checkbox" data-act="aufn-gross"${sp.gross ? " checked" : ""}> Großes Modell</label>` : ""}
     ${sp.genauerFehlt && !(sp.laden && !sp.laden.fehler) ? `<button class="ghost small" data-act="aufn-modelle" title="Modelle für das beste Ergebnis nach der Aufnahme: zweiter Erkenner (Canary, fest auf Deutsch) und das genauere Stimm-Modell (Sprecher besser auseinanderhalten). Einmalig, danach offline.">⬇ Genauer (${sp.groesseMb} MB)</button>` : ""}
     <button class="ghost small" data-act="aufn-begriffe" title="Orte, Schiffe, NSCs … – damit die Mitschrift sie richtig schreibt. Figuren, Gegner und Spieler aus der App sind automatisch dabei.">🏷 Namen${begriffe ? ` (${begriffe})` : ""}</button>
   </div>`;
@@ -1278,6 +1279,8 @@ document.addEventListener("change", (e) => {
   if (!t.dataset || App.role !== "gm") return;
   if (t.dataset.act === "aufn-live-an") {
     aufnSprache("/api/sprache/einstellen", { live: t.checked });
+  } else if (t.dataset.act === "aufn-gross") {
+    aufnSprache("/api/sprache/einstellen", { gross: t.checked });
   } else if (t.dataset.act === "aufn-personen") {
     aufnSprache("/api/sprache/einstellen", { personen: Number(t.value) });
   } else if (t.dataset.act === "aufn-mikro") {

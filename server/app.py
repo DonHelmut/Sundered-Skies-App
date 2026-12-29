@@ -905,7 +905,8 @@ async def sprache_einstellen(request: Request):
     if begriffe is not None and len(begriffe) > 20000:
         return JSONResponse({"error": "too_large"}, status_code=413)
     sprache.einstellen(live=body.get("live") if isinstance(body.get("live"), bool) else None,
-                       personen=personen, begriffe=begriffe)
+                       personen=personen, begriffe=begriffe,
+                       gross=body.get("gross") if isinstance(body.get("gross"), bool) else None)
     return JSONResponse(sprache.status())
 
 
