@@ -13,58 +13,17 @@ const Regeln = {
   auf: new Set(["zug"]),     // aufgeklappte Abschnitte (überleben das Neuzeichnen)
 };
 
-// [Schlüssel, Titel, Inhalt]. Bewusst knapp: ein Blick, nicht das Regelbuch.
+// [Schlüssel, Titel, Regeln]. Bewusst knapp: ein Blick, nicht das Regelbuch.
+// Die Sätze selbst stehen in regeltexte.js.
 const REGEL_ABSCHNITTE = [
-  ["zug", "▶ Dein Zug", `<ul>
-    <li><b>Bewegen</b> bis zu deinem Tempo (meist 6) und <b>eine Aktion</b> ohne Abzug.</li>
-    <li><b>Rennen:</b> Rennwürfel (W6) dazu, dafür −2 auf Aktionen in diesem Zug.</li>
-    <li><b>Mehrere Aktionen:</b> bis zu drei. Zwei Aktionen = −2 auf <i>alle</i>, drei = −4.</li>
-    <li><b>Freie Aktionen</b> kosten nichts: kurz rufen, etwas fallen lassen, hinwerfen.</li>
-    <li><b>Abwarten:</b> Karte aufheben und später <b>eingreifen</b> – auch mitten im Zug eines anderen.</li>
-  </ul>`],
-  ["wuerfel", "🎲 Würfeln", `<ul>
-    <li><b>4</b> oder mehr = Erfolg. Je <b>4 darüber</b> = eine <b>Steigerung</b>.</li>
-    <li><b>Ass:</b> Höchstzahl gewürfelt → nochmal würfeln und dazuzählen.</li>
-    <li><b>Wild-Würfel</b> (W6) immer mitwürfeln, der höhere zählt (nicht beim Schaden).</li>
-    <li><b>Kritischer Patzer:</b> Eigenschaftswürfel <i>und</i> Wild-Würfel zeigen eine 1 – darf nicht mit Benny wiederholt werden.</li>
-  </ul>`],
-  ["angriff", "⚔ Angriff & Schaden", `<ul>
-    <li><b>Nahkampf:</b> Kämpfen gegen die <b>Parade</b>. <b>Fernkampf:</b> Schießen gegen <b>4</b> (mittel −2, weit −4).</li>
-    <li><b>Steigerung</b> beim Treffen = <b>+1W6 Schaden</b>.</li>
-    <li>Schaden gegen <b>Robustheit</b>: erreicht = Angeschlagen, je 4 darüber = 1 Wunde.</li>
-    <li><b>Mehrere gegen einen</b> (nur Nahkampf): +1 aufs Kämpfen je weiterem Angreifer am Ziel (höchstens +4), −1 je Mitstreiter des Ziels, der danebensteht.</li>
-    <li><b>Wilder Angriff</b> (Nahkampf): +2 aufs Kämpfen und den Schaden, dafür bist du <b>Verwundbar</b> (alle Angriffe gegen dich +2) bis zum Ende deines nächsten Zugs.</li>
-    <li><b>Zurückziehen</b> aus dem Nahkampf: jeder angrenzende Gegner bekommt einen freien Angriff.</li>
-  </ul>`],
-  ["abzuege", "🎯 Zielen, Deckung, gezielte Treffer", `<ul>
-    <li><b>Zielen</b> (der ganze Zug, ohne Bewegung): nächster Angriff +2 – oder bis zu 4 Punkte Abzüge ignorieren.</li>
-    <li><b>Deckung:</b> leicht −2, mittel −4, schwer −6, fast ganz −8.</li>
-    <li><b>Gezielt:</b> Arm/Bein −2, Kopf −4 (dafür +4 Schaden).</li>
-    <li><b>Dunkelheit:</b> dämmrig −2, dunkel −4, stockfinster −6.</li>
-  </ul>`],
-  ["test", "🎭 Tricks & Tests", `<ul>
-    <li>Statt anzugreifen den Gegner <b>austricksen</b>: eine passende Fertigkeit gegen ein passendes Attribut des Ziels.</li>
-    <li>Zum Beispiel <b>Einschüchtern</b> gegen Willenskraft, <b>Provozieren</b> gegen Verstand, <b>Athletik</b> (Sand in die Augen, Bein stellen) gegen Geschicklichkeit.</li>
-    <li><b>Erfolg:</b> Ziel ist <b>Abgelenkt</b> (−2 auf seine Aktionen) <i>oder</i> <b>Verwundbar</b> (alle Aktionen gegen es +2) – bis zum Ende seines nächsten Zugs.</li>
-    <li><b>Steigerung:</b> zusätzlich <b>Angeschlagen</b>.</li>
-    <li><b>Unterstützen:</b> passender Wurf für einen Verbündeten – Erfolg +1, Steigerung +2 (höchstens +4).</li>
-  </ul>`],
-  ["angeschlagen", "😵 Angeschlagen & Wunden", `<ul>
-    <li><b>Angeschlagen:</b> zu Beginn deines Zugs <b>Willenskraft</b> würfeln. Erfolg = erholt, du handelst normal. Sonst nur freie Aktionen.</li>
-    <li>Mit einem <b>Benny</b> bist du jederzeit sofort erholt.</li>
-    <li>Jede <b>Wunde</b>: −1 auf alle Würfe und aufs Tempo (höchstens −3).</li>
-    <li>Wild Cards sind bei der <b>4. Wunde</b> außer Gefecht, normale Gegner früher.</li>
-  </ul>`],
-  ["bennies", "🪙 Bennies", `<ul>
-    <li>Einen eigenen Wurf <b>wiederholen</b> (das bessere Ergebnis zählt).</li>
-    <li>Sofort von <b>Angeschlagen</b> erholen.</li>
-    <li><b>Wunden wegstecken:</b> gleich nach dem Treffer Konstitution würfeln – Erfolg und jede Steigerung heben eine Wunde auf.</li>
-    <li>Zu Beginn der Runde eine <b>neue Initiative-Karte</b> ziehen.</li>
-  </ul>`],
-  ["joker", "🃏 Joker", `<ul>
-    <li>Handeln, wann du willst – auch zwischen anderen.</li>
-    <li><b>+2</b> auf alle Würfe <i>und</i> den Schaden, die ganze Runde.</li>
-  </ul>`],
+  ["zug", "▶ Dein Zug", ["bewegen", "rennen", "mehrfach", "frei", "abwarten"]],
+  ["wuerfel", "🎲 Würfeln", ["erfolg", "ass", "wildwuerfel", "patzer"]],
+  ["angriff", "⚔ Angriff & Schaden", ["treffen", "steigerungTreffer", "schaden", "gegenEinen", "wilderAngriff", "zurueckziehen"]],
+  ["abzuege", "🎯 Zielen, Deckung, gezielte Treffer", ["zielen", "deckung", "gezielt", "dunkelheit"]],
+  ["test", "🎭 Tricks & Tests", ["test", "testBeispiele", "testErfolg", "testSteigerung", "unterstuetzen"]],
+  ["angeschlagen", "😵 Angeschlagen & Wunden", ["angeschlagen", "angeschlagenBenny", "wunde", "ausserGefecht"]],
+  ["bennies", "🪙 Bennies", ["bennyWurf", "bennyErholen", "wegstecken", "bennyKarte"]],
+  ["joker", "🃏 Joker", ["jokerWann", "jokerBonus"]],
 ];
 
 function regelnOeffnen(abschnitt) {
@@ -79,12 +38,12 @@ function regelnOeffnen(abschnitt) {
 
 function regelnFensterHtml() {
   if (!Regeln.offen || App.role !== "player") return "";
-  const teile = REGEL_ABSCHNITTE.map(([k, titel, inhalt]) => {
+  const teile = REGEL_ABSCHNITTE.map(([k, titel, regeln]) => {
     const auf = Regeln.auf.has(k);
     return `<div class="pt-abend${auf ? " auf" : ""}">
       <button type="button" class="pt-kopf" data-act="regeln-auf" data-k="${k}">
         <span class="pt-name">${titel}</span><span class="pt-pfeil">▸</span></button>
-      ${auf ? `<div class="pt-text regel-text">${inhalt}</div>` : ""}</div>`;
+      ${auf ? `<div class="pt-text regel-text"><ul>${regelPunkte(...regeln)}</ul></div>` : ""}</div>`;
   }).join("");
   return `<div class="protokoll-hg" data-act="regeln-zu">
     <div class="protokoll-fenster panel" data-act="" data-scroll-merk="regeln">

@@ -49,6 +49,10 @@ sich über **Export/Import** in der App umziehen.
 
 ---
 
+## Ohne Versionssprung (29.12.2026): Regeltexte nur an einer Stelle
+
+Kalles Ja zur Idee nach der Regelprüfung. `web/static/regeltexte.js` (`REGEL_TEXTE`) hält jeden Regelsatz einmal, Spickzettel (regeln.js) und Bogen (bogen.js) holen ihn per `regelPunkte(...)`. Je Satz `quelle` (null = noch am Buch prüfen) und bei Bedarf `homebrew: true`; beides steht nicht in der App. Regel ändern = nur dort. Test: tests/test_regeltexte.py, tests/browser/test_regeltexte.py.
+
 ## 2.0.95 (29.12.2026): Regelprüfung – Statisten, Wegstecken, Regeltexte
 
 Kalle: „Merke immer nach den Regeln, ansonsten homebrew.“ Bericht: /mnt/project-files/regeln/regelpruefung-2026-12-29.md.
