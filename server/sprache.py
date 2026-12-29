@@ -58,6 +58,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Optional
 
+from . import canary_gross
 from . import connex as connex_mod
 from . import richtung as richtung_mod
 
@@ -182,7 +183,8 @@ def modelle_laden(ordner: Path, fortschritt: Callable[[int, int], None],
     stopp = stopp or threading.Event()
     ordner.mkdir(parents=True, exist_ok=True)
     fehlen = modelle_fehlen(ordner)
-    gesamt = sum(MODELLE[n][2] for n in fehlen) * 1024 * 1024
+    gross = canary_gross.fehlt(ordner)
+    gesamt = (sum(MODELLE[n][2] for n in fehlen) + (canary_gross.GROESSE_MB if gross else 0)) * 1024 * 1024
     stand = {"b": 0}
 
     def weiter(n: int) -> None:
@@ -204,6 +206,16 @@ def modelle_laden(ordner: Path, fortschritt: Callable[[int, int], None],
             archiv.unlink()
         else:
             _laden(url, ziel, weiter, stopp)
+    if gross:
+        # Der große Canary ist ein Zusatz: Geht der Download schief (kein
+        # Netz, Anbieter down), bleibt es beim kleinen - die Pflicht-Modelle
+        # sind da, die Mitschrift läuft. Beim nächsten Start neuer Versuch.
+        try:
+            canary_gross.holen(ordner, _laden, weiter, stopp)
+        except InterruptedError:
+            raise
+        except Exception:  # noqa: BLE001
+            pass
     for alt in ALTE_MODELLE:
         try:
             (ordner / alt).unlink(missing_ok=True)
@@ -1302,8 +1314,41 @@ def beitraege(abschnitte: list[Abschnitt], luecke: float = LUECKE_ZUSAMMEN_S) ->
     return erg
 
 
+class ZweitErkenner:
+    """Canary für den Durchgang danach: bevorzugt der große (canary_gross),
+    sonst der kleine (sherpa). Geht beim großen etwas schief - Laden oder ein
+    Stück -, wechselt er für den Rest der Aufnahme auf den kleinen: lieber
+    etwas gröberer Text als keiner. `name` sagt, wer gerade arbeitet."""
+
+    def __init__(self, modelle: Path, threads: int, gross: bool = True) -> None:
+        self.modelle, self.threads = modelle, threads
+        self.gross = canary_gross.laden(modelle, threads) if gross else None
+        self.klein = None
+        if self.gross is None and canary_da(modelle):
+            self.klein = _canary(modelle, threads)
+
+    @property
+    def name(self) -> str:
+        return "gross" if self.gross else ("klein" if self.klein else "")
+
+    def __bool__(self) -> bool:
+        return bool(self.gross or self.klein)
+
+    def text(self, seg) -> str:
+        if self.gross is not None:
+            try:
+                return satzzeichen(self.gross.erkennen(seg))
+            except Exception:  # noqa: BLE001 - Rückfall, nie die Aufnahme verlieren
+                self.gross = None
+                if canary_da(self.modelle):
+                    self.klein = _canary(self.modelle, self.threads)
+        if self.klein is not None:
+            return satzzeichen(_erkennen(self.klein, seg)[0])
+        return ""
+
+
 def erkennen_parallel(ton, stuecke: list[tuple[float, float]], modelle: Path, threads: int,
-                      stopp: threading.Event):
+                      stopp: threading.Event, gross: bool = True):
     """Beide Erkenner GLEICHZEITIG statt nacheinander: Parakeet läuft vorn,
     Canary arbeitet die Stücke ab, in denen Parakeet Sprache gehört hat.
     Gemessen (4 Kerne, 3,5 min Tischprobe): nacheinander mit je 3 Threads
@@ -1314,7 +1359,7 @@ def erkennen_parallel(ton, stuecke: list[tuple[float, float]], modelle: Path, th
     import queue
     je = max(1, (threads + 1) // 2)
     asr = _erkenner(modelle, je)
-    zweit = _canary(modelle, je) if canary_da(modelle) else None
+    zweit = ZweitErkenner(modelle, je, gross) or None
     zu_canary: "queue.Queue" = queue.Queue()
     fertig: "queue.Queue" = queue.Queue()
     fehler: list[BaseException] = []
@@ -1338,7 +1383,7 @@ def erkennen_parallel(ton, stuecke: list[tuple[float, float]], modelle: Path, th
                 if job is None:
                     break
                 i, s, e, tokens, zeiten = job
-                text = "" if stopp.is_set() else satzzeichen(_erkennen(zweit, ton[int(s * SR):int(e * SR)])[0])
+                text = "" if stopp.is_set() else zweit.text(ton[int(s * SR):int(e * SR)])
                 fertig.put((i, s, e, tokens, zeiten, text))
         except BaseException as x:  # noqa: BLE001
             fehler.append(x)
@@ -1421,7 +1466,8 @@ def transkribieren(pfad: Path, modelle: Path, personen: int = 0,
                    fortschritt: Optional[Callable[[float, str], None]] = None,
                    stopp: Optional[threading.Event] = None, namen=(),
                    abdruecke: Optional[dict] = None, richtung: Optional[Callable] = None,
-                   plaetze: Optional[dict] = None, anmeldungen=(), zuordnung: Optional[dict] = None) -> str:
+                   plaetze: Optional[dict] = None, anmeldungen=(), zuordnung: Optional[dict] = None,
+                   gross: bool = True) -> str:
     """Ganze Aufnahme -> Transkript „[hh:mm:ss] S00: …". fortschritt(0..1, Schritt).
     personen: höchstens so viele Sprecher (0 = bis zu 8).
     namen: Eigennamen der Runde (server/namen.py).
@@ -1493,7 +1539,7 @@ def transkribieren(pfad: Path, modelle: Path, personen: int = 0,
     sprach_s = sum(e - s for s, e in stuecke) or 1
     erledigt = 0.0
     abschnitte: list[Abschnitt] = []
-    for s, e, tokens, zeiten, canary_text in erkennen_parallel(ton, stuecke, modelle, threads, stopp):
+    for s, e, tokens, zeiten, canary_text in erkennen_parallel(ton, stuecke, modelle, threads, stopp, gross):
         # sherpa-onnx zwingt Canary zu einem Wort, auch wenn es „nichts gesagt"
         # erkannt hat („first generated token is <|endoftext|> … Using the best
         # non-eos token instead", Konsole bei Kalle) - daher „T S F" & Co. Ist
@@ -1721,11 +1767,12 @@ class Sprache:
         # Live standardmäßig aus (seit 1.5.30): Kalle will nur das beste
         # Ergebnis, und das kommt vom genauen Durchgang danach - live ist
         # gröber und kostet beim Spielen Rechenzeit.
-        return {"live": bool(e.get("live", False)), "personen": personen,
+        # Großer Canary standardmäßig an (wenn da); aus = der kleine wie früher.
+        return {"live": bool(e.get("live", False)), "personen": personen, "gross": bool(e.get("gross", True)),
                 "begriffe": [x for x in b if isinstance(x, str)] if isinstance(b, list) else []}
 
     def einstellen(self, live: Optional[bool] = None, personen: Optional[int] = None,
-                   begriffe: Optional[str] = None) -> dict:
+                   begriffe: Optional[str] = None, gross: Optional[bool] = None) -> dict:
         e = self.einstellungen()
         if live is not None:
             e["live"] = bool(live)
@@ -1733,6 +1780,8 @@ class Sprache:
             e["personen"] = max(0, min(12, int(personen)))
         if begriffe is not None:
             e["begriffe"] = begriffe_lesen(begriffe)
+        if gross is not None:
+            e["gross"] = bool(gross)
         try:
             self.einst_pfad.parent.mkdir(parents=True, exist_ok=True)
             self.einst_pfad.write_text(json.dumps(e), encoding="utf-8")
@@ -1785,8 +1834,10 @@ class Sprache:
         return {
             "verfuegbar": pakete_da(),
             "bereit": self.bereit(),
-            "groesseMb": sum(MODELLE[n][2] for n in modelle_fehlen(self.modelle)),
-            "genauerFehlt": pakete_da() and not genau_komplett(self.modelle),
+            "groesseMb": sum(MODELLE[n][2] for n in modelle_fehlen(self.modelle))
+            + (canary_gross.GROESSE_MB if canary_gross.fehlt(self.modelle) else 0),
+            "genauerFehlt": pakete_da() and (not genau_komplett(self.modelle) or canary_gross.fehlt(self.modelle)),
+            "grossDa": canary_gross.pakete_da() and canary_gross.da(self.modelle), "gross": e["gross"],
             "richtung": self.richtung_status(),
             "laden": None if not self.laden else {k: self.laden[k] for k in ("b", "gesamt", "fehler")},
             "live": None if not self.live else {"name": self.live["name"], "hinweis": self.live["hinweis"]},
@@ -1822,7 +1873,7 @@ class Sprache:
         """Beim Serverstart: wer vor 1.5.28 eingerichtet hat, hat das
         Genauer-Modell (Canary) nicht. Ohne Klick nachladen - Kalle will immer
         das beste Ergebnis. Ohne Internet bleibt der Knopf „⬇ Genauer"."""
-        if pakete_da() and self.bereit() and not genau_komplett(self.modelle):
+        if pakete_da() and self.bereit() and (not genau_komplett(self.modelle) or canary_gross.fehlt(self.modelle)):
             self.modelle_holen()
 
     def unterbrochene_nachholen(self) -> None:
@@ -2026,7 +2077,8 @@ class Sprache:
                                       abdruecke=abdruecke,
                                       richtung=(lambda ton, fenster: richtung_mod.fuer_ton(rpfad, meta, ton, SR, fenster))
                                       if rpfad.exists() else None,
-                                      plaetze=plaetze, anmeldungen=anmeldungen, zuordnung=zuordnung)
+                                      plaetze=plaetze, anmeldungen=anmeldungen, zuordnung=zuordnung,
+                                      gross=self.einstellungen()["gross"])
                 if text.strip():
                     (self.aufnahmen.ordner / f"{name}-transkript.txt").write_text(text, encoding="utf-8")
                     self.aufnahmen.abdruecke_speichern(name, abdruecke)

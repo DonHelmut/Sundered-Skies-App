@@ -44,7 +44,7 @@ def test_aufnahme_nebendateien_kaputt(tmp_path, inhalt):
     (auf.ordner / "einstellungen.json").write_bytes(inhalt)
     assert auf.status()["liste"] == []
     sp = Sprache(tmp_path / "modelle", auf)
-    assert sp.einstellungen() == {"live": False, "personen": 0, "begriffe": []}
+    assert sp.einstellungen() == {"live": False, "personen": 0, "gross": True, "begriffe": []}
 
 
 def test_aufnahme_meta_mit_falschen_listen(tmp_path):
