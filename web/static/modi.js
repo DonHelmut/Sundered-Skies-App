@@ -17,7 +17,7 @@ const MODUS_SCHALTER = {
     ["wunden", "🩸 Wunden & Angeschlagen", "Wunden-Spalte, Erholen, Auto-K.O., Heilung"],
     ["zustaende", "😵 Zusatz-Zustände", "Verwundbar, Abgelenkt, Am Boden, Betäubt"],
     ["bennies", "🪙 Bennies", "Münzen am Handy, SL-Pool, Erholen per Benny"],
-    ["jokerlohn", "🃏 Joker-Lohn", "Joker aufgedeckt: +1 Benny für jeden Spieler, SL +1 je Wild-Card-Gegner"],
+    ["jokerlohn", "🃏 Joker-Lohn", "Spieler-Joker: +1 Benny für alle Spieler. Gegner-Joker: SL +1 und +1 je Wild-Card-Gegner"],
     ["anfragen", "🙋 Spieler-Anfragen", "Handy fragt beim SL an (Benny, Wunde …)"],
   ],
   abend: [
