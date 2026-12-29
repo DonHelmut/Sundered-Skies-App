@@ -31,6 +31,7 @@ from fastapi.staticfiles import StaticFiles
 from .game import Game, UPLOAD_DIR, DATA_DIR, TALENTS
 from .paths import RESOURCE_DIR, BASE_DIR, HOSTNAME, APP_VERSION, local_ip, all_lan_ips, active_port
 from . import diag
+from . import nutzung
 from . import uhr
 from . import winnet
 from . import sicherung
@@ -160,6 +161,7 @@ async def _lebenszyklus(_app: FastAPI):
     yield
     wache.cancel()
     sichern.cancel()
+    nutzung.speichern()
     diag.log("SERVER BEENDET")
 
 
@@ -1126,6 +1128,16 @@ async def handle_message(ws: WebSocket, meta: dict, msg: dict) -> None:
         diag.log(f"HANDY-MELDUNG ({who} ip={meta.get('ip', '?')}): {ev}{extra}")
         return
 
+    if mtype == "nutzung":
+        # Klick-Zähler der Oberfläche (nutzung.js): nur Schlüssel, keine Inhalte.
+        ks = msg.get("klicks")
+        if isinstance(ks, dict):
+            for k, n in list(ks.items())[:60]:
+                if isinstance(n, int) and 0 < n <= 500:
+                    for _ in range(min(n, 50)):
+                        nutzung.zaehle(k, meta.get("role", ""))
+        return
+
     if mtype == "join":
         # Name/neuer Charakter sind Texte - sonst warf .strip() mitten im
         # Beitritt (Nachttest 07.12.2026, Zufalls-Nachrichten).
@@ -1261,6 +1273,8 @@ async def handle_message(ws: WebSocket, meta: dict, msg: dict) -> None:
                                                        player_id=meta.get("playerId"))})
             return
         atype = action.get("type")
+        if isinstance(atype, str):
+            nutzung.zaehle(f"aktion:{atype}", meta.get("role", ""))
 
         if meta["role"] == "gm":
             # Der Laptop hat volle Kontrolle.

@@ -5,6 +5,19 @@ Spielleiter ist die [README](README.md) da.
 
 ---
 
+## Nutzungs-Zähler (Entrümpeln nach echtem Gebrauch)
+
+Stiller Zähler, nur lokal: `server/nutzung.py` schreibt `data/nutzung.json`
+(höchstens alle 30 s). Gezählt werden Spielaktionen (`aktion:<typ>`, in
+`handle_message`, SL und Handys) und Klick-Ziele der Oberfläche
+(`klick:sl|handy:<id/Klassen/aria-label>`, `web/static/nutzung.js`, alle 60 s
+gebündelt). Nie Texte, Namen oder Inhalte – sonst landeten Spielernamen in der
+Zählung. Nach ein paar Abenden: `python werkzeuge/nutzung.py` listet, was nie
+angefasst wurde. Was dann ausgeblendet/entfernt wird, entscheidet Kalle.
+Ohne Versionssprung (kommt mit dem nächsten Release).
+
+---
+
 ## Arbeitsweise mit mehreren PCs
 
 Es gibt **eine** Quelle der Wahrheit: GitHub (`main`). Jeder PC arbeitet so:
