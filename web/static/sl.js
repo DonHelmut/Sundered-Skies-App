@@ -1150,6 +1150,25 @@ function leistenKarte(c, art) {
   if (!c.card) return "";
   return `<span class="al-karte ${art}" aria-hidden="true">${Cards.renderCardSVG(c.card, c.image || null)}</span>`;
 }
+// Wunden wegstecken für Wild Cards des SL (Kalle, 29.12.2026: nach Regel darf
+// das jede Wild Card, nicht nur die Spieler am Handy). Gegner zahlen aus dem
+// SL-Pool, Verbündete selbst. Schwebt über der Leiste - nichts verschiebt sich.
+// Nicht im eigenen Zug: da räumt der Server das Angebot ab (wie am Handy).
+function wegsteckenSlHtml(s) {
+  if (!funktionAn("bennies") || !funktionAn("wunden")) return "";
+  const zeilen = s.combatants.filter((c) => c.kind === "npc" && c.wegstecken
+    && !(c.id === s.activeId && s.phase === "running")).map((c) => {
+    const bq = bennyQuelle(c);
+    if (!bq || bq.n <= 0) return "";
+    const n = Math.max(1, Math.min(4, Number(c.wegstecken.wunden) || 1));
+    const knopf = (weg, text, titel) => `<button type="button" class="tz-stufe" data-act="wegstecken" data-id="${c.id}" data-weg="${weg}" title="${titel}">${text}</button>`;
+    return `<div class="al-ws-zeile"><span class="al-ws-name"><b>${esc(c.name)}</b> ${n} 🩸 wegstecken? <span title="${bq.feind ? "Bennies im SL-Pool" : "Eigene Bennies"}">🪙 ${bq.n}</span></span>
+      ${knopf(0, "✗", "Benny ausgegeben, Konstitution nicht geschafft")}${Array.from({ length: n }, (_, i) =>
+        knopf(i + 1, `−${i + 1} 🩸`, `Benny ausgegeben, Konstitution ${i ? `mit ${i} Steigerung${i > 1 ? "en" : ""}` : "geschafft"}`)).join("")}
+      <button type="button" class="ghost small" data-act="wegstecken" data-id="${c.id}" data-nein="1">Nein</button></div>`;
+  }).join("");
+  return zeilen ? `<div class="al-ws">${zeilen}</div>` : "";
+}
 function renderAktionsleiste() {
   const s = App.state;
   if (App.role !== "gm" || !s || !s.combatants.length) return "";
@@ -1157,12 +1176,14 @@ function renderAktionsleiste() {
   if (!anyCards) return "";                     // vor dem Austeilen nur Ballast
 
   const active = s.combatants.find((c) => c.id === s.activeId);
+  const wegstecken = wegsteckenSlHtml(s);
 
   // Runde durch: hier gehört der Austeilen-Knopf hin. Sonst müsste der SL nach
   // der letzten Figur wieder ganz nach oben scrollen, nur um weiterzumachen.
   if (!active) {
     if (!s.round) return "";
     return `<div class="aktionsleiste">
+      ${wegstecken}
       <div class="al-wer">${rundenZaehler(s)}<span class="pill good">✓ Runde ${s.round} beendet – alle waren dran</span></div>
       <div class="al-haupt">
         <button class="primary big" data-act="new-round">🃏 Neue Runde – an ALLE austeilen</button>
@@ -1215,6 +1236,7 @@ function renderAktionsleiste() {
   return `<div class="aktionsleiste">
     ${App.leisteEinstellungen ? leisteEinstellungenHtml() : ""}
     ${!mitAngriff ? "" : App.trefferWahl ? trefferWahlHtml(active) : ""}
+    ${App.trefferWahl || App.leisteEinstellungen ? "" : wegstecken}
     <div class="al-wer">
       ${leistenKarte(active, "jetzt")}
       <button class="al-name${istNsc && !active.ally ? " feind" : ""}" data-act="zur-aktiven-zeile" title="Zur Zeile springen">${esc(anzeigeName)}</button><span class="al-ist-dran">ist dran</span>
@@ -1426,7 +1448,7 @@ function trefferAuf(id, offenLassen, stufe) {
   const wunden = (st.wounds || 0) + (stg || (st.shaken ? 1 : 0));
   // Gleiche Grenze wie am Server (max_wounds): Statisten nach Hausregel,
   // Wild Cards bei der 4. Wunde - dann sagt die Meldung „raus" statt Zahl.
-  const grenze = c.isWildCard ? 4 : (S.statistenKo || 3);
+  const grenze = c.isWildCard ? 4 : (S.statistenKo || 1);
   const raus = S.autoIncap !== false && wunden >= grenze;
   toast(`💥 ${c.name}: ${raus ? "ausgeschaltet ☠"
     : stg ? `angeschlagen + ${stg} ${stg === 1 ? "Wunde" : "Wunden"} (jetzt ${wunden})`
@@ -1462,7 +1484,7 @@ function angriffPopupHtml() {
   const w0 = zst.wounds || 0, angeschlagen = !!zst.shaken;
   // Gleiche Grenze wie am Server (max_wounds): Statisten nach Hausregel,
   // Wild Cards bei der 4. Wunde.
-  const grenze = ziel && ziel.isWildCard ? 4 : (s.statistenKo || 3);
+  const grenze = ziel && ziel.isWildCard ? 4 : (s.statistenKo || 1);
   const punkte = Math.max(1, grenze - 1);
   let vorschlag = null;
   if (s.schadenRechnen && schaden != null && kw.r != null) {
@@ -1599,7 +1621,7 @@ function leisteEinstellungenHtml() {
            title="Wild Cards (Spieler, Bosse) sind immer bei der 4. Wunde raus">
       <span class="small">Statisten raus bei der</span>
       <select data-act="set-statisten-ko" style="width:auto">${[1, 2, 3].map((n) =>
-        `<option value="${n}"${(s.statistenKo || 3) === n ? " selected" : ""}>${n}.</option>`).join("")}</select>
+        `<option value="${n}"${(s.statistenKo || 1) === n ? " selected" : ""}>${n}.</option>`).join("")}</select>
       <span class="small">Wunde (Wild Cards bei der 4.)</span>
     </label>
     <label class="row tight" style="align-items:center; margin-top:6px; cursor:pointer"

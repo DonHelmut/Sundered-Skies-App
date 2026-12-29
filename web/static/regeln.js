@@ -32,8 +32,8 @@ const REGEL_ABSCHNITTE = [
     <li><b>Nahkampf:</b> Kämpfen gegen die <b>Parade</b>. <b>Fernkampf:</b> Schießen gegen <b>4</b> (mittel −2, weit −4).</li>
     <li><b>Steigerung</b> beim Treffen = <b>+1W6 Schaden</b>.</li>
     <li>Schaden gegen <b>Robustheit</b>: erreicht = Angeschlagen, je 4 darüber = 1 Wunde.</li>
-    <li><b>Mehrere gegen einen:</b> +1 je weiterem Angreifer (höchstens +4).</li>
-    <li><b>Wilder Angriff:</b> +2 aufs Treffen und den Schaden, dafür bist du bis zu deinem nächsten Zug leichter zu treffen.</li>
+    <li><b>Mehrere gegen einen</b> (nur Nahkampf): +1 aufs Kämpfen je weiterem Angreifer am Ziel (höchstens +4), −1 je Mitstreiter des Ziels, der danebensteht.</li>
+    <li><b>Wilder Angriff</b> (Nahkampf): +2 aufs Kämpfen und den Schaden, dafür bist du <b>Verwundbar</b> (alle Angriffe gegen dich +2) bis zum Ende deines nächsten Zugs.</li>
     <li><b>Zurückziehen</b> aus dem Nahkampf: jeder angrenzende Gegner bekommt einen freien Angriff.</li>
   </ul>`],
   ["abzuege", "🎯 Zielen, Deckung, gezielte Treffer", `<ul>

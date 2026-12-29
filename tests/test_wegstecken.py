@@ -218,3 +218,42 @@ def test_wunden_oder_bennies_aus_beenden_angebot(fresh_game):
     g.apply({"type": "set_funktionen", "werte": {"bennies": False}})
     g.apply({"type": "apply_hit", "id": held["id"], "steigerungen": 1})
     assert "wegstecken" not in held
+
+
+def _boss(g, pool=2, **mehr):
+    g.apply({"type": "add_npc", "name": "Boss", "count": 1, "isWildCard": True, **mehr})
+    b = g.combatants[-1]
+    g.sl_bennies = pool
+    return b
+
+
+def test_gegner_wildcard_zahlt_aus_dem_sl_pool(fresh_game):
+    """Kalle 29.12.2026: nach Regel steckt jede Wild Card weg, nicht nur Spieler."""
+    g = fresh_game
+    b = _boss(g)
+    g.apply({"type": "apply_hit", "id": b["id"], "steigerungen": 2})
+    assert b["wegstecken"]["wunden"] == 2
+    # Die Handys sollen nicht sehen, dass der Boss noch wegstecken kann.
+    assert not any(c.get("wegstecken") for c in g.snapshot(fuer_spieler=True)["combatants"])
+    g.apply({"type": "wegstecken", "id": b["id"], "weg": 1})
+    assert b["status"]["wounds"] == 1 and g.sl_bennies == 1 and "wegstecken" not in b
+
+
+def test_gegner_ohne_pool_und_statist_kein_angebot(fresh_game):
+    g = fresh_game
+    b = _boss(g, pool=0)
+    g.apply({"type": "apply_hit", "id": b["id"], "steigerungen": 1})
+    assert "wegstecken" not in b
+    g.sl_bennies = 3
+    g.apply({"type": "add_npc", "name": "Pirat", "count": 1})
+    g.apply({"type": "apply_hit", "id": g.combatants[-1]["id"], "steigerungen": 1})
+    assert "wegstecken" not in g.combatants[-1]
+
+
+def test_verbuendeter_zahlt_selbst(fresh_game):
+    g = fresh_game
+    b = _boss(g, pool=2, ally=True)
+    b["bennies"] = 1
+    g.apply({"type": "apply_hit", "id": b["id"], "steigerungen": 1})
+    g.apply({"type": "wegstecken", "id": b["id"], "weg": 1})
+    assert b["bennies"] == 0 and g.sl_bennies == 2 and b["status"]["wounds"] == 0

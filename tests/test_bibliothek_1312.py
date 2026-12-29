@@ -10,6 +10,7 @@ def _figur(g, wc=True):
 
 def test_wildcard_zu_statist_mit_drei_wunden_ist_raus(fresh_game):
     g = fresh_game
+    g.apply({"type": "set_statisten_ko", "value": 3})   # Hausregel
     b = _figur(g)
     g.apply({"type": "set_status", "id": b["id"], "wounds": 3})
     g.apply({"type": "edit_combatant", "id": b["id"], "isWildCard": False})
@@ -18,6 +19,7 @@ def test_wildcard_zu_statist_mit_drei_wunden_ist_raus(fresh_game):
 
 def test_wildcard_zu_statist_ohne_zuviel_wunden_bleibt(fresh_game):
     g = fresh_game
+    g.apply({"type": "set_statisten_ko", "value": 3})   # Hausregel
     b = _figur(g)
     g.apply({"type": "set_status", "id": b["id"], "wounds": 1})
     g.apply({"type": "edit_combatant", "id": b["id"], "isWildCard": False})
@@ -26,6 +28,7 @@ def test_wildcard_zu_statist_ohne_zuviel_wunden_bleibt(fresh_game):
 
 def test_charakterliste_auf_statist_zieht_wunden_mit(fresh_game):
     g = fresh_game
+    g.apply({"type": "set_statisten_ko", "value": 3})   # Hausregel
     r = g.charakter_anlegen("Korgo")
     g.register_player(name="Korgo", character_id=r["id"], existing_player_id=None)
     k = g.combatants[0]
@@ -36,6 +39,7 @@ def test_charakterliste_auf_statist_zieht_wunden_mit(fresh_game):
 
 def test_statisten_ko_strenger_trifft_verwundete(fresh_game):
     g = fresh_game
+    g.apply({"type": "set_statisten_ko", "value": 3})   # Hausregel
     s = _figur(g, wc=False)
     g.apply({"type": "set_status", "id": s["id"], "wounds": 1})
     g.apply({"type": "set_statisten_ko", "value": 1})
@@ -44,6 +48,7 @@ def test_statisten_ko_strenger_trifft_verwundete(fresh_game):
 
 def test_ohne_auto_ko_nur_begrenzt(fresh_game):
     g = fresh_game
+    g.apply({"type": "set_statisten_ko", "value": 3})   # Hausregel
     g.apply({"type": "set_auto_incap", "on": False})
     b = _figur(g)
     g.apply({"type": "set_status", "id": b["id"], "wounds": 3})

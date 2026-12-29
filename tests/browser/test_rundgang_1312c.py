@@ -36,7 +36,7 @@ def test_bibliothek_mitten_im_abend(tisch, server):
     g({"type": "roster_upsert", "id": korgo["characterId"], "name": "Korgo", "isWildCard": False})
     st = sl.state()
     k = next(c for c in st["combatants"] if c["id"] == korgo["id"])
-    assert k["status"]["out"] and k["status"]["wounds"] == 2, k["status"]
+    assert k["status"]["out"] and k["status"]["wounds"] == 0, k["status"]   # Regelbuch: 1. Wunde
     hs[1].page.wait_for_timeout(500)
     hs[1].kein_waagrechtes_scrollen("Statist K.O.")
 

@@ -835,7 +835,8 @@ def test_undo_restores_and_persists_libraries(fresh_game, tmp_path):
 
 
 def test_extra_has_two_wounds_max(fresh_game):
-    """Statisten vertragen 2 Wunden, die dritte schaltet aus (Wild Cards: 3)."""
+    """Hausregel 3: Statisten vertragen 2 Wunden, die dritte schaltet aus (Wild Cards: 3)."""
+    fresh_game.apply({"type": "set_statisten_ko", "value": 3})   # Hausregel
     extra = _add_npc(fresh_game, "Statist", wildcard=False)
     fresh_game.apply({"type": "set_status", "id": extra["id"], "wounds": 2})
     st = fresh_game._combatant(extra["id"])["status"]
@@ -851,6 +852,7 @@ def test_extra_has_two_wounds_max(fresh_game):
 
 
 def test_apply_hit_chain_for_extra(fresh_game):
+    fresh_game.apply({"type": "set_statisten_ko", "value": 3})   # Hausregel
     c = _add_npc(fresh_game, "Statist", wildcard=False)
     cid = c["id"]
     fresh_game.apply({"type": "apply_hit", "id": cid})          # angeschlagen
@@ -1598,6 +1600,7 @@ def test_player_sets_own_talents(fresh_game):
 
 
 def test_house_rule_extra_out_on_third_wound_wildcard_on_fourth(fresh_game):
+    fresh_game.apply({"type": "set_statisten_ko", "value": 3})   # Hausregel
     ork = _add_npc(fresh_game, "Ork", wildcard=False)
     boss = _add_npc(fresh_game, "Boss", wildcard=True)
     for c, raus_bei in ((ork, 3), (boss, 4)):
@@ -1605,6 +1608,26 @@ def test_house_rule_extra_out_on_third_wound_wildcard_on_fourth(fresh_game):
         for wunde in range(1, raus_bei + 1):
             fresh_game.apply({"type": "apply_hit", "id": c["id"]})      # je +1 Wunde
             assert fresh_game._combatant(c["id"])["status"]["out"] is (wunde == raus_bei)
+
+
+def test_statisten_standard_ist_regelbuch(fresh_game):
+    """Kalle 29.12.2026: Statisten sind nach Regel bei der 1. Wunde raus."""
+    assert fresh_game.snapshot()["statistenKo"] == 1
+    ork = _add_npc(fresh_game, "Ork", wildcard=False)
+    fresh_game.apply({"type": "apply_hit", "id": ork["id"], "steigerungen": 1})
+    assert fresh_game._combatant(ork["id"])["status"]["out"] is True
+
+
+def test_alte_drei_wird_einmal_zum_regelbuch(fresh_game):
+    """Der alte Standard 3 stand in jeder settings.json; eine danach gewählte
+    3 (und eine alte bewusste 2) bleibt."""
+    aus = fresh_game._statisten_ko_aus
+    assert aus({"statistenKo": 3}, 1) == 1
+    assert aus({"statistenKo": 2}, 1) == 2
+    assert aus({"statistenKo": 3, "statistenStandard": 1}, 1) == 3
+    assert aus({}, 2) == 2
+    fresh_game.apply({"type": "set_statisten_ko", "value": 3})
+    assert aus(fresh_game.export_data()["settings"], 1) == 3
 
 
 def test_gm_chooses_when_extras_are_out(fresh_game):
