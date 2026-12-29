@@ -1723,13 +1723,23 @@ class Game:
             c.pop("jokerLohnOffen", None)
             if not (self.funktion("bennies") and self.funktion("jokerlohn")):
                 continue
-            spieler = [x for x in self.combatants
-                       if x.get("kind") == "player" and x.get("isWildCard") and not x.get("benched")]
-            for x in spieler:
-                x["bennies"] = max(0, int(x.get("bennies", 0) or 0)) + 1
-            gegner = sum(1 for x in self.combatants
-                         if x.get("kind") != "player" and x.get("isWildCard") and not x.get("benched"))
-            self.sl_bennies += gegner
+            # Nach Regel (SWADE): zieht ein Spieler (oder Verbündeter) den Joker,
+            # bekommen alle Spieler +1 und der SL nichts; zieht ihn ein Gegner,
+            # bekommt der SL +1 plus +1 je Wild-Card-Gegner und die Spieler
+            # nichts. Vorher zahlte jeder Joker beiden Seiten (Kalle 29.12.).
+            spieler_seite = c.get("kind") == "player" or bool(c.get("ally"))
+            spieler: list = []
+            gegner = 0
+            if spieler_seite:
+                spieler = [x for x in self.combatants
+                           if x.get("kind") == "player" and x.get("isWildCard") and not x.get("benched")]
+                for x in spieler:
+                    x["bennies"] = max(0, int(x.get("bennies", 0) or 0)) + 1
+            else:
+                gegner = 1 + sum(1 for x in self.combatants
+                                 if x.get("kind") != "player" and not x.get("ally")
+                                 and x.get("isWildCard") and not x.get("benched"))
+                self.sl_bennies += gegner
             self.joker_lohn = {"nr": int((self.joker_lohn or {}).get("nr", 0)) + 1,
                                "von": c.get("name"), "spieler": [x["id"] for x in spieler], "sl": gegner}
 
