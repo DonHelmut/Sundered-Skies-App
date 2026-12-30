@@ -5,6 +5,13 @@ Spielleiter ist die [README](README.md) da.
 
 ---
 
+## 2.0.97 (30.12.2026): Runden-Marke in der SL-Zugleiste
+
+Der Trenner zur angedeuteten nächsten Runde (`.zl-trenner b`, zugleiste.js)
+war eine 11-px-Ziffer. Jetzt Messing-Siegel mit römischer Zahl (`roemisch()`
+aus protokoll.js, Rückfall auf Ziffer). Von Kalle nach Bild gewählt.
+Test: tests/browser/test_runden_marke.py.
+
 ## Nutzungs-Zähler (Entrümpeln nach echtem Gebrauch)
 
 Stiller Zähler, nur lokal: `server/nutzung.py` schreibt `data/nutzung.json`
@@ -5063,7 +5070,7 @@ Voice-Test mit Piper-Testsatz + Chromium-Fake-Mikro über die echte App: Aufnahm
 
 ---
 
-## 2.0.97 – Notizen-Zeilen ohne Vorschau (Nachtlauf 30.12.)
+## 2.0.98 – Notizen-Zeilen ohne Vorschau (Nachtlauf 30.12.)
 
 Kalle „Bauen“: Themen-Zeilen im Notizen-Register (`nd-zeile`) ohne
 `nd-vorschau` (abgeschnittener Text, doppelt zu „Zuletzt geändert“).
