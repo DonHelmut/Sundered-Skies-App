@@ -137,7 +137,7 @@ function zugleisteReihe(s, handy) {
   // SL: hinter einem Trenner die nächste Runde angedeutet (verdeckt) - die
   // Reihe läuft nicht ins Leere, und man sieht, dass danach neu gezogen wird.
   if (!handy && eintraege.length) {
-    teile.push(`<div class="zl-trenner" data-rkey="zl:trenner"><i></i><b>${s.round + 1}</b><i></i></div>`);
+    teile.push(`<div class="zl-trenner" data-rkey="zl:trenner"><i></i><b title="Runde ${s.round + 1}">${typeof roemisch === "function" ? roemisch(s.round + 1) : s.round + 1}</b><i></i></div>`);
     eintraege.slice(0, 4).forEach((e) => {
       teile.push(`<div class="zl-z spaeter ${seite(e.c)}" data-rkey="zl:n:${esc(e.c.id)}">${zugleisteKarte(e.c, false)}${marke(e)}<span class="zl-name">${name(e, false)}</span></div>`);
     });
