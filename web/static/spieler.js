@@ -755,7 +755,6 @@ function notizKachelnHtml(alle) {
     const l = offen(t);
     return `<button type="button" class="notiz-kachel nd-zeile" data-act="notiz-filter" data-thema="${esc(t)}">${notizSymbolHtml(t)}
       <span class="nd-name">${esc(notizThemaName(t))}</span>
-      <span class="nd-vorschau">${esc(l.slice(0, 4).map((e) => notizTitel(e).slice(0, 40)).join(" · "))}</span>
       <span class="nd-zahl">${l.length}</span><span class="nd-chev">${symbolSvg("chevron-right")}</span></button>`;
   };
   const knopf = (t) => `<button type="button" class="notiz-kachel nd-leer" data-act="notiz-filter" data-thema="${esc(t)}"><span class="nd-plus">${notizSymbolHtml(t)}</span><span class="nd-leer-name">${esc(notizThemaName(t))}</span></button>`;

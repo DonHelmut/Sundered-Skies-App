@@ -1,3 +1,4 @@
-# 2.0.96 – Mitschrift wird nach Neustart nachgeholt
+# 2.0.97 – Notizen: Themen-Zeilen ruhiger
 
-- Wurde die App kurz nach „■ Beenden“ geschlossen oder stürzte ab, bevor die genaue Mitschrift fertig war, blieb der Abend ohne Mitschrift. Beim nächsten Start wird sie jetzt nachgerechnet (Aufnahmen der letzten 2 Tage).
+- Notizen am Handy: Die Themen-Zeilen (Leute, Sonstiges …) zeigen nur noch Name und Anzahl. Die abgeschnittene Vorschau ist weg – die Einträge stehen darunter bei „Zuletzt geändert“ lesbar.
+- Enthält außerdem die Änderungen aus 2.0.96 (Mitschrift nach Neustart nachholen).
