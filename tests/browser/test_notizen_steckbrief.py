@@ -11,7 +11,8 @@ def test_ort_anlegen_mit_eigenem_feld_und_verweis(tisch):
     h.warte_bis("() => (App.state.gruppenNotizen || []).length === 1")
     h.reiter("notizen")
     # „Alle": Kacheln für die festen Themen, Leute mit Vela.
-    assert "Vela" in h.page.locator(".notiz-kachel[data-thema=Leute]").inner_text()
+    assert h.page.locator(".notiz-kachel[data-thema=Leute] .nd-zahl").inner_text() == "1"
+    assert "Vela" in h.page.locator(".notizen").inner_text()
     h.klick(".notiz-kachel[data-thema=Orte]")
     # Orte: „＋ Ort" statt Eingabefeld, feste Felder stehen da.
     h.klick("[data-act=notiz-neu-steckbrief]")
