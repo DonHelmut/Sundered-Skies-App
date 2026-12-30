@@ -40,5 +40,5 @@ jobs:
       # anderer, Timeout beim Klick o.ä.) – das waren fast alle roten Mails.
       # Bis zu 2 Wiederholungen; echter Fehler bleibt rot. -rR listet die
       # Wiederholten im Log, damit Wackler sichtbar bleiben.
-      - run: python -m pytest --reruns 2 --reruns-delay 2 -rR
+      - run: python -m pytest --reruns 2 --reruns-delay 5 -rR
 
