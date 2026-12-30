@@ -1,5 +1,3 @@
-# 2.0.95 – Statisten, Wegstecken und Wilder Angriff nach Regel
+# 2.0.96 – Mitschrift wird nach Neustart nachgeholt
 
-- Statisten sind jetzt bei der 1. Wunde raus, wie im Regelbuch. Wer lieber bei der 2. oder 3. bleibt, stellt das in den Kampf-Einstellungen ein.
-- Wunden wegstecken kann jede Wild Card: Gegner zahlen mit einem Benny aus dem SL-Pool, Verbündete mit einem eigenen. Die Frage erscheint nach dem Treffer über der Leiste am SL-Laptop.
-- Regeltexte berichtigt: Wilder Angriff macht dich Verwundbar bis zum Ende deines nächsten Zugs. „Mehrere gegen einen“ gilt nur im Nahkampf, Mitstreiter des Ziels heben den Bonus wieder auf.
+- Wurde die App kurz nach „■ Beenden“ geschlossen oder stürzte ab, bevor die genaue Mitschrift fertig war, blieb der Abend ohne Mitschrift. Beim nächsten Start wird sie jetzt nachgerechnet (Aufnahmen der letzten 2 Tage).

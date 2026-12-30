@@ -5057,3 +5057,6 @@ Messung am echten Abend 27.11. (Teil 2, 2 x 12 min, ohne Referenztext, also kein
 
 ## 29.12.2026 – 2.0.94: Joker-Lohn nach SWADE-Regel (Kalle: „Merke immer nach den Regeln, ansonsten homebrew“)
 `_joker_lohn_pruefen` (game.py): Joker bei Spieler/Verbündetem → alle Spieler +1, SL nichts; Joker bei Gegner → SL-Pool +1 plus +1 je Wild-Card-Gegner, Spieler nichts (Handy-Münze kommt dann nicht, `jokerLohn.spieler` leer). Tests: test_joker_lohn.py, Browser-Tests 1512 + joker_lohn_browser angepasst.
+
+## 30.12.2026 – 2.0.96: Mitschrift nach Neustart nachholen (Nachtlauf 3, Voice-Test)
+Voice-Test mit Piper-Testsatz + Chromium-Fake-Mikro über die echte App: Aufnahme/Pause/Ende ok, Canary groß ok (11,5x Echtzeit, WER ~2 %), Fallback bei kaputtem Modell ok. Lücke: Aufnahme sauber beendet, Server 1 s später weg → `unterbrochene_abschliessen` übersprang sie (ende gesetzt), nie Mitschrift. Jetzt auch beendete Aufnahmen < 2 Tage ohne Transkript. Tests: tests/test_aufnahme.py.
