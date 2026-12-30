@@ -5,6 +5,13 @@ Spielleiter ist die [README](README.md) da.
 
 ---
 
+## 2.0.97 (30.12.2026): Runden-Marke in der SL-Zugleiste
+
+Der Trenner zur angedeuteten nächsten Runde (`.zl-trenner b`, zugleiste.js)
+war eine 11-px-Ziffer. Jetzt Messing-Siegel mit römischer Zahl (`roemisch()`
+aus protokoll.js, Rückfall auf Ziffer). Von Kalle nach Bild gewählt.
+Test: tests/browser/test_runden_marke.py.
+
 ## Nutzungs-Zähler (Entrümpeln nach echtem Gebrauch)
 
 Stiller Zähler, nur lokal: `server/nutzung.py` schreibt `data/nutzung.json`
