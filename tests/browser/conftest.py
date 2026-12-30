@@ -160,7 +160,7 @@ class Seite:
     def state(self) -> dict:
         return self.page.evaluate("App.state")
 
-    def warte_bis(self, ausdruck: str, arg=None, frist: float = 5000):
+    def warte_bis(self, ausdruck: str, arg=None, frist: float = 12000):
         """Wartet, bis ``ausdruck`` (JS, Funktion von arg) wahr ist. Wirft der
         Ausdruck (Seite lädt gerade neu, App.state noch leer), gilt das als
         „noch nicht" - nicht als Fehler der App."""

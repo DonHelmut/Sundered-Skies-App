@@ -5074,3 +5074,6 @@ Voice-Test mit Piper-Testsatz + Chromium-Fake-Mikro über die echte App: Aufnahm
 
 Kalle „Bauen“: Themen-Zeilen im Notizen-Register (`nd-zeile`) ohne
 `nd-vorschau` (abgeschnittener Text, doppelt zu „Zuletzt geändert“).
+
+## 30.12.2026 – CI-Mails: wacklige Browser-Tests (ohne Versionssprung)
+Rote Läufe (main 81e6dfa, PR-Zwischenstände 28.–30.12.) hatten jeweils einen anderen Browser-Test als Ursache, immer ein 5-s-`warte_bis`-Timeout bzw. zu früh geprüfter Text auf dem langsamen Windows-Runner (Lauf ~50 min). Gleicher Code lief im nächsten Lauf grün; beide Wiederholungen fielen direkt nacheinander (2 s Pause) in dieselbe Lastspitze. Fix: Standard-Frist `warte_bis` 5 s → 12 s (kostet nur im Fehlerfall Zeit), `--reruns-delay` 2 → 5. Keine Tests abgeschaltet.
