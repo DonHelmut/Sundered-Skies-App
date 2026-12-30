@@ -59,7 +59,8 @@ def test_notizen_register(tisch, server):
     t.warte_bis("() => !!document.querySelector('.nd-register .nd-zeile[data-thema=Leute]')")
     leute = t.page.locator(".nd-zeile[data-thema=Leute]")
     assert leute.locator(".nd-zahl").inner_text() == "2"
-    assert "Wirt Halvar" in leute.inner_text()
+    # Seit 2.0.97 keine Vorschau mehr in der Zeile (stand doppelt unter „Zuletzt geändert“).
+    assert t.page.locator(".nd-zeile[data-thema=Leute] .nd-vorschau").count() == 0
     # Leere Themen stehen nur in der Leiste, nicht als Zeile.
     assert t.page.locator(".nd-leiste .nd-leer[data-thema=Beute]").count() == 1
     assert t.page.locator(".nd-zeile[data-thema=Beute]").count() == 0

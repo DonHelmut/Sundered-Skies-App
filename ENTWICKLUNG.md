@@ -5067,3 +5067,10 @@ Messung am echten Abend 27.11. (Teil 2, 2 x 12 min, ohne Referenztext, also kein
 
 ## 30.12.2026 – 2.0.96: Mitschrift nach Neustart nachholen (Nachtlauf 3, Voice-Test)
 Voice-Test mit Piper-Testsatz + Chromium-Fake-Mikro über die echte App: Aufnahme/Pause/Ende ok, Canary groß ok (11,5x Echtzeit, WER ~2 %), Fallback bei kaputtem Modell ok. Lücke: Aufnahme sauber beendet, Server 1 s später weg → `unterbrochene_abschliessen` übersprang sie (ende gesetzt), nie Mitschrift. Jetzt auch beendete Aufnahmen < 2 Tage ohne Transkript. Tests: tests/test_aufnahme.py.
+
+---
+
+## 2.0.98 – Notizen-Zeilen ohne Vorschau (Nachtlauf 30.12.)
+
+Kalle „Bauen“: Themen-Zeilen im Notizen-Register (`nd-zeile`) ohne
+`nd-vorschau` (abgeschnittener Text, doppelt zu „Zuletzt geändert“).
