@@ -635,7 +635,26 @@ def test_unterbrochene_aufnahme_wird_beim_start_abgeschlossen(tmp_path):
     assert neu.unterbrochene_abschliessen() == [meta["name"]]
     m = neu._meta_lesen(meta["name"])
     assert m["ende"] and m["pausen"][-1][1] is not None
-    assert neu.unterbrochene_abschliessen() == []    # nur einmal
+    # Ohne Mitschrift bleibt sie auf der Liste (Server kann vor dem Ende der
+    # Rechnung wieder ausgehen), mit Mitschrift nicht mehr.
+    assert neu.unterbrochene_abschliessen() == [meta["name"]]
+    (tmp_path / f"{meta['name']}-transkript.txt").write_text("da")
+    assert neu.unterbrochene_abschliessen() == []
+
+
+def test_sauber_beendet_ohne_mitschrift_wird_nachgeholt_aber_nur_junge(tmp_path):
+    # Nachtlauf 30.12.2026: ■ Beenden, Server 1 s später weg -> nie Mitschrift.
+    a = A.Aufnahmen(tmp_path)
+    jung = a.starten("audio/webm")
+    a.stueck(jung["name"], b"x")
+    a.stoppen()
+    alt = a.starten("audio/webm")
+    a.stueck(alt["name"], b"x")
+    a.stoppen()
+    m = a._meta_lesen(alt["name"])
+    m["ende"] = A.now_ms() - 5 * 86400 * 1000        # vor 5 Tagen
+    a._meta_schreiben(m)
+    assert A.Aufnahmen(tmp_path).unterbrochene_abschliessen() == [jung["name"]]
 
 
 def test_unterbrochene_nachholen_startet_mitschrift(tmp_path, monkeypatch):

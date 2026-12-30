@@ -563,9 +563,23 @@ class Aufnahmen:
             return erg
         for p in sorted(self.ordner.glob("*.json")):
             meta = self._meta_lesen(p.stem)
-            if not meta or not name_gueltig(meta.get("name")) or meta.get("ende"):
+            if not meta or not name_gueltig(meta.get("name")):
                 continue
             name = meta["name"]
+            if meta.get("ende"):
+                # Sauber beendet, aber der Server ging aus, bevor die genaue
+                # Mitschrift fertig war (Nachtlauf 30.12.: ■ Beenden, 1 s später
+                # Neustart): sonst blieb der Abend für immer ohne Mitschrift.
+                # Nur die letzten 2 Tage, damit alte Aufnahmen ohne Text (Text
+                # gelöscht, Modell fehlte) nicht bei jedem Start neu rechnen.
+                try:
+                    jung = now_ms() - int(meta["ende"]) < 2 * 86400 * 1000
+                except (TypeError, ValueError):
+                    jung = False
+                if (jung and self.audio_pfade(name) and not (self.ordner / f"{name}-transkript.txt").exists()
+                        and not (self.aktiv and self.aktiv["name"] == name)):
+                    erg.append(name)
+                continue
             if self.aktiv and self.aktiv["name"] == name:
                 continue
             pfade = self.audio_pfade(name)
