@@ -5077,3 +5077,10 @@ Kalle „Bauen“: Themen-Zeilen im Notizen-Register (`nd-zeile`) ohne
 
 ## 30.12.2026 – CI-Mails: wacklige Browser-Tests (ohne Versionssprung)
 Rote Läufe (main 81e6dfa, PR-Zwischenstände 28.–30.12.) hatten jeweils einen anderen Browser-Test als Ursache, immer ein 5-s-`warte_bis`-Timeout bzw. zu früh geprüfter Text auf dem langsamen Windows-Runner (Lauf ~50 min). Gleicher Code lief im nächsten Lauf grün; beide Wiederholungen fielen direkt nacheinander (2 s Pause) in dieselbe Lastspitze. Fix: Standard-Frist `warte_bis` 5 s → 12 s (kostet nur im Fehlerfall Zeit), `--reruns-delay` 2 → 5. Keine Tests abgeschaltet.
+
+---
+
+## Spielmodus als Auswahl-Chip (ohne Versionssprung) (Nachtlauf 31.12.)
+
+Kalle „Bauen“: `.modus-kopf` (modi.js modusKopfHtml) per CSS als Messing-Chip
+mit Punkt + Pfeil statt flachem Knopf. Nur style.css. Test: test_modus_chip.py.
