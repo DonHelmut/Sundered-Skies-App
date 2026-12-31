@@ -1,5 +1,3 @@
-# 2.0.98 – Zugleiste: nächste Runde als Marke, Notizen ruhiger
+# 2.0.99 – Spielmodus als Auswahl-Chip
 
-- SL-Zugleiste: Der Trenner vor den angedeuteten Karten der nächsten Runde zeigt jetzt ein Messing-Siegel (römische Zahl, z. B. „II“) statt einer winzigen Ziffer.
-
-- Notizen am Handy: Die Themen-Zeilen (Leute, Sonstiges …) zeigen nur noch Name und Anzahl, ohne abgeschnittene Vorschau.
+- SL-Kopfleiste: Der Spielmodus („Voller Kampf“ …) ist jetzt ein Messing-Chip mit Punkt und Pfeil und liest sich als Auswahl statt als Aktion.
