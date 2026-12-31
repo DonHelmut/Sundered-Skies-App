@@ -81,7 +81,7 @@ function briefAnkunftHtml(ungelesen, leiste) {
   return `<div class="msg-overlay br-ankunft${leiste ? " leiste" : ""}">
       <div class="msg-card br-ank${ungelesen.length > 1 ? " mehrere" : ""}">
         ${briefe}
-        <button class="big br-gelesen" data-act="dismiss-msg" data-ts="${newest.ts}">Verstanden</button>
+        <button class="big br-gelesen" title="Verstanden" aria-label="Verstanden" data-act="dismiss-msg" data-ts="${newest.ts}">Verstanden</button>
       </div>
     </div>`;
 }
