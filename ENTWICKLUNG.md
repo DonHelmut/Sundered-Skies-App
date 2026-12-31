@@ -5,6 +5,16 @@ Spielleiter ist die [README](README.md) da.
 
 ---
 
+## 2.0.99 (31.12.2026): „Verstanden" als ✓-Siegel in der Briefe-Leiste
+
+Im eigenen Zug hing der breite „Verstanden"-Knopf unter den Briefen über der
+Karte. Jetzt rundes Messing-Siegel (46 px) rechts neben den Briefen in dunkler
+Ablage; Wort bleibt im Knopf (unsichtbar, title/aria-label). Nur CSS
+(`.msg-overlay.br-ankunft.leiste`) + title in briefe.js. Von Kalle nach Bild
+gewählt. Enthält auch den Modus-Chip-PR (ohne eigenen Sprung).
+
+---
+
 ## 2.0.97 (30.12.2026): Runden-Marke in der SL-Zugleiste
 
 Der Trenner zur angedeuteten nächsten Runde (`.zl-trenner b`, zugleiste.js)
