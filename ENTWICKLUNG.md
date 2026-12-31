@@ -5080,7 +5080,7 @@ Rote Läufe (main 81e6dfa, PR-Zwischenstände 28.–30.12.) hatten jeweils einen
 
 ---
 
-## 2.0.99 – Spielmodus als Auswahl-Chip (Nachtlauf 31.12.)
+## Spielmodus als Auswahl-Chip (ohne Versionssprung) (Nachtlauf 31.12.)
 
 Kalle „Bauen“: `.modus-kopf` (modi.js modusKopfHtml) per CSS als Messing-Chip
 mit Punkt + Pfeil statt flachem Knopf. Nur style.css. Test: test_modus_chip.py.
