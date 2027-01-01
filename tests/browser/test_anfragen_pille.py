@@ -10,3 +10,12 @@ def test_anfragen_knopf_ist_schlanke_pille(tisch, server):
     assert 40 <= b[1] <= 48
     assert b[0] < 220
     assert "Anfragen" in h.inner_text(".req-pille")
+
+
+def test_anfragen_pille_hat_dunklen_grund(tisch, server):
+    """button.ghost { background: transparent } überstimmte die Pille: cremefarbene Schrift auf Pergament (2,2:1, kaum lesbar)."""
+    sl, hs = voller_tisch(tisch, handys=(("Tessa", "iphone"),))
+    h = hs[0].page
+    h.wait_for_selector(".req-pille")
+    bild = h.evaluate("()=>getComputedStyle(document.querySelector('.req-pille')).backgroundImage")
+    assert "gradient" in bild
