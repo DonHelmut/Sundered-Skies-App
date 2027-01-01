@@ -3965,6 +3965,11 @@ button:where(:not(.zone-token):not(.muenze):not(:disabled)):active { transform: 
   display: flex; gap: 4px; align-items: center; padding: 3px 4px; border-radius: 9px;
   background: var(--panel2); box-shadow: -10px 0 10px -4px var(--panel2); }
 .gz-inline .tz-stufe { min-width: 44px; padding: 5px 8px; font-size: 0.9rem; }
+/* Wunden als rote Punkte unter dem +n: vor dem Tippen sieht man die Folge
+   (sonst stand nur „+2“ da und man musste wissen, dass es Wunden sind). */
+.gz-inline .tz-stufe:not(.erfolg) { display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1px; line-height: 1; min-height: 44px; padding: 3px 8px; }
+.tz-punkte { font-style: normal; color: var(--bad); font-size: 0.62rem; letter-spacing: 1px; }
 /* „zu weit" nur die Knöpfe blass, nicht die ganze Leiste: sonst wurde auch
    der Hintergrund halb durchsichtig und Wundpunkte + ⋯ schienen durch die
    Knöpfe (sah aus wie übereinandergedruckt). */

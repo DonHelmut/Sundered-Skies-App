@@ -5,6 +5,15 @@ Spielleiter ist die [README](README.md) da.
 
 ---
 
+## 2.0.101 (01.01.2027): Treffer-Knöpfe im Gegnerzug mit Wunden-Punkten
+
+In der SL-Reihenfolge zeigen +1/+2/+3 im Gegnerzug jetzt darunter ●/●●/●●●
+(Wunden), damit man die Folge vor dem Tippen sieht. Nur Knöpfe (sl.js
+`gegnerzugZeileHtml`, CSS `.tz-punkte`), Zeilenhöhe gleich. Von Kalle nach Bild
+gewählt. Test: test_treffer_punkte.py.
+
+---
+
 ## 2.0.100 (01.01.2027): Anfragen-Pille am Handy wieder lesbar
 
 Bug aus #193: `button.ghost { background: transparent }` (Spezifität 0,1,1)

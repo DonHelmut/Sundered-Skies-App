@@ -1379,7 +1379,7 @@ function gegnerzugZeileHtml(angreifer, c) {
   const art = angriffsArt(angreifer, c);
   const erst = st.shaken ? "1 🩸" : "😵";
   const knoepfe = [0, 1, 2, 3].map((n) => `<button type="button" class="tz-stufe${n ? "" : " erfolg"}" data-act="gegnerzug-treffer" data-id="${c.id}" data-n="${n}"
-      title="${esc(angreifer.name)} trifft ${esc(c.name)}: ${n ? `+${n} Steigerung – angeschlagen + ${n} ${n === 1 ? "Wunde" : "Wunden"}` : (st.shaken ? "Erfolg – war schon angeschlagen → 1 Wunde" : "Erfolg – angeschlagen")}">${n ? `+${n}` : erst}</button>`).join("");
+      title="${esc(angreifer.name)} trifft ${esc(c.name)}: ${n ? `+${n} Steigerung – angeschlagen + ${n} ${n === 1 ? "Wunde" : "Wunden"}` : (st.shaken ? "Erfolg – war schon angeschlagen → 1 Wunde" : "Erfolg – angeschlagen")}">${n ? `+${n}<i class="tz-punkte" aria-hidden="true">${"●".repeat(n)}</i>` : erst}</button>`).join("");
   return `<div class="gz-inline${art.art === "weg" ? " gz-weg" : ""}" title="${esc(art.titel || "")}">
     ${art.art === "weg" ? `<span class="gz-inline-weit">zu weit</span>` : ""}${knoepfe}</div>`;
 }
