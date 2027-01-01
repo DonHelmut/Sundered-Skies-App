@@ -12,6 +12,9 @@ Bug aus #193: `button.ghost { background: transparent }` (Spezifität 0,1,1)
 Schrift auf Pergament (2,2:1). Regel jetzt `button.ghost.req-pille`. Test
 prüft den Verlauf. Gefunden im nächtlichen Handy-Rundgang.
 
+Zusätzlich (Kalle 01.01. „Bauen“): ✓-Siegel der Briefe-Leiste jetzt auch unter
+360 px (Siegel 32 px, Trefferfläche per ::after 48 px, Brieftext >180 px).
+
 ## 2.0.99 (31.12.2026): „Verstanden" als ✓-Siegel in der Briefe-Leiste
 
 Im eigenen Zug hing der breite „Verstanden"-Knopf unter den Briefen über der
