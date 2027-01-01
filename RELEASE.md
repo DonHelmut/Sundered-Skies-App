@@ -1,4 +1,3 @@
-# 2.0.99 – Briefe-Leiste: Verstanden als Siegel, Spielmodus als Chip
+# 2.0.100 – Anfragen-Knopf am Handy wieder lesbar
 
-- Handy, eigener Zug: „Verstanden" ist ein rundes ✓-Siegel neben den Briefen in dunkler Ablage statt eines breiten Knopfs über der Karte.
-- SL-Kopfleiste: Der Spielmodus (Voller Kampf …) ist jetzt ein Messing-Chip mit Punkt und Pfeil und liest sich als Auswahl statt als Aktion.
+- Handy, Kampf: Der „✋ Anfragen"-Knopf hatte seinen dunklen Messing-Grund verloren (cremefarbene Schrift auf hellem Pergament, kaum lesbar). Jetzt wieder dunkel mit heller Schrift.

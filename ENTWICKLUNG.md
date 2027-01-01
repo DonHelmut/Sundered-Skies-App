@@ -5,6 +5,13 @@ Spielleiter ist die [README](README.md) da.
 
 ---
 
+## 2.0.100 (01.01.2027): Anfragen-Pille am Handy wieder lesbar
+
+Bug aus #193: `button.ghost { background: transparent }` (Spezifität 0,1,1)
+überstimmte `.req-pille` (0,1,0) – dunkler Messing-Grund weg, cremefarbene
+Schrift auf Pergament (2,2:1). Regel jetzt `button.ghost.req-pille`. Test
+prüft den Verlauf. Gefunden im nächtlichen Handy-Rundgang.
+
 ## 2.0.99 (31.12.2026): „Verstanden" als ✓-Siegel in der Briefe-Leiste
 
 Im eigenen Zug hing der breite „Verstanden"-Knopf unter den Briefen über der
