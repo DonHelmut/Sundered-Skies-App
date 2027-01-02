@@ -9,3 +9,5 @@ playwright>=1.40
 # Nur für die CI (tests.yml): wacklige Browser-Tests dort bis zu 2x
 # wiederholen, statt den ganzen 20-min-Lauf rot zu mailen.
 pytest-rerunfailures>=14
+# Für starlette.testclient (tests/test_zugang.py)
+httpx2>=2.0

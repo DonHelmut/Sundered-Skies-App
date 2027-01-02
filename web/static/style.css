@@ -4247,6 +4247,12 @@ body.leiste-aufdecken .tap-hint { display: none; }
 .bt-platz.weg { color: var(--muted); }
 .bt-platz.weg .bt-av { background: transparent; color: var(--muted); border: 2px dashed var(--line); box-shadow: none; }
 .bt-platz.weg .bt-av::after { background: var(--muted); }
+/* „Von überall" (Einladungslink für die eigene Domain) */
+.bt-zugang { margin-top: 14px; padding: 12px; border-radius: 10px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); }
+.bt-zugang-kopf { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 8px; }
+.bt-zugang-kopf .ic { width: 18px; height: 18px; }
+.bt-zugang-zeile { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bt-zugang-zeile .url { flex: 1 1 140px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bt-hilfe { margin-top: 14px; }
 .bt-hilfe summary { display: flex; align-items: center; gap: 6px; color: var(--accent); font-weight: 600; }
 .bt-hilfe summary .ic { width: 15px; height: 15px; }

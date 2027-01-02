@@ -37,6 +37,7 @@ from . import winnet
 from . import sicherung
 from . import kampf_import
 from . import update
+from . import zugang
 from .aufnahme import Aufnahmen, MAX_TRANSKRIPT
 from .sprache import Sprache
 from .namen import namen_aus_spiel, prompt_begriffe
@@ -166,6 +167,8 @@ async def _lebenszyklus(_app: FastAPI):
 
 
 app = FastAPI(lifespan=_lebenszyklus)
+# Von außen (Domain/Tunnel) nur mit Einladungslink; im Heim-WLAN prüft sie nichts.
+app.add_middleware(zugang.ZugangsWaechter)
 game = Game()
 
 
@@ -224,6 +227,81 @@ async def api_info(request: Request):
         # ueber eine andere Herkunft - ohne diesen Kopf blockt der Browser ihn.
         "Access-Control-Allow-Origin": "*",
     })
+
+
+@app.get("/static/manifest.json")
+async def manifest(request: Request):
+    """Über die Domain trägt das Symbol den Einladungslink in seiner Startadresse:
+    am iPhone hat das Home-Symbol eigenen Speicher und kennt das Cookie aus Safari
+    nicht. Ohne Tunnel die Datei unverändert."""
+    pfad = WEB_DIR / "static" / "manifest.json"
+    if not zugang.verbindung_von_aussen(request):
+        return FileResponse(pfad)
+    daten = json.loads(pfad.read_text(encoding="utf-8"))
+    # Nur für Apple (iPad meldet sich als Mac): Android teilt das Cookie mit Chrome,
+    # und Chrome schickt die Startadresse zum Bauen der App an Google.
+    if re.search(r"iPhone|iPad|iPod|Macintosh", request.headers.get("user-agent", "")):
+        daten["id"] = "/"       # gleiche App, auch wenn der Link später wechselt
+        daten["start_url"] = f"/?{zugang.PARAM}={zugang.token()}"
+    return Response(content=json.dumps(daten, ensure_ascii=False),
+                    media_type="application/manifest+json", headers={"Cache-Control": "no-store"})
+
+
+def _zugang_auskunft() -> dict:
+    return {"adresse": zugang.adresse(), "link": zugang.link() or None}
+
+
+@app.get("/api/zugang")
+async def zugang_auskunft(request: Request):
+    if not _is_loopback(request):
+        return JSONResponse({"error": "forbidden"}, status_code=403)
+    return JSONResponse(_zugang_auskunft(), headers={"Cache-Control": "no-store"})
+
+
+@app.post("/api/zugang/adresse")
+async def zugang_adresse(request: Request):
+    if not _is_loopback(request):
+        return JSONResponse({"error": "forbidden"}, status_code=403)
+    try:
+        daten = await request.json()
+    except ValueError:
+        return JSONResponse({"error": "bad_json"}, status_code=400)
+    try:
+        neu = zugang.adresse_setzen(daten.get("adresse") if isinstance(daten, dict) else None)
+    except OSError:
+        return JSONResponse({"error": "Konnte nicht gespeichert werden."}, status_code=507)
+    if neu is None:
+        return JSONResponse({"error": "Das ist keine gültige Adresse."}, status_code=400)
+    return JSONResponse(_zugang_auskunft())
+
+
+@app.post("/api/zugang/erneuern")
+async def zugang_erneuern(request: Request):
+    if not _is_loopback(request):
+        return JSONResponse({"error": "forbidden"}, status_code=403)
+    try:
+        zugang.erneuern()
+    except OSError:
+        return JSONResponse({"error": "Konnte nicht gespeichert werden."}, status_code=507)
+    # Offene Leitungen prüfen den Link nicht noch einmal - wer draußen sein soll,
+    # bliebe sonst bis zum nächsten Aussetzer drin.
+    async with hub.lock:
+        offen = [ws for ws in hub.sockets if zugang.verbindung_von_aussen(ws)]
+    await asyncio.gather(*(_leise_schliessen(ws) for ws in offen))
+    return JSONResponse(_zugang_auskunft())
+
+
+@app.get("/api/zugang/qr.png")
+async def zugang_qr(request: Request):
+    """QR-Code des Einladungslinks - nur am Laptop, der Link ist geheim."""
+    if not _is_loopback(request):
+        return JSONResponse({"error": "forbidden"}, status_code=403)
+    adresse_link = zugang.link()
+    if not adresse_link:
+        return Response(status_code=404)
+    buf = io.BytesIO()
+    qrcode.make(adresse_link).save(buf, format="PNG")
+    return Response(content=buf.getvalue(), media_type="image/png", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/update")
@@ -315,6 +393,10 @@ def _is_loopback(request_or_ws) -> bool:
     # auf 127.0.0.1 zeigen - ihre Abrufe kommen dann „vom Laptop" und OHNE
     # Origin (gleiche Herkunft). So ließen sich Sicherung und Aufnahmen lesen
     # (Durchleuchtung 10.11.2026). Ohne Host-Kopf (alte Werkzeuge) wie bisher.
+    # Durch den Tunnel kommt JEDE Anfrage als 127.0.0.1 an. Auch mit Host-Kopf
+    # der Domain ist das nie der SL - nur der Laptop selbst über localhost.
+    if zugang.ist_tunnel(kopf, host):
+        return False
     host = kopf.get("host")
     if host:
         try:

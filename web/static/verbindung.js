@@ -54,7 +54,11 @@ document.addEventListener("visibilitychange", () => {
 // verbunden" dasteht. Chrome auf Android verraet das ueber navigator.connection;
 // iPhone/Safari kennt die Schnittstelle nicht, dort bleibt es beim allgemeinen
 // Hinweis nach 25 s.
+// Über die eigene Domain (immer https; im WLAN gibt es nur http) ist Mobilfunk
+// ein ganz normaler Weg - dort wären die WLAN-Ratschläge falsch.
+function vonAussen() { return location.protocol === "https:"; }
 function aufMobilfunk() {
+  if (vonAussen()) return false;
   try { return !!navigator.connection && navigator.connection.type === "cellular"; } catch { return false; }
 }
 try {
@@ -210,8 +214,16 @@ function leitungVerloren(ws) {
   // Kommt die Leitung 20 s nicht zurück, könnte der Laptop eine ANDERE
   // Adresse haben (WLAN-Aussetzer, Router-Neustart). Dann die übrigen
   // bekannten Adressen durchprobieren und dorthin umleiten.
-  if (Date.now() - App.wentOfflineAt > 20000) adressFallback();
+  // Von außen gibt es nur die eine Adresse; dort kann der Link gewechselt haben.
+  if (vonAussen()) zutrittPruefen();
+  else if (Date.now() - App.wentOfflineAt > 20000) adressFallback();
   setTimeout(connect, 1500);
+}
+
+// Der SL hat einen neuen Einladungslink gemacht: dieses Handy käme nie wieder
+// rein und verbände sich endlos neu. Neu laden zeigt dann „Kein Zutritt".
+function zutrittPruefen() {
+  fetch("/api/info", { cache: "no-store" }).then((r) => { if (r.status === 403) location.reload(); }).catch(() => {});
 }
 
 // Verbindung weg: großer, ruhiger Hinweis statt nur der kleinen Pille oben.
@@ -258,8 +270,8 @@ function zeigeOfflineHinweis() {
     <div class="offline-box">
       <div class="offline-ring"></div>
       <div class="offline-titel">${mobil ? "Handy ist auf Mobilfunk" : "Verbindung kurz weg"}</div>
-      <div class="offline-status">${lange ? "Dauert länger – bitte prüfen:" : "Verbinde neu …"}</div>
-      ${lange ? `<div class="offline-checks">
+      <div class="offline-status">${vonAussen() ? "Internet da? Läuft die App am Laptop?" : lange ? "Dauert länger – bitte prüfen:" : "Verbinde neu …"}</div>
+      ${lange && !vonAussen() ? `<div class="offline-checks">
         <div class="offline-check${mobil ? " ursache" : ""}"><div class="offline-nr">1</div><div><b>Mobile Daten aus</b>
           <span>Ohne Internet im WLAN springt das Handy still auf Mobilfunk.</span></div></div>
         ${bereich ? `<div class="offline-check"><div class="offline-nr">2</div><div><b>Handy-IP beginnt mit ${esc(bereich)}</b>

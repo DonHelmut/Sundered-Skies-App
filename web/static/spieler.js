@@ -1720,7 +1720,7 @@ function renderJoin() {
 function handyTipp() {
   let touch = false;
   try { touch = window.matchMedia("(pointer: coarse)").matches; } catch { /* egal */ }
-  if (!touch) return "";
+  if (!touch || vonAussen()) return "";
   // Eine Zeile statt eigenem Kasten (Studio-Runde 3A); die Begründung steht
   // im title und in der SL-Anleitung.
   return `<div class="verbindungs-tipp" title="Sonst springt das Handy bei Internet-Aussetzern im WLAN still auf Mobilfunk und verliert den Spieltisch.">
