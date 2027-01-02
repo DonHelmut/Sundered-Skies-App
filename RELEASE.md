@@ -1,3 +1,6 @@
-# 2.0.100 – Anfragen-Knopf am Handy wieder lesbar
+# 2.0.101 – Treffer-Knöpfe mit Wunden-Punkten
 
-- Handy, Kampf: Der „✋ Anfragen"-Knopf hatte seinen dunklen Messing-Grund verloren (cremefarbene Schrift auf hellem Pergament, kaum lesbar). Jetzt wieder dunkel mit heller Schrift.
+- SL, Gegnerzug: +1/+2/+3 in der Reihenfolge zeigen darunter die Wunden als rote Punkte (●, ●●, ●●●).
+- Kleine Handys (unter 360 px): Verstanden ist auch dort das ✓-Siegel neben den Briefen.
+- Handy, Kampf: Der Anfrage-Hinweis („Wunde +“) steht neben der Anfragen-Pille statt darüber.
+- SL-Reihenfolge: Wunden-Plätze der Wild Cards sind Tropfen statt leerer Kreise.
