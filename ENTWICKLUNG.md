@@ -9,6 +9,12 @@ Spielleiter ist die [README](README.md) da.
 
 SL-Reihenfolge: Wunden-Plätze der Wild Cards als Tropfen statt leerer Kreise
 (`.z-punkt` in style.css, nur CSS). Von Kalle nach Bild gewählt (Nachtlauf 1).
+## Ohne Versionssprung (02.01.2027): Anfrage-Hinweis neben der Pille
+
+Kalle wählte den Nachtlauf-2-Vorschlag: `.req-offen` („⧗ Wunde +“) war
+`position: absolute` auf der Pillen-Ecke und überdeckte sie. Jetzt `static`
+neben der Pille in der Flex-Reihe `.req-knopf-huelle`. Test in
+`test_anfragen_pille.py`.
 
 ## 2.0.100 (01.01.2027): Anfragen-Pille am Handy wieder lesbar
 
@@ -16,6 +22,9 @@ Bug aus #193: `button.ghost { background: transparent }` (Spezifität 0,1,1)
 überstimmte `.req-pille` (0,1,0) – dunkler Messing-Grund weg, cremefarbene
 Schrift auf Pergament (2,2:1). Regel jetzt `button.ghost.req-pille`. Test
 prüft den Verlauf. Gefunden im nächtlichen Handy-Rundgang.
+
+Zusätzlich (Kalle 01.01. „Bauen“): ✓-Siegel der Briefe-Leiste jetzt auch unter
+360 px (Siegel 32 px, Trefferfläche per ::after 48 px, Brieftext >180 px).
 
 ## 2.0.99 (31.12.2026): „Verstanden" als ✓-Siegel in der Briefe-Leiste
 
