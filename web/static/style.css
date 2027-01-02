@@ -2223,9 +2223,11 @@ body.sl-ansicht .aktionsleiste .al-naechster { flex-shrink: 5; min-width: 0; ove
 /* Nicht angeschlagen: unsichtbar, aber der Platz bleibt - sonst rutschen die Wunden-Punkte. */
 .z-shaken { visibility: hidden; font-size: 1rem; line-height: 1; }
 .z-shaken.an { visibility: visible; }
-.z-wunden { display: inline-flex; gap: 3px; }
-.z-punkt { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--bad) 55%, transparent); display: inline-block; }
-.z-punkt.voll { background: var(--bad); border-color: var(--bad); }
+/* Wunden-Plätze als Tropfen (Kalle, 02.01.2027): die leeren Kreise wirkten wie
+   unbeschriftete Knöpfe; als Tropfen sind sie sofort als Wunden lesbar. */
+.z-wunden { display: inline-flex; gap: 5px; }
+.z-punkt { width: 11px; height: 11px; border-radius: 0 55% 55% 55%; transform: rotate(45deg); border: 1.5px solid color-mix(in srgb, var(--bad) 55%, transparent); display: inline-block; }
+.z-punkt.voll { background: var(--bad); border-color: var(--bad); box-shadow: 0 0 6px color-mix(in srgb, var(--bad) 70%, transparent); }
 .z-abzug { color: var(--bad); font-size: 0.8rem; }
 .z-raus { color: var(--bad); font-weight: 800; font-size: 0.85rem; white-space: nowrap; }
 .combatant:has(.z-shaken.an) { box-shadow: inset 3px 0 0 var(--warn); }
