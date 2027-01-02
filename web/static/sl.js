@@ -1007,10 +1007,86 @@ function beitrittHilfeHtml() {
     </div>
   </details>`;
 }
+// „Von überall" (Kalle 02.01.2027): Einladungslink für die eigene Domain. Nur
+// sichtbar, wenn eine Domain eingestellt ist - ohne sieht das Panel aus wie
+// immer. Den Link selbst zeigt die Zeile nie (Bildschirm-Teilen): nur die
+// Adresse; der Link steckt im Kopieren und im QR.
+function zugangLaden() {
+  if (App._zugang !== undefined) return;
+  App._zugang = null;
+  fetch("/api/zugang", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((z) => {
+    App._zugang = z;
+    if (z && z.link && App.state) render();
+  }).catch(() => {});
+}
+function zugangHtml() {
+  if (App.role !== "gm") return "";
+  zugangLaden();
+  const z = App._zugang;
+  if (!z || !z.link) return "";
+  return `<div class="bt-zugang">
+    <div class="bt-zugang-kopf">${symbolSvg("globe")} Von überall</div>
+    <div class="bt-zugang-zeile">
+      <code class="url" title="${esc(z.adresse)}">${esc(z.adresse)}</code>
+      <button class="primary" data-act="zugang-kopieren">Link kopieren</button>
+      <button class="ghost" data-act="zugang-qr">QR groß</button>
+      <button class="ghost" data-act="zugang-neu">Neuer Link</button>
+    </div>
+  </div>`;
+}
+async function zugangKopieren() {
+  const z = App._zugang;
+  if (!z || !z.link) return;
+  try {
+    await navigator.clipboard.writeText(z.link);
+    toast("Link kopiert.");
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = z.link; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast("Link kopiert."); }
+    catch { toast("Kopieren ging nicht."); }
+    ta.remove();
+  }
+}
+function zugangQrZeigen() {
+  const z = App._zugang;
+  if (!z || !z.link) return;
+  App.overlayImage = "/api/zugang/qr.png?t=" + Date.now();
+  App.overlayName = z.adresse;
+  render();
+}
+async function zugangNeu() {
+  if (!(await frage("Neuer Link? Der alte und alle gemerkten Handys sind dann ungültig – jeder braucht den neuen Link.", "Neuer Link", true))) return;
+  try {
+    const r = await fetch("/api/zugang/erneuern", { method: "POST" });
+    if (!r.ok) throw new Error();
+    App._zugang = await r.json();
+    toast("Neuer Link erstellt.");
+  } catch { hinweis("Das ging nicht – der alte Link gilt weiter."); return; }
+  render();
+}
+async function zugangAdresseSetzen() {
+  App.btMehr = false;
+  const jetzt = (App._zugang && App._zugang.adresse) || "";
+  const neu = await eingabe("Adresse deiner Domain, z. B. pnp.beispiel.de (leer = aus)", jetzt, "Speichern");
+  if (neu === null) { render(); return; }
+  try {
+    const r = await fetch("/api/zugang/adresse", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ adresse: neu }),
+    });
+    const d = await r.json();
+    if (!r.ok) { await hinweis(d.error || "Das ging nicht."); render(); return; }
+    App._zugang = d;
+  } catch { await hinweis("Das ging nicht."); }
+  render();
+}
+
 function renderConnectPanel() {
   const info = App._info || {};
   const pub = info.networkPublic === true;
   const mehr = App.btMehr ? `<div class="bib-pop bib-pop-menue bt-pop" role="menu">
+      <button type="button" class="km-zeile" data-act="zugang-adresse" title="Eigene Domain für Spieler von außen">${symbolSvg("globe")} Domain einstellen …</button>
       <button type="button" class="km-zeile" data-act="einladung-teilen" title="Bild mit QR-Code über den Teilen-Dialog verschicken">${symbolSvg("upload")} Teilen …</button>
       <button type="button" class="km-zeile" data-act="einladung-whatsapp" title="Nur Text – WhatsApp macht die Adresse leider nicht antippbar">${symbolSvg("message-circle")} Text per WhatsApp</button>
     </div>` : "";
@@ -1027,6 +1103,7 @@ function renderConnectPanel() {
         </div>
       </div>
     </div>
+    ${zugangHtml()}
     ${pub ? firewallHtml() : ""}
     ${amTischHtml()}
     ${beitrittHilfeHtml()}`);

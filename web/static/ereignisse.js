@@ -436,6 +436,10 @@ document.addEventListener("click", (e) => {
     "einladung-kopieren": () => einladungKopieren(),
     "einladung-bild": () => einladungsBildKopieren(),
     "qr-gross": () => qrGrossZeigen(),
+    "zugang-kopieren": () => zugangKopieren(),
+    "zugang-qr": () => zugangQrZeigen(),
+    "zugang-neu": () => zugangNeu(),
+    "zugang-adresse": () => zugangAdresseSetzen(),
     "als-app": () => alsAppAnleitung(),
     // ⚔ Kämpfe verwalten / Kampf vorbereiten (Kampf-Panel, nur ohne laufenden
     // Kampf): Bibliothek auf, Reiter „Kämpfe", hinscrollen.

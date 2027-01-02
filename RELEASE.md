@@ -1,6 +1,5 @@
-# 2.0.101 – Treffer-Knöpfe mit Wunden-Punkten
+# 2.0.102 – Einladungslink für die eigene Domain
 
-- SL, Gegnerzug: +1/+2/+3 in der Reihenfolge zeigen darunter die Wunden als rote Punkte (●, ●●, ●●●).
-- Kleine Handys (unter 360 px): Verstanden ist auch dort das ✓-Siegel neben den Briefen.
-- Handy, Kampf: Der Anfrage-Hinweis („Wunde +“) steht neben der Anfragen-Pille statt darüber.
-- SL-Reihenfolge: Wunden-Plätze der Wild Cards sind Tropfen statt leerer Kreise.
+- Vorbereitung für den Zugang über eine eigene Domain (Tunnel): Von außen kommt man nur mit einem geheimen Einladungslink in die App, das Gerät bleibt danach dauerhaft drin.
+- SL: Im Beitritt-Panel gibt es „Von überall" (Link kopieren, QR groß, Neuer Link). Die Domain stellst du im ⋯-Menü ein. Ohne Domain sieht alles aus wie bisher.
+- Über die Domain wird nie jemand Spielleiter. Im Heim-WLAN ändert sich nichts.

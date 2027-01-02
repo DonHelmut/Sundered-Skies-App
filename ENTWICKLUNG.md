@@ -5,6 +5,37 @@ Spielleiter ist die [README](README.md) da.
 
 ---
 
+## 2.0.102 (02.01.2027): Einladungslink für die eigene Domain
+
+Vorbereitung, damit die App über eine eigene Domain (Cloudflare-Tunnel)
+erreichbar sein kann. **Reiner Zusatz** (Kalle: „nur Verbesserungen"): ohne
+Domain/Tunnel ändert sich nichts, es entsteht nicht einmal die Datei. Die
+Adresse steht bewusst NICHT im Repo (öffentlich).
+
+- `server/zugang.py`, ASGI-Schicht `ZugangsWaechter` (HTTP + WebSocket). „Von
+  außen" ist eine Anfrage mit Cloudflare-Köpfen ODER Domain-Namen ODER von
+  127.0.0.1 mit fremdem Namen (so liefert der Tunnel ab). Eins reicht.
+- Rein kommt sie nur mit `?e=<Link>` (setzt Cookie für 1 Jahr, leitet auf die
+  Adresse ohne Link) oder Cookie `ss_zugang` (Abdruck des Links). Sonst „Kein
+  Zutritt". Frei sind nur `style.css`, Schrift, Symbole.
+- `_is_loopback`: von außen ist nie Spielleiter, obwohl alles als 127.0.0.1 kommt.
+- „Neuer Link": erst speichern, dann gelten (sonst wäre der alte bei voller
+  Platte nach dem Neustart wieder offen); trennt auch offene Leitungen.
+- Keine Sperre nach Fehlversuchen: der Link ist nicht zu erraten, aber am Tisch
+  teilen sich alle eine Absender-Adresse.
+- iPhone: das Home-Symbol hat eigenen Speicher, darum trägt das Manifest dort den
+  Link als `start_url` (Android nicht nötig). **Am echten iPhone ungeprüft.** Nach
+  „Neuer Link" muss das iPhone-Symbol neu angelegt werden.
+- Fällt das Internet aus, springt ein Handy von der Domain NICHT selbst auf die
+  WLAN-Adresse (https darf kein http abfragen): QR-Code am Laptop scannen.
+- SL: ⋯ im Beitritt-Panel → „Domain einstellen", dann Zeile „Von überall".
+- Link + Adresse: `data/zugang.json`, nicht in Sicherungen.
+- Tests: `test_zugang.py`, `test_zugang_sl.py`, `test_zugang_domain.py` (echter
+  Browser über https).
+- Nächster Schritt: Tunnel in die App einbauen (Bild zuerst).
+
+---
+
 ## 2.0.101 (01.01.2027): Treffer-Knöpfe im Gegnerzug mit Wunden-Punkten
 
 In der SL-Reihenfolge zeigen +1/+2/+3 im Gegnerzug jetzt darunter ●/●●/●●●
