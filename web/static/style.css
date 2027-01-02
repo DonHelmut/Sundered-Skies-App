@@ -3838,7 +3838,8 @@ body.theme-pergament button.bad:not(.ghost) { color: #fff6ec; background: var(--
    40 px Trefferfläche bleibt. */
 button.ghost.req-pille { width: auto; min-height: 40px; padding: 8px 24px; border-radius: 999px; font-size: 0.95rem;
   background: linear-gradient(#3a2a1a, #241810); color: #f0dcae; border: 1px solid #b88a3c; }
-.req-offen { position: absolute; right: 8px; top: -9px; max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+/* Neben der Pille statt auf ihrer Ecke (Kalle 02.01.: überdeckte den Knopfrand). */
+.req-offen { position: static; margin-left: 8px; align-self: center; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; pointer-events: none;
   color: var(--warn); background: var(--panel); border: 1px solid var(--warn); }
 /* Zug-Uhr liegt oben rechts auf der Karte: als Ring unter der Karte kam sie
