@@ -5,6 +5,11 @@ Spielleiter ist die [README](README.md) da.
 
 ---
 
+## Wunden-Tropfen (02.01.2027, ohne Versionssprung)
+
+SL-Reihenfolge: Wunden-Plätze der Wild Cards als Tropfen statt leerer Kreise
+(`.z-punkt` in style.css, nur CSS). Von Kalle nach Bild gewählt (Nachtlauf 1).
+
 ## 2.0.100 (01.01.2027): Anfragen-Pille am Handy wieder lesbar
 
 Bug aus #193: `button.ghost { background: transparent }` (Spezifität 0,1,1)
