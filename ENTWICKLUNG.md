@@ -5,7 +5,7 @@ Spielleiter ist die [README](README.md) da.
 
 ---
 
-## 2.0.101 (02.01.2027): Anfrage-Hinweis neben der Pille
+## Ohne Versionssprung (02.01.2027): Anfrage-Hinweis neben der Pille
 
 Kalle wählte den Nachtlauf-2-Vorschlag: `.req-offen` („⧗ Wunde +“) war
 `position: absolute` auf der Pillen-Ecke und überdeckte sie. Jetzt `static`
