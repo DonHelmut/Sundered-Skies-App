@@ -19,3 +19,14 @@ def test_anfragen_pille_hat_dunklen_grund(tisch, server):
     h.wait_for_selector(".req-pille")
     bild = h.evaluate("()=>getComputedStyle(document.querySelector('.req-pille')).backgroundImage")
     assert "gradient" in bild
+
+
+def test_anfrage_hinweis_ueberdeckt_pille_nicht(tisch, server):
+    """Der „Wunde +“-Hinweis saß absolut auf der Pillen-Ecke (Überlappung ~10 px)."""
+    sl, hs = voller_tisch(tisch, handys=(("Tessa", "iphone"),))
+    h = hs[0].page
+    h.wait_for_selector(".req-offen")
+    ok = h.evaluate("""()=>{const a=document.querySelector('.req-pille').getBoundingClientRect(),
+      b=document.querySelector('.req-offen').getBoundingClientRect();
+      return b.left >= a.right - 0.5 || b.right <= a.left + 0.5}""")
+    assert ok
