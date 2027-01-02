@@ -1,3 +1,3 @@
-# 2.0.100 – Anfragen-Knopf am Handy wieder lesbar
+# 2.0.101 – Anfrage-Hinweis am Handy überdeckt den Knopf nicht mehr
 
-- Handy, Kampf: Der „✋ Anfragen"-Knopf hatte seinen dunklen Messing-Grund verloren (cremefarbene Schrift auf hellem Pergament, kaum lesbar). Jetzt wieder dunkel mit heller Schrift.
+- Handy, Kampf: Der Hinweis „⧗ Wunde +“ (laufende Anfrage) saß auf der Ecke des „✋ Anfragen“-Knopfs. Jetzt steht er daneben.

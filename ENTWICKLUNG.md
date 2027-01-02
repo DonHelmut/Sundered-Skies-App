@@ -5,6 +5,13 @@ Spielleiter ist die [README](README.md) da.
 
 ---
 
+## 2.0.101 (02.01.2027): Anfrage-Hinweis neben der Pille
+
+Kalle wählte den Nachtlauf-2-Vorschlag: `.req-offen` („⧗ Wunde +“) war
+`position: absolute` auf der Pillen-Ecke und überdeckte sie. Jetzt `static`
+neben der Pille in der Flex-Reihe `.req-knopf-huelle`. Test in
+`test_anfragen_pille.py`.
+
 ## 2.0.100 (01.01.2027): Anfragen-Pille am Handy wieder lesbar
 
 Bug aus #193: `button.ghost { background: transparent }` (Spezifität 0,1,1)
