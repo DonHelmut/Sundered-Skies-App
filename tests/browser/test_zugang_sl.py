@@ -32,6 +32,12 @@ def test_ohne_domain_nichts_neues_und_dann_einstellen(tisch):
     # Der Link selbst steht nie auf dem Bildschirm.
     token = _link(tisch).split("?e=")[1]
     assert token not in sl.page.content()
+    # Feld leeren = Domain wieder aus, Zeile weg.
+    sl.klick("[data-act=bt-mehr]")
+    sl.klick("[data-act=zugang-adresse]")
+    sl.page.locator(".app-dialog-eingabe").fill("")
+    sl.dialog_knopf("Speichern")
+    sl.warte_bis("() => !document.querySelector('.bt-zugang')")
     assert tisch.alle_fehler() == []
 
 

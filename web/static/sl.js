@@ -1068,7 +1068,11 @@ async function zugangNeu() {
 async function zugangAdresseSetzen() {
   App.btMehr = false;
   const jetzt = (App._zugang && App._zugang.adresse) || "";
-  const neu = await eingabe("Adresse deiner Domain, z. B. pnp.beispiel.de (leer = aus)", jetzt, "Speichern");
+  // Nicht eingabe(): die macht aus einem leeren Feld „Abbrechen", hier heißt es „aus".
+  const neu = await dialog({ text: "Adresse deiner Domain, z. B. pnp.beispiel.de (leer = aus)",
+    eingabe: { vorgabe: jetzt }, lesen: (b) => b.querySelector("input").value.trim(), knoepfe: [
+      { text: "Abbrechen", wert: null, abbruch: true },
+      { text: "Speichern", art: "primary", standard: true }] });
   if (neu === null) { render(); return; }
   try {
     const r = await fetch("/api/zugang/adresse", {
